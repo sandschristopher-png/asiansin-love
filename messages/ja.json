@@ -201,6 +201,8 @@
     "newSparksSub": "プロフィールにSparkが届いたときに通知します",
     "chatMessages": "チャットメッセージ",
     "chatMessagesSub": "新しいダイレクトメッセージを通知します",
+    "profileVisits": "プロフィールの閲覧",
+    "profileVisitsSub": "誰かがあなたのプロフィールを見たときのお知らせ",
     "safetySupport": "安全とサポート",
     "guidelines": "コミュニティガイドラインと詐欺対策",
     "guidelinesSub": "Meet in Asiaを安全に保つための取り組み",

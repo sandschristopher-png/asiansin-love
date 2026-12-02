@@ -15,6 +15,7 @@ import {
   EyeOff,
   Ghost,
   Loader2,
+  Eye,
   MessageCircle, Trash2, AlertTriangle, Mail, FileText, Check, CheckCircle2, RotateCcw } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { hardSignOut } from '@/lib/hardSignOut';
@@ -44,6 +45,7 @@ let cachedSettingsData: {
   show_active_status: boolean;
   notify_sparks: boolean;
   notify_messages: boolean;
+  notify_visits: boolean;
 } | null = null;
 
 const SettingRow = ({
@@ -103,6 +105,7 @@ export default function SettingsHubPage() {
     show_active_status: true,
     notify_sparks: true,
     notify_messages: true,
+    notify_visits: true,
   });
 
   useEffect(() => {
@@ -115,7 +118,7 @@ export default function SettingsHubPage() {
 
       const { data, error } = await supabase
         .from('profiles')
-        .select('hide_profile, show_active_status, notify_sparks, notify_messages')
+        .select('hide_profile, show_active_status, notify_sparks, notify_messages, notification_prefs')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -141,6 +144,8 @@ export default function SettingsHubPage() {
             show_active_status: data.show_active_status ?? true,
             notify_sparks: data.notify_sparks ?? true,
             notify_messages: data.notify_messages ?? true,
+            // Profile visits sit in the notification_prefs map (the key push and /api/notifications read).
+            notify_visits: (data.notification_prefs as Record<string, unknown> | null)?.visits !== false,
           };
           cachedSettingsData = loadedSettings;
           setSettings(loadedSettings);
@@ -180,6 +185,37 @@ export default function SettingsHubPage() {
     }
     if (key === 'hide_profile') {
       showActionToast(t(nextVal ? 'settings.privateOn' : 'settings.privateOff'), 'check');
+    }
+  };
+
+  /**
+   * Profile visits are stored as notification_prefs.visits, the key lib/pushSender.ts and /api/notifications read,
+   * so this one switch covers push and in-app alerts. The other keys in the map are kept as they are.
+   */
+  const handleVisitsToggle = async () => {
+    const nextVal = !settings.notify_visits;
+    setSettings((prev) => ({ ...prev, notify_visits: nextVal }));
+    setErrorMsg(null);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
+    const { data: current } = await supabase.from('profiles').select('notification_prefs').eq('id', user.id).maybeSingle();
+    const prefs = { ...((current?.notification_prefs as Record<string, unknown> | null) ?? {}), visits: nextVal };
+    const { data: saved, error } = await supabase
+      .from('profiles')
+      .update({ notification_prefs: prefs })
+      .eq('id', user.id)
+      .select('notification_prefs')
+      .maybeSingle();
+    const savedVisits = ((saved?.notification_prefs as Record<string, unknown> | null) ?? {}).visits;
+
+    if (error || (saved && savedVisits !== nextVal)) {
+      setSettings((prev) => ({ ...prev, notify_visits: !nextVal }));
+      setErrorMsg(t('errors.saveFailed'));
     }
   };
 
@@ -420,6 +456,14 @@ export default function SettingsHubPage() {
             subtitle={t('settings.chatMessagesSub')}
             on={settings.notify_messages}
             onClick={() => handleToggle('notify_messages')}
+          />
+
+          <SettingRow
+            icon={<Eye className="w-4 h-4" />}
+            title={t('settings.profileVisits')}
+            subtitle={t('settings.profileVisitsSub')}
+            on={settings.notify_visits}
+            onClick={() => void handleVisitsToggle()}
           />
 
           <InstallAppCard variant="settings" />

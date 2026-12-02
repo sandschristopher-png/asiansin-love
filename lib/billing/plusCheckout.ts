@@ -1,11 +1,7 @@
 /**
- * The Plus checkout switch.
- *
- * NEXT_PUBLIC_PLUS_CHECKOUT_ENABLED=true opens the checkout buttons on /plus and in the upgrade sheet. Unset, empty
- * or any other value (including "TRUE" or " true") keeps them on "Coming soon": the plans, billing terms and legal
- * links stay fully visible either way, only the final buy button is disabled.
- *
- * It is a NEXT_PUBLIC_ variable, so it is read when the app is built: changing it needs a redeploy.
+ * The Plus checkout switch. It is NOT wired to any button yet: the website has no checkout, and Plus is bought only in
+ * the Android app through Google Play Billing (lib/billing/nativePlay.ts). Kept so a future web checkout has one
+ * on/off value to read. Only the exact value "true" counts. It is a NEXT_PUBLIC_ variable, read at build time.
  */
 export function plusCheckoutEnabled(value: string | undefined): boolean {
   return value === 'true';

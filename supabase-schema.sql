@@ -1,5 +1,5 @@
 ﻿-- =========================================================
--- asiansin.love Complete Production Schema & RLS Policies
+-- Meet in Asia (meetin.asia) Complete Production Schema & RLS Policies
 -- =========================================================
 
 -- 1. Profiles Table

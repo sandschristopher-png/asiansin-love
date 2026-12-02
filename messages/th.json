@@ -201,6 +201,8 @@
     "newSparksSub": "แจ้งเตือนเมื่อมีคน Spark โปรไฟล์ของคุณ",
     "chatMessages": "ข้อความแชต",
     "chatMessagesSub": "แจ้งเตือนเมื่อมีข้อความส่วนตัวใหม่",
+    "profileVisits": "การเข้าชมโปรไฟล์",
+    "profileVisitsSub": "แจ้งเตือนเมื่อมีคนดูโปรไฟล์ของคุณ",
     "safetySupport": "ความปลอดภัยและการช่วยเหลือ",
     "guidelines": "กฎของชุมชนและการป้องกันการหลอกลวง",
     "guidelinesSub": "วิธีที่เราทำให้ Meet in Asia ปลอดภัย",
