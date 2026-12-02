@@ -22,7 +22,7 @@ async function run() {
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-3.8-flash',
-      contents: 'Respond with: "Gemini Vision connection verified for asiansin.love"',
+      contents: 'Respond with: "Gemini Vision connection verified for meetin.asia"',
     });
     console.log("✅ Success:", response.text);
   } catch (err) {

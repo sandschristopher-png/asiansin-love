@@ -1,14 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('asiansin.love Visual & Component Verification', () => {
+test.describe('Meet in Asia Visual & Component Verification', () => {
 
-  test('Pricing Page renders tiers, benefits, and AIL Plus branding', async ({ page }) => {
-    await page.goto('/pricing');
+  test('Plus page renders tiers, benefits and the Plus heading', async ({ page }) => {
+    await page.goto('/plus');
     await page.waitForLoadState('networkidle');
 
     // Confirm core membership elements and pricing options exist
-    await expect(page.getByText('Membership', { exact: false })).toBeVisible();
-    await expect(page.locator('img[alt*=\"AIL Plus\"], img[src*=\"ail-plus.png\"]').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /plus/i }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /upgrade|subscribe|get started|join/i }).first()).toBeVisible();
   });
 

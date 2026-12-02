@@ -118,10 +118,14 @@ export async function POST(req: Request) {
   let review: StepUpReview | null = null;
   if (!accessibility) {
     try {
+      // The timeout is cleared once the review settles, so a fast review leaves no timer running.
+      let timer: ReturnType<typeof setTimeout> | undefined;
       review = await Promise.race([
         reviewStepUp({ neutral, poseFrame: poseFrames[token.x] as Buffer, pose: token.p[token.x], reference }),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), AI_TIMEOUT_MS)),
-      ]);
+        new Promise<null>((resolve) => {
+          timer = setTimeout(() => resolve(null), AI_TIMEOUT_MS);
+        }),
+      ]).finally(() => clearTimeout(timer));
     } catch {
       review = null;
     }

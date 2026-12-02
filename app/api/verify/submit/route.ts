@@ -228,10 +228,14 @@ export async function POST(req: Request) {
   let ai: SelfieReviewResult | null = null;
   try {
     const avatar = await fetchAvatar(profile.avatar_url);
+    // The timeout is cleared once the review settles, so a fast review leaves no timer running.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     ai = await Promise.race([
       reviewVerificationSelfie({ selfie, avatar, poseDescription: pose.aiDescription }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), AI_TIMEOUT_MS)),
-    ]);
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), AI_TIMEOUT_MS);
+      }),
+    ]).finally(() => clearTimeout(timer));
   } catch (e) {
     console.warn('[verify/submit] AI pre-screen skipped:', e);
   }

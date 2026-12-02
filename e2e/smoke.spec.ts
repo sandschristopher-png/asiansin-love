@@ -1,18 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('asiansin.love Smoke Test Suite', () => {
+test.describe('Meet in Asia Smoke Test Suite', () => {
 
   test('Landing Page loads with branding and call-to-actions', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/Asians in Love/i);
+    await expect(page).toHaveTitle(/Meet in Asia/i);
     await expect(page.locator('body')).toBeVisible();
   });
 
-  test('Pricing Page displays tiers, features, and AIL Plus badge', async ({ page }) => {
-    await page.goto('/pricing');
-    await expect(page.getByText('Membership', { exact: false })).toBeVisible();
-    // AIL Plus badge image or heading
-    await expect(page.locator('img[alt*="AIL Plus"], img[src*="ail-plus.png"]').first()).toBeVisible();
+  test('Plus page displays tiers and the Plus heading', async ({ page }) => {
+    await page.goto('/plus');
+    await expect(page.getByRole('heading', { name: /plus/i }).first()).toBeVisible();
   });
 
   test('Login & Signup navigation works correctly', async ({ page }) => {
