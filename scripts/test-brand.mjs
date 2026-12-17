@@ -96,6 +96,28 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('below lg the side columns hide and a 3-up strip shows', home.includes('grid-cols-3 gap-3 lg:hidden'));
   check('hero carries the editorial host note', home.includes('Camille, our editorial host, not a member.'));
   check('no full-bleed scrim hero', !home.includes('hero-scrim'));
+  check('hero has the one primary button and the board section does not', (home.match(/btn-primary/g) || []).length === 1 && !home.includes('primary: true'));
+  const css = read('app/globals.css');
+  check('edge photos rise in: 14px, 600ms, 80ms stagger, ease-out-expo', /@keyframes hero-photo-in \{ from \{ opacity: 0; transform: translateY\(14px\); \}/.test(css) && css.includes('animation: hero-photo-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards') && css.includes('calc(var(--i, 0) * 80ms)'));
+  check('parallax uses translate only, off for reduced motion', css.includes('translate: 0 calc(var(--hero-shift, 0px) * var(--depth, 0))') && /prefers-reduced-motion: reduce\)[\s\S]*\.hero-photo \{ translate: none/.test(css));
+  const par = read('components/home/HeroParallax.tsx');
+  check('parallax is one passive listener + rAF, no library', par.includes('{ passive: true }') && par.includes('requestAnimationFrame') && par.includes("'(prefers-reduced-motion: reduce)'") && !/from '(framer-motion|gsap|motion)/.test(par));
+  check('hero motion imports no animation library', ['app/page.tsx', 'components/home/HeroParallax.tsx', 'components/home/PlanTicker.tsx'].every((f) => !/from '(framer-motion|gsap|motion|react-spring)/.test(read(f))));
+}
+
+// --- Hero plan preview ------------------------------------------------------------------------------------------------------
+{
+  const t = read('components/home/PlanTicker.tsx');
+  for (const [city, plan] of [['Cebu City', 'Evening walk around IT Park'], ['Manila', 'Coffee in Ayala Triangle'], ['Phnom Penh', 'Sunset walk in BKK1'], ['Cebu City', 'Catching a Friday movie']]) {
+    check(`plan preview lists ${city}: ${plan}`, t.includes(`{ city: '${city}', plan: '${plan}' }`));
+  }
+  check('plan preview ticks every 2.8 s', t.includes('PLAN_TICK_MS = 2800'));
+  check('plan preview pauses on hover and focus', t.includes('onMouseEnter={() => setPaused(true)}') && t.includes('onFocus={() => setPaused(true)}'));
+  check('plan preview respects reduced motion', t.includes("'(prefers-reduced-motion: reduce)'") && t.includes('if (paused || reduced) return;'));
+  check('plan preview is flat (hairline, 8px, white, no shadow)', t.includes('rounded-[8px] border border-hairline bg-white') && !/shadow|gradient/.test(t.replace(/\/\*[\s\S]*?\*\//g, '')));
+  check('plan preview reads once for screen readers', t.includes('className="sr-only"') && t.includes('aria-hidden>'));
+  check('plan preview copy has no dashes or arrows', !/[\u2013\u2014\u2190-\u21ff]/.test(t));
+  check('homepage shows the plan preview above the primary button', /<PlanTicker \/>[\s\S]*btn-primary/.test(read('app/page.tsx')));
 }
 
 // --- Live UI: no shadows, gradients, dark variants, round pills; copy rules ----------------------------------------------
@@ -130,7 +152,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('post-a-meetup limit has no Local Pass upsell', !read('app/meetups/new/page.tsx').includes('About Local Pass'));
   const rb = read('components/safety/ReportButton.tsx');
   check('Report buttons always name someone', !rb.includes("buttonLabel = 'Report'") && rb.includes('`Report ${memberLabel}`'));
-  check('hero search placeholder fits a phone', read('app/page.tsx').includes('placeholder="Search a city"'));
+  check('header search is a plain city search', read('components/site/SearchBox.tsx').includes("placeholder = 'Search a city'"));
   const header = read('components/site/SiteHeader.tsx');
   check('header CTA is outlined (one solid primary per view)', header.includes('className="btn-secondary">') && !header.includes('className="btn-primary"'));
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
@@ -14,16 +14,10 @@ const LINKS = [
 ];
 
 /**
- * The one sticky header: wordmark left, centred city search, sentence-case links, one glowing CTA.
- * On "/" the header search stays hidden while the hero search (#hero-search) is on screen and appears once it scrolls
- * away, so there are never two search bars in view.
+ * The one sticky header: wordmark left, centred city search (the same on every page), sentence-case links, one CTA.
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname() || '/';
-  const isHome = pathname === '/';
-  // Whether the hero search is on screen (only meaningful on "/"; the observer reports on its first callback).
-  const [heroInView, setHeroInView] = useState(true);
-  const heroVisible = isHome && heroInView;
   // The menu belongs to the page it was opened on, so it closes by itself on navigation.
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const menuOpen = menuFor === pathname;
@@ -32,15 +26,6 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       const next = typeof open === 'function' ? open(cur === pathname) : open;
       return next ? pathname : null;
     });
-
-  useEffect(() => {
-    if (!isHome) return;
-    const el = document.getElementById('hero-search');
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), { rootMargin: '-64px 0px 0px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [isHome]);
 
   const cta = signedIn ? { href: '/meetups/new', label: '+ Post a meetup' } : { href: '/join', label: 'Join' };
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
@@ -53,7 +38,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="hidden min-w-0 flex-1 justify-center md:flex">
-          <div className={`w-full max-w-[420px] transition-opacity duration-200 ${heroVisible ? 'pointer-events-none invisible opacity-0' : 'opacity-100'}`} aria-hidden={heroVisible}>
+          <div className="w-full max-w-[420px]">
             <SearchBox />
           </div>
         </div>
