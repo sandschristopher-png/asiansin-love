@@ -86,7 +86,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
           <label className="block">
             <span className="label">Verification code</span>
             <input
-              className="field mono text-[18px] tracking-[0.3em]"
+              className="field num text-[18px] tracking-[0.3em]"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/[^\d\s-]/g, ''))}
               inputMode="numeric"

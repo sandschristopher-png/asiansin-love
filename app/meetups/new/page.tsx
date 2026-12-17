@@ -70,8 +70,8 @@ export default async function NewMeetupPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-10 md:px-6 md:py-14">
-      <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Host</p>
-      <h1 className="mb-6 mt-2 text-[32px] font-bold tracking-[-0.02em]">Post a meetup</h1>
+      <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Host</p>
+      <h1 className="mb-6 mt-2 text-[32px] font-semibold tracking-[-0.02em]">Post a meetup</h1>
       {children}
     </div>
   );

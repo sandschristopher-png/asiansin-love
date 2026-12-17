@@ -96,8 +96,8 @@ export default function SafetyPage() {
     <>
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-10 md:px-6 md:py-14">
-          <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Safety</p>
-          <h1 className="max-w-[760px] text-[34px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">How the board stays clean</h1>
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Safety</p>
+          <h1 className="max-w-[760px] text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">How the board stays clean</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
             Cebu City, Manila and Phnom Penh.
@@ -106,7 +106,7 @@ export default function SafetyPage() {
       </section>
       <div className="border-b border-hairline bg-mist">
         <nav className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-3 md:px-6" aria-label="Safety topics">
-          <span className="mono mr-1 hidden flex-none text-[11px] font-semibold uppercase tracking-[0.12em] text-muted lg:inline">Jump to</span>
+          <span className="num mr-1 hidden flex-none text-[11px] font-semibold uppercase tracking-[0.12em] text-muted lg:inline">Jump to</span>
           {RULES.map((r) => (
             <a key={r.id} href={`#${r.id}`} className="chip flex-none">{r.short}</a>
           ))}

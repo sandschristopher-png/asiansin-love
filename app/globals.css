@@ -41,9 +41,10 @@
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
 
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-brand: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-glow: none;
@@ -105,6 +106,9 @@
 @layer components {
 /* Numbers, codes, times and counts. */
 .num { font-variant-numeric: tabular-nums; }
+/* Monospace is only for short codes (CB-4K, check-in codes). Dates, times and counts use the body font with .num. */
+.code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+/* Legacy screens (Moments, old navbar) still use .mono; the board UI does not. */
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* --- Controls -------------------------------------------------------------------------------------------------------- */

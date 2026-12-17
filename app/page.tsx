@@ -45,33 +45,50 @@ export default async function Home() {
       {previewFixturesOn() && <PreviewNotice />}
 
       {/* Hero */}
-      {/* Phones: the photo is its own band (Camille's face stays clear) and the copy stacks below it on charcoal.
-          From md up the copy overlays the photo. The 65/45/60 scrim covers the photo at every size. */}
-      <section className="relative isolate overflow-hidden bg-ink">
-        <div className="relative h-[260px] sm:h-[340px] md:absolute md:inset-0 md:-z-10 md:h-auto" aria-hidden>
-          <Image src="/images/camille/hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-[72%_28%] md:object-[72%_center]" />
-          <div className="hero-scrim absolute inset-0" />
-        </div>
-        <div className="mx-auto flex max-w-[1200px] flex-col justify-end px-4 pb-12 pt-6 md:min-h-[640px] md:px-6 md:pb-20 md:pt-24">
-          <p className="mono mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/85">Cebu City | Manila | Phnom Penh</p>
-          <h1 className="max-w-[760px] text-[34px] font-bold leading-[1.1] tracking-[-0.03em] text-white md:text-[56px]">
-            Meet real people over coffee.
-            <br />
-            Boards reset every week.
-          </h1>
-          <p className="mt-4 max-w-[560px] text-[16px] leading-relaxed text-white/90 md:text-[18px]">
-            Post a meetup at a public place, grab a seat at someone else&apos;s, and check in together when you meet. Small
-            groups, daytime plans, 18+.
-          </p>
-          <div className="mt-7 w-full max-w-[560px] rounded-[8px] bg-white p-3">
-            <SearchBox id="hero-search" size="lg" placeholder="Search a city" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {MARKETS.map((m) => (
-                <Link key={m.slug} href={`/cities/${m.slug}`} className="chip">
-                  {m.name}
-                </Link>
-              ))}
+      {/* Open-margin hero: the headline and search sit in clear space in the centre, with four editorial photos staggered
+          along the outer left and right edges from lg up (flat 1px hairline frames, 8px corners, no rotation, no shadow).
+          Below lg the side columns are hidden and three of the photos sit in one tidy row under the search. Portraits
+          use object-top so no head is clipped. */}
+      <section className="relative overflow-hidden border-b border-hairline">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)_minmax(0,180px)] lg:items-center lg:gap-10 lg:py-20 xl:grid-cols-[minmax(0,250px)_minmax(0,1fr)_minmax(0,250px)] xl:gap-12">
+          <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start" aria-hidden>
+            <HeroPhoto src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" priority />
+            <HeroPhoto src="/images/camille/sample-matcha.webp" ratio="aspect-square" position="object-top" className="ml-auto w-[76%]" />
+          </div>
+
+          <div className="mx-auto flex w-full max-w-[680px] flex-col items-center text-center">
+            <p className="num mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Cebu City | Manila | Phnom Penh</p>
+            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px] md:text-[48px] lg:text-[40px] xl:text-[50px]">
+              Meet real people over{' '}
+              <span className="whitespace-nowrap"><span className="font-accent text-[1.08em] font-normal italic tracking-[-0.01em] text-accent-strong">coffee</span>.</span>
+              <br />
+              Boards reset every week.
+            </h1>
+            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-ink-soft md:text-[18px]">
+              Post a meetup at a public place, grab a seat at someone else&apos;s, and check in together when you meet. Small
+              groups, daytime plans, 18+.
+            </p>
+            <div className="card mt-8 w-full max-w-[540px] p-3 text-left">
+              <SearchBox id="hero-search" size="lg" placeholder="Search a city" />
+              <div className="mt-3 flex flex-wrap gap-2">
+                {MARKETS.map((m) => (
+                  <Link key={m.slug} href={`/cities/${m.slug}`} className="chip">
+                    {m.name}
+                  </Link>
+                ))}
+              </div>
             </div>
+            <div className="mt-8 grid w-full max-w-[540px] grid-cols-3 gap-3 lg:hidden" aria-hidden>
+              <HeroPhoto src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" priority />
+              <HeroPhoto src="/images/camille/hero.webp" ratio="aspect-[4/5]" position="object-[72%_20%]" />
+              <HeroPhoto src="/images/camille/sample-park.webp" ratio="aspect-[4/5]" position="object-top" />
+            </div>
+            <p className="mt-5 text-xs text-muted">Photos: Camille, our editorial host, not a member.</p>
+          </div>
+
+          <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start lg:pt-16" aria-hidden>
+            <HeroPhoto src="/images/camille/hero.webp" ratio="aspect-[3/2]" position="object-[72%_22%]" />
+            <HeroPhoto src="/images/camille/sample-park.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
           </div>
         </div>
       </section>
@@ -114,7 +131,7 @@ export default async function Home() {
             <ol className="grid gap-4">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="card flex gap-4 p-5">
-                  <span className="mono flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint text-sm font-semibold text-accent-strong">
+                  <span className="num flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint text-sm font-semibold text-accent-strong">
                     {i + 1}
                   </span>
                   <div className="space-y-1">
@@ -132,5 +149,15 @@ export default async function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** One framed editorial photo in the hero: 1px hairline, 8px corners, no shadow, no rotation. Decorative (the copy carries
+ * the message), so the alt text is empty and the column is aria-hidden. */
+function HeroPhoto({ src, ratio, position, className = 'w-full', priority = false }: { src: string; ratio: string; position: string; className?: string; priority?: boolean }) {
+  return (
+    <div className={`relative overflow-hidden rounded-[8px] border border-hairline bg-mist ${ratio} ${className}`}>
+      <Image src={src} alt="" fill priority={priority} sizes="(min-width: 1024px) 250px, 180px" className={`object-cover ${position}`} />
+    </div>
   );
 }

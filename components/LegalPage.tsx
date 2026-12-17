@@ -42,15 +42,15 @@ export function LegalPage({
         </nav>
       </aside>
       <article className="min-w-0 max-w-[720px]">
-        <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>
-        <h1 className="mt-2 text-[34px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
+        <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>
+        <h1 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
         <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">{intro}</div>
-        <p className="mono mt-3 text-xs text-muted">Last updated {updated}</p>
+        <p className="num mt-3 text-xs text-muted">Last updated {updated}</p>
         <div className="mt-8 divide-y divide-hairline border-t border-hairline">
           {sections.map((s, i) => (
             <section key={s.title} id={s.id} className="scroll-mt-24 py-6">
               <h2 className="text-lg font-semibold text-ink">
-                <span className="mono mr-2 text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
+                <span className="num mr-2 text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
                 {s.title}
               </h2>
               <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_a]:font-semibold [&_a]:text-accent-strong [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">

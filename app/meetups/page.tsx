@@ -40,10 +40,10 @@ export default async function MeetupsPage({ searchParams }: Props) {
       <section className="border-b border-hairline">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
           <div className="space-y-2">
-            <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetups | all cities</p>
-            <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">This week&apos;s board</h1>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetups | all cities</p>
+            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">This week&apos;s board</h1>
             <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">
-              <span className="mono font-semibold text-ink">{plural(all.length, 'meetup card', 'meetup cards')}</span> with seats{cityLabel ? ` in ${cityLabel}` : ''}. Every
+              <span className="num font-semibold text-ink">{plural(all.length, 'meetup card', 'meetup cards')}</span> with seats{cityLabel ? ` in ${cityLabel}` : ''}. Every
               meetup happens at a public place and leaves the board when its slot ends.
             </p>
           </div>

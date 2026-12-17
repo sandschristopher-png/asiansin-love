@@ -38,8 +38,8 @@ export default async function JoinPage({ searchParams }: Props) {
       </div>
       <div className="order-1 space-y-6 md:order-2">
         <div className="space-y-2">
-          <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Free | 18+</p>
-          <h1 className="text-[32px] font-bold leading-tight tracking-[-0.02em]">Join the board</h1>
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Free | 18+</p>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em]">Join the board</h1>
           <p className="text-[15px] leading-relaxed text-ink-soft">
             Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
           </p>

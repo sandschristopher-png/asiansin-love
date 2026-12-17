@@ -59,7 +59,7 @@ export default async function MeetupPage({ params }: Props) {
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href={`/cities/${t.city}`} className="link">{cityName(t.city)} board</Link>
         <span aria-hidden> / </span>
-        <span className="mono">{t.code}</span>
+        <span className="code">{t.code}</span>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <article className="card overflow-hidden">
@@ -74,7 +74,7 @@ export default async function MeetupPage({ params }: Props) {
                 </span>
               )}
             </div>
-            <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] md:text-[36px]">{t.title}</h1>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">{t.title}</h1>
             <p className="flex items-start gap-2 text-[15px] text-ink-soft">
               <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
               <span>
@@ -85,7 +85,7 @@ export default async function MeetupPage({ params }: Props) {
               <span>
                 Hosted by <span className="font-semibold text-ink">{t.host_first_name}</span>
               </span>
-              <span className="mono flex items-center gap-1.5 text-ink">
+              <span className="num flex items-center gap-1.5 text-ink">
                 <span className="live-dot" aria-hidden />
                 Met IRL: {t.host_met_irl}
               </span>
@@ -95,19 +95,19 @@ export default async function MeetupPage({ params }: Props) {
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-7">
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
-              <dd className="mono text-[15px] font-semibold">{fmtDate(t.event_date)}</dd>
+              <dd className="num text-[15px] font-semibold">{fmtDate(t.event_date)}</dd>
             </div>
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">{label.slot(t.time_slot)}</dt>
-              <dd className="mono text-[15px] font-semibold">{slotTimes(t.time_slot)}</dd>
+              <dd className="num text-[15px] font-semibold">{slotTimes(t.time_slot)}</dd>
             </div>
             <div className="text-right">
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Code</dt>
-              <dd className="mono text-[15px] font-semibold text-accent-strong">{t.code}</dd>
+              <dd className="code text-[15px] font-semibold text-accent-strong">{t.code}</dd>
             </div>
           </dl>
           <div className="border-t border-hairline bg-mist px-5 py-3 text-sm font-semibold md:px-7">
-            <span className="mono">{seatsLine(t)}</span>
+            <span className="num">{seatsLine(t)}</span>
           </div>
         </article>
 

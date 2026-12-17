@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: 'Page not found', robots: { index: fa
 export default function NotFound() {
   return (
     <div className="mx-auto flex max-w-[640px] flex-col items-start gap-4 px-4 py-20 md:px-6 md:py-28">
-      <p className="mono text-[13px] font-semibold text-accent-strong">404 | NO TABLE HERE</p>
-      <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em]">This page is not on the board</h1>
+      <p className="num text-[13px] font-semibold text-accent-strong">404 | NO TABLE HERE</p>
+      <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em]">This page is not on the board</h1>
       <p className="text-[15px] leading-relaxed text-ink-soft">
         It may have ended with last week&apos;s board, or the link was mistyped. This week&apos;s meetups are one tap away.
       </p>

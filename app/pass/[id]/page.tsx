@@ -66,7 +66,7 @@ export default async function PassPage({ params, searchParams }: Props) {
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/me#passes" className="link">My board</Link>
         <span aria-hidden> / </span>
-        <span className="mono">{passCode(pass)}</span>
+        <span className="code">{passCode(pass)}</span>
       </nav>
       <PassView
         passId={pass.id}

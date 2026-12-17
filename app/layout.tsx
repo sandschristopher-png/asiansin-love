@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { IBM_Plex_Sans, JetBrains_Mono, Newsreader, Space_Grotesk } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,14 +9,21 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// DM Sans for body copy, headings and UI: the variable font, one file that covers the 400, 500, 600 and 700 weights
-// the site uses. Space Grotesk only for the "Meet in Asia" wordmark (one weight, so it costs one small file); JetBrains
-// Mono (tabular) for meetup codes, times and counts.
-const dmSans = DM_Sans({
+// IBM Plex Sans for body copy, headings and UI, in 400, 500 and 600 only (dates, times and counts use tabular-nums).
+// Newsreader italic for the single accent word in the homepage headline. Space Grotesk only for the "Meet in Asia"
+// wordmark. JetBrains Mono strictly for short codes such as CB-4K.
+const plex = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-plex',
+});
+const accent = Newsreader({
   subsets: ['latin'],
   weight: 'variable',
+  style: ['italic'],
   display: 'swap',
-  variable: '--font-dm-sans',
+  variable: '--font-accent-face',
 });
 const wordmark = Space_Grotesk({
   subsets: ['latin'],
@@ -67,7 +74,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${dmSans.variable} ${wordmark.variable} ${mono.variable}`}>
+    <html lang="en" className={`${plex.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content

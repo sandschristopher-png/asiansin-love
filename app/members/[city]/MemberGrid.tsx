@@ -43,7 +43,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
           <p className="text-sm text-ink-soft">
             {m.district} | {m.status === 'visiting' ? `Visiting${m.visiting_month ? ` in ${fmtMonth(m.visiting_month)}` : ''}` : 'Living here'}
           </p>
-          <p className="mono flex items-center gap-1.5 text-xs text-ink">
+          <p className="num flex items-center gap-1.5 text-xs text-ink">
             <span className="live-dot" aria-hidden />
             Met IRL: {m.met_irl}
           </p>
@@ -116,7 +116,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
       <label className="block">
         <span className="label">Add a short note (optional)</span>
         <textarea className="field min-h-[64px]" maxLength={LIMITS.sayHiNote} value={note} onChange={(e) => setNote(e.target.value)} />
-        <span className="hint mono">{note.length}/{LIMITS.sayHiNote}</span>
+        <span className="hint num">{note.length}/{LIMITS.sayHiNote}</span>
       </label>
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}

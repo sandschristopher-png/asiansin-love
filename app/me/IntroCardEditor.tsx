@@ -176,7 +176,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
           <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}>Living here</button>
           <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}>Visiting</button>
           {status === 'visiting' && (
-            <input type="month" className="field mono w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
+            <input type="month" className="field num w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
           )}
         </div>
       </fieldset>
@@ -207,7 +207,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         <span className="label">Short intro</span>
         <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => setIntro(e.target.value)} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
         <span className="hint">
-          <span className="mono">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers and emails are removed or blocked.
+          <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers and emails are removed or blocked.
         </span>
       </label>
 

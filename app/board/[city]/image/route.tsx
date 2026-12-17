@@ -19,12 +19,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
   const market = getMarket(city);
   if (!market) return new Response('Not found', { status: 404 });
 
-  const [tables, counts, regular, semibold, bold, mono, wordmark] = await Promise.all([
+  const [tables, counts, regular, semibold, mono, wordmark] = await Promise.all([
     getBoard(market.slug as CitySlug, 5),
     getCounts(market.slug as CitySlug),
-    font('dm-sans-latin-400-normal.woff'),
-    font('dm-sans-latin-600-normal.woff'),
-    font('dm-sans-latin-700-normal.woff'),
+    font('ibm-plex-sans-latin-400-normal.woff'),
+    font('ibm-plex-sans-latin-600-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
     font('space-grotesk-latin-700-normal.woff'),
   ]);
@@ -36,14 +35,17 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F7F8F7', color: '#192325', fontFamily: 'Body', padding: 72 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -1.4, color: '#326273' }}>Meet in Asia</div>
-          <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 22, color: '#566669' }}>WEEK OF {fmtDate(today).toUpperCase()}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -1.4, color: '#326273' }}>
+            <div style={{ width: 20, height: 20, background: '#326273' }} />
+            Meet in Asia
+          </div>
+          <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, letterSpacing: 2, color: '#566669' }}>WEEK OF {fmtDate(today).toUpperCase()}</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 72 }}>
-          <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 24, color: '#326273', letterSpacing: 3 }}>{market.country.toUpperCase()} | CITY BOARD</div>
-          <div style={{ display: 'flex', fontSize: 96, fontWeight: 700, letterSpacing: -3, marginTop: 12 }}>{market.name}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Mono', fontSize: 30, marginTop: 18 }}>
+          <div style={{ display: 'flex', fontSize: 24, fontWeight: 600, color: '#326273', letterSpacing: 3 }}>{market.country.toUpperCase()} | CITY BOARD</div>
+          <div style={{ display: 'flex', fontSize: 96, fontWeight: 600, letterSpacing: -2.5, marginTop: 12 }}>{market.name}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, marginTop: 18 }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: '#65B891' }} />
             {plural(counts.tables_open, 'meetup', 'meetups')} open this week | {plural(counts.people_around, 'person', 'people')} around
           </div>
@@ -66,10 +68,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
                   {t.place} | {label.chip(t.intent_tag)} | {seatsLine(t)}
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontFamily: 'Mono' }}>
-                <div style={{ display: 'flex', fontSize: 26 }}>{fmtDate(t.event_date)}</div>
-                <div style={{ display: 'flex', fontSize: 26, color: '#326273', marginTop: 4 }}>
-                  {label.slot(t.time_slot).toUpperCase()} {t.code}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', fontSize: 26, fontWeight: 600 }}>{fmtDate(t.event_date)}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 24, color: '#566669', marginTop: 4 }}>
+                  {label.slot(t.time_slot)}
+                  <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 24, color: '#326273' }}>{t.code}</div>
                 </div>
               </div>
             </div>
@@ -78,7 +81,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
 
         <div style={{ display: 'flex', marginTop: 'auto', alignItems: 'center', justifyContent: 'space-between', background: '#F7F8F7', border: '2px solid #DDE4E4', borderRadius: 8, padding: '26px 32px' }}>
           <div style={{ display: 'flex', fontSize: 26, color: '#3B4A4D' }}>Public places | small groups | 18+</div>
-          <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 30, color: '#326273' }}>meetin.asia/{market.slug}</div>
+          <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: '#326273' }}>meetin.asia/{market.slug}</div>
         </div>
       </div>
     ),
@@ -88,7 +91,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
       fonts: [
         { name: 'Body', data: regular, weight: 400, style: 'normal' },
         { name: 'Body', data: semibold, weight: 600, style: 'normal' },
-        { name: 'Body', data: bold, weight: 700, style: 'normal' },
         { name: 'Mono', data: mono, weight: 600, style: 'normal' },
         { name: 'Wordmark', data: wordmark, weight: 700, style: 'normal' },
       ],

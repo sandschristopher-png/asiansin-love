@@ -58,8 +58,8 @@ export function PassView(p: PassViewProps) {
       <div className="space-y-6">
         <article className="card overflow-hidden">
           <div className="space-y-3 p-5 md:p-6">
-            <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetup Pass | participants only</p>
-            <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetup Pass | participants only</p>
+            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
             {p.place ? (
               <p className="flex items-start gap-2 text-[15px] text-ink-soft">
                 <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
@@ -73,15 +73,15 @@ export function PassView(p: PassViewProps) {
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-6">
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
-              <dd className="mono text-[15px] font-semibold">{p.window?.day ?? 'Not set'}</dd>
+              <dd className="num text-[15px] font-semibold">{p.window?.day ?? 'Not set'}</dd>
             </div>
             <div>
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Window</dt>
-              <dd className="mono text-[15px] font-semibold">{p.window?.times ?? 'Not set'}</dd>
+              <dd className="num text-[15px] font-semibold">{p.window?.times ?? 'Not set'}</dd>
             </div>
             <div className="text-right">
               <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Code</dt>
-              <dd className="mono text-[15px] font-semibold text-accent-strong">{p.code}</dd>
+              <dd className="code text-[15px] font-semibold text-accent-strong">{p.code}</dd>
             </div>
           </dl>
           <div className="border-t border-hairline bg-mist px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
@@ -215,10 +215,10 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
           <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} color="#192325" label="Your check-in QR code" />
           <div>
             <p className="text-xs text-muted">Your code</p>
-            <p key={mine.code} className="motion-fade mono text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">
+            <p key={mine.code} className="motion-fade code text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">
               {mine.code}
             </p>
-            <p className="mono text-xs text-muted">Changes in {left}s</p>
+            <p className="num text-xs text-muted">Changes in {left}s</p>
           </div>
         </div>
       )}
@@ -226,7 +226,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
         <form onSubmit={submit} className="motion-rise space-y-2">
           <label className="block">
             <span className="label">Their code</span>
-            <input className="field mono uppercase tracking-[0.12em]" value={entry} onChange={(e) => setEntry(e.target.value)} maxLength={8} autoComplete="off" placeholder="ABC234" />
+            <input className="field code uppercase tracking-[0.12em]" value={entry} onChange={(e) => setEntry(e.target.value)} maxLength={8} autoComplete="off" placeholder="ABC234" />
           </label>
           <button type="submit" className="btn-primary w-full justify-center" disabled={busy || entry.trim().length < 6}>
             {busy ? 'Checking' : 'Confirm we met'}
@@ -291,7 +291,7 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
         </label>
         <label className="block">
           <span className="label">Day</span>
-          <select className="field mono" value={date} onChange={(e) => setDate(e.target.value)}>
+          <select className="field num" value={date} onChange={(e) => setDate(e.target.value)}>
             {dates.map((d) => (
               <option key={d} value={d}>{fmtDate(d)}</option>
             ))}
@@ -353,7 +353,7 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
           <li key={n.id} className={`rounded-[8px] border p-3 ${n.sender_id === me ? 'border-accent bg-accent-tint' : 'border-hairline bg-white'}`}>
             <p className="flex items-center justify-between gap-2 text-xs text-muted">
               <span className="font-semibold text-ink">{n.sender_id === me ? 'You' : n.name}</span>
-              <span className="mono">{n.time}</span>
+              <span className="num">{n.time}</span>
             </p>
             <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
             {n.sender_id !== me && (
@@ -371,7 +371,7 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
             <textarea className="field min-h-[72px]" value={body} maxLength={LIMITS.passNote} onChange={(e) => setBody(e.target.value)} placeholder="I am at the window table, blue cap." />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <span className="hint mono">{body.length}/{LIMITS.passNote}</span>
+            <span className="hint num">{body.length}/{LIMITS.passNote}</span>
             <button type="submit" className="btn-secondary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
           </div>
           {msg && <p className="motion-fade text-xs text-ink-soft" role="status">{msg}</p>}

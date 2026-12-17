@@ -45,20 +45,57 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('canvas is the body background', read('app/layout.tsx').includes('bg-canvas'));
 }
 
-// --- Wordmark: text only, one colour, its own font ------------------------------------------------------------------------
+// --- Wordmark and type system ---------------------------------------------------------------------------------------------
 {
   const wm = read('components/site/Wordmark.tsx');
-  check('wordmark has no M badge', !/>\s*M\s*</.test(wm) && !wm.includes('bg-accent-strong'));
-  check('wordmark is one colour (no "in" highlight span)', !/<span[^>]*text-accent[^-][^>]*>\s*in\s*<\/span>/.test(wm) && wm.includes('>Meet in Asia</span>'));
+  check('wordmark has no M badge', !/>\s*M\s*</.test(wm));
+  const markLine = wm.split('\n').find((l) => l.includes('aria-hidden') && l.includes('bg-accent-strong')) || '';
+  check('wordmark mark is one tiny flat square in the brand colour', /h-\[10px\] w-\[10px\]/.test(wm) && markLine.includes('${mark}') && !/rounded|border|shadow|gradient/.test(markLine));
+  check('wordmark is one colour, title case', !/<span[^>]*text-accent[^-][^>]*>\s*in\s*<\/span>/.test(wm) && wm.includes('Meet in Asia\n'));
   check('wordmark uses the wordmark font', wm.includes('font-wordmark') && wm.includes('text-accent-strong'));
   const layout = read('app/layout.tsx');
+  const css = read('app/globals.css');
   const og = read('app/board/[city]/image/route.tsx');
   check('wordmark font is Space Grotesk', layout.includes('Space_Grotesk') && layout.includes('--font-wordmark-face'));
-  check('body font is DM Sans (variable)', layout.includes('DM_Sans(') && layout.includes('--font-dm-sans') && layout.includes("weight: 'variable'"));
-  check('Plus Jakarta Sans is gone from the live site', !layout.includes('Plus_Jakarta') && !read('app/globals.css').includes('--font-jakarta') && !og.includes('jakarta'));
-  check('share image uses DM Sans', og.includes("font('dm-sans-latin-400-normal.woff')") && fs.existsSync('assets/fonts/dm-sans-latin-700-normal.woff'));
+  check('body font is IBM Plex Sans 400/500/600', layout.includes('IBM_Plex_Sans(') && layout.includes("weight: ['400', '500', '600']") && css.includes('--font-sans: var(--font-plex)'));
+  check('Newsreader italic is loaded for the accent word only', layout.includes('Newsreader(') && layout.includes("style: ['italic']") && css.includes('--font-accent:'));
+  const home = read('app/page.tsx');
+  check('exactly one Newsreader accent word, in the hero headline', (home.match(/font-accent/g) || []).length === 1 && /<h1[\s\S]*font-accent[\s\S]*<\/h1>/.test(home));
+  const accentUses = ['app', 'components'].flatMap((d) => fs.readdirSync(d, { recursive: true }).filter((f) => /\.tsx$/.test(f)).map((f) => `${d}/${f}`)).filter((f) => /[\s"'`]font-accent[\s"'`]/.test(read(f)));
+  check('no other page uses the accent serif', accentUses.length === 1 && accentUses[0] === 'app/page.tsx', accentUses.join(','));
+  check('DM Sans and Plus Jakarta Sans are gone from the live site', !/DM_Sans|Plus_Jakarta/.test(layout) && !/--font-dm-sans|--font-jakarta/.test(css) && !/dm-sans|jakarta/.test(og));
+  check('share image uses IBM Plex Sans', og.includes("font('ibm-plex-sans-latin-400-normal.woff')") && fs.existsSync('assets/fonts/ibm-plex-sans-latin-600-normal.woff') && fs.existsSync('assets/fonts/IBMPlexSans-LICENSE.txt'));
+  check('share image keeps mono for the meetup code only', (og.match(/fontFamily: 'Mono'/g) || []).length === 1 && /fontFamily: 'Mono'[^>]*>\{t\.code\}/.test(og));
   check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   check('share image wordmark has no M badge', !/>\s*M\s*<\/div>/.test(og) && og.includes("fontFamily: 'Wordmark'"));
+  check('no 700 weight left in board headings', !/font-bold/.test(home + read('app/meetups/page.tsx') + read('app/meetups/[id]/page.tsx') + read('app/safety/page.tsx')));
+}
+
+// --- Monospace only for short codes ----------------------------------------------------------------------------------------
+{
+  const css = read('app/globals.css');
+  check('.code is the monospace class', /\.code \{ font-family: var\(--font-mono\)/.test(css));
+  check('.num is tabular body digits', /\.num \{ font-variant-numeric: tabular-nums; \}/.test(css));
+  const card = read('components/board/MeetupCard.tsx');
+  check('meetup card: code in mono', /className="code[^"]*">\{meetup\.code\}/.test(card));
+  check('meetup card: date, time and seats are tabular body digits', !/\bmono\b/.test(card) && /className="num[^"]*">\{fmtDate\(meetup\.event_date\)\}/.test(card) && /className=\{`num[^`]*`\}>\{seatsLine\(meetup\)\}/.test(card));
+  const boardUi = ['components/board/MeetupCard.tsx', 'components/board/SampleMeetupCard.tsx', 'components/board/BoardCounts.tsx', 'components/board/CityLoungeCard.tsx', 'app/meetups/page.tsx', 'app/meetups/[id]/page.tsx', 'app/page.tsx', 'app/pass/[id]/PassView.tsx', 'app/me/page.tsx'];
+  const stray = boardUi.filter((f) => /className=[^>]*\bmono\b/.test(read(f)));
+  check('no .mono class left in the board UI', stray.length === 0, stray.join(','));
+}
+
+// --- Hero: staggered editorial photos around open centre -----------------------------------------------------------------
+{
+  const home = read('app/page.tsx');
+  const desktop = (home.match(/<HeroPhoto [^>]*\/>/g) || []);
+  const homeCode = home.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  check('hero frames are hairline, 8px, no shadow or rotation', /rounded-\[8px\] border border-hairline/.test(home) && !/rotate-|shadow/.test(homeCode));
+  check('four photos on the outer edges from lg up', (home.match(/hidden lg:flex lg:flex-col/g) || []).length === 2 && desktop.length >= 4);
+  check('varied ratios 4/5, 1/1 and 3/2', ['aspect-[4/5]', 'aspect-square', 'aspect-[3/2]'].every((r) => home.includes(r)));
+  check('portraits keep heads in frame (object-top)', desktop.filter((p) => /host-card|sample-park|sample-matcha/.test(p)).every((p) => p.includes('object-top')));
+  check('below lg the side columns hide and a 3-up strip shows', home.includes('grid-cols-3 gap-3 lg:hidden'));
+  check('hero carries the editorial host note', home.includes('Camille, our editorial host, not a member.'));
+  check('no full-bleed scrim hero', !home.includes('hero-scrim'));
 }
 
 // --- Live UI: no shadows, gradients, dark variants, round pills; copy rules ----------------------------------------------

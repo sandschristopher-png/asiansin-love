@@ -45,7 +45,7 @@ export function DeleteAccountActions() {
     <div className="surface mt-2 space-y-3 p-4">
       <label className="block">
         <span className="label">Type DELETE to confirm</span>
-        <input className="field mono" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" />
+        <input className="field num" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" />
       </label>
       <button type="button" className="btn-primary !text-white !no-underline" disabled={busy || word.trim() !== 'DELETE'} onClick={remove}>
         {busy ? 'Deleting' : 'Delete my account'}

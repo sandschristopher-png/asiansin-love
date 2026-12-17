@@ -63,8 +63,8 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       <section className="border-b border-hairline">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
           <div className="space-y-3">
-            <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{market.country} | city board</p>
-            <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">{market.name}</h1>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{market.country} | city board</p>
+            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">{market.name}</h1>
             <BoardCounts counts={counts} />
             <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{market.blurb} Meetups leave the board when their slot ends; the board resets every week.</p>
           </div>
@@ -106,7 +106,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           </div>
         )}
         {counts.tables_wrapped > 0 && (
-          <p className="mono mt-8 text-[13px] text-muted">Wrapped in the last 7 days: {plural(counts.tables_wrapped, 'meetup', 'meetups')}</p>
+          <p className="num mt-8 text-[13px] text-muted">Wrapped in the last 7 days: {plural(counts.tables_wrapped, 'meetup', 'meetups')}</p>
         )}
       </section>
 
@@ -116,7 +116,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           <div className="card p-6">
             <h2 className="flex items-center gap-2 text-xl font-semibold">
               {!user && <Lock aria-hidden className="h-4 w-4 text-accent" />}
-              <span className="mono">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}
+              <span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               Intro Cards (name, district, languages and a short intro) are visible to signed-in members only, and each card

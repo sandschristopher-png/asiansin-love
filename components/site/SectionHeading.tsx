@@ -15,7 +15,7 @@ export function SectionHeading({
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        {eyebrow && <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>}
+        {eyebrow && <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>}
         <h2 className="text-[26px] font-semibold leading-tight md:text-[30px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>

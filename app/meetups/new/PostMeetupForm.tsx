@@ -81,7 +81,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
       <label className="block">
         <span className="label">Title</span>
         <input className="field" value={title} maxLength={LIMITS.tableTitle} onChange={(e) => setTitle(e.target.value)} placeholder="Slow coffee and city tips" required />
-        <span className="hint mono">{title.length}/{LIMITS.tableTitle}</span>
+        <span className="hint num">{title.length}/{LIMITS.tableTitle}</span>
       </label>
 
       <div className="space-y-3">
@@ -107,7 +107,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="label">Day</span>
-          <select className="field mono" value={date} onChange={(e) => setDate(e.target.value)}>
+          <select className="field num" value={date} onChange={(e) => setDate(e.target.value)}>
             {(dates[city] ?? []).map((d) => (
               <option key={d} value={d}>
                 {fmtDate(d)}
@@ -120,7 +120,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
           <div className="flex flex-wrap gap-2">
             {TIME_SLOTS.map((s) => (
               <button key={s.key} type="button" className="chip" aria-pressed={slot === s.key} onClick={() => setSlot(s.key)}>
-                {s.label} <span className="mono text-[11px] text-muted">{slotTimes(s.key)}</span>
+                {s.label} <span className="num text-[11px] text-muted">{slotTimes(s.key)}</span>
               </button>
             ))}
           </div>
@@ -153,7 +153,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
         <span className="label">Note (optional)</span>
         <textarea className="field min-h-[84px]" value={note} maxLength={LIMITS.tableNote} onChange={(e) => setNote(e.target.value)} placeholder="I will be at a window table with a green notebook." />
         <span className="hint">
-          <span className="mono">{note.length}/{LIMITS.tableNote}</span> No links, handles, phone numbers or emails.
+          <span className="num">{note.length}/{LIMITS.tableNote}</span> No links, handles, phone numbers or emails.
         </span>
       </label>
 

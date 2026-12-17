@@ -58,19 +58,19 @@ export function SampleMeetupCard() {
         <dl className="grid grid-cols-[1.2fr_1.3fr_0.8fr] gap-2 px-5 py-3.5">
           <div>
             <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
-            <dd className="mono text-[13px] font-semibold text-ink">Saturday</dd>
+            <dd className="num text-[13px] font-semibold text-ink">Saturday</dd>
           </div>
           <div>
             <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">{label.slot('afternoon')}</dt>
-            <dd className="mono text-[13px] font-semibold text-ink">{slotTimes('afternoon')}</dd>
+            <dd className="num text-[13px] font-semibold text-ink">{slotTimes('afternoon')}</dd>
           </div>
           <div className="text-right">
             <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Code</dt>
-            <dd className="mono text-[13px] font-semibold text-accent-strong">SAMPLE</dd>
+            <dd className="code text-[13px] font-semibold text-accent-strong">SAMPLE</dd>
           </div>
         </dl>
         <div className="flex items-center justify-between gap-3 border-t border-hairline bg-mist px-5 py-3">
-          <span className="mono text-[13px] font-semibold text-muted">Sample only</span>
+          <span className="num text-[13px] font-semibold text-muted">Sample only</span>
           <span className="text-xs font-semibold text-accent-strong">{label.group('small_3_4')}</span>
         </div>
       </div>

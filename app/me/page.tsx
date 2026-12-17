@@ -48,9 +48,9 @@ export default async function MePage() {
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">My board</p>
-          <h1 className="text-[32px] font-bold tracking-[-0.02em]">{card ? `Hi, ${card.display_name.split(/\s+/)[0]}` : 'Welcome to Meet in Asia'}</h1>
-          <dl className="mono flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">My board</p>
+          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">{card ? `Hi, ${card.display_name.split(/\s+/)[0]}` : 'Welcome to Meet in Asia'}</h1>
+          <dl className="num flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <div className="flex items-center gap-1.5">
               <span className="live-dot" aria-hidden />
               <dt className="text-muted">Met IRL</dt>
@@ -74,7 +74,7 @@ export default async function MePage() {
 
       {cooldown && (
         <p className="surface mb-6 p-4 text-sm text-ink" role="status">
-          Seat requests are paused until <span className="mono">{cooldown.slice(0, 10)}</span> after two no-shows in 30 days. You can still host and
+          Seat requests are paused until <span className="num">{cooldown.slice(0, 10)}</span> after two no-shows in 30 days. You can still host and
           say hi.
         </p>
       )}
@@ -108,7 +108,7 @@ export default async function MePage() {
                 <div className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div>
                     <Link href={`/meetups/${t.id}`} className="font-semibold text-ink hover:text-accent-strong">{t.title}</Link>
-                    <p className="mono mt-1 text-xs text-ink-soft">
+                    <p className="num mt-1 text-xs text-ink-soft">
                       {t.code} | {fmtDate(t.event_date)} | {slotTimes(t.time_slot)} | {cityName(t.city)}
                     </p>
                   </div>
@@ -124,7 +124,7 @@ export default async function MePage() {
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink">
                             {r.name} <span className="font-normal text-muted">| {r.district}</span>{' '}
-                            <span className="mono text-xs font-normal">Met IRL: {r.met_irl}</span>
+                            <span className="num text-xs font-normal">Met IRL: {r.met_irl}</span>
                           </p>
                           <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{r.intro}</p>
                         </div>
@@ -168,8 +168,8 @@ export default async function MePage() {
                   <li key={p.id}>
                     <Link href={`/pass/${p.id}`} className="block py-3 hover:text-accent-strong">
                       <span className="block text-sm font-semibold">{p.title}</span>
-                      <span className="mono block text-xs text-ink-soft">
-                        {p.code ?? 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Plan not set'} | with {p.with_names.join(', ') || 'your host'}
+                      <span className="num block text-xs text-ink-soft">
+                        {p.code ? <span className="code">{p.code}</span> : 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Plan not set'} | with {p.with_names.join(', ') || 'your host'}
                       </span>
                     </Link>
                   </li>
@@ -185,7 +185,7 @@ export default async function MePage() {
                     .map((r) => (
                       <li key={r.table_id} className="text-sm">
                         <Link href={`/meetups/${r.table_id}`} className="link">{r.title}</Link>{' '}
-                        <span className="mono text-xs text-muted">{r.code} | waiting</span>
+                        <span className="text-xs text-muted"><span className="code">{r.code}</span> | waiting</span>
                       </li>
                     ))}
                 </ul>
