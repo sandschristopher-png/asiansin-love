@@ -5,6 +5,7 @@ import { SearchBox } from '@/components/site/SearchBox';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
 import { TableCard } from '@/components/board/TableCard';
+import { SampleMeetupCard } from '@/components/board/SampleMeetupCard';
 import { OpenSlotCard } from '@/components/board/EmptyBoard';
 import { MapPreview } from '@/components/map/MapPreview';
 import { getAllCounts, getBoard, getSpots } from '@/lib/board/data';
@@ -127,15 +128,7 @@ export default async function Home() {
       {/* How it stays clean */}
       <section className="border-t border-hairline bg-mist">
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-14 md:grid-cols-[360px_1fr] md:px-6 md:py-20">
-          <figure className="card overflow-hidden">
-            <div className="relative aspect-[4/5] bg-accent-tint">
-              <Image src="/images/camille/host-card.webp" alt="Camille, Meet in Asia host" fill sizes="(min-width: 768px) 360px, 100vw" className="object-cover" />
-            </div>
-            <figcaption className="p-4 text-sm leading-relaxed text-ink-soft">
-              <span className="font-semibold text-ink">Camille, your host.</span> She writes the city guides and keeps the
-              boards tidy. She is our editor, not a member.
-            </figcaption>
-          </figure>
+          <SampleMeetupCard />
           <div>
             <SectionHeading eyebrow="How it stays clean" title="Small, public and accountable by design" />
             <ol className="grid gap-4">

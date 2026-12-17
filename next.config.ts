@@ -65,10 +65,15 @@ const nextConfig: NextConfig = {
         source: '/:all*(svg|woff|woff2|ttf|otf|png|jpg|jpeg|webp|avif|ico)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-      // The five Camille slots are replaced by overwriting the files (public/images/camille/README.md), so they get a short
-      // cache instead. Listed last: for the same header key, the last matching rule wins.
+      // The Camille photos and the city card illustrations are replaced by overwriting the files
+      // (public/images/camille/README.md), so they get a short cache instead. Listed last: for the same header key, the
+      // last matching rule wins.
       {
         source: '/images/camille/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/images/cities/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
       },
     ];

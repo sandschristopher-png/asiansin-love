@@ -22,7 +22,7 @@ export interface Market {
   center: readonly [number, number];
   /** One line for the City Lounge card. */
   blurb: string;
-  /** Camille photo slot for the city card (public/images/camille/). */
+  /** City card illustration (public/images/cities/). Camille never appears on the city cards. */
   image: string;
 }
 
@@ -36,7 +36,7 @@ export const MARKETS: readonly Market[] = [
     districts: ['IT Park', 'Ayala/Lahug', 'Banilad', 'Other'],
     center: [10.3157, 123.8854],
     blurb: 'Coffee rows in IT Park, slow lunches around Ayala and Banilad.',
-    image: '/images/camille/cebu.webp',
+    image: '/images/cities/cebu.webp',
   },
   {
     slug: 'manila',
@@ -47,7 +47,7 @@ export const MARKETS: readonly Market[] = [
     districts: ['Makati', 'BGC', 'Pasay', 'Other'],
     center: [14.5547, 121.0244],
     blurb: 'Park benches in Makati, walkable blocks in BGC, sunsets in Pasay.',
-    image: '/images/camille/manila.webp',
+    image: '/images/cities/manila.webp',
   },
   {
     slug: 'phnom-penh',
@@ -58,7 +58,7 @@ export const MARKETS: readonly Market[] = [
     districts: ['BKK1', 'Toul Tom Poung', 'Riverside', 'Other'],
     center: [11.5564, 104.9282],
     blurb: 'Cafe streets in BKK1, market lunches in Toul Tom Poung, river walks.',
-    image: '/images/camille/phnom-penh.webp',
+    image: '/images/cities/phnom-penh.webp',
   },
 ];
 
