@@ -106,17 +106,21 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
 // --- Non-dating chips ---------------------------------------------------------------------------------------------------------
 {
   const keys = markets.CHIPS.map((c) => c.key).join(',');
-  check('chip set is exactly the 4 non-dating chips', keys === 'coffee_hangouts,friends_locals,new_in_town,coworking_walks', keys);
+  check('chip set is exactly the 4 non-dating chips', keys === 'coffee_hangouts,friends_locals,new_in_town,activities_walks', keys);
   const labels = markets.CHIPS.map((c) => c.label).join('|');
-  check('chip labels', labels === 'Coffee & hangouts|Friends & locals|New in town|Coworking & walks', labels);
+  check('chip labels', labels === 'Coffee & hangouts|Friends & locals|New in town|Activities & walks', labels);
   check('open_to_dating is rejected', !markets.validChipList(['open_to_dating'], 2));
   check('dating label nowhere in chips', !/dating/i.test(labels));
   check('max 2 looking_for', !markets.validChipList(['coffee_hangouts', 'friends_locals', 'new_in_town'], 2));
   check('no duplicates', !markets.validChipList(['coffee_hangouts', 'coffee_hangouts'], 2));
-  check('valid pair', markets.validChipList(['new_in_town', 'coworking_walks'], 2));
+  check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
   check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
   check('launch cities only', markets.CITY_SLUGS.join(',') === 'cebu-city,manila,phnom-penh');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
+  check('no coworking wording in chips', !/cowork/i.test(keys + labels));
+  check('spot kinds described plainly', markets.SPOT_KIND_INFO.cafe.detail === 'Coffee, tea and casual hangouts' && markets.SPOT_KINDS.every((k) => markets.SPOT_KIND_INFO[k]));
+  check('spot kind copy has no work or dashes', !/cowork|laptop|work|[\u2013\u2014\u2190-\u21ff]/i.test(JSON.stringify(markets.SPOT_KIND_INFO)));
+  check('unknown spot kind falls back to raw', markets.spotKindLabel('rooftop') === 'rooftop' && markets.spotKindLabel('park') === 'Park');
 }
 
 // --- TS lists agree with the SQL constraints --------------------------------------------------------------------------------
@@ -124,6 +128,11 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   const sql = ['03_intro_cards', '04_tables'].map((f) => fs.readFileSync(`supabase/migrations/20261218_${f}.sql`, 'utf8')).join('\n');
   for (const c of markets.CHIPS) check(`SQL lists chip ${c.key}`, sql.includes(`'${c.key}'`));
   check('SQL has no open_to_dating', !sql.includes('open_to_dating'));
+  check('SQL 03/04 drop the old coworking chip', !sql.includes('coworking_walks'));
+  {
+    const m11 = fs.readFileSync('supabase/migrations/20261218_11_activities_walks.sql', 'utf8');
+    for (const c of markets.CHIPS) check(`rename migration lists chip ${c.key}`, m11.includes(`'${c.key}'`));
+  }
   for (const m of markets.MARKETS) for (const d of m.districts) check(`SQL lists district ${m.slug}/${d}`, sql.includes(`'${d}'`));
   for (const l of markets.LANGUAGES) check(`SQL lists language ${l}`, sql.includes(`'${l}'`));
 }

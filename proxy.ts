@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { previewFixturesOn } from '@/lib/board/previewFlag';
 
 /**
  * Session refresh plus the sign-in gate for member-only pages. There is no onboarding wizard any more: a signed-in member
@@ -10,6 +11,10 @@ import { safeReturnTo } from '@/lib/authRedirect';
 const PROTECTED_PREFIXES = ['/me', '/members', '/pass', '/tables/new'];
 
 const isProtected = (pathname: string) => PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
+
+/** Member screens that render sample data in local preview mode (lib/board/previewMember.ts). */
+const PREVIEWABLE_PREFIXES = ['/me', '/members', '/pass'];
+const isPreviewable = (pathname: string) => PREVIEWABLE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
 export async function proxy(request: NextRequest) {
   // Showcase screenshots on a development server only (scripts/capture-showcase.ts). A production build ignores the cookie.
@@ -25,6 +30,8 @@ export async function proxy(request: NextRequest) {
 
   // No Supabase configured (local preview): nothing to refresh, and member pages handle a missing session themselves.
   if (!supabaseUrl || !supabaseAnonKey) {
+    // Local preview with BOARD_PREVIEW_FIXTURES=1: show the sample member screens instead of the sign-in page.
+    if (previewFixturesOn() && isPreviewable(pathname)) return response;
     if (isProtected(pathname)) {
       const url = new URL('/join', request.url);
       const back = safeReturnTo(pathname + request.nextUrl.search);

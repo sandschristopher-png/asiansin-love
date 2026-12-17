@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { postJson } from '@/lib/client/api';
-import { isNativeApp } from '@/lib/nativeApp';
+import { useInNativeShell } from '@/components/billing/WebOnly';
 
-const noop = () => () => {};
-
-/** Stripe Checkout buttons. Rendered only when the server allowed checkout; hidden again if this turns out to be the app. */
+/**
+ * Stripe Checkout buttons. Rendered only when the server allowed checkout (Stripe on, no app user agent), and then only
+ * after the browser's runtime check (window.Capacitor, androidBridge, UA) confirms this is not the Android app.
+ */
 export function CheckoutButtons({ signedIn }: { signedIn: boolean }) {
-  const native = useSyncExternalStore(noop, isNativeApp, () => false);
+  const native = useInNativeShell();
   const [busy, setBusy] = useState<null | 'monthly' | 'annual'>(null);
   const [error, setError] = useState<string | null>(null);
   if (native) return null;

@@ -1,5 +1,6 @@
 /**
- * Preview data for local QA screenshots ONLY. Used when BOARD_PREVIEW_FIXTURES=1 AND Supabase is not configured, so it
+ * Preview data for local QA screenshots ONLY. Used when BOARD_PREVIEW_FIXTURES=1 AND Supabase is not configured (and never on
+ * a Vercel production deployment, see lib/board/previewFlag.ts), so it
  * can never appear on a deployment that has a real database. Pages show a "Preview data" notice whenever it is active.
  * Spot names mirror the seed in 20261218_02_spots.sql; host names are invented placeholders.
  */
@@ -7,9 +8,7 @@ import type { BoardCounts, BoardTable, Spot } from '@/lib/board/types';
 import { slotWindow, localDate, addDays } from '@/lib/board/expiry';
 import type { CitySlug, TimeSlot } from '@/lib/markets';
 
-export function previewFixturesOn(): boolean {
-  return process.env.BOARD_PREVIEW_FIXTURES === '1' && !process.env.NEXT_PUBLIC_SUPABASE_URL;
-}
+export { previewFixturesOn } from '@/lib/board/previewFlag';
 
 export const SEED_SPOTS: Spot[] = [
   { id: 's01', slug: 'the-walk-it-park', city: 'cebu-city', district: 'IT Park', name: 'The Walk, Cebu IT Park', kind: 'restaurant', lat: 10.329, lng: 123.905 },
@@ -30,10 +29,10 @@ export const SEED_SPOTS: Spot[] = [
 type Seed = [CitySlug, string, string, number, TimeSlot, BoardTable['group_size'], number, BoardTable['intent_tag'], string, number, string];
 
 const SEEDS: Seed[] = [
-  ['cebu-city', 'IT-4K', 'Coffee and laptops after lunch', 0, 'evening', 'small_3_4', 2, 'coworking_walks', 'Ana', 3, 's01'],
+  ['cebu-city', 'IT-4K', 'Evening walk around IT Park, then coffee', 0, 'evening', 'small_3_4', 2, 'activities_walks', 'Ana', 3, 's01'],
   ['cebu-city', 'AL-7M', 'New in Cebu, show me a good kape', 1, 'morning', 'one_on_one', 1, 'new_in_town', 'Jonas', 0, 's03'],
   ['cebu-city', 'BN-2R', 'Saturday brunch, small table', 2, 'afternoon', 'small_5_6', 3, 'friends_locals', 'Mika', 5, 's04'],
-  ['manila', 'MK-9P', 'Ayala Triangle walk then coffee', 0, 'evening', 'small_3_4', 1, 'coworking_walks', 'Paolo', 2, 's06'],
+  ['manila', 'MK-9P', 'Ayala Triangle walk then coffee', 0, 'evening', 'small_3_4', 1, 'activities_walks', 'Paolo', 2, 's06'],
   ['manila', 'BG-3T', 'Board games at High Street', 3, 'evening', 'small_5_6', 4, 'friends_locals', 'Rina', 4, 's09'],
   ['phnom-penh', 'BK-5H', 'Khmer and English coffee swap', 1, 'morning', 'small_3_4', 1, 'coffee_hangouts', 'Sophea', 6, 's11'],
   ['phnom-penh', 'RS-8W', 'Sunset riverside walk', 2, 'evening', 'one_on_one', 1, 'new_in_town', 'Dara', 1, 's13'],

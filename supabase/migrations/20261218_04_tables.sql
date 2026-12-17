@@ -36,7 +36,7 @@ create table if not exists public.hangout_tables (
   ends_at timestamptz not null,
   group_size text not null check (group_size in ('one_on_one', 'small_3_4', 'small_5_6')),
   seats_total integer not null check (seats_total in (2, 4, 6)),
-  intent_tag text not null check (intent_tag in ('coffee_hangouts', 'friends_locals', 'new_in_town', 'coworking_walks')),
+  intent_tag text not null check (intent_tag in ('coffee_hangouts', 'friends_locals', 'new_in_town', 'activities_walks')),
   note text check (note is null or char_length(note) <= 140),
   status text not null default 'open' check (status in ('open', 'full', 'cancelled', 'hidden')),
   created_at timestamptz not null default now(),

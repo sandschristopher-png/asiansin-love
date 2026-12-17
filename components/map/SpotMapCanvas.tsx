@@ -130,7 +130,7 @@ export default function SpotMapCanvas({
   }, [center, zoom]);
 
   return (
-    <div className="absolute inset-0 bg-mist">
+    <div className="absolute inset-0 overflow-hidden bg-mist">
       <div ref={box} className={`h-full w-full transition-opacity duration-300 motion-reduce:transition-none ${styled ? 'opacity-100' : 'opacity-0'}`} />
     </div>
   );

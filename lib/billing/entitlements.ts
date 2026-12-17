@@ -36,7 +36,11 @@ export interface PerkInfo {
   key: Perk;
   label: string;
   detail: string;
-  /** true when the perk is enforced end to end in this release; false when it is listed and flagged, not yet built. */
+  /**
+   * true when the perk is enforced end to end in this release. false = planned and NOT part of what a member pays for:
+   * /plus lists it under "Planned, not included", entitlementsFor() never grants it, and the Terms describe only live
+   * perks. Flip to true only in the release that builds and enforces it.
+   */
   live: boolean;
 }
 
@@ -49,6 +53,11 @@ export const LOCAL_PASS_PERKS: readonly PerkInfo[] = [
   { key: 'private_invites', label: 'Private table invite links', detail: 'Share a table with people you already know.', live: false },
   { key: 'share_styles', label: 'Extra share-card styles', detail: 'More layouts for your weekly board card.', live: false },
 ];
+
+/** Perks a member gets for the price today. */
+export const livePerks = () => LOCAL_PASS_PERKS.filter((p) => p.live);
+/** Planned perks, shown separately on /plus and never described as included. */
+export const plannedPerks = () => LOCAL_PASS_PERKS.filter((p) => !p.live);
 
 /** Never for sale. Listed on /plus so the line is explicit. */
 export const NEVER_SOLD = ['Met IRL counts', 'Trust or verification badges', 'Placement on the board', 'Who can see you'] as const;
@@ -76,7 +85,8 @@ export interface Entitlements {
 }
 
 export function entitlementsFor(localPass: boolean): Entitlements {
-  const perks = Object.fromEntries(LOCAL_PASS_PERKS.map((p) => [p.key, localPass])) as Record<Perk, boolean>;
+  // Unbuilt perks are never granted, even to paying members, so nothing can treat them as delivered.
+  const perks = Object.fromEntries(LOCAL_PASS_PERKS.map((p) => [p.key, localPass && p.live])) as Record<Perk, boolean>;
   return { localPass, maxActiveTables: localPass ? 3 : 1, multiCityPosting: localPass, perks };
 }
 
@@ -100,7 +110,10 @@ export function webCheckoutVisible(env: { NEXT_PUBLIC_STRIPE_ENABLED?: string },
   return env.NEXT_PUBLIC_STRIPE_ENABLED === 'true' && !inNativeShell;
 }
 
-/** User agents of the Capacitor Android shell (see capacitor.config.ts appendUserAgent) and Android WebViews. */
+/**
+ * User agents of the Capacitor Android shell (see capacitor.config.ts appendUserAgent) and Android WebViews. The server
+ * check; the browser adds a runtime check (lib/billing/nativeShell.ts) for app builds that predate the UA tag.
+ */
 export function isNativeShellUserAgent(ua: string | null | undefined): boolean {
   if (!ua) return false;
   return /MeetInAsiaApp/i.test(ua) || /; wv\)/.test(ua);

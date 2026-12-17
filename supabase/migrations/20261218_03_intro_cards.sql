@@ -98,7 +98,7 @@ create table if not exists public.intro_cards (
   visiting_month date check (visiting_month is null or extract(day from visiting_month) = 1),
   looking_for text[] not null check (
     cardinality(looking_for) between 1 and 2
-    and looking_for <@ array['coffee_hangouts', 'friends_locals', 'new_in_town', 'coworking_walks']::text[]
+    and looking_for <@ array['coffee_hangouts', 'friends_locals', 'new_in_town', 'activities_walks']::text[]
   ),
   languages text[] not null check (
     cardinality(languages) between 1 and 3

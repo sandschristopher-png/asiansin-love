@@ -46,10 +46,14 @@ export default async function Home() {
       {previewFixturesOn() && <PreviewNotice />}
 
       {/* Hero */}
+      {/* Phones: the photo is its own band (Camille's face stays clear) and the copy stacks below it on charcoal.
+          From md up the copy overlays the photo. The 65/45/60 scrim covers the photo at every size. */}
       <section className="relative isolate overflow-hidden bg-ink">
-        <Image src="/images/camille/hero.webp" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[65%_center]" />
-        <div className="hero-scrim absolute inset-0 -z-10" aria-hidden />
-        <div className="mx-auto flex min-h-[560px] max-w-[1200px] flex-col justify-end px-4 pb-14 pt-24 md:min-h-[640px] md:px-6 md:pb-20">
+        <div className="relative h-[260px] sm:h-[340px] md:absolute md:inset-0 md:-z-10 md:h-auto" aria-hidden>
+          <Image src="/images/camille/hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-[64%_20%] md:object-[65%_center]" />
+          <div className="hero-scrim absolute inset-0" />
+        </div>
+        <div className="mx-auto flex max-w-[1200px] flex-col justify-end px-4 pb-12 pt-6 md:min-h-[640px] md:px-6 md:pb-20 md:pt-24">
           <p className="mono mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/85">Cebu City | Manila | Phnom Penh</p>
           <h1 className="max-w-[760px] text-[34px] font-bold leading-[1.1] tracking-[-0.03em] text-white md:text-[56px]">
             Meet real people over coffee.

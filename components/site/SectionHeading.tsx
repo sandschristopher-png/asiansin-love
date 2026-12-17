@@ -27,11 +27,11 @@ export function SectionHeading({
   );
 }
 
-export function PreviewNotice() {
+export function PreviewNotice({ what = 'sample tables' }: { what?: string }) {
   return (
     <div className="border-b border-hairline bg-accent-tint">
       <p className="mx-auto max-w-[1200px] px-4 py-2 text-xs text-accent-strong md:px-6">
-        Preview data: sample tables shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
+        Preview data: {what} shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
       </p>
     </div>
   );

@@ -23,12 +23,15 @@ export function ReportButton({
   target,
   memberLabel = 'this member',
   compact = false,
+  buttonLabel = 'Report',
   onDone,
 }: {
   kind: 'intro_card' | 'table' | 'pass_note' | 'member';
   target: string;
   memberLabel?: string;
   compact?: boolean;
+  /** Button text; name the member when several Report buttons sit together. */
+  buttonLabel?: string;
   onDone?: (r: { blocked: boolean }) => void;
 }) {
   const id = useId();
@@ -57,7 +60,7 @@ export function ReportButton({
     <div>
       <button type="button" className={compact ? 'btn-quiet text-xs' : 'btn-quiet'} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
         <Flag aria-hidden className="h-3.5 w-3.5" />
-        Report
+        {buttonLabel}
       </button>
       {open && (
         <div id={id} className="surface mt-2 space-y-3 p-4">

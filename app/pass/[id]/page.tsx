@@ -6,15 +6,17 @@ import { loadPass, passCode } from '@/lib/pass/server';
 import { getSpots } from '@/lib/board/data';
 import { bookableDates } from '@/lib/board/expiry';
 import { fmtDate } from '@/lib/board/format';
-import { getMarket, isCitySlug, type CitySlug } from '@/lib/markets';
+import { getMarket, isCitySlug, spotKindLabel, type CitySlug } from '@/lib/markets';
 import { PassView, type PassNote, type PassPerson, type PassViewProps } from './PassView';
+import { previewFixturesOn } from '@/lib/board/previewFlag';
+import { PREVIEW_VIEWER, previewPass, type PreviewPass } from '@/lib/board/previewMember';
+import { PreviewNotice } from '@/components/site/SectionHeading';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Table Pass', robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ code?: string }> };
 
-const KIND: Record<string, string> = { cafe: 'Cafe', park: 'Park', restaurant: 'Restaurant' };
 const NO_SHOW_HOURS = 48;
 
 function timeIn(tz: string, iso: string): string {
@@ -28,19 +30,12 @@ export default async function PassPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { code } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const user = await currentUser();
+  const preview = previewFixturesOn();
+  const user = preview ? PREVIEW_VIEWER : await currentUser();
   if (!user) redirect(`/join?returnTo=${encodeURIComponent(`/pass/${id}${code ? `?code=${code}` : ''}`)}`);
-  const db = serviceDb();
-  if (!db) notFound();
-  const pass = await loadPass(db, id, user.id);
-  if (!pass) notFound();
-
-  const ids = pass.participants.map((p) => p.user_id);
-  const [{ data: cards }, { data: noteRows }] = await Promise.all([
-    db.from('intro_cards').select('user_id, display_name, city').in('user_id', ids),
-    db.from('pass_notes').select('id, sender_id, body, created_at').eq('pass_id', id).eq('status', 'visible').order('created_at').limit(200),
-  ]);
-  const cardRows = (cards ?? []) as { user_id: string; display_name: string; city: string }[];
+  const loaded = preview ? previewPass(id, new Date()) : await loadLive(id, user.id);
+  if (!loaded) notFound();
+  const { pass, cards: cardRows, notes: noteRows, spotSlug } = loaded;
   const first = (uid: string) => cardRows.find((c) => c.user_id === uid)?.display_name.split(/\s+/)[0] ?? 'Member';
 
   const myCity = cardRows.find((c) => c.user_id === user.id)?.city;
@@ -57,7 +52,7 @@ export default async function PassPage({ params, searchParams }: Props) {
   const people: PassPerson[] = pass.participants
     .map((p) => ({ user_id: p.user_id, name: first(p.user_id), role: p.role, checked_in: Boolean(p.checked_in_at), location_verified: p.location_verified, no_show: p.no_show }))
     .sort((a, b) => (a.role === 'host' ? -1 : b.role === 'host' ? 1 : 0));
-  const notes: PassNote[] = ((noteRows ?? []) as { id: string; sender_id: string; body: string; created_at: string }[]).map((n) => ({
+  const notes: PassNote[] = noteRows.map((n) => ({
     id: n.id,
     sender_id: n.sender_id,
     name: first(n.sender_id),
@@ -66,9 +61,10 @@ export default async function PassPage({ params, searchParams }: Props) {
   }));
 
   const spots = pass.kind === 'intro' ? await getSpots(city) : [];
-  const { data: spotSlug } = pass.spot ? await db.from('spots').select('slug').eq('id', pass.spot.id).maybeSingle() : { data: null };
 
   return (
+    <>
+    {preview && <PreviewNotice what="a sample Table Pass" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/me#passes" className="link">My board</Link>
@@ -83,7 +79,7 @@ export default async function PassPage({ params, searchParams }: Props) {
         code={passCode(pass)}
         venue={
           pass.spot
-            ? { name: pass.spot.name, district: pass.spot.district, slug: (spotSlug?.slug as string | undefined) ?? null, kindLabel: KIND[pass.spot.kind] ?? pass.spot.kind, verified: pass.spot.coords_verified }
+            ? { name: pass.spot.name, district: pass.spot.district, slug: spotSlug, kindLabel: spotKindLabel(pass.spot.kind), verified: pass.spot.coords_verified }
             : null
         }
         window={pass.starts_at && pass.ends_at ? { day: fmtDate(dateIn(tz, pass.starts_at)), times: `${timeIn(tz, pass.starts_at)} to ${timeIn(tz, pass.ends_at)}` } : null}
@@ -97,5 +93,26 @@ export default async function PassPage({ params, searchParams }: Props) {
         videoCheck={process.env.NEXT_PUBLIC_VIDEO_CHECK_ENABLED === 'true'}
       />
     </div>
+    </>
   );
+}
+
+/** The pass, its participants' first names and its visible notes, read with the service role for a participant only. */
+async function loadLive(id: string, userId: string): Promise<PreviewPass | null> {
+  const db = serviceDb();
+  if (!db) return null;
+  const pass = await loadPass(db, id, userId);
+  if (!pass) return null;
+  const ids = pass.participants.map((p) => p.user_id);
+  const [{ data: cards }, { data: noteRows }, { data: spot }] = await Promise.all([
+    db.from('intro_cards').select('user_id, display_name, city').in('user_id', ids),
+    db.from('pass_notes').select('id, sender_id, body, created_at').eq('pass_id', id).eq('status', 'visible').order('created_at').limit(200),
+    pass.spot ? db.from('spots').select('slug').eq('id', pass.spot.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  return {
+    pass,
+    cards: (cards ?? []) as PreviewPass['cards'],
+    notes: (noteRows ?? []) as PreviewPass['notes'],
+    spotSlug: (spot as { slug?: string } | null)?.slug ?? null,
+  };
 }

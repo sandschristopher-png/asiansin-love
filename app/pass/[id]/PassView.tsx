@@ -148,7 +148,7 @@ export function PassView(p: PassViewProps) {
           <Link href="/safety" className="link">Safety guide</Link>
         </section>
         {others.map((o) => (
-          <ReportButton key={o.user_id} kind="member" target={o.user_id} memberLabel={o.name} />
+          <ReportButton key={o.user_id} kind="member" target={o.user_id} memberLabel={o.name} buttonLabel={`Report ${o.name}`} />
         ))}
       </aside>
     </div>

@@ -101,7 +101,7 @@ export const CHIPS = [
   { key: 'coffee_hangouts', label: 'Coffee & hangouts' },
   { key: 'friends_locals', label: 'Friends & locals' },
   { key: 'new_in_town', label: 'New in town' },
-  { key: 'coworking_walks', label: 'Coworking & walks' },
+  { key: 'activities_walks', label: 'Activities & walks' },
 ] as const;
 export type ChipKey = (typeof CHIPS)[number]['key'];
 
@@ -117,6 +117,14 @@ export type OpenerKey = (typeof OPENERS)[number]['key'];
 
 export const SPOT_KINDS = ['cafe', 'park', 'restaurant'] as const;
 export type SpotKind = (typeof SPOT_KINDS)[number];
+
+/** How each kind of public spot is named and described across the board, the Spot Map and the table form. */
+export const SPOT_KIND_INFO: Record<SpotKind, { label: string; detail: string }> = {
+  cafe: { label: 'Cafe', detail: 'Coffee, tea and casual hangouts' },
+  park: { label: 'Park', detail: 'Open-air walks and easy meeting points' },
+  restaurant: { label: 'Restaurant', detail: 'Shared meals and food halls' },
+};
+export const spotKindLabel = (kind: string) => SPOT_KIND_INFO[kind as SpotKind]?.label ?? kind;
 
 export const LIMITS = {
   displayName: 20,

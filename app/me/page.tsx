@@ -6,6 +6,10 @@ import { Bell, Ticket } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
 import { getMyCard, getTrust, signPhotos } from '@/lib/board/data';
 import { getMyBoard } from '@/lib/board/me';
+import { previewFixturesOn } from '@/lib/board/previewFlag';
+import { PREVIEW_VIEWER, previewMyBoard, previewMyCard, previewTrust } from '@/lib/board/previewMember';
+import { PreviewNotice } from '@/components/site/SectionHeading';
+import { WebOnly } from '@/components/billing/WebOnly';
 import { daysLeft, isIntroLive } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 import { cityName, OPENERS } from '@/lib/markets';
@@ -23,11 +27,14 @@ const fmtWhen = (iso: string | null) => {
 };
 
 export default async function MePage() {
-  const user = await currentUser();
+  const preview = previewFixturesOn();
+  const user = preview ? PREVIEW_VIEWER : await currentUser();
   if (!user) redirect('/join?returnTo=%2Fme');
-  const [card, trust, board] = await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id)]);
-  const photos = await signPhotos([card?.photo_url ?? null]);
   const now = new Date();
+  const [card, trust, board] = preview
+    ? [previewMyCard(now), previewTrust(), previewMyBoard(now)]
+    : await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id)]);
+  const photos = await signPhotos([card?.photo_url ?? null]);
   const live = card ? isIntroLive(card, now) : false;
   const left = card ? daysLeft(card, now) : 0;
   const cooldown = trust.cooldown_until && Date.parse(trust.cooldown_until) > now.getTime() ? trust.cooldown_until : null;
@@ -36,6 +43,8 @@ export default async function MePage() {
   const pendingTotal = board.hosted.reduce((n, t) => n + t.requests.filter((r) => r.status === 'pending').length, 0);
 
   return (
+    <>
+    {preview && <PreviewNotice what="sample member data" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
@@ -214,15 +223,21 @@ export default async function MePage() {
                     `${board.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} on ${board.subscription.current_period_end.slice(0, 10)}.`}
                 </p>
                 {!native && (
-                  <div className="mt-3">
-                    <ManageLocalPass />
-                  </div>
+                  <WebOnly>
+                    <div className="mt-3">
+                      <ManageLocalPass />
+                    </div>
+                  </WebOnly>
                 )}
               </>
             ) : (
               <p className="mt-2 text-sm text-ink-soft">
                 Optional: up to 3 open tables and posting in all three cities. Everything else, including Met IRL, stays free.{' '}
-                {!native && <Link href="/plus" className="link">See Local Pass</Link>}
+                {!native && (
+                  <WebOnly>
+                    <Link href="/plus" className="link">See Local Pass</Link>
+                  </WebOnly>
+                )}
               </p>
             )}
           </section>
@@ -237,5 +252,6 @@ export default async function MePage() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

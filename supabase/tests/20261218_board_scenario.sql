@@ -100,7 +100,7 @@ select mark_no_show(:'pass', '00000000-0000-0000-0000-00000000000a', '00000000-0
 select pg_temp.expect_err(format($q$select mark_no_show(%L, '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000c')$q$, :'pass'), 'NO_SHOW_ALREADY_MARKED');
 -- second no-show on another table hosted by D
 do $$ declare t hangout_tables; r uuid; p uuid; begin
-  t := create_hangout_table('00000000-0000-0000-0000-00000000000d', current_setting('test.spot')::uuid, 'Walk', ((now() at time zone 'Asia/Manila')::date + 3), 'afternoon', 'one_on_one', 'coworking_walks', null);
+  t := create_hangout_table('00000000-0000-0000-0000-00000000000d', current_setting('test.spot')::uuid, 'Walk', ((now() at time zone 'Asia/Manila')::date + 3), 'afternoon', 'one_on_one', 'activities_walks', null);
   r := request_seat('00000000-0000-0000-0000-00000000000c', t.id);
   p := decide_seat('00000000-0000-0000-0000-00000000000d', r, true);
   update table_passes set starts_at = now() - interval '5 hour', ends_at = now() - interval '2 hour' where id = p;
@@ -120,7 +120,7 @@ select send_say_hi('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0
 select pg_temp.expect_err($q$select send_say_hi('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000b', 'favorite_spots', null)$q$, 'INTRO_ALREADY_OPEN');
 select send_say_hi('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000c', 'favorite_spots', null) is not null;
 insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000e');
-insert into intro_cards (user_id, display_name, city, district, status, looking_for, languages, intro, is_adult_confirmed) values ('00000000-0000-0000-0000-00000000000e','Eve','manila','BGC','visiting',array['new_in_town','coworking_walks'],array['English','Tagalog'],'hi',true);
+insert into intro_cards (user_id, display_name, city, district, status, looking_for, languages, intro, is_adult_confirmed) values ('00000000-0000-0000-0000-00000000000e','Eve','manila','BGC','visiting',array['new_in_town','activities_walks'],array['English','Tagalog'],'hi',true);
 select pg_temp.expect_err($q$select send_say_hi('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000e', 'favorite_spots', null)$q$, 'INTRO_DAILY_LIMIT');
 
 -- pass notes rate limit
@@ -136,6 +136,22 @@ select moderation_status from intro_cards where user_id='00000000-0000-0000-0000
 select is_pair_blocked('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-00000000000c') as pair_blocked;
 select count(*) as fraud_contacts from fraud_ban_contacts('00000000-0000-0000-0000-00000000000c');
 select tables_open, people_around, tables_wrapped from board_counts('cebu-city');
+
+-- admin queue (20261218_10): restore, remove, ban
+select (resolve_content_reports('00000000-0000-0000-0000-00000000000d', 'intro_card', '00000000-0000-0000-0000-00000000000e', 'restore')->>'resolved')::int = 2 as restore_closed_both;
+select moderation_status = 'active' as restored from intro_cards where user_id='00000000-0000-0000-0000-00000000000e';
+select count(*) = 2 as dismissed from content_reports where target_id='00000000-0000-0000-0000-00000000000e' and status='dismissed' and resolution='restore';
+select pg_temp.expect_err($q$select resolve_content_reports('00000000-0000-0000-0000-00000000000d', 'intro_card', '00000000-0000-0000-0000-00000000000e', 'nuke')$q$, 'REPORT_ACTION_INVALID');
+select pg_temp.expect_err($q$select resolve_content_reports('00000000-0000-0000-0000-00000000000d', 'table', gen_random_uuid(), 'remove')$q$, 'REPORT_TARGET_NOT_FOUND');
+select id as note_id from pass_notes order by created_at limit 1 \gset
+select report_content('00000000-0000-0000-0000-00000000000b', 'pass_note', :'note_id', 'off_platform_push', null, false)->>'hidden' as note_report;
+select report_content('00000000-0000-0000-0000-00000000000b', 'member', '00000000-0000-0000-0000-00000000000a', 'scam_or_money', null, false)->>'hidden' as member_report;
+select (resolve_content_reports('00000000-0000-0000-0000-00000000000d', 'pass_note', :'note_id', 'ban')->>'resolved')::int = 2 as ban_closed_all_against_member;
+select status = 'hidden' as note_hidden from pass_notes where id = :'note_id';
+select count(*) = 0 as none_open_against_a from content_reports where reported_user_id='00000000-0000-0000-0000-00000000000a' and status='open';
+set role authenticated;
+select pg_temp.expect_err($q$select resolve_content_reports(auth.uid(), 'member', auth.uid(), 'restore')$q$, 'permission denied');
+reset role;
 
 -- RLS: B sees own pass, D does not
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';

@@ -100,6 +100,46 @@ check('mobile Chrome is not the shell', !ent.isNativeShellUserAgent('Mozilla/5.0
   check('handled events', ev.HANDLED_EVENTS.has('customer.subscription.deleted') && !ev.HANDLED_EVENTS.has('invoice.created'));
 }
 
+// --- Planned perks are never sold as delivered ---------------------------------------------------------------------------------------
+{
+  const paid = ent.entitlementsFor(true);
+  const planned = ent.plannedPerks();
+  check('planned perks exist and are flagged', planned.length > 0 && planned.every((p) => p.live === false));
+  check('paid pass never grants a planned perk', planned.every((p) => paid.perks[p.key] === false));
+  check('paid pass grants every live perk', ent.livePerks().every((p) => paid.perks[p.key] === true));
+  check('live perks are exactly extra tables and multi-city', ent.livePerks().map((p) => p.key).sort().join() === 'extra_tables,multi_city');
+}
+
+// --- Android shell runtime detection (defense in depth next to the UA check) -------------------------------------------------------
+{
+  const shell = await loadLib('billing/nativeShell');
+  const chrome = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const oldApp = 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+  const web = { isNativePlatform: () => false, getPlatform: () => 'web' };
+  check('plain browser: not the app', shell.detectNativeShell({ navigator: { userAgent: chrome } }) === false);
+  check('browser with @capacitor/core web shim: not the app', shell.detectNativeShell({ Capacitor: web, navigator: { userAgent: chrome } }) === false);
+  check('Capacitor.isNativePlatform() true: app', shell.detectNativeShell({ Capacitor: { isNativePlatform: () => true }, navigator: { userAgent: chrome } }));
+  check('Capacitor.getPlatform() android: app', shell.detectNativeShell({ Capacitor: { getPlatform: () => 'android' }, navigator: { userAgent: chrome } }));
+  check('androidBridge present (old build, plain UA): app', shell.detectNativeShell({ androidBridge: {}, navigator: { userAgent: chrome } }));
+  check('WebView UA marker: app', shell.detectNativeShell({ navigator: { userAgent: oldApp } }));
+  check('app UA tag: app', shell.detectNativeShell({ navigator: { userAgent: chrome + ' MeetInAsiaApp' } }));
+  check('throwing bridge counts as the app', shell.detectNativeShell({ Capacitor: { isNativePlatform: () => { throw new Error('x'); } }, navigator: { userAgent: chrome } }));
+  check('no window: not detected (server answers via inNativeShellRuntime)', shell.detectNativeShell(null) === false);
+  check('server render hides billing UI', shell.inNativeShellRuntime() === true);
+}
+
+// --- Admin report queue grouping ---------------------------------------------------------------------------------------------------
+{
+  const q = await loadLib('board/reportQueue');
+  const items = q.previewReportQueue(now);
+  check('queue groups by target', items.length === 3);
+  check('auto-hidden items sort first', items[0].hidden === true && items.slice(1).every((i) => !i.hidden));
+  check('unique reporters counted', items[0].reporters === 2 && items[0].reasons.length === 2);
+  check('details kept, empty dropped', items[0].details.length === 1);
+  check('actions validated', q.isReportAction('ban') && !q.isReportAction('delete') && q.isReportKind('pass_note') && !q.isReportKind('photo'));
+  check('reason labels cover every report reason', ['scam_or_money', 'off_platform_push', 'harassment', 'fake_or_impersonation', 'underage', 'no_show_or_unsafe', 'other'].every((r) => q.REASON_LABEL[r]));
+}
+
 console.log(`billing: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.log('  FAIL', f);

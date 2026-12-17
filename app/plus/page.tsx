@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { Check } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
-import { FREE_FOREVER, LOCAL_PASS_NAME, LOCAL_PASS_PERKS, LOCAL_PASS_PRICES, NEVER_SOLD, isNativeShellUserAgent, webCheckoutVisible } from '@/lib/billing/entitlements';
+import { FREE_FOREVER, LOCAL_PASS_NAME, LOCAL_PASS_PRICES, NEVER_SOLD, isNativeShellUserAgent, livePerks, plannedPerks, webCheckoutVisible } from '@/lib/billing/entitlements';
+import { WebOnly } from '@/components/billing/WebOnly';
 import { CheckoutButtons } from './CheckoutButtons';
 
 export const dynamic = 'force-dynamic';
@@ -44,27 +45,45 @@ export default async function PlusPage() {
         <section className="card border-accent p-6">
           <h2 className="text-lg font-semibold">Local Pass</h2>
           <p className="mono mt-2 text-[22px] font-semibold text-ink">
-            {LOCAL_PASS_PRICES.monthly.label} <span className="text-sm font-normal text-muted">or</span> {LOCAL_PASS_PRICES.annual.label}
+            <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.monthly.label}</span> <span className="text-sm font-normal text-muted">or</span>{' '}
+            <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.annual.label}</span>
           </p>
-          <ul className="mt-4 space-y-2.5">
-            {LOCAL_PASS_PERKS.map((p) => (
+          <h3 className="mono mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Included today</h3>
+          <ul className="mt-2 space-y-2.5">
+            {livePerks().map((p) => (
               <li key={p.key} className="flex gap-2 text-sm">
-                <Check aria-hidden className={`mt-0.5 h-4 w-4 flex-none ${p.live ? 'text-accent' : 'text-hairline-strong'}`} />
+                <Check aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
                 <span>
                   <span className="font-semibold text-ink">{p.label}</span>
-                  {!p.live && <span className="tag ml-2 align-middle">Coming soon</span>}
                   <span className="block text-ink-soft">{p.detail}</span>
                 </span>
               </li>
             ))}
           </ul>
+          <h3 className="mono mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft">Planned, not included yet</h3>
+          <ul className="mt-2 space-y-1.5">
+            {plannedPerks().map((p) => (
+              <li key={p.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+                <span>{p.label}</span>
+                <span className="tag">Coming soon</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+            The price pays for the perks under Included today. Planned perks are listed so you can see where Local Pass is
+            going; they are not part of what you buy until they ship, and we will say so on this page when they do.
+          </p>
           <div className="mt-6">
-            {checkout ? (
-              <CheckoutButtons signedIn={Boolean(user)} />
-            ) : native ? (
+            {native ? (
               <p className="surface p-3 text-sm text-ink-soft">Local Pass is not sold in the app. Everything you need to meet people is free here.</p>
             ) : (
-              <p className="surface p-3 text-sm text-ink-soft">Local Pass opens soon. Every core feature is free in the meantime.</p>
+              <WebOnly fallback={<p className="surface p-3 text-sm text-ink-soft">Local Pass is not sold in the app. Everything you need to meet people is free here.</p>}>
+                {checkout ? (
+                  <CheckoutButtons signedIn={Boolean(user)} />
+                ) : (
+                  <p className="surface p-3 text-sm text-ink-soft">Local Pass opens soon. Every core feature is free in the meantime.</p>
+                )}
+              </WebOnly>
             )}
           </div>
         </section>

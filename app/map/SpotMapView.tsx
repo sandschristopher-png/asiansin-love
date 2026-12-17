@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import type { BoardTable, Spot } from '@/lib/board/types';
 import { fmtDate, seatsLine, slotTimes } from '@/lib/board/format';
-import { MARKETS, label, type CitySlug } from '@/lib/markets';
+import { MARKETS, SPOT_KIND_INFO, label, spotKindLabel, type CitySlug, type SpotKind } from '@/lib/markets';
 import type { SpotPin } from '@/components/map/SpotMapCanvas';
 
 const SpotMapCanvas = dynamic(() => import('@/components/map/SpotMapCanvas'), {
@@ -14,7 +14,6 @@ const SpotMapCanvas = dynamic(() => import('@/components/map/SpotMapCanvas'), {
   loading: () => <div className="absolute inset-0 bg-mist" />,
 });
 
-const KIND_LABEL: Record<string, string> = { cafe: 'Cafe', park: 'Park', restaurant: 'Restaurant' };
 
 /** Split view: spot list (with any live tables there) beside the map. Only public venues are listed. */
 export function SpotMapView({ spots, tables, initialCity, initialSpot }: { spots: Spot[]; tables: BoardTable[]; initialCity: CitySlug; initialSpot: string | null }) {
@@ -73,8 +72,9 @@ export function SpotMapView({ spots, tables, initialCity, initialSpot }: { spots
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink">{s.name}</span>
                     <span className="block text-xs text-muted">
-                      {KIND_LABEL[s.kind] ?? s.kind} | {s.district}
+                      {spotKindLabel(s.kind)} | {s.district}
                     </span>
+                    {active && SPOT_KIND_INFO[s.kind as SpotKind] && <span className="mt-0.5 block text-xs text-ink-soft">{SPOT_KIND_INFO[s.kind as SpotKind].detail}</span>}
                   </span>
                   {here.length > 0 && <span className="mono tag tag-accent">{here.length === 1 ? here[0].code : `${here.length} tables`}</span>}
                 </button>

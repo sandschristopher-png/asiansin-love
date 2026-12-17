@@ -6,6 +6,9 @@ import { getMembers, getMyCard } from '@/lib/board/data';
 import { plural } from '@/lib/board/format';
 import { MARKETS, getMarket, type CitySlug } from '@/lib/markets';
 import { MemberGrid } from './MemberGrid';
+import { previewFixturesOn } from '@/lib/board/previewFlag';
+import { PREVIEW_VIEWER, previewMembers, previewMyCard } from '@/lib/board/previewMember';
+import { PreviewNotice } from '@/components/site/SectionHeading';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Who is around', robots: { index: false, follow: false } };
@@ -16,12 +19,16 @@ export default async function MembersPage({ params }: Props) {
   const { city: slug } = await params;
   const market = getMarket(slug);
   if (!market) notFound();
-  const user = await currentUser();
+  const preview = previewFixturesOn();
+  const user = preview ? PREVIEW_VIEWER : await currentUser();
   if (!user) redirect(`/join?returnTo=${encodeURIComponent(`/members/${market.slug}`)}`);
-  const [members, mine] = await Promise.all([getMembers(market.slug as CitySlug), getMyCard(user.id)]);
+  const [members, mine] = preview
+    ? [previewMembers(market.slug as CitySlug, new Date()), previewMyCard(new Date())]
+    : await Promise.all([getMembers(market.slug as CitySlug), getMyCard(user.id)]);
 
   return (
     <>
+      {preview && <PreviewNotice what="sample Intro Cards" />}
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-10 md:px-6 md:py-12">
           <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Members only | Intro Cards</p>

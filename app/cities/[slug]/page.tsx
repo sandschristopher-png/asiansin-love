@@ -11,7 +11,7 @@ import { getBoard, getCounts, getSpots } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { plural } from '@/lib/board/format';
 import { currentUser } from '@/lib/server/clients';
-import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
+import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug, spotKindLabel } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
 
@@ -148,7 +148,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
                     <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
                     <span>
                       <span className="block font-medium text-ink">{s.name}</span>
-                      <span className="block text-xs capitalize text-muted">{s.district} | {s.kind}</span>
+                      <span className="block text-xs text-muted">{s.district} | {spotKindLabel(s.kind)}</span>
                     </span>
                   </Link>
                 </li>

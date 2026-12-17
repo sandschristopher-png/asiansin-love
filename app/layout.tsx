@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: '%s | Meet in Asia' },
   description: SITE_DESCRIPTION,
   applicationName: 'Meet in Asia',
-  keywords: ['Cebu City meetups', 'Manila coffee meetups', 'Phnom Penh meetups', 'new in town', 'coworking', 'small group hangouts', 'make friends'],
+  keywords: ['Cebu City meetups', 'Manila coffee meetups', 'Phnom Penh meetups', 'new in town', 'activities and walks', 'small group hangouts', 'make friends'],
   robots: { index: true, follow: true },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Meet in Asia', statusBarStyle: 'default' },

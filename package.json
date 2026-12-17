@@ -30,7 +30,7 @@
     "place:test": "node scripts/test-moment-place.mjs",
     "showcase:capture": "node scripts/capture-showcase.ts",
     "cap:sync": "node scripts/ensure-cap-web.mjs && cap sync android",
-    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FAF9FC\" --iconBackgroundColorDark \"#FAF9FC\" --splashBackgroundColor \"#FAF9FC\" --splashBackgroundColorDark \"#FAF9FC\"",
+    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FFFFFF\" --iconBackgroundColorDark \"#FFFFFF\" --splashBackgroundColor \"#FFFFFF\" --splashBackgroundColorDark \"#FFFFFF\"",
     "board:test": "node scripts/test-board.mjs",
     "pass:test": "node scripts/test-pass.mjs",
     "prepublish:test": "node scripts/test-prepublish.mjs",

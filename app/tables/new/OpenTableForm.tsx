@@ -4,11 +4,10 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Turnstile } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
-import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug } from '@/lib/markets';
+import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, spotKindLabel, type CitySlug } from '@/lib/markets';
 import type { Spot } from '@/lib/board/types';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 
-const KIND: Record<string, string> = { cafe: 'Cafe', park: 'Park', restaurant: 'Restaurant' };
 
 export function OpenTableForm({
   cities,
@@ -100,7 +99,7 @@ export function OpenTableForm({
           <option value="">Pick a cafe, park or restaurant</option>
           {citySpots.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} ({KIND[s.kind] ?? s.kind}, {s.district})
+              {s.name} ({spotKindLabel(s.kind)}, {s.district})
             </option>
           ))}
         </select>
