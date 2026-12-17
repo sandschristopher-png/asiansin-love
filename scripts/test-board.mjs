@@ -1,0 +1,203 @@
+// Weekly Board suite: 7-day expiry filter, slot windows, booking window, no-show window and cooldown, chip validation,
+// and that lib/markets.ts agrees with the database constraints in the 20261218 migrations.
+// Run: node scripts/test-board.mjs
+import fs from 'node:fs';
+import { loadLib } from './lib/load-ts.mjs';
+
+const expiry = await loadLib('board/expiry');
+const noShow = await loadLib('board/noShow');
+const markets = await loadLib('markets');
+const webp = await loadLib('board/webp');
+const place = await loadLib('board/place');
+
+let passed = 0;
+const failures = [];
+function check(name, ok, detail = '') {
+  if (ok) passed++;
+  else failures.push(`${name}${detail ? ` -> ${detail}` : ''}`);
+}
+const at = (iso) => new Date(iso);
+const H = 3600 * 1000;
+const D = 24 * H;
+
+// --- Slot windows in local time --------------------------------------------------------------------------------
+{
+  const w = expiry.slotWindow('cebu-city', '2026-12-18', 'morning');
+  check('cebu morning starts 08:00 +08', w.startsAt.toISOString() === '2026-12-18T00:00:00.000Z', w.startsAt.toISOString());
+  check('cebu morning ends 12:00 +08', w.endsAt.toISOString() === '2026-12-18T04:00:00.000Z', w.endsAt.toISOString());
+  const pp = expiry.slotWindow('phnom-penh', '2026-12-18', 'evening');
+  check('phnom penh evening starts 17:00 +07', pp.startsAt.toISOString() === '2026-12-18T10:00:00.000Z', pp.startsAt.toISOString());
+  check('phnom penh evening ends 22:00 +07', pp.endsAt.toISOString() === '2026-12-18T15:00:00.000Z', pp.endsAt.toISOString());
+  const aft = expiry.slotWindow('manila', '2026-12-31', 'afternoon');
+  check('manila afternoon 12:00 to 17:00', aft.startsAt.toISOString() === '2026-12-31T04:00:00.000Z' && aft.endsAt.toISOString() === '2026-12-31T09:00:00.000Z');
+}
+
+// --- Local date across the UTC midnight -----------------------------------------------------------------------------
+check('local date in Manila is ahead of UTC late evening', expiry.localDate('manila', at('2026-12-17T17:30:00Z')) === '2026-12-18');
+check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-penh', at('2026-12-17T16:30:00Z')) === '2026-12-17');
+
+// --- Table expiry: removed from the board when the slot ends ----------------------------------------------------------
+{
+  const now = at('2026-12-18T03:59:00Z'); // 11:59 in Cebu
+  const tables = [
+    { id: 'live', status: 'open', starts_at: '2026-12-18T00:00:00Z', ends_at: '2026-12-18T04:00:00Z' },
+    { id: 'ended', status: 'open', starts_at: '2026-12-17T09:00:00Z', ends_at: '2026-12-17T14:00:00Z' },
+    { id: 'full', status: 'full', starts_at: '2026-12-19T09:00:00Z', ends_at: '2026-12-19T14:00:00Z' },
+    { id: 'hidden', status: 'hidden', starts_at: '2026-12-19T09:00:00Z', ends_at: '2026-12-19T14:00:00Z' },
+    { id: 'cancelled', status: 'cancelled', starts_at: '2026-12-19T09:00:00Z', ends_at: '2026-12-19T14:00:00Z' },
+  ];
+  const live = expiry.liveTables(tables, now).map((t) => t.id).join(',');
+  check('live tables keep open and full, drop ended / hidden / cancelled', live === 'live,full', live);
+  const later = expiry.liveTables(tables, at('2026-12-18T04:00:00Z')).map((t) => t.id).join(',');
+  check('a table leaves the board exactly at its slot end', later === 'full', later);
+  const wrapped = expiry.recentlyWrapped(tables, now).map((t) => t.id).join(',');
+  check('ended tables stay in the archive summary', wrapped === 'ended', wrapped);
+  check('today dot only for today', expiry.isToday(tables[0], 'cebu-city', now) && !expiry.isToday(tables[2], 'cebu-city', now));
+}
+
+// --- Intro cards: 7 days, then hidden until "Still around" -------------------------------------------------------------
+{
+  const created = at('2026-12-10T08:00:00Z');
+  const card = { moderation_status: 'active', active_until: new Date(created.getTime() + 7 * D).toISOString() };
+  check('intro live on day 6', expiry.isIntroLive(card, new Date(created.getTime() + 6 * D)));
+  check('intro hidden after 7 days', !expiry.isIntroLive(card, new Date(created.getTime() + 7 * D + 1000)));
+  const until = expiry.stillAroundUntil(new Date(created.getTime() + 9 * D));
+  check('still around = now + 7 days', until.getTime() === created.getTime() + 16 * D);
+  check('hidden card is never live', !expiry.isIntroLive({ moderation_status: 'hidden', active_until: until }, created));
+  const cards = [card, { moderation_status: 'active', active_until: '2026-12-01T00:00:00Z' }];
+  check('liveIntros filters expired', expiry.liveIntros(cards, created).length === 1);
+  check('days left rounds up', expiry.daysLeft(card, new Date(created.getTime() + 6.5 * D)) === 1);
+}
+
+// --- Booking window: next 14 local days, slot not ended ----------------------------------------------------------------
+{
+  const now = at('2026-12-18T05:00:00Z'); // 13:00 in Cebu
+  check('cannot book a slot that already ended today', !expiry.isBookable('cebu-city', '2026-12-18', 'morning', now));
+  check('can book the rest of today', expiry.isBookable('cebu-city', '2026-12-18', 'afternoon', now));
+  check('day 14 (today + 13) is bookable', expiry.isBookable('cebu-city', '2026-12-31', 'evening', now));
+  check('day 15 is not', !expiry.isBookable('cebu-city', '2027-01-01', 'morning', now));
+  check('14 bookable dates', expiry.bookableDates('manila', now).length === 14);
+}
+
+// --- No-show window and cooldown ------------------------------------------------------------------------------------------
+{
+  const endsAt = at('2026-12-18T04:00:00Z');
+  const base = { passKind: 'table', callerIsHost: true, targetRole: 'guest', targetApproved: true, targetCheckedIn: false, alreadyMarked: false, endsAt };
+  const r = (patch) => noShow.canMarkNoShow({ ...base, now: new Date(endsAt.getTime() + H), ...patch });
+  check('host may mark an approved guest after the window', r({}).ok === true);
+  check('not before the window ends', r({ now: new Date(endsAt.getTime() - 60 * 1000) }).reason === 'too_early');
+  check('not after 48 hours', r({ now: new Date(endsAt.getTime() + 49 * H) }).reason === 'too_late');
+  check('never a guest who checked in', r({ targetCheckedIn: true }).reason === 'checked_in');
+  check('only the host', r({ callerIsHost: false }).reason === 'not_host');
+  check('only guests', r({ targetRole: 'host' }).reason === 'not_guest');
+  check('only approved guests', r({ targetApproved: false }).reason === 'not_approved');
+  check('not on intro passes', r({ passKind: 'intro' }).reason === 'not_table_pass');
+  check('once per guest per pass', r({ alreadyMarked: true }).reason === 'already_marked');
+
+  const now = at('2026-12-18T10:00:00Z');
+  check('1 no-show: no cooldown', noShow.cooldownAfter([now], now) === null);
+  const cd = noShow.cooldownAfter([new Date(now.getTime() - 10 * D), now], now);
+  check('2 no-shows in 30 days: 7-day cooldown', cd && cd.getTime() === now.getTime() + 7 * D);
+  check('2 no-shows 40 days apart: no cooldown', noShow.cooldownAfter([new Date(now.getTime() - 40 * D), now], now) === null);
+  const longer = new Date(now.getTime() + 10 * D);
+  check('a longer running cooldown is kept', noShow.cooldownAfter([now, now], now, longer).getTime() === longer.getTime());
+  check('in cooldown', noShow.inCooldown(cd, now) && !noShow.inCooldown(cd, new Date(cd.getTime() + 1)));
+}
+
+// --- Non-dating chips ---------------------------------------------------------------------------------------------------------
+{
+  const keys = markets.CHIPS.map((c) => c.key).join(',');
+  check('chip set is exactly the 4 non-dating chips', keys === 'coffee_hangouts,friends_locals,new_in_town,activities_walks', keys);
+  const labels = markets.CHIPS.map((c) => c.label).join('|');
+  check('chip labels', labels === 'Coffee & hangouts|Friends & locals|New in town|Activities & walks', labels);
+  check('open_to_dating is rejected', !markets.validChipList(['open_to_dating'], 2));
+  check('dating label nowhere in chips', !/dating/i.test(labels));
+  check('max 2 looking_for', !markets.validChipList(['coffee_hangouts', 'friends_locals', 'new_in_town'], 2));
+  check('no duplicates', !markets.validChipList(['coffee_hangouts', 'coffee_hangouts'], 2));
+  check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
+  check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
+  check('launch cities only', markets.CITY_SLUGS.join(',') === 'cebu-city,manila,phnom-penh');
+  check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
+  check('no coworking wording in chips', !/cowork/i.test(keys + labels));
+}
+
+// --- TS lists agree with the SQL constraints --------------------------------------------------------------------------------
+{
+  const sql = ['03_intro_cards', '04_tables'].map((f) => fs.readFileSync(`supabase/migrations/20261218_${f}.sql`, 'utf8')).join('\n');
+  for (const c of markets.CHIPS) check(`SQL lists chip ${c.key}`, sql.includes(`'${c.key}'`));
+  check('SQL has no open_to_dating', !sql.includes('open_to_dating'));
+  check('SQL 03/04 drop the old coworking chip', !sql.includes('coworking_walks'));
+  {
+    const m11 = fs.readFileSync('supabase/migrations/20261218_11_activities_walks.sql', 'utf8');
+    for (const c of markets.CHIPS) check(`rename migration lists chip ${c.key}`, m11.includes(`'${c.key}'`));
+  }
+  for (const m of markets.MARKETS) for (const d of m.districts) check(`SQL lists district ${m.slug}/${d}`, sql.includes(`'${d}'`));
+  for (const l of markets.LANGUAGES) check(`SQL lists language ${l}`, sql.includes(`'${l}'`));
+}
+
+// --- Public place: free text, public places only ----------------------------------------------------------------------------
+{
+  for (const ok of ['IT Park', 'The Walk, Cebu IT Park', 'Ayala Triangle Gardens', 'BKK1', 'Coffee House on Mango Ave', 'Bonifacio High Street, BGC']) {
+    const r = place.checkPlace(ok);
+    check(`public place accepted: ${ok}`, r.ok && r.place === ok, JSON.stringify(r));
+  }
+  check('spacing is collapsed', place.checkPlace('  IT   Park ').place === 'IT Park');
+  check('too short is refused', !place.checkPlace('ab').ok);
+  check('too long is refused', !place.checkPlace('x'.repeat(61)).ok && place.PLACE_MAX === 60);
+  check('non-text is refused', !place.checkPlace(null).ok && !place.checkPlace(42).ok);
+  for (const bad of ['my place', 'Your condo in Lahug', 'at home', 'Hotel lobby, Mango Ave', 'Airbnb near IT Park', 'Unit 12B, Avida Towers', 'Room 304', 'Tower 2 #45', 'staycation in BGC', 'call 0917 123 4567']) {
+    check(`private or contact place refused: ${bad}`, !place.checkPlace(bad).ok);
+  }
+  check('placeholder names three public areas', place.PLACE_PLACEHOLDER === 'IT Park, Ayala Triangle, or BKK1');
+  check('confirmation bans homes and hotel rooms', /private homes/i.test(place.PUBLIC_PLACE_CONFIRMATION) && /hotel rooms/i.test(place.PUBLIC_PLACE_CONFIRMATION));
+  const sql = fs.readFileSync('supabase/migrations/20261218_04_tables.sql', 'utf8');
+  check('SQL requires the public place confirmation', /public_place_confirmed boolean not null check \(public_place_confirmed\)/.test(sql));
+  check('SQL caps the place at 60', /char_length\(btrim\(place\)\) between 3 and 60/.test(sql));
+  check('no spots table or spot_id left in the board SQL', !fs.existsSync('supabase/migrations/20261218_02_spots.sql') && !/spot_id|public\.spots/.test(sql));
+}
+
+// --- Camille stays editorial: never on the city cards, always captioned on the sample card ---------------------------------
+{
+  for (const m of markets.MARKETS) {
+    check(`city card ${m.slug} uses a city illustration`, m.image.startsWith('/images/cities/') && fs.existsSync(`public${m.image}`));
+    check(`city card ${m.slug} is not a Camille photo`, !m.image.includes('camille'));
+  }
+  const sample = fs.readFileSync('components/board/SampleMeetupCard.tsx', 'utf8');
+  check('sample card carries the editorial host caption', sample.includes('Camille is our editorial host, not a member.'));
+  check('sample card is marked as a sample', sample.includes('Sample card') && sample.includes('SAMPLE'));
+  check('sample card shows no Met IRL count', !sample.includes('Met IRL:') && !sample.includes('live-dot'));
+  check('sample card photos exist', ['sample-matcha', 'sample-park'].every((f) => fs.existsSync(`public/images/camille/${f}.webp`)));
+  const home = fs.readFileSync('app/page.tsx', 'utf8');
+  check('landing page shows the sample card', home.includes('<SampleMeetupCard />'));
+}
+
+// --- Photo upload guard: WebP only, no EXIF / XMP chunk ---------------------------------------------------------------------
+{
+  const chunk = (fourcc, payload) => {
+    const b = Buffer.alloc(8 + payload.length + (payload.length % 2));
+    b.write(fourcc, 0, 'ascii');
+    b.writeUInt32LE(payload.length, 4);
+    Buffer.from(payload).copy(b, 8);
+    return b;
+  };
+  const riff = (...chunks) => {
+    const body = Buffer.concat([Buffer.from('WEBP', 'ascii'), ...chunks]);
+    const head = Buffer.alloc(8);
+    head.write('RIFF', 0, 'ascii');
+    head.writeUInt32LE(body.length, 4);
+    return new Uint8Array(Buffer.concat([head, body]));
+  };
+  const vp8 = chunk('VP8 ', Buffer.alloc(11, 1));
+  check('plain WebP accepted', webp.cleanWebp(riff(vp8)));
+  check('WebP with EXIF rejected', !webp.cleanWebp(riff(chunk('VP8X', Buffer.alloc(10)), vp8, chunk('EXIF', Buffer.from('Exif\0\0GPS')))));
+  check('WebP with XMP rejected', !webp.cleanWebp(riff(vp8, chunk('XMP ', Buffer.from('<x:xmpmeta/>')))));
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  check('JPEG rejected', !webp.cleanWebp(jpeg));
+  check('tiny buffer rejected', !webp.cleanWebp(new Uint8Array(4)));
+}
+
+console.log(`board: ${passed} passed, ${failures.length} failed`);
+if (failures.length) {
+  for (const f of failures) console.log('  FAIL', f);
+  process.exit(1);
+}

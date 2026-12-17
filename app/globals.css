@@ -1,547 +1,383 @@
 @import "tailwindcss";
 
-/* Weight ceiling: headings, buttons and emphasis use semibold (600) at most. */
-strong, b { font-weight: 600; }
+/* Archived features are not part of the build; keep Tailwind from scanning them. */
+@source not "../legacy";
 
-/* Brand palette (Tailwind v4 reads tokens from @theme): bg-brand-500, text-brand-900, ...
-   Pure white canvas, soft lilac-lavender. 50-500 are the four palette shades; 700 and 900 are
-   darker shades of the same hue so text and white button labels stay readable (WCAG AA). */
+/* =====================================================================================================================
+   Meet in Asia: calm editorial system.
+   Canvas #F7F8F7 (soft off-white), cards and header #FFFFFF, 1px #DDE4E4 hairlines, ink #192325, muted #566669.
+   Brand and primary buttons #326273 (Blue Slate, white text at 7:1). #4E878C Dark Cyan is the secondary accent (icons,
+   hover borders, map pins). #EEF5F5 tint for quiet active states. #65B891 mint only for tiny live dots (Today, Checked
+   in, Met IRL), never under text. #B9382C only for destructive actions (Ban, Auto-hidden).
+   Corners 6px (controls) and 8px (cards) only. Zero shadows, zero gradients: depth comes from hairlines and the canvas
+   versus card contrast. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
+   ===================================================================================================================== */
+
 @theme {
-  --color-brand-canvas: #FFFFFF;
-  --color-brand-50: #EAE9F2;  /* softest washes, badge backdrops */
-  --color-brand-100: #D0CDE1; /* hairline borders, dividers, card outlines */
-  --color-brand-200: #B8B3D1; /* muted icons, secondary states */
-  --color-brand-500: #9A93BC; /* interactive accent: gradient ends, focus, decorative fills */
-  --color-brand-700: #726E97; /* the primary: buttons, text links, active labels (4.8:1 with white) */
-  --color-brand-900: #413B5E; /* headings and body text (10.4:1 on white) */
-  /* Soft accent sampled from the character art's shirt (public/hero-woman.png). Illustration
-     auras and soft secondary accents only: never CTAs, links, active pills or the wordmark. */
-  --color-periwinkle: #979BCA;
+  --color-canvas: #F7F8F7;
+  --color-card: #FFFFFF;
+  --color-mist: #F7F8F7;
+  --color-ink: #192325;
+  --color-ink-soft: #3B4A4D;
+  --color-muted: #566669;
+  --color-hairline: #DDE4E4;
+  --color-hairline-strong: #C9D4D5;
+  --color-accent: #4E878C;
+  --color-accent-strong: #326273;
+  --color-accent-live: #65B891;
+  --color-accent-tint: #EEF5F5;
+  --color-danger: #B9382C;
 
-  /* Soft aubergine-tinted elevation (never gray): shadow-brand-sm / -md / -glow, with hover: etc. */
-  --shadow-brand-sm: 0 1px 3px rgba(65, 59, 94, 0.05), 0 1px 2px rgba(65, 59, 94, 0.04);
-  --shadow-brand-md: 0 4px 14px rgba(65, 59, 94, 0.08), 0 2px 6px rgba(65, 59, 94, 0.04);
-  --shadow-brand-glow: 0 4px 20px rgba(82, 78, 117, 0.18);
-}
+  /* Kept so the staff console and older shared components adopt the palette without edits. */
+  --color-brand-canvas: #F7F8F7;
+  --color-brand-50: #F7F8F7;
+  --color-brand-100: #DDE4E4;
+  --color-brand-200: #C9D4D5;
+  --color-brand-500: #4E878C;
+  --color-brand-700: #326273;
+  --color-brand-900: #192325;
+  --color-periwinkle: #4E878C;
+  --shadow-brand-sm: none;
+  --shadow-brand-md: none;
+  --shadow-brand-glow: none;
 
-/* Landing hero character aura: gentle ambient periwinkle light behind the transparent-background
-   character art. 14% at the centre, feathered to fully transparent well inside the element, so
-   there is no visible box edge. Background layer only: no blend modes, no ring, no shadow. */
-.hero-aura {
-  background-image: radial-gradient(
-    closest-side at 50% var(--aura-y, 62%),
-    color-mix(in srgb, var(--color-periwinkle) 14%, transparent) 0%,
-    color-mix(in srgb, var(--color-periwinkle) 9%, transparent) 38%,
-    color-mix(in srgb, var(--color-periwinkle) 4%, transparent) 68%,
-    transparent 100%
-  );
-  background-repeat: no-repeat;
-}
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-@keyframes ailHeadsUpIn {
-  from { opacity: 0; transform: translateY(-120%); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes ailHeadsUpOut {
-  from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(-120%); }
-}
-.animate-ail-headsup-in  { animation: ailHeadsUpIn  0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-ail-headsup-out { animation: ailHeadsUpOut 0.28s cubic-bezier(0.4, 0, 1, 1) forwards; }
-@keyframes slideDown {
-  0% {
-    opacity: 0;
-    transform: translateY(-24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  --shadow-glow: none;
+  --shadow-glow-hover: none;
+  --shadow-focus: none;
 }
 
-.animate-slide-down {
-  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes pairsPageIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-main {
-  animation: pairsPageIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes breathe {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
-}
-
-.presence-dot {
-  animation: breathe 2.6s ease-in-out infinite;
-}
-
-/* Touch and momentum scrolling */
-*, *::before, *::after {
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  /* Top-level views scroll and rubber-band like a normal mobile page; inner panes opt out with .smooth-scroll. */
-  overscroll-behavior-y: none;
-}
-
-/* No 300 ms tap delay and no double-tap zoom on anything you can press. */
-a,
-button,
-summary,
-label,
-select,
-input,
-textarea,
-[role="button"],
-[role="tab"],
-[role="switch"],
-[role="menuitem"] {
-  touch-action: manipulation;
-}
-
-/* The app clips <body> and scrolls inside its column; a page whose shell is marked data-window-scroll (the
-   public landing page) lets the browser window scroll instead, so there is no inner scrollbar. */
-body:has([data-window-scroll]) {
-  overflow: visible;
-  height: auto;
-}
-
-/* Slate backdrop (slate-100 at 80%) around the 480px AppShell column; on phones the white frame covers it. */
-body {
-  background-color: #F3F6FA !important;
-  color: #413B5E;
-}
-
-.smooth-scroll {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-}
-
-/* Micro-press transitions for interactive elements */
-/* Crisp press: the scale lands in 100 ms, colour changes in 120 ms. (No will-change here: a permanent compositor
-   layer on every link and button costs memory on long lists for no visible gain.) */
-button,
-a,
-[role="button"],
-input[type="button"],
-input[type="submit"] {
-  transition: transform 100ms ease-out,
-              opacity 100ms ease-out,
-              box-shadow 150ms ease,
-              background-color 120ms ease,
-              border-color 120ms ease,
-              color 120ms ease;
-}
-
-button:active:not(:disabled),
-a:active,
-[role="button"]:active {
-  transform: scale(0.98);
-}
-
-.rounded-3xl,
-.rounded-2xl {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Scrollbar suppression */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-  background: transparent;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Lavender brand text selection, native control accents and hairline scrollbars.
-   (.no-scrollbar above is more specific, so hidden scrollbars stay hidden.) */
-::selection {
-  background-color: rgba(234, 233, 242, 0.6);
-  color: #413B5E;
-}
-::-moz-selection {
-  background-color: rgba(234, 233, 242, 0.6);
-  color: #413B5E;
-}
 :root {
-  accent-color: #726E97;
-}
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #D0CDE1;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #B8B3D1;
-}
-
-
-/* Typography (fonts loaded in app/layout.tsx):
-   - Inter (--font-inter): body copy, inputs, buttons and UI text, through <body class="font-sans">.
-   - Plus Jakarta Sans (--font-jakarta): headings and the logo. Every h1-h6 uses it by default, and
-     font-brand / style={{ fontFamily: 'var(--font-brand)' }} opt other elements in.
-   Both chains continue with Noto Sans Thai and Noto Sans Khmer, then system fonts that cover Japanese, Korean and
-   Chinese, so no script falls through to empty boxes. Latin languages (fil, vi, id, ms, es) stay in
-   Inter / Jakarta.
-   --font-system is redefined per language (:lang below) so Korean and Chinese pages prefer their
-   own system fonts over Japanese ones for shared Han characters. The chains are written out
-   wherever font-family is declared (not stored in one variable) so the per-language order takes
-   effect on the element that carries the lang attribute. */
-:root {
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo,
-    "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-brand: var(--font-jakarta), var(--font-thai), var(--font-khmer), var(--font-system);
+  --canvas: #F7F8F7;
+  --card: #FFFFFF;
+  --surface: #F7F8F7;
+  --ink: #192325;
+  --ink-soft: #3B4A4D;
+  --muted: #566669;
+  --hairline: #DDE4E4;
+  --hairline-strong: #C9D4D5;
+  --accent: #4E878C;
+  --accent-strong: #326273;
+  --accent-strong-hover: #284F5D;
+  --accent-live: #65B891;
+  --accent-tint: #EEF5F5;
+  --danger: #B9382C;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  /* Motion: short, decelerating, transform and opacity only. Nothing bounces or overshoots. */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 120ms;
+  --dur-quick: 160ms;
+  --dur-enter: 220ms;
   color-scheme: light;
 }
-:lang(ko) {
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic",
-    "Hiragino Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-:lang(zh) {
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei",
-    "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-}
 
-/* Tailwind font-sans = Inter + Thai + system CJK chain. `inline` writes the chain into the utility,
-   so it is resolved on each element that uses font-sans. */
-@theme inline {
-  --font-sans: var(--font-inter), var(--font-thai), var(--font-khmer), var(--font-system);
-}
-
+/* Element defaults live in the base layer so utilities (text-white on a hero h1, text-accent-strong) always win. */
 @layer base {
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-jakarta), var(--font-thai), var(--font-khmer), var(--font-system);
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
-}
 
-/* Thai and Khmer stack vowels and tone marks above and below the line, and CJK glyphs fill the full em
-   box: give body copy more room in those languages (other text keeps the 1.5 base line height). */
-:is(:lang(th), :lang(km), :lang(ja), :lang(ko), :lang(zh)) p {
-  line-height: 1.7;
-}
-:is(:lang(th), :lang(km)) :is(h1, h2, h3) {
-  line-height: 1.45;
-}
-/* Tight line heights (leading-none / -tight / -snug, buttons, tabs, pills) clip Thai tone marks and Khmer
-   subscripts, most of all inside truncate and overflow-hidden boxes. Unlayered, so it wins over the
-   utilities layer; fixed-height controls stay centred because their content is flex-centred. */
-:is(:lang(th), :lang(km)) :is(.leading-none, .leading-tight, .leading-snug, [class*='leading-['], button, [role='tab'], [role='radio'], [role='switch'], [role='button'], label) {
-  line-height: 1.5;
-}
-:lang(km) :is(.leading-none, .leading-tight, .leading-snug, [class*='leading-['], button, [role='tab'], [role='radio'], [role='switch'], [role='button'], label) {
-  line-height: 1.6;
-}
-:is(:lang(th), :lang(km)) :is(.truncate, [class*='line-clamp-']) {
-  padding-block: 0.1em;
-}
-
-/* Liquid purple brand gradient (wordmark "love") */
-.text-brand-gradient {
-  background-image: linear-gradient(90deg, #726E97 0%, #9A93BC 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.font-brand {
-  font-family: var(--font-jakarta), var(--font-thai), var(--font-khmer), var(--font-system);
-}
-
-/* Hide Next.js bottom-left N / Issue dev indicator badge */
-nextjs-portal,
-[data-nextjs-toast],
-[data-next-badge-root],
-[data-nextjs-dev-tools-button] {
-  display: none !important;
-}
-
-@keyframes filterSheetIn {
-  from { transform: translateX(100%); }
-  to { transform: translateY(0); }
-}
-
-@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
-
-@keyframes slideOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-12px); } }
-
-/* Launch Polish: Fluid Spring Animations & Scrollbars */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(-8px) scale(0.97); }
-  to   { opacity: 1; transform: translateX(0) scale(1); }
-}
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
-}
-.animate-fade-in-up { animation: fadeInUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-scale-in   { animation: scaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-
-@keyframes notifDropdownIn {
-  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Voice pill wave bars (components/AudioPill.tsx) */
-/* Skeleton shimmer (loading placeholders instead of spinners) */
-@keyframes ailShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.ail-shimmer {
-  background-image: linear-gradient(90deg, rgba(208, 205, 225, 0.18) 0%, rgba(208, 205, 225, 0.38) 50%, rgba(208, 205, 225, 0.18) 100%);
-  background-size: 200% 100%;
-  animation: ailShimmer 1.4s linear infinite;
-}
-
-/* Spark tap: spring pop on the Discover heart (components/SparkHeartButton.tsx). No particles /
-   sparkles. Applied to a wrapper span (HTML transforms animate reliably in iOS Safari, SVG roots
-   less so) and deliberately kept under reduced-motion: it is a small, tap-triggered response. */
-@keyframes heart-pop {
-  0% {
-    transform: scale(1);
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
   }
-  25% {
-    transform: scale(0.78);
+
+  h1, h2, h3, h4 {
+    color: var(--ink);
+    letter-spacing: -0.02em;
   }
-  60% {
-    transform: scale(1.32);
-  }
-  82% {
-    transform: scale(0.96);
-  }
-  100% {
-    transform: scale(1);
-  }
+
+  strong, b { font-weight: 600; }
+
+  ::selection { background: var(--accent-tint); color: var(--ink); }
 }
 
-.animate-heart-pop {
-  animation: heart-pop 360ms cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-  will-change: transform;
-}
-/* Bottom sheets: slide up with the iOS deceleration curve */
-@keyframes ailSheetUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-.ail-sheet-up {
-  animation: ailSheetUp 320ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-@keyframes ailFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.ail-fade-in {
-  animation: ailFadeIn 200ms ease-out;
-}
+/* Component classes live in the components layer so Tailwind utilities on the same element (pl-9, w-full, justify-center)
+   override them, as utilities should. */
+@layer components {
+/* Numbers, codes, times and counts. */
+.num { font-variant-numeric: tabular-nums; }
+/* Monospace is only for short codes (CB-4K, check-in codes). Dates, times and counts use the body font with .num. */
+.code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+/* Legacy screens (Moments, old navbar) still use .mono; the board UI does not. */
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
-/* Mutual Spark modal */
-@keyframes ailModalPop {
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1); }
-}
-.ail-modal-pop {
-  animation: ailModalPop 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes ailAvatarLeft {
-  from { transform: translateX(-28px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-@keyframes ailAvatarRight {
-  from { transform: translateX(28px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-.ail-avatar-left { animation: ailAvatarLeft 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.ail-avatar-right { animation: ailAvatarRight 480ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-/* The chat's safety shield, nudged when the locked microphone points at it */
-@keyframes ailShake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-3px) rotate(-6deg); }
-  40% { transform: translateX(3px) rotate(6deg); }
-  60% { transform: translateX(-2px) rotate(-3deg); }
-  80% { transform: translateX(2px) rotate(3deg); }
-}
-.ail-shake { animation: ailShake 520ms ease-in-out both; }
-
-/* Header popovers in the chat (unlock rules, call confirm, menu): a quick fade and scale from the top-right corner */
-@keyframes ailPopIn {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
-.ail-pop-in { animation: ailPopIn 160ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-/* Page settle on every navigation (app/template.tsx): never fades through transparent, so no white flash */
-@keyframes ailRouteIn {
-  from { opacity: 0.94; }
-  to { opacity: 1; }
-}
-.ail-route-in { animation: ailRouteIn 120ms ease-out both; }
-
-/* Chat header "Unlocked" chip (app/chat/[id]/page.tsx): visible for a few seconds, then gone on its own */
-@keyframes ailGateDone {
-  0% { opacity: 0; transform: translateY(-4px); }
-  8% { opacity: 1; transform: translateY(0); }
-  80% { opacity: 1; visibility: visible; }
-  100% { opacity: 0; visibility: hidden; }
-}
-.ail-gate-done { animation: ailGateDone 4.5s ease-out both; }
-
-/* Voice call: a soft breathing ring behind the avatar while a call is ringing (components/calls/CallScreen.tsx) */
-@keyframes ailCallBreathe {
-  0% { transform: scale(1); opacity: 0.45; }
-  70% { transform: scale(1.55); opacity: 0; }
-  100% { transform: scale(1.55); opacity: 0; }
-}
-.ail-call-ring { animation: ailCallBreathe 2.4s ease-out infinite; }
-.ail-call-ring-late { animation-delay: 1.2s; }
-@keyframes ailCallSlide {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.ail-call-in { animation: ailCallSlide 220ms ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  .ail-shimmer, .ail-sheet-up, .ail-modal-pop,
-  .ail-avatar-left, .ail-avatar-right,
-  .ail-call-ring, .ail-call-in, .ail-gate-done, .ail-route-in, .ail-pop-in, .ail-shake {
-    animation: none !important;
-  }
-}
-
-/* In-app message toast (components/NotificationToast.tsx): slide down from above the screen */
-@keyframes ailToastIn {
-  from { transform: translateY(-100%); opacity: 0; }
-  to { transform: translateY(12px); opacity: 1; }
-}
-.ail-toast-in {
-  animation: ailToastIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-/* Exits stay under 200 ms; the toast stops taking taps the moment it starts leaving. */
-@keyframes ailToastOut {
-  from { transform: translateY(12px); opacity: 1; }
-  to { transform: translateY(-8px); opacity: 0; }
-}
-.ail-toast-out {
-  animation: ailToastOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-@keyframes ailFadeOut {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-6px); }
-}
-.ail-fade-out {
-  animation: ailFadeOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-/* Soft action confirmation capsule (components/ActionToast.tsx) */
-@keyframes ailActionToastIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.ail-action-toast-in {
-  animation: ailActionToastIn 200ms ease-out both;
-}
-
-/* Liquid Amethyst title on /plus: slow pure-CSS gradient drift (no particles, no JS). */
-@keyframes gradientFlow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
-}
-.animate-gradient-flow {
-  background-size: 240% 240%;
-  animation: gradientFlow 14s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-gradient-flow { animation: none; }
-}
-
-/* Android Chromium / WebView (and iOS Safari) zoom into any focused field under 16px. */
-@media (max-width: 640px) {
-  input:not([type=checkbox]):not([type=radio]):not([type=range]),
-  textarea,
-  select {
-    font-size: 16px !important;
-  }
-}
-
-/* Blurred placeholder -> photo cross-fade for slow connections. */
-.ail-photo-fade { transition: opacity 360ms ease-out; }
-
-/* ail-reduce-all: whoever asks the system for less motion gets none, whatever class an animation came from. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Spot map pins (components/moments/MapCanvas.tsx): flat, no shadow or blur, transform-only feedback. maplibre positions the
-   outer element, so the button inside carries the scale. */
-.ail-pin {
-  display: flex;
-  width: 36px;
-  height: 36px;
+/* --- Controls -------------------------------------------------------------------------------------------------------- */
+.btn-primary,
+.btn-secondary,
+.btn-quiet {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 0;
-  border: 2px solid #726E97;
-  border-radius: 9999px;
-  background: #fff;
-  color: #726E97;
-  font-size: 13px;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-control);
   font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 150ms ease-out;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
+    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
-.ail-pin img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ail-pin[data-selected="true"] { border-color: #524E75; transform: scale(1.2); }
-.ail-pin:active { transform: scale(0.94); }
-.ail-chosen {
-  width: 22px;
-  height: 22px;
-  border: 3px solid #fff;
-  border-radius: 9999px;
-  background: #726E97;
-  outline: 1px solid #726E97;
-  cursor: grab;
+.btn-primary {
+  background: var(--accent-strong);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-strong);
+}
+.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-quiet:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.chip:active { transform: scale(0.98); }
+.btn-primary:disabled { background: #E8EDED; border-color: var(--hairline); color: var(--ink-soft); cursor: not-allowed; }
+
+.btn-secondary {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+.btn-quiet {
+  background: transparent;
+  color: var(--accent-strong);
+  border: 1px solid transparent;
+  padding: 0 0.5rem;
+}
+.btn-quiet:hover { background: var(--accent-tint); }
+
+/* Destructive confirm step (admin Ban). Flat, no glow. */
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--danger);
+  background: var(--danger);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+}
+.btn-danger:hover { background: #A02F25; border-color: #A02F25; }
+.btn-danger:disabled,
+.btn-secondary:disabled,
+.btn-quiet:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 1rem;
+  transition: border-color var(--dur-quick) var(--ease-snap);
+}
+.field::placeholder { color: #6F7F82; }
+.field:focus,
+.field:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
+.field-surface { background: var(--surface); border-color: var(--hairline); }
+
+.label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
+.hint { font-size: 0.75rem; color: var(--muted); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
+    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"],
+.chip[aria-current="page"],
+.chip[data-active="true"] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 600;
 }
 
-/* The full-bleed spot map runs behind the floating tab bar: its attribution sits above the bar, not under it. */
-.ail-map-lift .maplibregl-ctrl-bottom-right,
-.ail-map-lift .maplibregl-ctrl-bottom-left {
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.tag-accent { background: var(--accent-tint); border-color: #D3E4E5; color: var(--accent-strong); }
+.tag-danger { background: #FFFFFF; border-color: var(--danger); color: var(--danger); font-weight: 600; }
+
+/* --- Surfaces ---------------------------------------------------------------------------------------------------------- */
+.card {
+  background: #FFFFFF;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+/* Linked cards (tables, city lounges): the hairline turns Dark Cyan and the card lifts 2px. No shadow. */
+.card-lift {
+  transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
+}
+@media (hover: hover) {
+  .card-lift:hover { border-color: var(--accent); transform: translateY(-2px); }
+}
+.card-lift:active { transform: translateY(0); }
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+/* Tiny live / Met IRL indicator (mint). Never carries text. */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-live);
+  flex: none;
+}
+
+/* Boarding-pass perforation between the pass body and its stub. */
+.perforation {
+  position: relative;
+  border-top: 1px dashed var(--hairline-strong);
+}
+
+a.link {
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a.link:hover { color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-danger:focus-visible { outline-color: var(--danger); }
+
+/* --- Motion ------------------------------------------------------------------------------------------------------------
+   Enter animations only (exits are instant so nothing lingers). Every keyframe moves 4 to 6px at most and fades in.
+   Fill mode is `backwards`, never `both`: a finished animation must leave no transform behind, or it would become the
+   containing block for fixed and sticky children and override the .card-lift hover.
+   prefers-reduced-motion turns all of it off at the bottom of this file. */
+@keyframes mia-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mia-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Route and view changes (app/template.tsx re-mounts on every navigation). */
+.route-enter { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+/* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
+.motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+/* Content swapped in place: the rotating check-in code, status lines. */
+.motion-fade { animation: mia-fade var(--dur-quick) ease-out backwards; }
+/* Menus, disclosure panels and drawers that open below their trigger. */
+.motion-drop { animation: mia-drop var(--dur-quick) var(--ease-snap) backwards; }
+/* Card grids: children rise in with a short stagger, capped so long lists never wait. */
+.motion-stagger > * { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+.motion-stagger > :nth-child(2) { animation-delay: 30ms; }
+.motion-stagger > :nth-child(3) { animation-delay: 60ms; }
+.motion-stagger > :nth-child(4) { animation-delay: 90ms; }
+.motion-stagger > :nth-child(5) { animation-delay: 120ms; }
+.motion-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
+
+/* Hero scrim over the photo: one flat ink layer (no gradient), the only overlay on the site, for headline legibility. */
+.hero-scrim {
+  background: rgba(25, 35, 37, 0.56);
+}
+}
+
+/* Spot Map controls follow the flat system: no shadows, squared, hairline borders. */
+.maplibregl-ctrl-group:not(:empty) {
+  box-shadow: none !important;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control) !important;
+}
+.maplibregl-ctrl-attrib { font-size: 10px; border-radius: var(--radius-control); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib-button { border-radius: var(--radius-control) !important; }
+.map-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  border: 2px solid #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-pin[data-kind="table"] { background: var(--accent-strong); }
+.map-pin[data-selected="true"] { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.map-pin-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.map-pin-code {
+  font-family: var(--font-mono-face), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 4px;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Homepage hero entrance: the text stack and the three photo frames settle up once on load (12px, 550 ms, 70 ms
+   stagger by --i). Nothing is scroll-linked. Off under prefers-reduced-motion (see the block below). */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.hero-rise {
+  animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+/* Example meetup preview: each slide eases up one row. */
+.plan-ticker-track { margin: 0; padding: 0; list-style: none; }
+.plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .card-lift:hover, .card-lift:active,
+  .btn-primary:active, .btn-secondary:active, .btn-quiet:active, .btn-danger:active, .chip:active { transform: none; }
 }

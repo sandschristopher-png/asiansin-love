@@ -16,7 +16,6 @@
     "moments:test": "node scripts/test-moments-config.mjs",
     "calls:test": "node scripts/test-call-rules.mjs",
     "stepup:test": "node scripts/test-stepup.mjs",
-    "billing:test": "node scripts/test-ccbill.mjs",
     "landing:test": "node scripts/test-landing-geo.mjs",
     "gate:test": "node scripts/test-message-gate.mjs",
     "tp:test": "node scripts/test-tp-scope.mjs",
@@ -25,12 +24,16 @@
     "travel:test": "node scripts/test-travel.mjs",
     "solicitation:test": "node scripts/test-solicitation.mjs",
     "native:test": "node scripts/test-native-gates.mjs",
-    "playbilling:test": "node scripts/test-play-billing.mjs",
     "test": "node scripts/run-all-tests.mjs",
     "place:test": "node scripts/test-moment-place.mjs",
     "showcase:capture": "node scripts/capture-showcase.ts",
     "cap:sync": "node scripts/ensure-cap-web.mjs && cap sync android",
-    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FAF9FC\" --iconBackgroundColorDark \"#FAF9FC\" --splashBackgroundColor \"#FAF9FC\" --splashBackgroundColorDark \"#FAF9FC\""
+    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FFFFFF\" --iconBackgroundColorDark \"#FFFFFF\" --splashBackgroundColor \"#FFFFFF\" --splashBackgroundColorDark \"#FFFFFF\"",
+    "board:test": "node scripts/test-board.mjs",
+    "brand:test": "node scripts/test-brand.mjs",
+    "pass:test": "node scripts/test-pass.mjs",
+    "prepublish:test": "node scripts/test-prepublish.mjs",
+    "localpass:test": "node scripts/test-billing.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.2",
@@ -54,11 +57,14 @@
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "stripe": "^23.3.0",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@midscene/web": "^1.14.0",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/postcss": "^4.3.3",

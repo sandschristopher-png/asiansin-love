@@ -14,7 +14,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Questions about your account, verification or Plus: email{' '}
+          Questions about your account, a meetup or Local Pass: email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the email you signed up with so we can find your
           account.
         </p>
@@ -26,8 +26,8 @@ const sections: LegalSection[] = [
     title: 'Safety reports',
     body: (
       <p>
-        To report a member, use the report button on their profile or in the chat: it reaches our moderators fastest and
-        keeps the conversation as evidence. See the <Link href="/safety">Safety Guide</Link> for what to watch for.
+        To report a member, card, meetup or note, use the Report button next to it: it reaches our moderators fastest and keeps
+        the content as evidence. See the <Link href="/safety">Safety page</Link> for what to watch for.
       </p>
     ),
   },
@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
     title: 'Privacy requests',
     body: (
       <p>
-        To access or delete your data, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or delete your account in Settings. The{' '}
+        To access or delete your data, email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or <Link href="/delete-account">delete your account</Link> yourself. The{' '}
         <Link href="/privacy">Privacy Policy</Link> explains what we keep and for how long.
       </p>
     ),
@@ -47,7 +47,7 @@ export default function ContactPage() {
     <LegalPage
       eyebrow="Contact"
       title="Contact Us"
-      updated="November 2026"
+      updated="December 2026"
       intro={<p>We read every message. Here is the quickest way to reach us for each kind of request.</p>}
       sections={sections}
     />

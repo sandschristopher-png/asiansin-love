@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Standalone command-line admin tools (CommonJS by design), not part of the app.
     "*.cjs",
+    // Archived features (Weekly Board rebuild). Not built, not routed, kept for history.
+    "legacy/**",
   ]),
 ]);
 

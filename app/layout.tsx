@@ -1,143 +1,94 @@
 import type { Metadata, Viewport } from 'next';
-
-import PwaRegister from "@/components/PwaRegister";
-import { TravelpayoutsDrive } from '@/components/TravelpayoutsDrive';
-
-import { Inter, Noto_Sans_Khmer, Noto_Sans_Thai, Plus_Jakarta_Sans } from 'next/font/google';
+import { IBM_Plex_Sans, JetBrains_Mono, Newsreader, Space_Grotesk } from 'next/font/google';
+import PwaRegister from '@/components/PwaRegister';
+import { NativeAuthBridge } from '@/components/NativeAuthBridge';
+import { NativeBackButton } from '@/components/NativeBackButton';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SiteFooter } from '@/components/site/SiteFooter';
+import { RouteEnter } from '@/components/site/RouteEnter';
+import { currentUser } from '@/lib/server/clients';
 import './globals.css';
-import { LayoutShell } from '@/components/LayoutShell';
-import { LocaleProvider } from '@/components/i18n/LocaleProvider';
 
-// Two typefaces, two roles, plus a Thai fallback (full chains live in globals.css):
-//   Inter (--font-inter -> Tailwind font-sans): body copy, inputs, buttons and all UI text, 400-600.
-//   Plus Jakarta Sans (--font-jakarta -> font-brand and h1-h6): headings and the logo, 500-600.
-//   Noto Sans Thai (--font-thai) and Noto Sans Khmer (--font-khmer): Thai / Khmer glyphs only. Not
-//   preloaded: their unicode-range means the browser downloads each only when a page shows that script.
-// Weights above 600 are not loaded: nothing in the UI uses them (globals.css caps <strong> at 600).
-// Only 'latin' is preloaded; the Vietnamese and Latin Extended faces are still declared and
-// download on demand for vi pages.
-const inter = Inter({
+// IBM Plex Sans for body copy, headings and UI, in 400, 500 and 600 only (dates, times and counts use tabular-nums).
+// Newsreader italic for the single accent word in the homepage headline. Space Grotesk only for the "Meet in Asia"
+// wordmark. JetBrains Mono strictly for short codes such as CB-4K.
+const plex = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-plex',
 });
-const plusJakarta = Plus_Jakarta_Sans({
+const accent = Newsreader({
+  subsets: ['latin'],
+  weight: 'variable',
+  style: ['italic'],
+  display: 'swap',
+  variable: '--font-accent-face',
+});
+const wordmark = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['700'],
+  display: 'swap',
+  variable: '--font-wordmark-face',
+});
+const mono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['500', '600'],
   display: 'swap',
-  variable: '--font-jakarta',
-});
-const notoThai = Noto_Sans_Thai({
-  subsets: ['thai'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-thai',
-});
-const notoKhmer = Noto_Sans_Khmer({
-  subsets: ['khmer'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-  preload: false,
-  variable: '--font-khmer',
+  variable: '--font-mono-face',
 });
 
-const SITE_TITLE = 'Meet in Asia | Meet Through Shared Values';
+const SITE_TITLE = 'Meet in Asia | Coffee meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A relationship-first dating app across Asia built around shared values, real conversations, and genuine connections.';
-
-// Social share cards (Open Graph / Twitter). The image is the landing hero photo,
-// public/Landing-Woman.png (1024x687, about 810 KB); metadataBase makes it absolute. It is set
-// explicitly here: an app/opengraph-image file would override these settings, so there is none.
-// No middleware matcher covers static .png files and robots.txt allows them, so every social
-// crawler can fetch it.
-const SHARE_TITLE = SITE_TITLE;
-const SHARE_DESCRIPTION = SITE_DESCRIPTION;
-const SHARE_IMAGE = {
-  url: '/Landing-Woman.png',
-  width: 1024,
-  height: 687,
-  alt: 'Smiling woman sitting on a stone bench in a sunlit courtyard',
-};
+  'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
+const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Cebu City, Manila and Phnom Penh' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meetin.asia'),
-  // Child pages set a short title ("Privacy Policy"); the template adds the brand once.
   title: { default: SITE_TITLE, template: '%s | Meet in Asia' },
   description: SITE_DESCRIPTION,
   applicationName: 'Meet in Asia',
-  keywords: [
-    'Southeast Asia dating',
-    'Philippines dating',
-    'Thailand dating',
-    'Cambodia dating',
-    'Vietnam dating',
-    'verified dating app',
-    'travel dating',
-    'Visiting Soon',
-  ],
+  keywords: ['Cebu City meetups', 'Manila coffee meetups', 'Phnom Penh meetups', 'new in town', 'activities and walks', 'small group hangouts', 'make friends'],
   robots: { index: true, follow: true },
-  // Icons come from the file conventions: app/favicon.ico, app/icon.svg, app/apple-icon.png
-  // (all generated by scripts/export-icons.mjs from the Plus Jakarta Sans "M" outline).
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Meet in Asia', statusBarStyle: 'default' },
   openGraph: {
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: 'https://meetin.asia',
     siteName: 'Meet in Asia',
     type: 'website',
     locale: 'en_US',
     images: [SHARE_IMAGE],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
-    images: [SHARE_IMAGE.url],
-  },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION, images: [SHARE_IMAGE.url] },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: 'cover',
-  // Android Chrome: the page shrinks above the on-screen keyboard (so 100dvh screens keep their composer in view).
-  interactiveWidget: 'resizes-content',
-  // Brand purple for the browser toolbar and the installed app's title bar.
-  themeColor: '#726E97',
+  themeColor: '#FFFFFF',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
   return (
-    <html lang="en" className={`h-full ${inter.variable} ${plusJakarta.variable} ${notoThai.variable} ${notoKhmer.variable}`}>
-      <head>
-        {/* Keep Chrome's install event if it fires before React hydrates (lib/pwaInstall.ts). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ailInstallEvent=e;});",
-          }}
-        />
-        {/* Travelpayouts Drive AI: public pages only, never the signed-in app (components/TravelpayoutsDrive.tsx). */}
-        <TravelpayoutsDrive />
-      </head>
-      <body className="font-sans bg-slate-100 text-[#413B5E] h-full selection:bg-[#726E97] selection:text-white antialiased overflow-hidden">
-        {/* App language for every route: starts in English, then adopts the member's saved language. */}
-        <LocaleProvider>
-          <LayoutShell>{children}</LayoutShell>
-          <PwaRegister />
-        </LocaleProvider>
+    <html lang="en" className={`${plex.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
+          Skip to content
+        </a>
+        <SiteHeader signedIn={Boolean(user)} />
+        <main id="main" className="min-h-[60vh]">
+          <RouteEnter>{children}</RouteEnter>
+        </main>
+        <SiteFooter />
+        <PwaRegister />
+        {/* Android app shell only (each renders nothing in a browser): Google sign-in return and the back button. */}
+        <NativeAuthBridge />
+        <NativeBackButton />
       </body>
     </html>
   );
 }
-
-

@@ -64,7 +64,7 @@ ok('pins near the member: their city at zoom 12', cam(manila, nearManila).fit ==
 ok('pins only elsewhere: frame them', cam(manila, inCebu).fit === true);
 ok('no known city but pins exist: frame them', cam(null, inCebu).fit === true);
 
-// The map palette: warm land, periwinkle water, sage parks, white roads with soft casings, dark slate labels
+// The map palette: mist land, cyan-tinted water, soft green parks, white roads with hairline casings, ink-soft labels
 function fakeMap(layers, refuse = []) {
   const sets = [];
   return {
@@ -81,9 +81,9 @@ const m1 = fakeMap(all);
 const n1 = pal.applyMapPalette(m1);
 const got = (id, prop) => m1.sets.find(([i, p]) => i === id && p === prop)?.[2];
 ok('the palette repaints the layers a style has', n1 === all.length && m1.sets.length === all.length);
-ok('land, water, park', got('background', 'background-color') === '#FAF9FC' && got('water', 'fill-color') === '#DFE3EE' && got('park', 'fill-color') === '#EAEFE9');
-ok('roads are white with soft casings', got('highway_major_inner', 'line-color') === '#FFFFFF' && got('highway_major_casing', 'line-color') === '#E6E4EE');
-ok('street and place labels are dark slate', got('highway-name-minor', 'text-color') === '#4B5563' && got('label_city', 'text-color') === '#4B5563');
+ok('land, water, park', got('background', 'background-color') === '#F7F7F7' && got('water', 'fill-color') === '#D6E6E7' && got('park', 'fill-color') === '#E6EFEA');
+ok('roads are white with soft casings', got('highway_major_inner', 'line-color') === '#FFFFFF' && got('highway_major_casing', 'line-color') === '#EBEBEB');
+ok('street and place labels are ink-soft', got('highway-name-minor', 'text-color') === '#484848' && got('label_city', 'text-color') === '#484848');
 ok('a style with none of these layers is left alone without an error', pal.applyMapPalette(fakeMap(['something_else'])) === 0);
 const m2 = fakeMap(all, ['water']);
 ok('a layer that refuses a property does not stop or throw', pal.applyMapPalette(m2) === all.length - 1 && m2.sets.some(([i]) => i === 'park'));

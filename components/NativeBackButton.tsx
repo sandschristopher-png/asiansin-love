@@ -37,7 +37,7 @@ export function NativeBackButton() {
         });
         if (action === 'close_dialog') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         else if (action === 'history_back') window.history.back();
-        else if (action === 'go_discover') router.push('/discover');
+        else if (action === 'go_home') router.push('/');
         else void App.exitApp();
       });
       if (cancelled) void listener.remove();

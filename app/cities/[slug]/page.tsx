@@ -1,203 +1,152 @@
-import { CityHeroCtas, ExploreCities, VisitingSoonCallout } from '@/components/cities/CityBlocks';
-import { PublicOnly } from '@/components/cities/MemberAware';
-import { CityFooterLinks } from '@/components/CityFooterLinks';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, permanentRedirect } from 'next/navigation';
-import { MapPin, ShieldCheck, Lightbulb } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
-import { CITY_SLUGS, cityHref, getCity, isRootHub, type City } from '@/lib/cities';
-import { SITE_URL } from '@/lib/seo/cityData';
-import { TRIP_HUBS } from '@/lib/tripHubs';
+import { notFound } from 'next/navigation';
+import { Lock, MapPin } from 'lucide-react';
+import { BoardCounts } from '@/components/board/BoardCounts';
+import { MeetupCard } from '@/components/board/MeetupCard';
+import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
+import { ShareBoardButton } from '@/components/board/ShareBoardButton';
+import { PreviewNotice } from '@/components/site/SectionHeading';
+import { getBoard, getCounts } from '@/lib/board/data';
+import { previewFixturesOn } from '@/lib/board/previewFixtures';
+import { plural } from '@/lib/board/format';
+import { currentUser } from '@/lib/server/clients';
+import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
 
-/**
- * Programmatic SEO page per city (/cities/[slug]). Static at build time; any other slug is a 404.
- * Copy and facts live in lib/cities.ts.
- */
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ slot?: string }> };
 
 export function generateStaticParams() {
   return CITY_SLUGS.map((slug) => ({ slug }));
 }
 
-type Params = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const city = getCity(slug);
-  // Root hubs and held cities are not indexed on /cities/[slug].
-  if (!city || !city.published || isRootHub(city.slug)) return {};
-  const url = `${SITE_URL}/cities/${city.slug}`;
+  const m = getMarket(slug);
+  if (!m) return {};
+  const url = `https://meetin.asia/cities/${m.slug}`;
+  const title = `${m.name} board: coffee meetups and small-group hangouts`;
+  const description = `This week's board in ${m.name}: meetups at public cafes, parks and restaurants, small groups, daytime plans. Boards reset every week.`;
   return {
-    title: { absolute: city.metaTitle },
-    description: city.metaDescription,
+    title,
+    description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
-    openGraph: {
-      type: 'website',
-      url,
-      siteName: 'Meet in Asia',
-      title: city.metaTitle,
-      description: city.metaDescription,
-      locale: 'en_US',
-      images: [{ url: '/Landing-Woman.png', width: 1024, height: 687, alt: `Meet in Asia in ${city.name}` }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: city.metaTitle,
-      description: city.metaDescription,
-      images: ['/Landing-Woman.png'],
-    },
+    openGraph: { title, description, url, images: [{ url: `/board/${m.slug}/image`, width: 1080, height: 1350, alt: `${m.name} board this week` }] },
+    twitter: { card: 'summary_large_image', title, description, images: [`/board/${m.slug}/image`] },
   };
 }
 
-/** Serialises JSON-LD safely for an inline script tag (escapes "<" so no value can close the tag). */
-function jsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
-}
-
-function breadcrumbJsonLd(city: City) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Meet in Asia', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Cities', item: `${SITE_URL}/cities` },
-      { '@type': 'ListItem', position: 3, name: city.name, item: `${SITE_URL}/cities/${city.slug}` },
-    ],
-  };
-}
-
-function faqJsonLd(city: City) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: city.faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: { '@type': 'Answer', text: f.answer },
-    })),
-  };
-}
-
-export default async function CityPage({ params }: Params) {
+export default async function CityBoardPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const city = getCity(slug);
-  if (!city || !city.published) notFound();
-  // The five overlapping cities canonicalize to the root hub (/manila, /cebu, ...).
-  if (isRootHub(city.slug)) permanentRedirect(cityHref(city.slug));
+  const market = getMarket(slug);
+  if (!market) notFound();
+  const city = market.slug as CitySlug;
+  const { slot: rawSlot } = await searchParams;
+  const slot = rawSlot && isTimeSlot(rawSlot) ? rawSlot : null;
 
-  // Visiting Soon only lists the hub cities in lib/tripHubs.ts; never advertise it for the others.
-  const isTripHub = TRIP_HUBS.some((h) => h.city === city.name);
+  const now = new Date();
+  const [all, counts, user] = await Promise.all([getBoard(city), getCounts(city), currentUser()]);
+  const tables = all.filter((t) => !slot || t.time_slot === slot);
+  const small = all.length < 4;
+
+  const filterHref = (s: string | null) => {
+    const q = new URLSearchParams();
+    if (s) q.set('slot', s);
+    const qs = q.toString();
+    return `/cities/${city}${qs ? `?${qs}` : ''}`;
+  };
 
   return (
-    <main className="min-h-[100dvh] bg-white text-[#413B5E] overflow-x-hidden">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd(city)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(city)) }} />
-
-      {/* Signed-in members get the app's own header and tab bar instead (components/LayoutShell). */}
-      <PublicOnly>
-        <header className="px-5 pt-6 flex items-center justify-between max-w-xl mx-auto">
-          <BrandLogo href="/" size="sm" />
-          <Link href="/login" className="text-xs font-medium text-[#726E97] hover:text-[#413B5E] transition-colors">
-            Sign in
-          </Link>
-        </header>
-      </PublicOnly>
-
-      <div className="max-w-xl mx-auto px-4 pb-[calc(3rem+env(safe-area-inset-bottom))]">
-        <nav aria-label="Breadcrumb" className="pt-6 text-xs text-slate-600">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li><Link href="/" className="hover:text-[#726E97]">Meet in Asia</Link></li>
-            <li aria-hidden>/</li>
-            <li><Link href="/cities" className="hover:text-[#726E97]">Cities</Link></li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="text-[#413B5E] font-medium">{city.name}</li>
-          </ol>
-        </nav>
-
-        {/* Hero */}
-        <section className="pt-8 pb-8 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D0CDE1] bg-[#EAE9F2]/50 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#726E97]">
-            <MapPin className="w-3.5 h-3.5" aria-hidden />
-            {city.country} · {city.region}
-          </span>
-          <h1 className="mt-5 text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15]">
-            Meet singles in{' '}
-            <span className="text-[#726E97]">{city.name}</span>
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-[#413B5E]/75">{city.heroTagline}</p>
-          <PublicOnly>
-            <CityHeroCtas />
-          </PublicOnly>
-        </section>
-
-        {/* Intro */}
-        <section className="py-8 border-t border-[#D0CDE1]/60" aria-labelledby="intro-heading">
-          <h2 id="intro-heading" className="text-xl font-semibold tracking-tight">
-            Dating in {city.name}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#413B5E]/80">{city.intro}</p>
-        </section>
-
-        {/* Visiting Soon callout (hub cities only) */}
-        {isTripHub && <VisitingSoonCallout cityName={city.name} />}
-
-        {/* Tips */}
-        <section className="py-8 border-t border-[#D0CDE1]/60" aria-labelledby="tips-heading">
-          <h2 id="tips-heading" className="text-xl font-semibold tracking-tight">Local dating tips</h2>
-          <ul className="mt-4 space-y-3">
-            {city.datingCultureTips.map((tip) => (
-              <li key={tip} className="flex gap-3 rounded-2xl border border-[#D0CDE1]/60 bg-white p-4">
-                <Lightbulb className="mt-0.5 w-4 h-4 shrink-0 text-[#726E97]" aria-hidden />
-                <p className="text-sm leading-relaxed text-[#413B5E]/80">{tip}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* First-date spots */}
-        <section className="py-8 border-t border-[#D0CDE1]/60" aria-labelledby="spots-heading">
-          <h2 id="spots-heading" className="text-xl font-semibold tracking-tight">First-date areas in {city.name}</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {city.firstDateSpots.map((spot) => (
-              <li key={spot} className="rounded-full border border-[#D0CDE1] bg-white px-3 py-1.5 text-xs font-medium text-[#726E97]">
-                {spot}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Trust */}
-        <section className="py-8 border-t border-[#D0CDE1]/60" aria-labelledby="trust-heading">
-          <h2 id="trust-heading" className="text-xl font-semibold tracking-tight">How members are checked</h2>
-          <div className="mt-4 flex gap-3 rounded-2xl border border-[#D0CDE1]/60 bg-white p-4">
-            <ShieldCheck className="mt-0.5 w-4 h-4 shrink-0 text-[#726E97]" aria-hidden />
-            <p className="text-sm leading-relaxed text-[#413B5E]/80">
-              Verification is a free, optional selfie check. Reputation scores are public on every profile, messages are
-              screened for scams and off-platform pressure, and reports are reviewed by the team.
-            </p>
+    <>
+      {previewFixturesOn() && <PreviewNotice />}
+      <section className="border-b border-hairline">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
+          <div className="space-y-3">
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{market.country} | city board</p>
+            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">{market.name}</h1>
+            <BoardCounts counts={counts} />
+            <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{market.blurb} Meetups leave the board when their slot ends; the board resets every week.</p>
           </div>
-        </section>
+          <div className="flex flex-wrap items-start gap-2">
+            <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
+            <ShareBoardButton city={city} cityName={market.name} />
+          </div>
+        </div>
+      </section>
 
-        {/* FAQ */}
-        <section className="py-8 border-t border-[#D0CDE1]/60" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="text-xl font-semibold tracking-tight">Questions about dating in {city.name}</h2>
-          <dl className="mt-4 space-y-5">
-            {city.faqs.map((f) => (
-              <div key={f.question}>
-                <dt className="text-sm font-semibold">{f.question}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-[#413B5E]/80">{f.answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <ExploreCities currentSlug={city.slug} />
-
-        <footer className="pt-8 border-t border-[#D0CDE1]/60 text-center">
-          <CityFooterLinks />
-        </footer>
+      {/* Filter strip */}
+      <div className="border-b border-hairline bg-mist">
+        <div className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 py-3 md:flex-wrap md:px-6" role="navigation" aria-label="Filter meetups">
+          <Link href={filterHref(null)} className="chip" data-active={!slot}>Any time</Link>
+          {TIME_SLOTS.map((s) => (
+            <Link key={s.key} href={filterHref(slot === s.key ? null : s.key)} className="chip" data-active={slot === s.key}>
+              {s.label}
+            </Link>
+          ))}
+        </div>
       </div>
-    </main>
+
+      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+        {small && (
+          <p className="mb-5 text-sm text-ink-soft">
+            {all.length === 0
+              ? `The ${market.name} board is quiet this week. Quiet boards are where the best small meetups start.`
+              : `A small board this week: ${plural(all.length, 'meetup', 'meetups')}, every seat worth taking.`}
+          </p>
+        )}
+        {tables.length === 0 ? (
+          <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} clearHref={all.length > 0 ? `/cities/${city}` : null} />
+        ) : (
+          <div key={slot ?? 'any'} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {tables.map((t) => (
+              <MeetupCard key={t.id} meetup={t} now={now} />
+            ))}
+            {small && <OpenSlotCard cityName={market.name} first={false} />}
+          </div>
+        )}
+        {counts.tables_wrapped > 0 && (
+          <p className="num mt-8 text-[13px] text-muted">Wrapped in the last 7 days: {plural(counts.tables_wrapped, 'meetup', 'meetups')}</p>
+        )}
+      </section>
+
+      {/* People around */}
+      <section className="border-t border-hairline bg-mist">
+        <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-10 md:grid-cols-2 md:px-6 md:py-12">
+          <div className="card p-6">
+            <h2 className="flex items-center gap-2 text-xl font-semibold">
+              {!user && <Lock aria-hidden className="h-4 w-4 text-accent" />}
+              <span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Intro Cards (name, district, languages and a short intro) are visible to signed-in members only, and each card
+              stays up for seven days.
+            </p>
+            <div className="mt-4">
+              {user ? (
+                <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
+              ) : (
+                <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-secondary">Join to see who is around</Link>
+              )}
+            </div>
+          </div>
+          <div className="card p-6">
+            <h2 className="flex items-center gap-2 text-xl font-semibold">
+              <MapPin aria-hidden className="h-4 w-4 text-accent" />
+              Where meetups happen
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Public places only: cafes, parks, malls and restaurants with other people around. Hosts name the place on the
+              card, and private homes, condos and hotel rooms are never allowed.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label={`Popular areas in ${market.name}`}>
+              {market.districts.filter((d) => d !== 'Other').map((d) => (
+                <li key={d} className="tag">{d}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

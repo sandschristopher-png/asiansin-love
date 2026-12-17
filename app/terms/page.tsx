@@ -5,54 +5,74 @@ import { SUPPORT_EMAIL, SUPPORT_RESPONSE_EN } from '@/lib/support';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'The rules for using Meet in Asia: eligibility, conduct, content, Plus billing, cancellation and refunds.',
+  description: 'The rules for using Meet in Asia: eligibility, conduct, public meetups, Local Pass billing, cancellation and refunds.',
+  alternates: { canonical: 'https://meetin.asia/terms' },
 };
 
 const sections: LegalSection[] = [
   {
+    id: 'eligibility',
     title: 'Who can use Meet in Asia',
     body: (
       <>
         <p>
-          You must be <strong>at least 18 years old</strong> (or the age of majority where you live, if higher) to create an
-          account. By signing up you confirm that you meet this requirement, that the information in your profile is true, and
-          that you are legally allowed to use a dating service in your country.
+          Meet in Asia is a city social board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom
+          Penh. You must be <strong>at least 18 years old</strong> (or the age of majority where you live, if higher) to create an
+          account. By signing up you confirm that you meet this requirement and that what you post about yourself is true.
         </p>
         <p>One person, one account. Accounts may not be shared, sold or transferred.</p>
       </>
     ),
   },
   {
+    id: 'conduct',
     title: 'What is not allowed',
     body: (
       <>
-        <p>Meet in Asia is for people looking for genuine relationships. The following are banned and lead to removal:</p>
+        <p>The board is for meeting people in public places. The following are banned and lead to removal:</p>
         <ul>
-          <li>Commercial solicitation of any kind, including advertising, selling content or recruiting.</li>
-          <li>Sex work, escort services, &quot;bar fine&quot; or pay-per-meet arrangements, and requests for explicit photos.</li>
+          <li>Commercial solicitation of any kind: advertising, selling, recruiting or paid meetups.</li>
+          <li>Sexual or adult content, sexual offers, and comments about anyone&apos;s body.</li>
           <li>
-            Asking for, offering or sending money, gift cards, mobile-wallet transfers (GCash, Maya, PromptPay and similar),
-            loans, &quot;allowances&quot; or travel money.
+            Asking for, offering or sending money, mobile load, e-wallet transfers (GCash, Maya and similar), gift cards, crypto,
+            loans or &quot;allowances&quot;.
           </li>
-          <li>Romance scams, investment or crypto schemes, and any attempt to move members to outside platforms to defraud them.</li>
-          <li>Harassment, hate speech, threats, impersonation, fake profiles and photos that are not you.</li>
+          <li>Pushing members to other apps or channels, scams, investment schemes and fake accounts.</li>
+          <li>Harassment, hate speech, threats, impersonation and photos that are not you.</li>
+          <li>Meeting anywhere other than the public place named on a meetup card, or at a private home, condo or hotel room.</li>
         </ul>
         <p>
-          Messages are screened automatically. Content that breaks these rules can be quarantined for review and lowers your
-          reputation score; serious or repeated violations lead to suspension or permanent removal. See our{' '}
-          <Link href="/safety">Safety &amp; Anti-Scam Guide</Link>.
+          Posts and notes are screened automatically. Items reported by two different members are hidden until our team
+          reviews them, and serious or repeated violations lead to permanent removal. See our <Link href="/safety">Safety page</Link>.
         </p>
       </>
     ),
   },
   {
+    id: 'meetups',
+    title: 'Meetups, seats and check-ins',
+    body: (
+      <>
+        <p>
+          Hosts name a public place, a day in the next two weeks and a time slot. Meetup cards leave the board when their slot
+          ends. Hosts approve or decline seat requests; nobody is owed a seat.
+        </p>
+        <p>
+          Met IRL counts come only from mutual check-ins during a meetup&apos;s time window and count once per pair per week. A host
+          may mark an approved guest who did not check in as a no-show; two no-shows in 30 days pause seat requests for 7 days.
+          Trying to fake check-ins or no-shows is a violation of these terms.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'content',
     title: 'Your content',
     body: (
       <>
         <p>
-          You keep ownership of the photos, text and voice recordings you post. You give Meet in Asia a worldwide,
-          non-exclusive, royalty-free license to host, store, display and process that content only to run, secure and
-          improve the service (for example, showing your profile to other members or screening messages for scams). This
+          You keep ownership of your Intro Card, photo, meetup cards and notes. You give Meet in Asia a worldwide, non-exclusive,
+          royalty-free license to host, display and process that content only to run, secure and improve the service. This
           license ends when you delete the content or your account, except where we must keep records for legal or safety
           reasons.
         </p>
@@ -61,31 +81,23 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    title: 'Verification and reputation',
-    body: (
-      <p>
-        The verified badge is granted only after our team reviews your verification selfie. Automated checks help us
-        prioritise reviews but never grant the badge on their own. Reputation scores reflect how members use the service
-        and may limit features (such as messaging rate or voice notes) while an account is under review.
-      </p>
-    ),
-  },
-  {
-    id: 'plus-billing',
-    title: 'Plus subscriptions and billing',
+    id: 'local-pass',
+    title: 'Local Pass and billing',
     body: (
       <>
-        <p>Plus is an optional paid membership, billed in US dollars through our payment processor:</p>
+        <p>
+          Browsing, your Intro Card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
+          subscription that adds more active meetups and posting in all three cities. It costs the same for everyone:
+        </p>
         <ul>
-          <li>Monthly: $14.99 per month, billed every month.</li>
-          <li>3 months: $29.99 every 3 months ($9.99 per month).</li>
-          <li>6 months: $47.99 every 6 months ($7.99 per month).</li>
+          <li>Monthly: $4 USD per month.</li>
+          <li>Annual: $36 USD per year.</li>
         </ul>
         <p>
-          Subscriptions <strong>renew automatically</strong> at the end of each period until you cancel. Taxes may apply.
-          Prices can change; any change applies from your next renewal and we will tell you before it does.
+          Local Pass is billed by Stripe on meetin.asia and <strong>renews automatically</strong> at the end of each period until
+          you cancel. Taxes may apply. If a price changes, the new price applies from your next renewal and we will tell you
+          before it does. Local Pass never buys Met IRL counts, badges, placement or visibility.
         </p>
-        <p>Charges will appear on your billing statement under our authorized payment processor.</p>
       </>
     ),
   },
@@ -95,9 +107,13 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Cancel anytime</strong> before your next renewal date by emailing <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> (Settings shows the
-          same address). Plus bought in the Android app is billed by Google Play, so you can also cancel it there under Subscriptions in the Play Store. Cancelling stops future renewals; you keep Plus until the end of the period you already paid for.
-          Please cancel before you delete your account.
+          <strong>Cancel any time</strong> from My board (Manage billing), or by emailing{' '}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Cancelling stops future renewals; you keep Local Pass until the end
+          of the period you already paid for. Please cancel before you delete your account.
+        </p>
+        <p>
+          A membership bought earlier in the Android app is billed by Google Play: cancel it under Subscriptions in the Play
+          Store, or email us.
         </p>
         <p>{SUPPORT_RESPONSE_EN}</p>
       </>
@@ -110,60 +126,59 @@ const sections: LegalSection[] = [
       <>
         <p>Payments are non-refundable except where the law requires otherwise.</p>
         <p>
-          Accidental charges, duplicate billing and technical billing errors are reviewed on a case-by-case basis when they
-          are reported promptly to support. Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from the address you signed up with and include the
-          date and amount of the charge.
-        </p>
-        <p>
-          If you have a billing issue, please contact support first so we can resolve it before you start a chargeback or
-          dispute with your bank or card issuer. {SUPPORT_RESPONSE_EN}
+          Accidental charges, duplicate billing and technical billing errors are reviewed case by case when reported promptly.
+          Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from the address you signed up with and include the date
+          and amount of the charge. Please contact us before opening a dispute with your bank or card issuer.
         </p>
       </>
     ),
   },
   {
+    id: 'responsibility',
     title: 'Safety and your responsibility',
     body: (
       <p>
-        We work hard to keep scammers out, but we cannot run background checks or guarantee how other members behave online
-        or in person. Use caution when you meet anyone, never send money, and report anything suspicious.
+        We screen posts, mask contact details and remove accounts that break these rules, but we cannot run background checks
+        or guarantee how other members behave. Meet only at the public place named on the meetup card, arrange your own transport, never send
+        money, and report anything that feels wrong.
       </p>
     ),
   },
   {
+    id: 'liability',
     title: 'Disclaimers and limitation of liability',
     body: (
       <>
         <p>
-          The service is provided &quot;as is&quot; and &quot;as available&quot;, without warranties of any kind, to the
-          extent the law allows. We do not promise that you will find a match or that the service will be uninterrupted or
-          error-free.
+          The service is provided &quot;as is&quot; and &quot;as available&quot;, without warranties of any kind, to the extent the
+          law allows. We do not promise that a meetup will fill or that the service will be uninterrupted or error-free.
         </p>
         <p>
-          To the fullest extent permitted by law, Meet in Asia is not liable for indirect, incidental or consequential
-          damages, or for the conduct of any member on or off the service. Our total liability for any claim is limited to
-          the amount you paid us in the 12 months before the claim. Nothing in these terms limits rights you have under
-          consumer laws that cannot be waived.
+          To the fullest extent permitted by law, Meet in Asia is not liable for indirect, incidental or consequential damages,
+          or for the conduct of any member on or off the service. Our total liability for any claim is limited to the amount
+          you paid us in the 12 months before the claim. Nothing here limits rights you have under consumer laws that cannot be
+          waived.
         </p>
       </>
     ),
   },
   {
+    id: 'ending',
     title: 'Ending your account',
     body: (
       <p>
-        You can delete your account at any time in Settings. We may suspend or remove accounts that break these terms or put
-        other members at risk.
+        You can <Link href="/delete-account">delete your account</Link> at any time. We may suspend or remove accounts that break
+        these terms or put other members at risk.
       </p>
     ),
   },
   {
+    id: 'changes',
     title: 'Changes to these terms',
     body: (
       <p>
-        We may update these terms. If a change is significant we will let you know in the app. Continuing to use Meet in Asia
-        after a change means you accept the updated terms. Read how we handle your data in our{' '}
-        <Link href="/privacy">Privacy Policy</Link>.
+        We may update these terms. If a change is significant we will tell you on the site. Continuing to use Meet in Asia after
+        a change means you accept the updated terms. Read how we handle your data in our <Link href="/privacy">Privacy Policy</Link>.
       </p>
     ),
   },
@@ -174,11 +189,11 @@ export default function TermsPage() {
     <LegalPage
       eyebrow="Legal"
       title="Terms of Service"
-      updated="November 2026"
+      updated="December 2026"
       intro={
         <p>
-          These terms are an agreement between you and Meet in Asia. By creating an account or using the
-          service, you agree to them.
+          These terms are an agreement between you and Meet in Asia. By creating an account or using the service, you agree to
+          them. Questions: <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
         </p>
       }
       sections={sections}

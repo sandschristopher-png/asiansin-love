@@ -68,15 +68,15 @@ export default function AdminNotificationsPage() {
       <PageTitle title="Notifications" subtitle="New submissions and reports waiting for staff" />
       {error && <Notice kind="error">{error}</Notice>}
 
-      <div className="rounded-2xl border border-[#D0CDE1] bg-white divide-y divide-[#D0CDE1] mb-5">
+      <div className="rounded-[8px] border border-[#DDE4E4] bg-white divide-y divide-[#DDE4E4] mb-5">
         {QUEUES.map((q) => (
-          <Link key={q.key} href={q.href} className="flex items-center justify-between px-4 h-12 text-sm text-[#413B5E] hover:bg-[#EAE9F2]/40 transition-colors">
+          <Link key={q.key} href={q.href} className="flex items-center justify-between px-4 h-12 text-sm text-[#192325] hover:bg-[#EEF5F5]/40 transition-colors">
             <span>{q.label}</span>
             <span className="flex items-center gap-2">
               {counts ? (
-                counts[q.key] > 0 ? <CountChip count={counts[q.key]} /> : <span className="text-xs text-[#413B5E]/60">0</span>
+                counts[q.key] > 0 ? <CountChip count={counts[q.key]} /> : <span className="text-xs text-[#192325]/60">0</span>
               ) : null}
-              <ChevronRight className="w-4 h-4 text-slate-600" aria-hidden />
+              <ChevronRight className="w-4 h-4 text-muted" aria-hidden />
             </span>
           </Link>
         ))}
@@ -91,18 +91,18 @@ export default function AdminNotificationsPage() {
           {items.map((n) => (
             <li
               key={n.id}
-              className={`rounded-2xl border border-[#D0CDE1] p-3 flex items-center gap-3 ${n.is_read ? 'bg-white opacity-70' : 'bg-[#726E97]/10'}`}
+              className={`rounded-[8px] border border-[#DDE4E4] p-3 flex items-center gap-3 ${n.is_read ? 'bg-white opacity-70' : 'bg-[#566669]/10'}`}
             >
               <AdminAvatar url={n.actor?.avatar_url ?? null} name={n.actor?.username || 'Member'} size={36} />
               <Link href={n.link_url || '/admin'} className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#413B5E] truncate">{n.title || 'Pending review'}</p>
-                <p className="text-[11px] text-[#413B5E]/70 truncate">
+                <p className="text-sm font-semibold text-[#192325] truncate">{n.title || 'Pending review'}</p>
+                <p className="text-[11px] text-[#192325]/70 truncate">
                   {n.actor?.username ? `${n.actor.username} · ` : ''}
                   {timeAgo(n.created_at)}
                 </p>
               </Link>
               {n.is_read ? (
-                <span className="text-[11px] text-[#413B5E]/60 shrink-0">Handled</span>
+                <span className="text-[11px] text-[#192325]/60 shrink-0">Handled</span>
               ) : (
                 <AdminButton busy={busyId === n.id} onClick={() => markHandled(n.id)} className="shrink-0">
                   Mark handled

@@ -7,7 +7,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 
 // Meet in Asia's light surface, used for the WebView, the splash and the status bar.
-const SURFACE = '#FAF9FC';
+const SURFACE = '#FFFFFF';
 
 // The AdMob app id. This is Google's public SAMPLE id so the app launches before an AdMob account exists. Put Meet in Asia's
 // own id (from the AdMob console, "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY") in the ADMOB_APP_ID environment variable and in
@@ -25,6 +25,9 @@ const config: CapacitorConfig = {
     // trapping the member inside the app. XHR and image requests are not affected by this list, only navigation.
     allowNavigation: ['meetin.asia', '*.meetin.asia', '*.supabase.co', 'tiles.openfreemap.org'],
   },
+  // Lets the site tell the app shell apart from a browser (lib/billing/entitlements.ts isNativeShellUserAgent): web
+  // checkout for Local Pass is never shown inside the app. Takes effect in the next app build.
+  appendUserAgent: 'MeetInAsiaApp',
   android: {
     allowMixedContent: false,
     backgroundColor: SURFACE,

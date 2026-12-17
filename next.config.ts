@@ -2,27 +2,66 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // Old long-tail keyword pages -> the city hubs (lib/seo/cityData.ts), so search authority
-  // consolidates on one URL per city instead of two pages competing for the same queries.
-  // statusCode 301 (permanent: true would send 308).
+  // The Weekly Board rebuild archived the dating-era routes (legacy/). Every old public URL answers with a permanent 308 to
+  // its closest new page, so bookmarks, the Android shell and search results land somewhere useful instead of a 404.
   async redirects() {
+    const to = (source: string, destination: string) => ({ source, destination, permanent: true });
+    const OTHER_CITIES = 'bangkok|chiang-mai|hanoi|ho-chi-minh-city|kuala-lumpur|phuket|seoul|siem-reap|singapore|taipei|tokyo';
     return [
-      { source: '/dating/cebu-dating', destination: '/cebu', statusCode: 301 },
-      { source: '/dating/manila-dating', destination: '/manila', statusCode: 301 },
-      { source: '/dating/bangkok-dating', destination: '/bangkok', statusCode: 301 },
-      { source: '/dating/phnom-penh-dating', destination: '/phnom-penh', statusCode: 301 },
-      { source: '/dating/kuala-lumpur-dating', destination: '/kuala-lumpur', statusCode: 301 },
-      { source: '/dating/cambodia-dating', destination: '/phnom-penh', statusCode: 301 },
-      { source: '/dating/khmer-dating', destination: '/phnom-penh', statusCode: 301 },
+      // Sign-in pages -> /join (the callback route stays at /auth/callback).
+      to('/login', '/join'),
+      to('/signup', '/join'),
+      to('/forgot-password', '/join'),
+      to('/reset-password', '/join'),
+      to('/verify-email', '/join'),
+      to('/auth/verify', '/join'),
+      // Member screens -> My board.
+      to('/onboarding/:path*', '/me'),
+      to('/settings/:path*', '/me'),
+      to('/profile/:path*', '/me'),
+      to('/notifications/:path*', '/me'),
+      to('/announcements/:path*', '/me'),
+      to('/inbox/:path*', '/me'),
+      to('/messages/:path*', '/me'),
+      to('/chat/:path*', '/me'),
+      to('/verify/:path*', '/me'),
+      // Swipe, feeds and the old directory -> the board.
+      to('/discover/:path*', '/cities'),
+      to('/browse/:path*', '/cities'),
+      to('/favorites/:path*', '/cities'),
+      to('/sparks/:path*', '/cities'),
+      to('/travel/:path*', '/cities'),
+      to('/moments/:path*', '/meetups'),
+      to('/upgrade/:path*', '/plus'),
+      to('/features/:path*', '/'),
+      to('/standards', '/safety'),
+      // Tables were renamed to meetups, and the Spot Map was retired: old links land on the board.
+      to('/tables', '/meetups'),
+      to('/tables/:path*', '/meetups/:path*'),
+      to('/map', '/meetups'),
+      to('/map/:path*', '/meetups'),
+      // Old city hubs and keyword pages -> the three launch boards, or the city list.
+      to('/cebu', '/cities/cebu-city'),
+      to('/cebu-city', '/cities/cebu-city'),
+      to('/manila', '/cities/manila'),
+      to('/phnom-penh', '/cities/phnom-penh'),
+      to(`/:city(${OTHER_CITIES})`, '/cities'),
+      to('/cities/cebu', '/cities/cebu-city'),
+      to(`/cities/:city(${OTHER_CITIES})`, '/cities'),
+      to('/dating/cebu-dating', '/cities/cebu-city'),
+      to('/dating/manila-dating', '/cities/manila'),
+      to('/dating/phnom-penh-dating', '/cities/phnom-penh'),
+      to('/dating/cambodia-dating', '/cities/phnom-penh'),
+      to('/dating/khmer-dating', '/cities/phnom-penh'),
+      to('/dating/:path*', '/cities'),
     ];
   },
-  // Lets the Payment Request API (Google Pay / Apple Pay) run on this site, so wallet buttons work
-  // in mobile Chrome and Android WebViews. Add the new processor's origin here when it is chosen.
+  // Payment Request API for Stripe Checkout wallets (this origin only). No page asks for location.
   async headers() {
     return [
       {
         source: '/:path*',
-        headers: [{ key: 'Permissions-Policy', value: 'payment=(self)' }],
+        headers: [{ key: 'Permissions-Policy', value: 'payment=(self), geolocation=()' }],
       },
       // Static fonts, SVGs and brand images in /public: cached for a year. These URLs carry no
       // content hash, so a changed asset must ship under a new file name to reach returning
@@ -30,6 +69,17 @@ const nextConfig: NextConfig = {
       {
         source: '/:all*(svg|woff|woff2|ttf|otf|png|jpg|jpeg|webp|avif|ico)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      // The Camille photos and the city card illustrations are replaced by overwriting the files
+      // (public/images/camille/README.md), so they get a short cache instead. Listed last: for the same header key, the
+      // last matching rule wins.
+      {
+        source: '/images/camille/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/images/cities/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
       },
     ];
   },

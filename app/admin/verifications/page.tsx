@@ -76,13 +76,13 @@ type Kind = 'identity' | 'avatar' | 'report';
 
 const Chip = ({ tone, children }: { tone: 'good' | 'bad' | 'neutral'; children: React.ReactNode }) => (
   <span
-    className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-semibold ${
-      tone === 'good'
-        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-        : tone === 'bad'
-          ? 'bg-red-50 border-red-200 text-red-700'
-          : 'bg-[#EAE9F2]/60 border-[#D0CDE1] text-[#726E97]'
-    }`}
+    className={`inline-flex items-center px-2 py-0.5 rounded-[6px] border text-[10px] font-semibold ${
+ tone === 'good'
+ ? 'bg-accent-tint border-accent text-accent-strong'
+ : tone === 'bad'
+ ? 'bg-white border-danger text-danger'
+ : 'bg-[#EEF5F5]/60 border-[#DDE4E4] text-[#566669]'
+ }`}
   >
     {children}
   </span>
@@ -97,17 +97,17 @@ const nameOf = (p: { username?: string | null; id: string }) =>
 function SectionTitle({ icon, title, count }: { icon: React.ReactNode; title: string; count: number }) {
   return (
     <div className="flex items-center justify-between">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-[#413B5E]" style={{ fontFamily: 'var(--font-brand)' }}>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-[#192325]" style={{ fontFamily: 'var(--font-brand)' }}>
         {icon}
         {title}
       </h2>
-      <span className="px-2 py-0.5 rounded-full bg-[#EAE9F2]/60 text-[#726E97] text-[11px] font-semibold">{count}</span>
+      <span className="px-2 py-0.5 rounded-[6px] bg-[#EEF5F5]/60 text-[#566669] text-[11px] font-semibold">{count}</span>
     </div>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="p-5 text-center text-xs text-slate-600 bg-white rounded-2xl border border-[#D0CDE1]">{text}</p>;
+  return <p className="p-5 text-center text-xs text-muted bg-white rounded-[8px] border border-[#DDE4E4]">{text}</p>;
 }
 
 export default function AdminVerificationsPage() {
@@ -207,17 +207,17 @@ export default function AdminVerificationsPage() {
   };
 
   return (
-    <div className="text-[#413B5E]">
+    <div className="text-[#192325]">
       <div className="space-y-4">
         <header className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-[#EAE9F2]/60 border border-[#D0CDE1] rounded-xl text-[#726E97]">
+              <div className="p-2 bg-[#EEF5F5]/60 border border-[#DDE4E4] rounded-[8px] text-[#566669]">
                 <BadgeCheck className="w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-[#413B5E]">ID Checks</h1>
-                <p className="text-xs text-[#413B5E]/75">
+                <h1 className="text-lg font-semibold text-[#192325]">ID Checks</h1>
+                <p className="text-xs text-[#192325]/75">
                   {loading ? 'Loading...' : `${identity.length} pending identity check${identity.length === 1 ? '' : 's'}`} · main photos · reports
                 </p>
               </div>
@@ -225,7 +225,7 @@ export default function AdminVerificationsPage() {
             <button
               onClick={() => load()}
               disabled={loading}
-              className="p-2.5 rounded-xl bg-white border border-[#D0CDE1] hover:bg-[#EAE9F2]/70 text-[#413B5E]/75 disabled:opacity-50"
+              className="p-2.5 rounded-[8px] bg-white border border-[#DDE4E4] hover:bg-[#EEF5F5]/70 text-[#192325]/75 disabled:opacity-50"
               aria-label="Refresh queue"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -235,11 +235,11 @@ export default function AdminVerificationsPage() {
 
         {feedback && (
           <div
-            className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
-              feedback.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                : 'bg-red-50 border-red-200 text-red-700'
-            }`}
+            className={`p-3.5 rounded-[8px] border flex items-center justify-between text-xs ${
+ feedback.type === 'success'
+ ? 'bg-accent-tint border-accent text-accent-strong'
+ : 'bg-white border-danger text-danger'
+ }`}
           >
             <span>{feedback.text}</span>
             <button onClick={() => setFeedback(null)} className="underline ml-3">
@@ -249,12 +249,12 @@ export default function AdminVerificationsPage() {
         )}
 
         {loading ? (
-          <div className="p-12 text-center text-[#413B5E]/75 flex flex-col items-center gap-3 bg-white rounded-2xl border border-[#D0CDE1]">
-            <Loader2 className="w-7 h-7 animate-spin text-[#726E97]" />
+          <div className="p-12 text-center text-[#192325]/75 flex flex-col items-center gap-3 bg-white rounded-[8px] border border-[#DDE4E4]">
+            <Loader2 className="w-7 h-7 animate-spin text-[#566669]" />
             <p className="text-xs">Loading review queue...</p>
           </div>
         ) : error ? (
-          <div className="p-6 bg-red-50 border border-red-200 rounded-2xl text-center text-red-700 space-y-2">
+          <div className="p-6 bg-white border border-danger rounded-[8px] text-center text-danger space-y-2">
             <AlertTriangle className="w-5 h-5 mx-auto" />
             <p className="text-xs font-medium">{error}</p>
             <button onClick={() => load()} className="text-xs underline">
@@ -265,17 +265,17 @@ export default function AdminVerificationsPage() {
           <>
             {/* Identity verifications */}
             <section className="space-y-3">
-              <SectionTitle icon={<BadgeCheck className="w-4 h-4 text-[#726E97]" />} title="Identity verification" count={identity.length} />
+              <SectionTitle icon={<BadgeCheck className="w-4 h-4 text-[#566669]" />} title="Identity verification" count={identity.length} />
               {identity.length === 0 ? (
                 <Empty text="All verifications caught up" />
               ) : (
                 identity.map((item) => (
-                  <div key={item.id} className="p-4 rounded-2xl bg-white border border-[#D0CDE1] shadow-sm space-y-3">
+                  <div key={item.id} className="p-4 rounded-[8px] bg-white border border-[#DDE4E4] space-y-3">
                     <div className="flex items-center gap-3">
                       {item.avatar_url ? (
-                        <img src={item.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover border border-[#D0CDE1]" />
+                        <img src={item.avatar_url} alt="" className="w-11 h-11 rounded-[6px] object-cover border border-[#DDE4E4]" />
                       ) : (
-                        <div className="w-11 h-11 rounded-full bg-[#EAE9F2]/60" />
+                        <div className="w-11 h-11 rounded-[6px] bg-[#EEF5F5]/60" />
                       )}
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">
@@ -286,10 +286,10 @@ export default function AdminVerificationsPage() {
                               (item.birthdate
                                 ? Math.floor((Date.now() - new Date(item.birthdate).getTime()) / (365.25 * 24 * 3600 * 1000))
                                 : null);
-                            return age ? <span className="font-normal text-[#413B5E]/75">, {age}</span> : null;
+                            return age ? <span className="font-normal text-[#192325]/75">, {age}</span> : null;
                           })()}
                         </p>
-                        <p className="text-[11px] text-slate-600 truncate">
+                        <p className="text-[11px] text-muted truncate">
                           {[item.city, item.country].filter(Boolean).join(', ') || 'No location'}
                           {item.submission.submittedAt && ` · ${new Date(item.submission.submittedAt).toLocaleString()}`}
                         </p>
@@ -308,35 +308,35 @@ export default function AdminVerificationsPage() {
                               <div className="grid grid-cols-2 gap-2">
                                 <figure className="space-y-1">
                                   <a href={sub.facePhoto} target="_blank" rel="noreferrer">
-                                    <img src={sub.facePhoto} alt="Face portrait" className="w-full aspect-[3/4] object-cover rounded-xl border border-[#D0CDE1]" />
+                                    <img src={sub.facePhoto} alt="Face portrait" className="w-full aspect-[3/4] object-cover rounded-[8px] border border-[#DDE4E4]" />
                                   </a>
-                                  <figcaption className="text-[10px] text-center text-slate-600">Face portrait (step 1)</figcaption>
+                                  <figcaption className="text-[10px] text-center text-muted">Face portrait (step 1)</figcaption>
                                 </figure>
                                 <figure className="space-y-1">
                                   <a href={sub.photos[0]} target="_blank" rel="noreferrer">
-                                    <img src={sub.photos[0]} alt="Gesture pose" className="w-full aspect-[3/4] object-cover rounded-xl border border-[#D0CDE1]" />
+                                    <img src={sub.photos[0]} alt="Gesture pose" className="w-full aspect-[3/4] object-cover rounded-[8px] border border-[#DDE4E4]" />
                                   </a>
-                                  <figcaption className="text-[10px] text-center text-slate-600">Gesture pose (step 2)</figcaption>
+                                  <figcaption className="text-[10px] text-center text-muted">Gesture pose (step 2)</figcaption>
                                 </figure>
                               </div>
                               <div className="grid grid-cols-2 gap-2">
                                 <figure className="space-y-1">
                                   {item.avatar_url ? (
-                                    <img src={item.avatar_url} alt="Profile photo" className="w-full aspect-[4/3] object-cover rounded-xl border border-[#D0CDE1]" />
+                                    <img src={item.avatar_url} alt="Profile photo" className="w-full aspect-[4/3] object-cover rounded-[8px] border border-[#DDE4E4]" />
                                   ) : (
-                                    <div className="w-full aspect-[4/3] rounded-xl bg-[#EAE9F2]/60" />
+                                    <div className="w-full aspect-[4/3] rounded-[8px] bg-[#EEF5F5]/60" />
                                   )}
-                                  <figcaption className="text-[10px] text-center text-slate-600">Main photo</figcaption>
+                                  <figcaption className="text-[10px] text-center text-muted">Main photo</figcaption>
                                 </figure>
                                 {pose && (
                                   <figure className="space-y-1">
-                                    <img src={pose.image} alt={pose.label} className="w-full aspect-[4/3] object-contain rounded-xl border border-[#D0CDE1] bg-[#EAE9F2]/60" />
-                                    <figcaption className="text-[10px] text-center text-slate-600 leading-tight">Requested: {pose.label}</figcaption>
+                                    <img src={pose.image} alt={pose.label} className="w-full aspect-[4/3] object-contain rounded-[8px] border border-[#DDE4E4] bg-[#EEF5F5]/60" />
+                                    <figcaption className="text-[10px] text-center text-muted leading-tight">Requested: {pose.label}</figcaption>
                                   </figure>
                                 )}
                               </div>
                               {(sub.capture?.face === 'manual' || sub.capture?.pose === 'manual') && (
-                                <p className="text-[11px] text-slate-600">
+                                <p className="text-[11px] text-muted">
                                   Manual capture:{' '}
                                   {[sub.capture?.face === 'manual' && 'portrait', sub.capture?.pose === 'manual' && 'pose'].filter(Boolean).join(' and ')}.
                                   Live face detection did not confirm the photo, so check it carefully.
@@ -347,41 +347,41 @@ export default function AdminVerificationsPage() {
                             <div className="grid grid-cols-3 gap-2">
                               <figure className="space-y-1">
                                 {item.avatar_url ? (
-                                  <img src={item.avatar_url} alt="Profile photo" className="w-full aspect-[3/4] object-cover rounded-xl border border-[#D0CDE1]" />
+                                  <img src={item.avatar_url} alt="Profile photo" className="w-full aspect-[3/4] object-cover rounded-[8px] border border-[#DDE4E4]" />
                                 ) : (
-                                  <div className="w-full aspect-[3/4] rounded-xl bg-[#EAE9F2]/60" />
+                                  <div className="w-full aspect-[3/4] rounded-[8px] bg-[#EEF5F5]/60" />
                                 )}
-                                <figcaption className="text-[10px] text-center text-slate-600">Main photo</figcaption>
+                                <figcaption className="text-[10px] text-center text-muted">Main photo</figcaption>
                               </figure>
                               {sub.photos.map((url, i) => (
                                 <figure key={url} className="space-y-1">
                                   <a href={url} target="_blank" rel="noreferrer">
-                                    <img src={url} alt={pose ? 'Selfie' : `Pose ${i + 1}`} className="w-full aspect-[3/4] object-cover rounded-xl border border-[#D0CDE1]" />
+                                    <img src={url} alt={pose ? 'Selfie' : `Pose ${i + 1}`} className="w-full aspect-[3/4] object-cover rounded-[8px] border border-[#DDE4E4]" />
                                   </a>
-                                  <figcaption className="text-[10px] text-center text-slate-600">{pose ? 'Captured selfie' : `Pose ${i + 1}`}</figcaption>
+                                  <figcaption className="text-[10px] text-center text-muted">{pose ? 'Captured selfie' : `Pose ${i + 1}`}</figcaption>
                                 </figure>
                               ))}
                               {pose && (
                                 <figure className="space-y-1">
-                                  <img src={pose.image} alt={pose.label} className="w-full aspect-[3/4] object-contain rounded-xl border border-[#D0CDE1] bg-[#EAE9F2]/60" />
-                                  <figcaption className="text-[10px] text-center text-slate-600 leading-tight">{pose.label}</figcaption>
+                                  <img src={pose.image} alt={pose.label} className="w-full aspect-[3/4] object-contain rounded-[8px] border border-[#DDE4E4] bg-[#EEF5F5]/60" />
+                                  <figcaption className="text-[10px] text-center text-muted leading-tight">{pose.label}</figcaption>
                                 </figure>
                               )}
                             </div>
                           ) : (
-                            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                            <p className="text-[11px] text-ink-soft bg-mist border border-hairline-strong rounded-[8px] p-2.5">
                               No stored verification photo was found for this submission.
                             </p>
                           )}
 
                           {!pose && sub.poses && (
-                            <p className="text-[11px] text-[#413B5E]/75">
-                              Requested poses: <span className="font-semibold text-[#413B5E]">{sub.poses}</span>
+                            <p className="text-[11px] text-[#192325]/75">
+                              Requested poses: <span className="font-semibold text-[#192325]">{sub.poses}</span>
                             </p>
                           )}
 
                           {review ? (
-                            <div className="space-y-2 bg-white border border-[#D0CDE1] rounded-xl p-2.5">
+                            <div className="space-y-2 bg-white border border-[#DDE4E4] rounded-[8px] p-2.5">
                               <div className="flex flex-wrap gap-1.5">
                                 {sub.fastTrack && (
                       <Chip tone="neutral">
@@ -399,23 +399,23 @@ export default function AdminVerificationsPage() {
                                 </Chip>
                               </div>
                               {review.summary && (
-                                <p className="flex items-start gap-1.5 text-[11px] text-[#413B5E]">
-                                  <ScanFace className="w-3.5 h-3.5 text-[#726E97] shrink-0 mt-0.5" />
+                                <p className="flex items-start gap-1.5 text-[11px] text-[#192325]">
+                                  <ScanFace className="w-3.5 h-3.5 text-[#566669] shrink-0 mt-0.5" />
                                   <span>{review.summary}</span>
                                 </p>
                               )}
                             </div>
                           ) : sub.ai ? (
-                            <div className="flex items-start gap-2 text-[11px] bg-white border border-[#D0CDE1] rounded-xl p-2.5 text-[#413B5E]">
-                              <ScanFace className="w-3.5 h-3.5 text-[#726E97] shrink-0 mt-0.5" />
+                            <div className="flex items-start gap-2 text-[11px] bg-white border border-[#DDE4E4] rounded-[8px] p-2.5 text-[#192325]">
+                              <ScanFace className="w-3.5 h-3.5 text-[#566669] shrink-0 mt-0.5" />
                               <span>
                                 AI pre-check: {sub.ai.isSafe ? 'safe' : 'NOT safe'},{' '}
                                 {sub.ai.poseMatchesPrompt ? 'pose matches' : 'pose does NOT match'}.{' '}
-                                <span className="text-[#413B5E]/75">{sub.ai.reason}</span>
+                                <span className="text-[#192325]/75">{sub.ai.reason}</span>
                               </span>
                             </div>
                           ) : (
-                            <p className="text-[11px] text-[#413B5E]/75 bg-white border border-[#D0CDE1] rounded-xl p-2.5">
+                            <p className="text-[11px] text-[#192325]/75 bg-white border border-[#DDE4E4] rounded-[8px] p-2.5">
                               AI pre-screen unavailable for this submission. Review the photos manually.
                             </p>
                           )}
@@ -429,7 +429,7 @@ export default function AdminVerificationsPage() {
                       onChange={(e) => setRejectReasons((prev) => ({ ...prev, [item.id]: e.target.value }))}
                       maxLength={300}
                       placeholder="Rejection reason (optional, sent to the member)"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D0CDE1] text-xs text-[#413B5E] placeholder:text-[#413B5E]/55 focus:outline-none focus:border-[#726E97]"
+                      className="w-full px-3 py-2 rounded-[8px] bg-white border border-[#DDE4E4] text-xs text-[#192325] placeholder:text-[#192325]/55 focus:outline-none focus:border-[#566669]"
                     />
 
                     <ActionButtons kind="identity" userId={item.id} labels={['Approve Identity', 'Reject']} />
@@ -440,19 +440,19 @@ export default function AdminVerificationsPage() {
 
             {/* Main photos */}
             <section className="space-y-3">
-              <SectionTitle icon={<ImageIcon className="w-4 h-4 text-[#726E97]" />} title="Main photos" count={avatars.length} />
+              <SectionTitle icon={<ImageIcon className="w-4 h-4 text-[#566669]" />} title="Main photos" count={avatars.length} />
               {avatars.length === 0 ? (
                 <Empty text="No main photos waiting for review." />
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   {avatars.map((a) => (
-                    <div key={a.id} className="p-3 rounded-2xl bg-white border border-[#D0CDE1] shadow-sm space-y-2">
+                    <div key={a.id} className="p-3 rounded-[8px] bg-white border border-[#DDE4E4] space-y-2">
                       {a.avatar_url ? (
                         <a href={a.avatar_url} target="_blank" rel="noreferrer">
-                          <img src={a.avatar_url} alt="Main photo" className="w-full aspect-[4/5] object-cover rounded-xl" />
+                          <img src={a.avatar_url} alt="Main photo" className="w-full aspect-[4/5] object-cover rounded-[8px]" />
                         </a>
                       ) : (
-                        <div className="w-full aspect-[4/5] rounded-xl bg-[#EAE9F2]/60" />
+                        <div className="w-full aspect-[4/5] rounded-[8px] bg-[#EEF5F5]/60" />
                       )}
                       <p className="text-xs font-semibold truncate">{nameOf(a)}</p>
                       <ActionButtons kind="avatar" userId={a.id} />
@@ -464,28 +464,28 @@ export default function AdminVerificationsPage() {
 
             {/* Reports (read-only) */}
             <section className="space-y-3">
-              <SectionTitle icon={<Flag className="w-4 h-4 text-red-500" />} title="Open member reports" count={reports.length} />
+              <SectionTitle icon={<Flag className="w-4 h-4 text-danger" />} title="Open member reports" count={reports.length} />
               {reports.length === 0 ? (
                 <Empty text="No open reports." />
               ) : (
                 reports.map((r) => (
-                  <div key={r.id} className="p-3.5 rounded-2xl bg-white border border-[#D0CDE1] text-xs space-y-1.5">
+                  <div key={r.id} className="p-3.5 rounded-[8px] bg-white border border-[#DDE4E4] text-xs space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 font-semibold text-[11px]">
+                      <span className="px-2 py-0.5 rounded-[6px] bg-white text-danger font-semibold text-[11px]">
                         {r.reason.replace(/_/g, ' ')}
                       </span>
                       {r.created_at && (
-                        <span className="text-[11px] text-slate-600">{new Date(r.created_at).toLocaleString()}</span>
+                        <span className="text-[11px] text-muted">{new Date(r.created_at).toLocaleString()}</span>
                       )}
                     </div>
-                    <p className="text-[#413B5E]">
+                    <p className="text-[#192325]">
                       Reported:{' '}
-                      <a href={`/profile/${r.reported_id}`} className="font-mono text-[#726E97] underline">
+                      <a href={`/profile/${r.reported_id}`} className="font-mono text-[#566669] underline">
                         {r.reported_id.slice(0, 8)}
                       </a>{' '}
                       · by <span className="font-mono">{r.reporter_id.slice(0, 8)}</span>
                     </p>
-                    {r.details && <p className="text-[#413B5E]/75 break-words">{r.details}</p>}
+                    {r.details && <p className="text-[#192325]/75 break-words">{r.details}</p>}
                     <ActionButtons kind="report" userId={r.id} labels={[`Confirm (-${REPUTATION_RULES.confirmedReport} rep)`, 'Dismiss']} />
                   </div>
                 ))

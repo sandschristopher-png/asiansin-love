@@ -14,7 +14,6 @@ import { AppShell } from '@/components/layout/AppShell';
 import { CallProvider } from '@/components/calls/CallProvider';
 import { useMemberState } from '@/lib/useMemberState';
 import { NativeAds } from '@/components/NativeAds';
-import { NativeBillingSync } from '@/components/NativeBillingSync';
 import { NativeBackButton } from '@/components/NativeBackButton';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 
@@ -103,7 +102,6 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
         {/* The Android app's ad banner only: nothing in a browser, nothing for Plus members. */}
         {!isMarketingOrAuth && !isAdmin && <NativeAds />}
         {/* Re-checks Google Play subscriptions once per app session (app only, silent). */}
-        {!isMarketingOrAuth && !isAdmin && <NativeBillingSync />}
         {/* One-time push permission prompt (after sign-in / onboarding, never on those pages) */}
         {!isMarketingOrAuth && !isAdmin && <PushPromptOnce />}
       </div>

@@ -50,7 +50,7 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
         {error && <Notice kind="error">{error}</Notice>}
 
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Role</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Role</p>
           <div className="grid grid-cols-2 gap-2">
             {(['member', 'moderator'] as const).map((r) => (
               <button
@@ -61,9 +61,9 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
                 onClick={() =>
                   call('role', '/api/admin/roles', { role: r }, { role: r }, r === 'moderator' ? `${member.name} is now a moderator.` : `${member.name}'s admin access was revoked.`)
                 }
-                className={`h-10 rounded-xl text-sm font-medium border transition disabled:cursor-not-allowed ${
-                  member.role === r ? 'bg-[#413B5E] text-white border-transparent' : 'bg-white text-[#413B5E] border-[#D0CDE1] disabled:opacity-50'
-                }`}
+                className={`h-10 rounded-[8px] text-sm font-medium border transition disabled:cursor-not-allowed ${
+ member.role === r ? 'bg-[#192325] text-white border-transparent' : 'bg-white text-[#192325] border-[#DDE4E4] disabled:opacity-50'
+ }`}
               >
                 {ADMIN_ROLE_LABEL[r]}
               </button>
@@ -72,7 +72,7 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
         </section>
 
         <section>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1.5 flex items-center gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5 flex items-center gap-2">
             Reputation <ReputationBadge score={member.reputation} size="xs" />
           </p>
           <form
@@ -93,7 +93,7 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
               value={rep}
               onChange={(e) => setRep(e.target.value)}
               aria-label="Reputation score, 0 to 100"
-              className="flex-1 min-w-0 h-10 rounded-xl border border-[#D0CDE1] px-3 text-sm tabular-nums outline-none focus:border-[#726E97]"
+              className="flex-1 min-w-0 h-10 rounded-[8px] border border-[#DDE4E4] px-3 text-sm tabular-nums outline-none focus:border-[#566669]"
             />
             <AdminButton type="submit" size="lg" tone="primary" busy={busy === 'rep'} disabled={!!busy || !repValid || Math.round(repNum) === member.reputation}>
               Save
@@ -101,9 +101,9 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
           </form>
         </section>
 
-        <section className="flex items-center justify-between rounded-xl border border-[#D0CDE1] px-3 h-12">
-          <span className="text-sm font-semibold text-[#413B5E] flex items-center gap-1.5">
-            <BadgeCheck className="w-4 h-4 text-[#726E97]" aria-hidden />
+        <section className="flex items-center justify-between rounded-[8px] border border-[#DDE4E4] px-3 h-12">
+          <span className="text-sm font-semibold text-[#192325] flex items-center gap-1.5">
+            <BadgeCheck className="w-4 h-4 text-[#566669]" aria-hidden />
             Verified badge
           </span>
           <button
@@ -115,9 +115,9 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
             onClick={() =>
               call('ver', '/api/admin/members', { action: 'set_verified', verified: !member.isVerified }, { isVerified: !member.isVerified }, !member.isVerified ? `${member.name} is now verified.` : `Removed ${member.name}'s verified badge.`)
             }
-            className={`w-11 h-6 rounded-full relative transition-colors disabled:opacity-50 ${member.isVerified ? 'bg-[#726E97]' : 'bg-[#EAE9F2]'}`}
+            className={`w-11 h-6 rounded-[6px] relative transition-colors disabled:opacity-50 ${member.isVerified ? 'bg-[#566669]' : 'bg-[#EEF5F5]'}`}
           >
-            <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-all ${member.isVerified ? 'left-6' : 'left-1'}`} />
+            <span className={`absolute top-1 w-4 h-4 rounded-[6px] bg-white shadow transition-all ${member.isVerified ? 'left-6' : 'left-1'}`} />
           </button>
         </section>
 
@@ -128,8 +128,8 @@ function MemberSheet({ member, onClose, onChange }: { member: Member; onClose: (
               Unban account
             </AdminButton>
           ) : confirmBan ? (
-            <div className="rounded-xl bg-red-50 border border-red-100 p-2.5">
-              <p className="text-xs text-red-800 mb-2">Ban {member.name}? They are signed out and cannot sign in again.</p>
+            <div className="rounded-[8px] bg-white border border-hairline p-2.5">
+              <p className="text-xs text-danger mb-2">Ban {member.name}? They are signed out and cannot sign in again.</p>
               <div className="grid grid-cols-2 gap-2">
                 <AdminButton size="lg" onClick={() => setConfirmBan(false)} disabled={!!busy}>
                   Cancel
@@ -210,8 +210,8 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
     <div>
       <PageTitle title="Members & Roles" subtitle="Delegate moderator access and manage standing." />
 
-      <form onSubmit={grant} className="mb-4 p-4 rounded-2xl border border-[#D0CDE1] bg-white shadow-2xs space-y-2">
-        <label htmlFor="grant-name" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+      <form onSubmit={grant} className="mb-4 p-4 rounded-[8px] border border-[#DDE4E4] bg-white space-y-2">
+        <label htmlFor="grant-name" className="block text-[11px] font-semibold uppercase tracking-wider text-muted">
           Grant access by username
         </label>
         <input
@@ -223,7 +223,7 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="go"
-          className="w-full h-10 rounded-xl border border-[#D0CDE1] px-3 text-sm outline-none focus:border-[#726E97]"
+          className="w-full h-10 rounded-[8px] border border-[#DDE4E4] px-3 text-sm outline-none focus:border-[#566669]"
         />
         <ThemedSelect<'moderator' | 'member'>
           ariaLabel="Role to grant"
@@ -234,7 +234,7 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
             { value: 'member', label: 'Member (revoke access)' },
           ]}
           menuClassName="w-full"
-          className="h-10 rounded-xl border border-[#D0CDE1] bg-white px-3 text-sm"
+          className="h-10 rounded-[8px] border border-[#DDE4E4] bg-white px-3 text-sm"
         />
         <AdminButton type="submit" size="lg" tone="primary" busy={granting} disabled={!grantName.trim()} className="w-full">
           <ShieldPlus className="w-4 h-4" aria-hidden />
@@ -246,7 +246,7 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
       {error && <Notice kind="error">{error}</Notice>}
 
       <div className="relative mb-2">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" aria-hidden />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" aria-hidden />
         <input
           type="search"
           value={query}
@@ -256,17 +256,17 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
           autoCapitalize="none"
           autoCorrect="off"
           enterKeyHint="search"
-          className="w-full h-10 rounded-xl border border-[#D0CDE1] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#726E97]"
+          className="w-full h-10 rounded-[8px] border border-[#DDE4E4] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#566669]"
         />
       </div>
-      {!query.trim() && <p className="text-xs text-[#413B5E]/75 mb-2">Showing current staff. Search to find any member.</p>}
+      {!query.trim() && <p className="text-xs text-[#192325]/75 mb-2">Showing current staff. Search to find any member.</p>}
 
       {!members ? (
         <Loading />
       ) : members.length === 0 ? (
         <EmptyState icon={Users} title="No members found" body="Try a different username or display name." />
       ) : (
-        <ul className="rounded-2xl border border-[#D0CDE1] bg-white divide-y divide-[#D0CDE1] overflow-hidden">
+        <ul className="rounded-[8px] border border-[#DDE4E4] bg-white divide-y divide-[#DDE4E4] overflow-hidden">
           {members.map((m) => {
             // Your own row and the owner's row are never editable; other super admins only by the owner.
             const isSelf = m.id === selfId;
@@ -275,16 +275,16 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
               <>
                 <AdminAvatar url={m.avatarUrl} name={m.name} size={40} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#413B5E] flex items-center gap-1 min-w-0">
+                  <p className="text-sm font-semibold text-[#192325] flex items-center gap-1 min-w-0">
                     <span className="truncate">
                       {m.name}
-                      {m.age !== null && <span className="font-normal text-[#413B5E]/75">, {m.age}</span>}
+                      {m.age !== null && <span className="font-normal text-[#192325]/75">, {m.age}</span>}
                     </span>
-                    {m.isVerified && <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-[#726E97]" aria-label="Verified" />}
+                    {m.isVerified && <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-[#566669]" aria-label="Verified" />}
                   </p>
                   <div className="mt-0.5 flex items-center gap-1.5">
                     <ReputationBadge score={m.reputation} size="xs" />
-                    {m.isBanned && <span className="text-[10px] font-semibold text-red-600">Banned</span>}
+                    {m.isBanned && <span className="text-[10px] font-semibold text-danger">Banned</span>}
                   </div>
                 </div>
               </>
@@ -294,12 +294,12 @@ export function MembersManager({ selfId, ownerId, isOwner }: { selfId: string; o
                 {locked ? (
                   <div className="flex items-center gap-3 px-3 py-3">
                     {body}
-                    {isSelf && <span className="text-[10px] text-slate-600 shrink-0">You</span>}
+                    {isSelf && <span className="text-[10px] text-muted shrink-0">You</span>}
                   </div>
                 ) : (
-                  <button type="button" onClick={() => setEditing(m)} className="w-full flex items-center gap-3 px-3 py-3 text-left active:bg-[#EAE9F2]/40">
+                  <button type="button" onClick={() => setEditing(m)} className="w-full flex items-center gap-3 px-3 py-3 text-left active:bg-[#EEF5F5]/40">
                     {body}
-                    <ChevronRight className="w-4 h-4 text-[#EAE9F2]/50 shrink-0" aria-hidden />
+                    <ChevronRight className="w-4 h-4 text-[#EEF5F5]/50 shrink-0" aria-hidden />
                   </button>
                 )}
               </li>

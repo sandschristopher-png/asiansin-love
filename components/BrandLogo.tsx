@@ -24,7 +24,7 @@ const SIZE_CLASS: Record<BrandLogoSize, string> = {
 
 /**
  * Typographic logo only, two-tone: "Meet in" in ink #413B5E, "Asia" in brand purple #726E97,
- * Plus Jakarta Sans (font-brand) 600. White on dark surfaces. No icon, box, gradient or shadow.
+ * IBM Plex Sans (font-brand) 600. White on dark surfaces. No icon, box, gradient or shadow.
  */
 export function BrandLogo({ className = '', href = '/discover', size = 'md', textSize = '', onDark = false }: BrandLogoProps) {
   const wordmark = (
