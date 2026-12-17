@@ -2,7 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { boardName, notifyBoard } from '@/lib/board/notify';
 
-/** Recipient accepts (opens an intro Table Pass for both) or declines (the sender is not told). */
+/** Recipient accepts (opens an intro Meetup Pass for both) or declines (the sender is not told). */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return fail('Not found.', 404);
@@ -26,7 +26,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       await notifyBoard(db, intro.sender_id as string, {
         type: 'say_hi_accepted',
         title: `${name} accepted your hello`,
-        description: 'Pick a public spot and time on your Table Pass.',
+        description: 'Pick a public place and time on your Meetup Pass.',
         link: `/pass/${passId}`,
         actorId: user.id,
         ref: String(passId),

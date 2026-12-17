@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
           </li>
           <li>Pushing members to other apps or channels, scams, investment schemes and fake accounts.</li>
           <li>Harassment, hate speech, threats, impersonation and photos that are not you.</li>
-          <li>Meeting anywhere other than the listed public venue for a table.</li>
+          <li>Meeting anywhere other than the public place named on a meetup card, or at a private home, condo or hotel room.</li>
         </ul>
         <p>
           Posts and notes are screened automatically. Items reported by two different members are hidden until our team
@@ -49,16 +49,16 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    id: 'tables',
-    title: 'Tables, seats and check-ins',
+    id: 'meetups',
+    title: 'Meetups, seats and check-ins',
     body: (
       <>
         <p>
-          Hosts choose a listed public venue, a day in the next two weeks and a time slot. Tables leave the board when their slot
+          Hosts name a public place, a day in the next two weeks and a time slot. Meetup cards leave the board when their slot
           ends. Hosts approve or decline seat requests; nobody is owed a seat.
         </p>
         <p>
-          Met IRL counts come only from mutual check-ins during a table&apos;s time window and count once per pair per week. A host
+          Met IRL counts come only from mutual check-ins during a meetup&apos;s time window and count once per pair per week. A host
           may mark an approved guest who did not check in as a no-show; two no-shows in 30 days pause seat requests for 7 days.
           Trying to fake check-ins or no-shows is a violation of these terms.
         </p>
@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You keep ownership of your Intro Card, photo, tables and notes. You give Meet in Asia a worldwide, non-exclusive,
+          You keep ownership of your Intro Card, photo, meetup cards and notes. You give Meet in Asia a worldwide, non-exclusive,
           royalty-free license to host, display and process that content only to run, secure and improve the service. This
           license ends when you delete the content or your account, except where we must keep records for legal or safety
           reasons.
@@ -86,8 +86,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Browsing, your Intro Card, one active table, Say hi, check-ins and Met IRL are free. Local Pass is an optional
-          subscription that adds more active tables and posting in all three cities. It costs the same for everyone:
+          Browsing, your Intro Card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
+          subscription that adds more active meetups and posting in all three cities. It costs the same for everyone:
         </p>
         <ul>
           <li>Monthly: $4 USD per month.</li>
@@ -139,7 +139,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We screen posts, mask contact details and remove accounts that break these rules, but we cannot run background checks
-        or guarantee how other members behave. Meet only at the listed public venue, arrange your own transport, never send
+        or guarantee how other members behave. Meet only at the public place named on the meetup card, arrange your own transport, never send
         money, and report anything that feels wrong.
       </p>
     ),
@@ -151,7 +151,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           The service is provided &quot;as is&quot; and &quot;as available&quot;, without warranties of any kind, to the extent the
-          law allows. We do not promise that a table will fill or that the service will be uninterrupted or error-free.
+          law allows. We do not promise that a meetup will fill or that the service will be uninterrupted or error-free.
         </p>
         <p>
           To the fullest extent permitted by law, Meet in Asia is not liable for indirect, incidental or consequential damages,

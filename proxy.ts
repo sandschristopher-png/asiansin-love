@@ -8,7 +8,7 @@ import { previewFixturesOn } from '@/lib/board/previewFlag';
  * is never redirected anywhere they did not ask for (the old /onboarding and /discover redirects are gone; next.config.ts
  * sends those URLs to /me and /cities). Signed-in members on "/" stay on "/".
  */
-const PROTECTED_PREFIXES = ['/me', '/members', '/pass', '/tables/new'];
+const PROTECTED_PREFIXES = ['/me', '/members', '/pass', '/meetups/new'];
 
 const isProtected = (pathname: string) => PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
 

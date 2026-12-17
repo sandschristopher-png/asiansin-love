@@ -22,7 +22,7 @@ export function ShareBoardButton({ city, cityName }: { city: string; cityName: s
       const url = `${window.location.origin}/${city}`;
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (nav.share && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: `${cityName} board this week`, text: `This week's tables in ${cityName}: ${url}` });
+        await nav.share({ files: [file], title: `${cityName} board this week`, text: `This week's meetups in ${cityName}: ${url}` });
       } else {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);

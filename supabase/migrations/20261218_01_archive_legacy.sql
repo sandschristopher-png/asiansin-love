@@ -4,7 +4,7 @@
 -- *****************************************************************************************************************
 -- RUN AFTER DEPLOY. Do NOT run this before the Weekly Board release is live on meetin.asia (and therefore in the
 -- Android app, which loads the live site). The old site reads these tables; archiving them first would break it.
--- Run order: 20261218_02 ... 20261218_09 (any time, safe alongside the old site), deploy, THEN this file.
+-- Run order: 20261218_03 ... 20261218_11 (any time, safe alongside the old site), deploy, THEN this file.
 -- The "01" prefix only groups it with this release; it is deliberately the last one to run.
 -- *****************************************************************************************************************
 --

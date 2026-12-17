@@ -8,9 +8,8 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: 'Board',
     links: [
-      { href: '/tables', label: 'Open tables' },
-      { href: '/map', label: 'Spot map' },
-      { href: '/tables/new', label: 'Open a table' },
+      { href: '/meetups', label: "This week's board" },
+      { href: '/meetups/new', label: 'Post a meetup' },
     ],
   },
   {

@@ -10,7 +10,7 @@ import { CheckoutButtons } from './CheckoutButtons';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Local Pass',
-  description: 'Meet in Asia is free to use. Local Pass ($4 a month or $36 a year, the same price for everyone) adds more open tables and posting in all three cities.',
+  description: 'Meet in Asia is free to use. Local Pass ($4 a month or $36 a year, the same price for everyone) adds more open meetups and posting in all three cities.',
   alternates: { canonical: 'https://meetin.asia/plus' },
 };
 
@@ -26,7 +26,7 @@ export default async function PlusPage() {
         <h1 className="text-[34px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">{LOCAL_PASS_NAME}</h1>
         <p className="text-[16px] leading-relaxed text-ink-soft">
           The board is free, and the parts that keep it honest always will be. Local Pass is for regular hosts who want more
-          tables and more cities.
+          meetups and more cities.
         </p>
       </header>
 

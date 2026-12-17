@@ -2,11 +2,9 @@ import { NextResponse } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { loadPass } from '@/lib/pass/server';
 import { PassSecretMissingError, passSecret, verifyCode } from '@/lib/pass/token';
-import { locationVerified } from '@/lib/pass/checkin';
 
 /**
- * Confirm a meetup by entering or scanning the other participant's rotating code. The device position, if shared, is
- * compared with the venue here and only the resulting boolean is stored. Coordinates are never logged or saved.
+ * Confirm a meetup by entering or scanning the other participant's rotating code. No location is asked for or used.
  */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -14,7 +12,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
-  const b = await readJson<{ code?: unknown; lat?: unknown; lng?: unknown }>(req);
+  const b = await readJson<{ code?: unknown }>(req);
   if (!b) return fail('Invalid request.');
 
   const pass = await loadPass(db, id, user.id);
@@ -31,13 +29,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const shower = verifyCode(secret, id, others, b.code, Date.now());
   if (!shower) return fail('That code is not right. Codes change every 60 seconds.', 400, { code: 'CODE_MISMATCH' });
 
-  const verified = locationVerified({ lat: b.lat, lng: b.lng }, pass.spot ? { lat: Number(pass.spot.lat), lng: Number(pass.spot.lng) } : null);
-
-  const { data, error } = await db.rpc('confirm_checkin', { p_pass: id, p_scanner: user.id, p_shower: shower, p_location_verified: verified });
+  const { data, error } = await db.rpc('confirm_checkin', { p_pass: id, p_scanner: user.id, p_shower: shower });
   if (error) {
     const e = dbError(error);
     return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
   }
   const result = data as { credited: boolean; met_irl_count: number };
-  return json({ credited: result.credited, met_irl_count: result.met_irl_count, location_verified: verified });
+  return json({ credited: result.credited, met_irl_count: result.met_irl_count });
 }

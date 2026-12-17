@@ -8,6 +8,7 @@ const expiry = await loadLib('board/expiry');
 const noShow = await loadLib('board/noShow');
 const markets = await loadLib('markets');
 const webp = await loadLib('board/webp');
+const place = await loadLib('board/place');
 
 let passed = 0;
 const failures = [];
@@ -118,9 +119,6 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('launch cities only', markets.CITY_SLUGS.join(',') === 'cebu-city,manila,phnom-penh');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
   check('no coworking wording in chips', !/cowork/i.test(keys + labels));
-  check('spot kinds described plainly', markets.SPOT_KIND_INFO.cafe.detail === 'Coffee, tea and casual hangouts' && markets.SPOT_KINDS.every((k) => markets.SPOT_KIND_INFO[k]));
-  check('spot kind copy has no work or dashes', !/cowork|laptop|work|[\u2013\u2014\u2190-\u21ff]/i.test(JSON.stringify(markets.SPOT_KIND_INFO)));
-  check('unknown spot kind falls back to raw', markets.spotKindLabel('rooftop') === 'rooftop' && markets.spotKindLabel('park') === 'Park');
 }
 
 // --- TS lists agree with the SQL constraints --------------------------------------------------------------------------------
@@ -137,6 +135,27 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   for (const l of markets.LANGUAGES) check(`SQL lists language ${l}`, sql.includes(`'${l}'`));
 }
 
+// --- Public place: free text, public places only ----------------------------------------------------------------------------
+{
+  for (const ok of ['IT Park', 'The Walk, Cebu IT Park', 'Ayala Triangle Gardens', 'BKK1', 'Coffee House on Mango Ave', 'Bonifacio High Street, BGC']) {
+    const r = place.checkPlace(ok);
+    check(`public place accepted: ${ok}`, r.ok && r.place === ok, JSON.stringify(r));
+  }
+  check('spacing is collapsed', place.checkPlace('  IT   Park ').place === 'IT Park');
+  check('too short is refused', !place.checkPlace('ab').ok);
+  check('too long is refused', !place.checkPlace('x'.repeat(61)).ok && place.PLACE_MAX === 60);
+  check('non-text is refused', !place.checkPlace(null).ok && !place.checkPlace(42).ok);
+  for (const bad of ['my place', 'Your condo in Lahug', 'at home', 'Hotel lobby, Mango Ave', 'Airbnb near IT Park', 'Unit 12B, Avida Towers', 'Room 304', 'Tower 2 #45', 'staycation in BGC', 'call 0917 123 4567']) {
+    check(`private or contact place refused: ${bad}`, !place.checkPlace(bad).ok);
+  }
+  check('placeholder names three public areas', place.PLACE_PLACEHOLDER === 'IT Park, Ayala Triangle, or BKK1');
+  check('confirmation bans homes and hotel rooms', /private homes/i.test(place.PUBLIC_PLACE_CONFIRMATION) && /hotel rooms/i.test(place.PUBLIC_PLACE_CONFIRMATION));
+  const sql = fs.readFileSync('supabase/migrations/20261218_04_tables.sql', 'utf8');
+  check('SQL requires the public place confirmation', /public_place_confirmed boolean not null check \(public_place_confirmed\)/.test(sql));
+  check('SQL caps the place at 60', /char_length\(btrim\(place\)\) between 3 and 60/.test(sql));
+  check('no spots table or spot_id left in the board SQL', !fs.existsSync('supabase/migrations/20261218_02_spots.sql') && !/spot_id|public\.spots/.test(sql));
+}
+
 // --- Camille stays editorial: never on the city cards, always captioned on the sample card ---------------------------------
 {
   for (const m of markets.MARKETS) {
@@ -145,7 +164,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   }
   const sample = fs.readFileSync('components/board/SampleMeetupCard.tsx', 'utf8');
   check('sample card carries the editorial host caption', sample.includes('Camille is our editorial host, not a member.'));
-  check('sample card is marked as a sample', sample.includes('Sample table') && sample.includes('SAMPLE'));
+  check('sample card is marked as a sample', sample.includes('Sample card') && sample.includes('SAMPLE'));
   check('sample card shows no Met IRL count', !sample.includes('Met IRL:') && !sample.includes('live-dot'));
   check('sample card photos exist', ['sample-matcha', 'sample-park'].every((f) => fs.existsSync(`public/images/camille/${f}.webp`)));
   const home = fs.readFileSync('app/page.tsx', 'utf8');

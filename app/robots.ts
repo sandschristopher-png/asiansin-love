@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // No /admin entry: listing it would reveal the stealth-404 admin console.
-      disallow: ['/api/', '/auth/', '/me', '/members/', '/pass/', '/tables/new'],
+      disallow: ['/api/', '/auth/', '/me', '/members/', '/pass/', '/meetups/new'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

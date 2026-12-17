@@ -100,7 +100,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     setSent(true);
   };
 
-  if (sent) return <p className="text-sm text-ink" role="status">Hello sent. If {name} accepts, you both get a Table Pass to pick a public spot.</p>;
+  if (sent) return <p className="text-sm text-ink" role="status">Hello sent. If {name} accepts, you both get a Meetup Pass to pick a public place.</p>;
 
   return (
     <div className="space-y-3">

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 const font = (file: string) => readFile(join(process.cwd(), 'assets/fonts', file));
 
 /**
- * Shareable weekly board card (PNG, 1080 x 1350). Public: city name, live counts, the next open table titles with date,
+ * Shareable weekly board card (PNG, 1080 x 1350). Public: city name, live counts, the next meetup titles with date,
  * slot and code, and meetin.asia/<city>. No member photos, no host names, nothing private.
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ city: string }> }) {
@@ -45,14 +45,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
           <div style={{ display: 'flex', fontSize: 96, fontWeight: 700, letterSpacing: -3, marginTop: 12 }}>{market.name}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Mono', fontSize: 30, marginTop: 18 }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: '#65B891' }} />
-            {plural(counts.tables_open, 'table', 'tables')} open this week | {plural(counts.people_around, 'person', 'people')} around
+            {plural(counts.tables_open, 'meetup', 'meetups')} open this week | {plural(counts.people_around, 'person', 'people')} around
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 56, border: '2px solid #DDE4E4', borderRadius: 8, overflow: 'hidden' }}>
           {rows.length === 0 && (
             <div style={{ display: 'flex', padding: 40, fontSize: 32, color: '#3B4A4D', background: '#F7F8F7' }}>
-              The board is open. Be the first table this week.
+              The board is open. Be the first meetup this week.
             </div>
           )}
           {rows.map((t, i) => (
@@ -63,7 +63,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
               <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 640 }}>
                 <div style={{ display: 'flex', fontSize: 32, fontWeight: 600 }}>{t.title}</div>
                 <div style={{ display: 'flex', fontSize: 24, color: '#566669', marginTop: 6 }}>
-                  {t.district} | {label.chip(t.intent_tag)} | {seatsLine(t)}
+                  {t.place} | {label.chip(t.intent_tag)} | {seatsLine(t)}
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontFamily: 'Mono' }}>
@@ -77,7 +77,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
         </div>
 
         <div style={{ display: 'flex', marginTop: 'auto', alignItems: 'center', justifyContent: 'space-between', background: '#F7F8F7', border: '2px solid #DDE4E4', borderRadius: 8, padding: '26px 32px' }}>
-          <div style={{ display: 'flex', fontSize: 26, color: '#3B4A4D' }}>Public spots | small groups | 18+</div>
+          <div style={{ display: 'flex', fontSize: 26, color: '#3B4A4D' }}>Public places | small groups | 18+</div>
           <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 30, color: '#326273' }}>meetin.asia/{market.slug}</div>
         </div>
       </div>

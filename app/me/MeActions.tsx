@@ -50,19 +50,19 @@ export function SeatDecision({ requestId }: { requestId: string }) {
   );
 }
 
-export function CancelTable({ tableId }: { tableId: string }) {
+export function CancelMeetup({ tableId }: { tableId: string }) {
   const a = useAction();
   const [confirm, setConfirm] = useState(false);
   return (
     <div>
       {confirm ? (
         <span className="flex flex-wrap items-center gap-2 text-xs">
-          Cancel this table?
+          Cancel this meetup?
           <button type="button" className="btn-quiet text-xs text-danger" disabled={a.busy} onClick={() => a.run(`/api/tables/${tableId}`, undefined, 'DELETE')}>Yes, cancel</button>
           <button type="button" className="btn-quiet text-xs" onClick={() => setConfirm(false)}>Keep it</button>
         </span>
       ) : (
-        <button type="button" className="btn-quiet text-xs" onClick={() => setConfirm(true)}>Cancel table</button>
+        <button type="button" className="btn-quiet text-xs" onClick={() => setConfirm(true)}>Cancel meetup</button>
       )}
       <Err error={a.error} />
     </div>

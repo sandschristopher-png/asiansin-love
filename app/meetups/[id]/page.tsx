@@ -19,10 +19,10 @@ const GROUP: Record<string, string> = { one_on_one: '1-on-1 coffee', small_3_4: 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const t = await getPublicTable(id);
-  if (!t) return { title: 'Table not found', robots: { index: false } };
+  if (!t) return { title: 'Meetup not found', robots: { index: false } };
   return {
     title: `${t.title} | ${t.code}`,
-    description: `${label.chip(t.intent_tag)} at ${t.spot_name}, ${t.district}, ${cityName(t.city)}. ${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}.`,
+    description: `${label.chip(t.intent_tag)} at ${t.place}, ${cityName(t.city)}. ${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}.`,
     robots: { index: false, follow: true },
   };
 }
@@ -45,7 +45,7 @@ async function viewerState(tableId: string, userId: string | null, full: boolean
   return { state: full ? 'full' : 'none', passId: null, hostId };
 }
 
-export default async function TablePage({ params }: Props) {
+export default async function MeetupPage({ params }: Props) {
   const { id } = await params;
   const t = await getPublicTable(id);
   if (!t) notFound();
@@ -78,7 +78,7 @@ export default async function TablePage({ params }: Props) {
             <p className="flex items-start gap-2 text-[15px] text-ink-soft">
               <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
               <span>
-                <span className="font-semibold text-ink">{t.spot_name}</span> | {t.district}, {cityName(t.city)}
+                <span className="font-semibold text-ink">{t.place}</span> | {cityName(t.city)}
               </span>
             </p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
@@ -115,7 +115,7 @@ export default async function TablePage({ params }: Props) {
           <div className="card space-y-4 p-5">
             <SeatButton tableId={t.id} initial={state} passId={passId} />
             <p className="text-xs leading-relaxed text-muted">
-              Contact details stay hidden. Approved guests get a Table Pass with the venue, the time window and a rotating
+              Contact details stay hidden. Approved guests get a Meetup Pass with the place, the time window and a rotating
               check-in code.
             </p>
           </div>
@@ -124,12 +124,9 @@ export default async function TablePage({ params }: Props) {
               <ShieldCheck aria-hidden className="h-4 w-4 text-accent" />
               Meet clean
             </p>
-            <p>Meet at the listed venue, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
-            <Link href="/safety" className="link">How we keep tables safe</Link>
+            <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
+            <Link href="/safety" className="link">How we keep meetups safe</Link>
           </div>
-          <Link href={`/map?spot=${encodeURIComponent(t.spot_id)}`} className="btn-secondary w-full justify-center">
-            See {t.spot_name} on the Spot Map
-          </Link>
           {user && state !== 'host' && <ReportButton kind="table" target={t.id} memberLabel="this host" />}
         </aside>
       </div>

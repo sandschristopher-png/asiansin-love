@@ -22,7 +22,7 @@ export default async function CitiesPage() {
         <SectionHeading
           eyebrow="Launch cities"
           title="Pick a city board"
-          lead="We are starting small on purpose: three cities, public spots only, boards that reset every week. More cities open when these boards are busy."
+          lead="We are starting small on purpose: three cities, public places only, boards that reset every week. More cities open when these boards are busy."
         />
         <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
@@ -30,7 +30,7 @@ export default async function CitiesPage() {
           ))}
         </div>
         <div className="surface mt-8 p-5 text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">How a week works.</span> Tables are posted for a day in the next two weeks and a
+          <span className="font-semibold text-ink">How a week works.</span> Meetups are posted for a day in the next two weeks and a
           time slot (morning, afternoon or evening). They leave the board when the slot ends. Intro Cards stay up for seven days
           from when you post or tap Still around.
         </div>

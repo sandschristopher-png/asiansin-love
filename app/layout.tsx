@@ -11,7 +11,7 @@ import './globals.css';
 
 // DM Sans for body copy, headings and UI: the variable font, one file that covers the 400, 500, 600 and 700 weights
 // the site uses. Space Grotesk only for the "Meet in Asia" wordmark (one weight, so it costs one small file); JetBrains
-// Mono (tabular) for table codes, times and counts.
+// Mono (tabular) for meetup codes, times and counts.
 const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: 'variable',
@@ -33,7 +33,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Coffee meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. Open a table, grab a seat, meet in person. 18+.';
+  'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
 const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Cebu City, Manila and Phnom Penh' };
 
 export const metadata: Metadata = {

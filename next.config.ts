@@ -31,10 +31,15 @@ const nextConfig: NextConfig = {
       to('/favorites/:path*', '/cities'),
       to('/sparks/:path*', '/cities'),
       to('/travel/:path*', '/cities'),
-      to('/moments/:path*', '/map'),
+      to('/moments/:path*', '/meetups'),
       to('/upgrade/:path*', '/plus'),
       to('/features/:path*', '/'),
       to('/standards', '/safety'),
+      // Tables were renamed to meetups, and the Spot Map was retired: old links land on the board.
+      to('/tables', '/meetups'),
+      to('/tables/:path*', '/meetups/:path*'),
+      to('/map', '/meetups'),
+      to('/map/:path*', '/meetups'),
       // Old city hubs and keyword pages -> the three launch boards, or the city list.
       to('/cebu', '/cities/cebu-city'),
       to('/cebu-city', '/cities/cebu-city'),
@@ -51,12 +56,12 @@ const nextConfig: NextConfig = {
       to('/dating/:path*', '/cities'),
     ];
   },
-  // Payment Request API for Stripe Checkout wallets, and geolocation for the one-time Table Pass check-in (this origin only).
+  // Payment Request API for Stripe Checkout wallets (this origin only). No page asks for location.
   async headers() {
     return [
       {
         source: '/:path*',
-        headers: [{ key: 'Permissions-Policy', value: 'payment=(self), geolocation=(self)' }],
+        headers: [{ key: 'Permissions-Policy', value: 'payment=(self), geolocation=()' }],
       },
       // Static fonts, SVGs and brand images in /public: cached for a year. These URLs carry no
       // content hash, so a changed asset must ship under a new file name to reach returning

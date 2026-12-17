@@ -3,17 +3,16 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { currentUser, serviceDb } from '@/lib/server/clients';
 import { loadPass, passCode } from '@/lib/pass/server';
-import { getSpots } from '@/lib/board/data';
 import { bookableDates } from '@/lib/board/expiry';
 import { fmtDate } from '@/lib/board/format';
-import { getMarket, isCitySlug, spotKindLabel, type CitySlug } from '@/lib/markets';
+import { getMarket, isCitySlug, type CitySlug } from '@/lib/markets';
 import { PassView, type PassNote, type PassPerson, type PassViewProps } from './PassView';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
 import { PREVIEW_VIEWER, previewPass, type PreviewPass } from '@/lib/board/previewMember';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Table Pass', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Meetup Pass', robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ code?: string }> };
 
@@ -35,11 +34,11 @@ export default async function PassPage({ params, searchParams }: Props) {
   if (!user) redirect(`/join?returnTo=${encodeURIComponent(`/pass/${id}${code ? `?code=${code}` : ''}`)}`);
   const loaded = preview ? previewPass(id, new Date()) : await loadLive(id, user.id);
   if (!loaded) notFound();
-  const { pass, cards: cardRows, notes: noteRows, spotSlug } = loaded;
+  const { pass, cards: cardRows, notes: noteRows } = loaded;
   const first = (uid: string) => cardRows.find((c) => c.user_id === uid)?.display_name.split(/\s+/)[0] ?? 'Member';
 
   const myCity = cardRows.find((c) => c.user_id === user.id)?.city;
-  const city: CitySlug = (pass.spot?.city && isCitySlug(pass.spot.city) ? pass.spot.city : isCitySlug(myCity) ? myCity : 'cebu-city') as CitySlug;
+  const city: CitySlug = (isCitySlug(pass.city) ? pass.city : isCitySlug(myCity) ? myCity : 'cebu-city') as CitySlug;
   const tz = getMarket(city)?.timeZone ?? 'Asia/Manila';
 
   const now = new Date().getTime();
@@ -50,7 +49,7 @@ export default async function PassPage({ params, searchParams }: Props) {
   const noShowOpen = pass.kind === 'table' && ends !== null && now > ends && now <= ends + NO_SHOW_HOURS * 3600_000;
 
   const people: PassPerson[] = pass.participants
-    .map((p) => ({ user_id: p.user_id, name: first(p.user_id), role: p.role, checked_in: Boolean(p.checked_in_at), location_verified: p.location_verified, no_show: p.no_show }))
+    .map((p) => ({ user_id: p.user_id, name: first(p.user_id), role: p.role, checked_in: Boolean(p.checked_in_at), no_show: p.no_show }))
     .sort((a, b) => (a.role === 'host' ? -1 : b.role === 'host' ? 1 : 0));
   const notes: PassNote[] = noteRows.map((n) => ({
     id: n.id,
@@ -60,11 +59,9 @@ export default async function PassPage({ params, searchParams }: Props) {
     time: `${dateIn(tz, n.created_at).slice(5)} ${timeIn(tz, n.created_at)}`,
   }));
 
-  const spots = pass.kind === 'intro' ? await getSpots(city) : [];
-
   return (
     <>
-    {preview && <PreviewNotice what="a sample Table Pass" />}
+    {preview && <PreviewNotice what="a sample Meetup Pass" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/me#passes" className="link">My board</Link>
@@ -77,17 +74,12 @@ export default async function PassPage({ params, searchParams }: Props) {
         kind={pass.kind}
         title={pass.table?.title ?? 'Coffee intro'}
         code={passCode(pass)}
-        venue={
-          pass.spot
-            ? { name: pass.spot.name, district: pass.spot.district, slug: spotSlug, kindLabel: spotKindLabel(pass.spot.kind), verified: pass.spot.coords_verified }
-            : null
-        }
+        place={pass.place}
         window={pass.starts_at && pass.ends_at ? { day: fmtDate(dateIn(tz, pass.starts_at)), times: `${timeIn(tz, pass.starts_at)} to ${timeIn(tz, pass.ends_at)}` } : null}
         phase={phase}
         noShowOpen={noShowOpen}
         people={people}
         notes={notes}
-        spots={spots}
         dates={bookableDates(city, new Date())}
         presetCode={typeof code === 'string' ? code.slice(0, 8) : null}
         videoCheck={process.env.NEXT_PUBLIC_VIDEO_CHECK_ENABLED === 'true'}
@@ -104,15 +96,13 @@ async function loadLive(id: string, userId: string): Promise<PreviewPass | null>
   const pass = await loadPass(db, id, userId);
   if (!pass) return null;
   const ids = pass.participants.map((p) => p.user_id);
-  const [{ data: cards }, { data: noteRows }, { data: spot }] = await Promise.all([
+  const [{ data: cards }, { data: noteRows }] = await Promise.all([
     db.from('intro_cards').select('user_id, display_name, city').in('user_id', ids),
     db.from('pass_notes').select('id, sender_id, body, created_at').eq('pass_id', id).eq('status', 'visible').order('created_at').limit(200),
-    pass.spot ? db.from('spots').select('slug').eq('id', pass.spot.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   return {
     pass,
     cards: (cards ?? []) as PreviewPass['cards'],
     notes: (noteRows ?? []) as PreviewPass['notes'],
-    spotSlug: (spot as { slug?: string } | null)?.slug ?? null,
   };
 }

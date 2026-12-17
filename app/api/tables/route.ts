@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
-import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
+import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
 import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
-import { LIMITS, isChip, isGroupSize, isTimeSlot } from '@/lib/markets';
+import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
+import { checkPlace } from '@/lib/board/place';
 
 export const runtime = 'nodejs';
 
 interface Body {
-  spot_id?: unknown;
+  city?: unknown;
+  place?: unknown;
+  public_place_confirmed?: unknown;
   title?: unknown;
   event_date?: unknown;
   time_slot?: unknown;
@@ -17,7 +20,10 @@ interface Body {
   turnstile?: unknown;
 }
 
-/** Open a table. The database checks the Intro Card, home city, active-table limit, spot and the 14-day window. */
+/**
+ * Post a meetup card. The place is free text: checkPlace() rejects contact details and private venues, and the host must
+ * confirm it is public. The database checks the Intro Card, home city, active-meetup limit and the 14-day window.
+ */
 export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
@@ -28,21 +34,26 @@ export async function POST(req: Request) {
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
 
-  if (!isUuid(b.spot_id)) return fail('Pick a listed public cafe, park or restaurant.');
+  if (!isCitySlug(b.city)) return fail('Pick Cebu City, Manila or Phnom Penh.');
+  const place = checkPlace(b.place);
+  if (!place.ok) return fail(place.error);
+  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
   if (typeof b.event_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.event_date)) return fail('Pick a day.');
   if (!isTimeSlot(b.time_slot)) return fail('Pick morning, afternoon or evening.');
   if (!isGroupSize(b.group_size)) return fail('Pick a group size.');
-  if (!isChip(b.intent_tag)) return fail('Pick what the table is for.');
+  if (!isChip(b.intent_tag)) return fail('Pick what the meetup is for.');
 
   const title = prepublish(b.title, 'public', { maxLength: LIMITS.tableTitle });
   if (!title.ok) return fail(`Title: ${title.reason}`);
-  if (title.text.length < 3) return fail('Give the table a short title.');
+  if (title.text.length < 3) return fail('Give the meetup a short title.');
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.tableNote, allowEmpty: true });
   if (!note.ok) return fail(`Note: ${note.reason}`);
 
   const { data, error } = await db.rpc('create_hangout_table', {
     p_host: user.id,
-    p_spot_id: b.spot_id,
+    p_city: b.city,
+    p_place: place.place,
+    p_public_place_confirmed: true,
     p_title: title.text,
     p_event_date: b.event_date,
     p_time_slot: b.time_slot,

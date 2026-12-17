@@ -9,13 +9,12 @@ import { SearchBox } from '@/components/site/SearchBox';
 
 const LINKS = [
   { href: '/cities', label: 'Cities' },
-  { href: '/tables', label: 'Tables' },
-  { href: '/map', label: 'Spot map' },
+  { href: '/meetups', label: 'Meetups' },
   { href: '/safety', label: 'Safety' },
 ];
 
 /**
- * The one sticky header: wordmark left, centred city / spot search, sentence-case links, one glowing CTA.
+ * The one sticky header: wordmark left, centred city search, sentence-case links, one glowing CTA.
  * On "/" the header search stays hidden while the hero search (#hero-search) is on screen and appears once it scrolls
  * away, so there are never two search bars in view.
  */
@@ -43,7 +42,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
     return () => io.disconnect();
   }, [isHome]);
 
-  const cta = signedIn ? { href: '/tables/new', label: '+ Open a table' } : { href: '/join', label: 'Join' };
+  const cta = signedIn ? { href: '/meetups/new', label: '+ Post a meetup' } : { href: '/join', label: 'Join' };
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (

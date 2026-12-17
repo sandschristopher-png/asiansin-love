@@ -1,7 +1,7 @@
 /**
  * Supabase clients for the Weekly Board, server side only.
  *
- *   publicDb()   anon key, no session: public board reads (public_board / board_counts / spots). RLS + definer functions
+ *   publicDb()   anon key, no session: public board reads (public_board / board_counts). RLS + definer functions
  *                decide what anon can see.
  *   sessionDb()  the signed-in member's session (RLS applies): members-only reads.
  *   serviceDb()  service role: the screened write functions (create_hangout_table, send_say_hi, ...) and signed photo

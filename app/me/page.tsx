@@ -15,7 +15,7 @@ import { fmtDate, slotTimes } from '@/lib/board/format';
 import { cityName, OPENERS } from '@/lib/markets';
 import { hasLocalPass, isNativeShellUserAgent, LOCAL_PASS_NAME } from '@/lib/billing/entitlements';
 import { IntroCardEditor } from './IntroCardEditor';
-import { CancelTable, IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
+import { CancelMeetup, IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My board', robots: { index: false, follow: false } };
@@ -67,7 +67,7 @@ export default async function MePage() {
           </dl>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/tables/new" className="btn-primary">+ Open a table</Link>
+          <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
           {card && <Link href={`/members/${card.city}`} className="btn-secondary">Who is around</Link>}
         </div>
       </header>
@@ -100,21 +100,21 @@ export default async function MePage() {
             <IntroCardEditor card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
           </section>
 
-          <section id="tables" className="scroll-mt-24 space-y-4">
-            <h2 id="requests" className="scroll-mt-24 text-xl font-semibold">Tables you host</h2>
-            {board.hosted.length === 0 && <p className="surface p-4 text-sm text-ink-soft">No tables yet. One open table at a time is free, forever.</p>}
+          <section id="meetups" className="scroll-mt-24 space-y-4">
+            <h2 id="requests" className="scroll-mt-24 text-xl font-semibold">Meetups you host</h2>
+            {board.hosted.length === 0 && <p className="surface p-4 text-sm text-ink-soft">No meetup cards yet. One open meetup at a time is free, forever.</p>}
             {board.hosted.map((t) => (
               <article key={t.id} className="card overflow-hidden">
                 <div className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div>
-                    <Link href={`/tables/${t.id}`} className="font-semibold text-ink hover:text-accent-strong">{t.title}</Link>
+                    <Link href={`/meetups/${t.id}`} className="font-semibold text-ink hover:text-accent-strong">{t.title}</Link>
                     <p className="mono mt-1 text-xs text-ink-soft">
                       {t.code} | {fmtDate(t.event_date)} | {slotTimes(t.time_slot)} | {cityName(t.city)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Table Pass</Link>}
-                    {(t.status === 'open' || t.status === 'full') && Date.parse(t.ends_at) > now.getTime() && <CancelTable tableId={t.id} />}
+                    {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup Pass</Link>}
+                    {(t.status === 'open' || t.status === 'full') && Date.parse(t.ends_at) > now.getTime() && <CancelMeetup tableId={t.id} />}
                   </div>
                 </div>
                 {t.requests.length > 0 && (
@@ -158,7 +158,7 @@ export default async function MePage() {
         <aside className="space-y-6">
           <section id="passes" className="card scroll-mt-24 p-5">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Ticket aria-hidden className="h-4 w-4 text-accent" /> Table Passes
+              <Ticket aria-hidden className="h-4 w-4 text-accent" /> Meetup Passes
             </h2>
             {board.passes.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">Approved seats and accepted hellos show up here.</p>
@@ -184,7 +184,7 @@ export default async function MePage() {
                     .filter((r) => r.status === 'pending')
                     .map((r) => (
                       <li key={r.table_id} className="text-sm">
-                        <Link href={`/tables/${r.table_id}`} className="link">{r.title}</Link>{' '}
+                        <Link href={`/meetups/${r.table_id}`} className="link">{r.title}</Link>{' '}
                         <span className="mono text-xs text-muted">{r.code} | waiting</span>
                       </li>
                     ))}

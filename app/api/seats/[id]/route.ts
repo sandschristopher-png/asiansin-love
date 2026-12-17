@@ -2,7 +2,7 @@ import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { notifyBoard } from '@/lib/board/notify';
 
-/** Host approves or declines a seat request. Approval adds both to the table's pass. */
+/** Host approves or declines a seat request. Approval adds both to the meetup's pass. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return fail('Not found.', 404);
@@ -22,10 +22,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const { data: r } = await db.from('seat_requests').select('requester_id, table_id').eq('id', id).maybeSingle();
     if (!r) return;
     const { data: t } = await db.from('hangout_tables').select('code').eq('id', r.table_id).maybeSingle();
-    const code = (t?.code as string) ?? 'your table';
+    const code = (t?.code as string) ?? 'your meetup';
     await notifyBoard(db, r.requester_id as string, b.approve
-      ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your Table Pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
-      : { type: 'seat_declined', title: `The host could not fit you in at ${code}`, description: 'Other tables are open this week.', link: '/tables', actorId: user.id, ref: id });
+      ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your Meetup Pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
+      : { type: 'seat_declined', title: `The host could not fit you in at ${code}`, description: 'Other meetups are open this week.', link: '/meetups', actorId: user.id, ref: id });
   });
   return json({ pass_id: passId ?? null });
 }

@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { Coffee } from 'lucide-react';
 
 /**
- * A few tables (or none) should read like an intimate club board, not an empty feed: the open seats on the board are
- * framed by a "your table here" slot that invites the first move.
+ * A few meetup cards (or none) should read like an intimate club board, not an empty feed: the open seats on the board
+ * are framed by a "your meetup here" slot that invites the first move.
  */
 export function OpenSlotCard({ cityName, first }: { cityName: string; first: boolean }) {
   return (
@@ -12,21 +12,21 @@ export function OpenSlotCard({ cityName, first }: { cityName: string; first: boo
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] bg-white text-accent" aria-hidden>
           <Coffee className="h-4 w-4" />
         </span>
-        <h3 className="text-[17px] font-semibold text-ink">{first ? `Be the first table in ${cityName} this week` : 'Room for one more table'}</h3>
+        <h3 className="text-[17px] font-semibold text-ink">{first ? `Be the first meetup in ${cityName} this week` : 'Room for one more meetup'}</h3>
         <p className="text-sm leading-relaxed text-ink-soft">
-          Pick a public cafe, park or restaurant, a day in the next two weeks and a time slot. Small boards fill fast: one good
-          table is how a city board starts.
+          Name a public cafe, park, mall or restaurant, pick a day in the next two weeks and a time slot. Small boards fill fast:
+          one good meetup card is how a city board starts.
         </p>
       </div>
-      <Link href="/tables/new" className="btn-secondary mt-5 self-start">
-        + Open a table
+      <Link href="/meetups/new" className="btn-secondary mt-5 self-start">
+        + Post a meetup
       </Link>
     </div>
   );
 }
 
 /**
- * Full-width empty state for a board with no tables to show. It spans the whole container instead of sitting alone in the
+ * Full-width empty state for a board with no meetup cards to show. It spans the whole container instead of sitting alone in the
  * first column of a three-column grid. `clearHref` turns it into the "nothing matches this filter" version.
  */
 export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; clearHref?: string | null }) {
@@ -38,19 +38,19 @@ export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; cle
           <Coffee className="h-5 w-5" />
         </span>
         <h2 className="text-[20px] font-semibold leading-snug text-ink md:text-[22px]">
-          {filtered ? 'No tables match this filter yet' : `Be the first table in ${cityName} this week`}
+          {filtered ? 'No meetups match this filter yet' : `Be the first meetup in ${cityName} this week`}
         </h2>
         <p className="text-[15px] leading-relaxed text-ink-soft">
-          Pick a public cafe, park or restaurant, a day in the next two weeks and a time slot. Small boards fill fast: one good
-          table is how a city board starts.
+          Name a public cafe, park, mall or restaurant, pick a day in the next two weeks and a time slot. Small boards fill fast:
+          one good meetup card is how a city board starts.
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/tables/new" className="btn-secondary">
-            + Open a table
+          <Link href="/meetups/new" className="btn-secondary">
+            + Post a meetup
           </Link>
           {filtered && clearHref && (
             <Link href={clearHref} className="btn-quiet">
-              Show all tables
+              Show all meetups
             </Link>
           )}
         </div>

@@ -8,7 +8,7 @@ import { QrCode } from '@/components/QrCode';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { postJson } from '@/lib/client/api';
 import { LIMITS, TIME_SLOTS } from '@/lib/markets';
-import type { Spot } from '@/lib/board/types';
+import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { fmtDate } from '@/lib/board/format';
 
 export interface PassPerson {
@@ -16,7 +16,6 @@ export interface PassPerson {
   name: string;
   role: 'host' | 'guest' | 'member';
   checked_in: boolean;
-  location_verified: boolean;
   no_show: boolean;
 }
 
@@ -25,7 +24,7 @@ export interface PassNote {
   sender_id: string;
   name: string;
   body: string;
-  /** Local time at the venue's city, formatted on the server. */
+  /** Local time in the meetup's city, formatted on the server. */
   time: string;
 }
 
@@ -35,13 +34,13 @@ export interface PassViewProps {
   kind: 'table' | 'intro';
   title: string;
   code: string;
-  venue: { name: string; district: string; slug: string | null; kindLabel: string; verified: boolean } | null;
+  /** The public place, free text written by the host (or set on an intro pass). */
+  place: string | null;
   window: { day: string; times: string } | null;
   phase: 'no_plan' | 'before' | 'live' | 'after' | 'closed';
   noShowOpen: boolean;
   people: PassPerson[];
   notes: PassNote[];
-  spots: Spot[];
   dates: string[];
   presetCode: string | null;
   videoCheck: boolean;
@@ -59,23 +58,15 @@ export function PassView(p: PassViewProps) {
       <div className="space-y-6">
         <article className="card overflow-hidden">
           <div className="space-y-3 p-5 md:p-6">
-            <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Table Pass | participants only</p>
+            <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetup Pass | participants only</p>
             <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
-            {p.venue ? (
+            {p.place ? (
               <p className="flex items-start gap-2 text-[15px] text-ink-soft">
                 <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
-                <span>
-                  <span className="font-semibold text-ink">{p.venue.name}</span> | {p.venue.kindLabel}, {p.venue.district}
-                  {p.venue.slug && (
-                    <>
-                      {' '}
-                      <Link href={`/map?spot=${p.venue.slug}`} className="link">Spot Map</Link>
-                    </>
-                  )}
-                </span>
+                <span className="font-semibold text-ink">{p.place}</span>
               </p>
             ) : (
-              <p className="text-sm text-ink-soft">No spot yet. Pick a public spot and a time below.</p>
+              <p className="text-sm text-ink-soft">No place yet. Pick a public place and a time below.</p>
             )}
           </div>
           <div className="perforation" aria-hidden />
@@ -98,10 +89,10 @@ export function PassView(p: PassViewProps) {
           </div>
         </article>
 
-        {p.kind === 'intro' && p.phase !== 'closed' && !p.people.some((x) => x.checked_in) && <PlanSetter passId={p.passId} spots={p.spots} dates={p.dates} />}
+        {p.kind === 'intro' && p.phase !== 'closed' && !p.people.some((x) => x.checked_in) && <PlanSetter passId={p.passId} dates={p.dates} />}
 
         <section className="card p-5">
-          <h2 className="text-lg font-semibold">At this table</h2>
+          <h2 className="text-lg font-semibold">At this meetup</h2>
           <ul className="mt-3 divide-y divide-hairline">
             {p.people.map((x) => (
               <li key={x.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -112,7 +103,7 @@ export function PassView(p: PassViewProps) {
                 <span className="flex items-center gap-3">
                   {x.checked_in ? (
                     <span className="motion-fade flex items-center gap-1.5 text-xs font-semibold text-ink">
-                      <CheckCircle2 aria-hidden className="h-4 w-4 text-accent" /> Checked in{x.location_verified ? ' at the venue' : ''}
+                      <CheckCircle2 aria-hidden className="h-4 w-4 text-accent" /> Checked in
                     </span>
                   ) : x.no_show ? (
                     <span className="text-xs text-muted">Marked no-show</span>
@@ -144,7 +135,7 @@ export function PassView(p: PassViewProps) {
           <p className="flex items-center gap-2 font-semibold text-ink">
             <ShieldCheck aria-hidden className="h-4 w-4 text-accent" /> Meet clean
           </p>
-          <p>Stay at the listed venue. Never send money, load or crypto. Leave any time; you owe nobody your time.</p>
+          <p>Stay at the public place on this pass. Never send money, load or crypto. Leave any time; you owe nobody your time.</p>
           <Link href="/safety" className="link">Safety guide</Link>
         </section>
         {others.map((o) => (
@@ -199,23 +190,11 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
     return () => clearInterval(t);
   }, [mine]);
 
-  const position = () =>
-    new Promise<{ lat: number; lng: number } | null>((resolve) => {
-      if (!('geolocation' in navigator)) return resolve(null);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => resolve(null),
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
-      );
-    });
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    // Location is optional: denied or unavailable just records "not verified".
-    const pos = await position();
-    const r = await postJson<{ credited: boolean; met_irl_count: number; location_verified: boolean }>(`/api/pass/${passId}/checkin`, { code: entry, ...(pos ?? {}) });
+    const r = await postJson<{ credited: boolean; met_irl_count: number }>(`/api/pass/${passId}/checkin`, { code: entry });
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: r.error });
     setMsg({
@@ -228,7 +207,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-lg font-semibold">Check in together</h2>
-      {phase === 'no_plan' && <p className="motion-fade text-sm text-ink-soft">Set a spot and time first. Check-in opens in that window.</p>}
+      {phase === 'no_plan' && <p className="motion-fade text-sm text-ink-soft">Set a place and time first. Check-in opens in that window.</p>}
       {phase === 'before' && <p className="motion-fade text-sm text-ink-soft">Check-in opens when the time window starts. Your code is ready below.</p>}
       {phase === 'after' && <p className="motion-fade text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
       {mine && (
@@ -252,7 +231,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
           <button type="submit" className="btn-primary w-full justify-center" disabled={busy || entry.trim().length < 6}>
             {busy ? 'Checking' : 'Confirm we met'}
           </button>
-          <p className="hint">We ask for your location once to confirm you are at the venue (within 300 m). Only a yes or no is stored.</p>
+          <p className="hint">Enter or scan the other person&apos;s code while you are together. No location is asked for.</p>
         </form>
       )}
       {checkedIn && <p className="motion-rise text-sm text-ink">You are checked in. Show your code so others can check in too.</p>}
@@ -290,27 +269,25 @@ function NoShowButton({ passId, target }: { passId: string; target: string }) {
   );
 }
 
-function PlanSetter({ passId, spots, dates }: { passId: string; spots: Spot[]; dates: string[] }) {
+function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
   const router = useRouter();
-  const [spot, setSpot] = useState('');
+  const [place, setPlace] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
   const [date, setDate] = useState(dates[0] ?? '');
   const [slot, setSlot] = useState('afternoon');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
     <section className="card space-y-4 p-5">
-      <h2 className="text-lg font-semibold">Pick a public spot and time</h2>
+      <h2 className="text-lg font-semibold">Pick a public place and time</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block sm:col-span-3">
-          <span className="label">Spot</span>
-          <select className="field" value={spot} onChange={(e) => setSpot(e.target.value)}>
-            <option value="">Pick a cafe, park or restaurant</option>
-            {spots.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.district})
-              </option>
-            ))}
-          </select>
+          <span className="label">Public place or neighborhood</span>
+          <input className="field" value={place} maxLength={PLACE_MAX} onChange={(e) => setPlace(e.target.value)} placeholder={PLACE_PLACEHOLDER} autoComplete="off" />
+        </label>
+        <label className="flex items-start gap-3 rounded-[8px] border border-hairline bg-white p-3 text-sm leading-relaxed text-ink sm:col-span-3">
+          <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-[#326273]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+          <span>{PUBLIC_PLACE_CONFIRMATION}</span>
         </label>
         <label className="block">
           <span className="label">Day</span>
@@ -333,11 +310,11 @@ function PlanSetter({ passId, spots, dates }: { passId: string; spots: Spot[]; d
       <button
         type="button"
         className="btn-primary"
-        disabled={busy || !spot}
+        disabled={busy || place.trim().length < 3 || !confirmed}
         onClick={async () => {
           setBusy(true);
           setErr(null);
-          const r = await postJson(`/api/pass/${passId}/plan`, { spot_id: spot, date, slot });
+          const r = await postJson(`/api/pass/${passId}/plan`, { place, public_place_confirmed: confirmed, date, slot });
           setBusy(false);
           if (!r.ok) return setErr(r.error);
           router.refresh();

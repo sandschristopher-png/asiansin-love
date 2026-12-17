@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     await notifyBoard(db, recipient, {
       type: 'say_hi',
       title: `${name} said hi`,
-      description: 'Accept to open a Table Pass, or decline quietly.',
+      description: 'Accept to open a Meetup Pass, or decline quietly.',
       link: '/me#intros',
       actorId: user.id,
       ref: String(id),

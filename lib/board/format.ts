@@ -22,10 +22,10 @@ export function seatsOpen(t: { seats_total: number; seats_taken: number }): numb
   return Math.max(0, t.seats_total - t.seats_taken);
 }
 
-/** "2 of 4 seats open" / "Table full". */
+/** "2 of 4 seats open" / "Meetup full". */
 export function seatsLine(t: { seats_total: number; seats_taken: number }): string {
   const open = seatsOpen(t);
-  return open === 0 ? 'Table full' : `${open} of ${t.seats_total} seats open`;
+  return open === 0 ? 'Meetup full' : `${open} of ${t.seats_total} seats open`;
 }
 
 export function plural(n: number, one: string, many: string): string {

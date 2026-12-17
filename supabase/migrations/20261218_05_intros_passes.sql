@@ -5,9 +5,9 @@
 --                      recipient accepts. One pending intro per pair at a time. Sending (with the 3 per day limit) is
 --                      send_say_hi() in 20261218_08.
 --   table_passes       the shared Table Pass (/pass/[id]): one per table (created when the host approves the first seat)
---                      or one per accepted intro. Holds the venue and time window the check-in is valid for.
---   pass_participants  who is on the pass; check-in state; location_verified is a BOOLEAN only (the server computes the
---                      distance to the venue and never stores the member's coordinates); no-show flag.
+--                      or one per accepted intro. Holds the public place (free text) and time window the check-in is
+--                      valid for.
+--   pass_participants  who is on the pass; check-in state (by the rotating code only, no location); no-show flag.
 --   pass_notes         the short coordination thread on the pass. Written only by post_pass_note() (20261218_08) after the
 --                      server's prepublish filter has masked contact details.
 --
@@ -39,7 +39,8 @@ create table if not exists public.table_passes (
   kind text not null check (kind in ('table', 'intro')),
   table_id uuid unique references public.hangout_tables(id) on delete cascade,
   intro_id uuid unique references public.say_hi_intros(id) on delete cascade,
-  spot_id uuid references public.spots(id),
+  city text check (city is null or city in ('cebu-city', 'manila', 'phnom-penh')),
+  place text check (place is null or char_length(btrim(place)) between 3 and 60),
   starts_at timestamptz,
   ends_at timestamptz,
   created_at timestamptz not null default now(),
@@ -53,7 +54,6 @@ create table if not exists public.pass_participants (
   role text not null check (role in ('host', 'guest', 'member')),
   joined_at timestamptz not null default now(),
   checked_in_at timestamptz,
-  location_verified boolean not null default false,
   no_show boolean not null default false,
   primary key (pass_id, user_id)
 );
@@ -147,8 +147,9 @@ begin
 end;
 $$;
 
--- Intro passes have no table: either member sets the public spot and time slot. Locked once anyone has checked in.
-create or replace function public.set_pass_plan(p_user uuid, p_pass uuid, p_spot uuid, p_date date, p_slot text)
+-- Intro passes have no table: either member sets the public place (free text, already checked by the server route) and
+-- time slot, in the city of the member's Intro Card. Locked once anyone has checked in.
+create or replace function public.set_pass_plan(p_user uuid, p_pass uuid, p_place text, p_date date, p_slot text)
 returns void
 language plpgsql
 security definer
@@ -156,7 +157,7 @@ set search_path = public
 as $$
 declare
   v_pass public.table_passes;
-  v_spot public.spots;
+  v_city text;
   v_bounds record;
   v_today date;
 begin
@@ -167,27 +168,30 @@ begin
   if exists (select 1 from public.pass_participants where pass_id = p_pass and checked_in_at is not null) then
     raise exception 'PASS_LOCKED' using errcode = 'P0001';
   end if;
-  select * into v_spot from public.spots where id = p_spot and is_public;
-  if v_spot.id is null then
-    raise exception 'TABLE_BAD_SPOT' using errcode = 'P0001';
+  if char_length(btrim(coalesce(p_place, ''))) not between 3 and 60 then
+    raise exception 'TABLE_BAD_PLACE' using errcode = 'P0001';
   end if;
-  v_today := (now() at time zone public.city_time_zone(v_spot.city))::date;
+  select city into v_city from public.intro_cards where user_id = p_user and moderation_status = 'active';
+  if v_city is null then
+    raise exception 'INTRO_CARD_REQUIRED' using errcode = 'P0001';
+  end if;
+  v_today := (now() at time zone public.city_time_zone(v_city))::date;
   if p_date < v_today or p_date > v_today + 13 then
     raise exception 'TABLE_BAD_DATE' using errcode = 'P0001';
   end if;
-  select * into v_bounds from public.slot_bounds(p_date, p_slot, v_spot.city);
+  select * into v_bounds from public.slot_bounds(p_date, p_slot, v_city);
   if v_bounds.ends_at <= now() then
     raise exception 'TABLE_SLOT_PASSED' using errcode = 'P0001';
   end if;
   update public.table_passes
-     set spot_id = v_spot.id, starts_at = v_bounds.starts_at, ends_at = v_bounds.ends_at
+     set city = v_city, place = btrim(p_place), starts_at = v_bounds.starts_at, ends_at = v_bounds.ends_at
    where id = p_pass;
 end;
 $$;
 
 revoke all on function public.respond_say_hi(uuid, uuid, boolean) from public, anon, authenticated;
-revoke all on function public.set_pass_plan(uuid, uuid, uuid, date, text) from public, anon, authenticated;
+revoke all on function public.set_pass_plan(uuid, uuid, text, date, text) from public, anon, authenticated;
 grant execute on function public.respond_say_hi(uuid, uuid, boolean) to service_role;
-grant execute on function public.set_pass_plan(uuid, uuid, uuid, date, text) to service_role;
+grant execute on function public.set_pass_plan(uuid, uuid, text, date, text) to service_role;
 
 commit;

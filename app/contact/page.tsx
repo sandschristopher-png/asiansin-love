@@ -14,7 +14,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Questions about your account, a table or Local Pass: email{' '}
+          Questions about your account, a meetup or Local Pass: email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the email you signed up with so we can find your
           account.
         </p>
@@ -26,7 +26,7 @@ const sections: LegalSection[] = [
     title: 'Safety reports',
     body: (
       <p>
-        To report a member, card, table or note, use the Report button next to it: it reaches our moderators fastest and keeps
+        To report a member, card, meetup or note, use the Report button next to it: it reaches our moderators fastest and keeps
         the content as evidence. See the <Link href="/safety">Safety page</Link> for what to watch for.
       </p>
     ),

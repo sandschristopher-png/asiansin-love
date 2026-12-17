@@ -1,20 +1,24 @@
 import { NextResponse } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { isTimeSlot } from '@/lib/markets';
+import { checkPlace } from '@/lib/board/place';
 
-/** Intro passes: either member sets the public spot, day and slot. Locked after the first check-in. */
+/** Intro passes: either member sets the public place (free text, checked here), day and slot. Locked after the first check-in. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return fail('Not found.', 404);
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
-  const b = await readJson<{ spot_id?: unknown; date?: unknown; slot?: unknown }>(req);
-  if (!b || !isUuid(b.spot_id)) return fail('Pick a listed public spot.');
+  const b = await readJson<{ place?: unknown; public_place_confirmed?: unknown; date?: unknown; slot?: unknown }>(req);
+  if (!b) return fail('Invalid request.');
+  const place = checkPlace(b.place);
+  if (!place.ok) return fail(place.error);
+  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
   if (typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return fail('Pick a day.');
   if (!isTimeSlot(b.slot)) return fail('Pick morning, afternoon or evening.');
 
-  const { error } = await db.rpc('set_pass_plan', { p_user: user.id, p_pass: id, p_spot: b.spot_id, p_date: b.date, p_slot: b.slot });
+  const { error } = await db.rpc('set_pass_plan', { p_user: user.id, p_pass: id, p_place: place.place, p_date: b.date, p_slot: b.slot });
   if (error) {
     const e = dbError(error);
     return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });

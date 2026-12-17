@@ -89,11 +89,11 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('join has the code step', join.includes('/api/auth/verify-code') && join.includes('autoComplete="one-time-code"'));
   check('footer has no Local Pass link', !read('components/site/SiteFooter.tsx').includes('Local Pass'));
   const me = read('app/me/page.tsx');
-  check('My board shows no Local Pass pitch', !me.includes('See Local Pass') && !me.includes('Optional: up to 3 open tables'));
-  check('open-a-table limit has no Local Pass upsell', !read('app/tables/new/page.tsx').includes('About Local Pass'));
+  check('My board shows no Local Pass pitch', !me.includes('See Local Pass') && !me.includes('Optional: up to 3 open tables') && !me.includes('Optional: up to 3 open meetups'));
+  check('post-a-meetup limit has no Local Pass upsell', !read('app/meetups/new/page.tsx').includes('About Local Pass'));
   const rb = read('components/safety/ReportButton.tsx');
   check('Report buttons always name someone', !rb.includes("buttonLabel = 'Report'") && rb.includes('`Report ${memberLabel}`'));
-  check('hero search placeholder fits a phone', read('app/page.tsx').includes('placeholder="Search a city or spot"'));
+  check('hero search placeholder fits a phone', read('app/page.tsx').includes('placeholder="Search a city"'));
   const header = read('components/site/SiteHeader.tsx');
   check('header CTA is outlined (one solid primary per view)', header.includes('className="btn-secondary">') && !header.includes('className="btn-primary"'));
 }
@@ -108,6 +108,26 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('code: non-string rejected', authCode.normalizeEmailCode(123456) === null);
   check('email: trimmed and lowercased', authCode.normalizeEmail('  Ana@Example.COM ') === 'ana@example.com');
   check('email: invalid rejected', authCode.normalizeEmail('ana@') === null && authCode.normalizeEmail(42) === null);
+}
+
+// --- Meetups rename and no Spot Map ---------------------------------------------------------------------------------------
+{
+  const header = read('components/site/SiteHeader.tsx');
+  const footer = read('components/site/SiteFooter.tsx');
+  check('nav says Meetups and links /meetups', header.includes("{ href: '/meetups', label: 'Meetups' }"));
+  check('no Spot map in header or footer', !/Spot map|'\/map'/.test(header + footer));
+  check('no Tables in header or footer', !/Tables|Open a table|'\/tables/.test(header + footer));
+  check('map page and spots API are gone', !fs.existsSync('app/map') && !fs.existsSync('app/api/spots') && !fs.existsSync('app/tables'));
+  const cfg = read('next.config.ts');
+  check('/tables and /map redirect to /meetups', cfg.includes("to('/tables', '/meetups')") && cfg.includes("to('/tables/:path*', '/meetups/:path*')") && cfg.includes("to('/map', '/meetups')"));
+  const home = read('app/page.tsx');
+  check('homepage has no Spot Map teaser', !/Spot Map|MapPreview|getSpots/.test(home));
+  check("homepage board heading reads This week's board", home.includes(`eyebrow="This week's board"`));
+  check('safety copy names public places, not the Spot Map', !/Spot Map|300 m/.test(read('app/safety/page.tsx')) && read('app/safety/page.tsx').includes('hotel rooms are never allowed'));
+  check('privacy copy has no map tiles or location check', !/OpenFreeMap|300 m/.test(read('app/privacy/page.tsx')));
+  check('geolocation is switched off', cfg.includes('geolocation=()'));
+  const form = read('app/meetups/new/PostMeetupForm.tsx');
+  check('post form has the public place input and checkbox', form.includes('Public place or neighborhood') && form.includes('type="checkbox"') && form.includes('PLACE_PLACEHOLDER'));
 }
 
 for (const f of failures) console.log(`  FAIL ${f}`);

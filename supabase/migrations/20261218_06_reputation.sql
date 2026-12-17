@@ -2,13 +2,13 @@
 -- 20261218_06_reputation.sql        (meetin.asia: Weekly Board + Table Pass)
 --
 -- Met IRL check-ins and no-shows. Both functions are service-role only: the server route verifies the rotating 60-second
--- HMAC code (lib/pass/token.ts) and computes location_verified (distance to the venue, about 300 m) before calling them.
+-- HMAC code (lib/pass/token.ts) before calling them. No location is used: places are free text, with no coordinates.
 --
---   confirm_checkin(pass, scanner, shower, location_verified)
+--   confirm_checkin(pass, scanner, shower)
 --     * both members must be participants of the pass, and different people
 --     * now() must be inside the pass's time window (starts_at to ends_at); a table pass whose table was cancelled or
 --       hidden is refused
---     * marks both checked in (location_verified is stored for the scanner only, as a boolean)
+--     * marks both checked in
 --     * credits met_irl_count to BOTH members at most once per pass per pair, and at most once per 7 days for the same
 --       pair across all passes (anti-farming). Mirrored in lib/pass/checkin.ts (unit tested).
 --
@@ -59,7 +59,7 @@ create policy "Members read no-shows on their passes" on public.no_show_marks
 revoke all on public.met_pairs, public.no_show_marks from anon, authenticated;
 grant select on public.met_pairs, public.no_show_marks to authenticated;
 
-create or replace function public.confirm_checkin(p_pass uuid, p_scanner uuid, p_shower uuid, p_location_verified boolean)
+create or replace function public.confirm_checkin(p_pass uuid, p_scanner uuid, p_shower uuid)
 returns jsonb
 language plpgsql
 security definer
@@ -95,12 +95,8 @@ begin
   end if;
 
   update public.pass_participants
-     set checked_in_at = coalesce(checked_in_at, now()),
-         location_verified = location_verified or coalesce(p_location_verified, false)
-   where pass_id = p_pass and user_id = p_scanner;
-  update public.pass_participants
      set checked_in_at = coalesce(checked_in_at, now())
-   where pass_id = p_pass and user_id = p_shower;
+   where pass_id = p_pass and user_id in (p_scanner, p_shower);
 
   v_a := least(p_scanner, p_shower);
   v_b := greatest(p_scanner, p_shower);
@@ -186,9 +182,9 @@ begin
 end;
 $$;
 
-revoke all on function public.confirm_checkin(uuid, uuid, uuid, boolean) from public, anon, authenticated;
+revoke all on function public.confirm_checkin(uuid, uuid, uuid) from public, anon, authenticated;
 revoke all on function public.mark_no_show(uuid, uuid, uuid) from public, anon, authenticated;
-grant execute on function public.confirm_checkin(uuid, uuid, uuid, boolean) to service_role;
+grant execute on function public.confirm_checkin(uuid, uuid, uuid) to service_role;
 grant execute on function public.mark_no_show(uuid, uuid, uuid) to service_role;
 
 commit;

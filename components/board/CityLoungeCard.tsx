@@ -19,7 +19,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
         <p className="text-sm leading-relaxed text-ink-soft">{market.blurb}</p>
         <p className="mono mt-auto flex items-center gap-2 pt-2 text-[13px] text-ink">
           <span className="live-dot" aria-hidden />
-          {plural(counts.tables_open, 'table', 'tables')} | {plural(counts.people_around, 'person', 'people')} around
+          {plural(counts.tables_open, 'meetup', 'meetups')} | {plural(counts.people_around, 'person', 'people')} around
         </p>
       </div>
     </Link>

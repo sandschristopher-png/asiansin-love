@@ -15,11 +15,11 @@ export type LocalPassPlan = keyof typeof LOCAL_PASS_PRICES;
 
 /** Free for every member, forever. */
 export const FREE_FOREVER = [
-  'Browse every city board, table and the Spot Map',
+  'Browse every city board and meetup card',
   'Your Intro Card on your city board',
-  '1 active table at a time',
+  '1 active meetup at a time',
   '"Say hi" intros (3 a day)',
-  'Table Pass check-ins and your Met IRL count',
+  'Meetup Pass check-ins and your Met IRL count',
   'Reporting, blocking and every safety tool',
 ] as const;
 
@@ -45,12 +45,12 @@ export interface PerkInfo {
 }
 
 export const LOCAL_PASS_PERKS: readonly PerkInfo[] = [
-  { key: 'extra_tables', label: 'Up to 3 active tables', detail: 'Host more than one table at a time.', live: true },
-  { key: 'multi_city', label: 'Post in all three cities', detail: 'Open tables in Cebu City, Manila and Phnom Penh, wherever you are headed.', live: true },
-  { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a table to the same slot next week in one tap.', live: false },
-  { key: 'waitlist', label: 'Waitlist on full tables', detail: 'Get the next open seat when someone drops out.', live: false },
-  { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a table opens in your district.', live: false },
-  { key: 'private_invites', label: 'Private table invite links', detail: 'Share a table with people you already know.', live: false },
+  { key: 'extra_tables', label: 'Up to 3 active meetups', detail: 'Host more than one meetup at a time.', live: true },
+  { key: 'multi_city', label: 'Post in all three cities', detail: 'Post meetups in Cebu City, Manila and Phnom Penh, wherever you are headed.', live: true },
+  { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a meetup card to the same slot next week in one tap.', live: false },
+  { key: 'waitlist', label: 'Waitlist on full meetups', detail: 'Get the next open seat when someone drops out.', live: false },
+  { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a meetup is posted in your district.', live: false },
+  { key: 'private_invites', label: 'Private meetup invite links', detail: 'Share a meetup card with people you already know.', live: false },
   { key: 'share_styles', label: 'Extra share-card styles', detail: 'More layouts for your weekly board card.', live: false },
 ];
 

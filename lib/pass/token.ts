@@ -1,5 +1,5 @@
 /**
- * Rotating 60-second check-in codes for the Table Pass.
+ * Rotating 60-second check-in codes for the Meetup Pass.
  *
  * Each participant's phone shows a code = HMAC-SHA256(PASS_TOKEN_SECRET, "<passId>:<userId>:<bucket>"), where bucket is
  * the 60-second window number. The other participant scans the QR (a link to /pass/<id>?code=...) or types the code; the

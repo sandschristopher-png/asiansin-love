@@ -295,7 +295,7 @@ a.link:hover { color: var(--ink); }
 
 /* Route and view changes (app/template.tsx re-mounts on every navigation). */
 .route-enter { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
-/* A state that just appeared: Table Pass phases, check-in results, confirm steps. */
+/* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
 .motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */
 .motion-fade { animation: mia-fade var(--dur-quick) ease-out backwards; }

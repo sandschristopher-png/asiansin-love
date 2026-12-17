@@ -26,13 +26,8 @@ const sections: LegalSection[] = [
             which removes camera and location metadata.
           </li>
           <li>
-            <strong>Board activity:</strong> tables you host, seat requests, hellos, Table Pass notes, check-ins, no-show marks and
-            reports.
-          </li>
-          <li>
-            <strong>Check-in location:</strong> if you allow it, your device position is sent once at check-in, compared with the
-            venue on our server, and discarded. We store only a yes or no (within 300 m of the venue). We do not keep location
-            history.
+            <strong>Board activity:</strong> meetups you host and the public place you name, seat requests, hellos, Meetup Pass notes, check-ins, no-show marks and
+            reports. We never ask for or store your device location.
           </li>
           <li>
             <strong>Billing:</strong> if you buy Local Pass, Stripe processes the payment. We store your Stripe customer and
@@ -50,9 +45,9 @@ const sections: LegalSection[] = [
     title: 'How we use it',
     body: (
       <ul>
-        <li>To run the board: show tables, Intro Cards to signed-in members, seat requests and Table Passes.</li>
+        <li>To run the board: show meetup cards, Intro Cards to signed-in members, seat requests and Meetup Passes.</li>
         <li>To keep it safe: screen posts and notes for scams and contact details, act on reports, and stop banned accounts returning.</li>
-        <li>To send you notifications about your tables, hellos and passes.</li>
+        <li>To send you notifications about your meetups, hellos and passes.</li>
         <li>To bill Local Pass if you choose it.</li>
       </ul>
     ),
@@ -63,7 +58,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Anyone:</strong> open tables (title, public venue, district, time slot, intent, the host&apos;s first name and Met IRL
+          <strong>Anyone:</strong> meetup cards (title, public place, time slot, intent, the host&apos;s first name and Met IRL
           count) and the weekly board share card, which never includes photos or member names.
         </p>
         <p>
@@ -71,7 +66,7 @@ const sections: LegalSection[] = [
           tap Still around, and members you block never see you.
         </p>
         <p>
-          <strong>People on the same Table Pass:</strong> the venue, the time window, your first name, your check-in status and
+          <strong>People on the same Meetup Pass:</strong> the public place, the time window, your first name, your check-in status and
           the notes you post (with contact details masked).
         </p>
       </>
@@ -89,10 +84,6 @@ const sections: LegalSection[] = [
           <li>Google: sign-in when you choose Continue with Google.</li>
           <li>Cloudflare Turnstile: bot checks on sign-up and posting forms.</li>
           <li>Stripe: Local Pass payments.</li>
-          <li>
-            OpenFreeMap and OpenStreetMap: Spot Map tiles. When you open the map your device contacts them directly, so they can
-            see your IP address and the area you view.
-          </li>
         </ul>
         <p>We may also disclose information when the law requires it or to protect people from serious harm or fraud.</p>
       </>
@@ -103,7 +94,7 @@ const sections: LegalSection[] = [
     title: 'How long we keep it',
     body: (
       <p>
-        Ended tables stay in our records as an archive and leave the public board when their slot ends. Your Intro Card stays
+        Ended meetups stay in our records as an archive and leave the public board when their slot ends. Your Intro Card stays
         until you edit or delete it. Data from earlier versions of Meet in Asia stays private and is removed when you delete your
         account. We keep limited moderation and payment records where the law requires it or to keep banned accounts out.
       </p>
@@ -116,7 +107,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Delete your account from My board, or follow the steps on our <Link href="/delete-account">account deletion page</Link>.
-          This removes your Intro Card, photo, tables, notes and sign-in.
+          This removes your Intro Card, photo, meetups, notes and sign-in.
         </p>
         <p>
           Deleting your account does not cancel a subscription by itself. Cancel Local Pass from My board (Manage billing) first,

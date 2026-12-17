@@ -17,10 +17,10 @@ const RULES: Rule[] = [
   {
     id: 'public-venues',
     icon: MapPin,
-    title: 'Public venues, set time slots',
-    short: 'Public venues',
+    title: 'Public places, set time slots',
+    short: 'Public places',
     points: [
-      'Every table meets at a listed public cafe, park or restaurant. Homes, hotel rooms, private rooms and bars late at night are never listed.',
+      'Every meetup card names a public place: a cafe, park, mall or restaurant with other people around. Private homes, condos and hotel rooms are never allowed, and posts that name them are blocked.',
       'Slots are morning (08:00 to 12:00), afternoon (12:00 to 17:00) and early evening (17:00 to 22:00), local time.',
       'Arrange your own ride (Grab, PassApp or a metered taxi) and leave whenever you like. You owe nobody your time.',
     ],
@@ -42,7 +42,7 @@ const RULES: Rule[] = [
     title: 'Contacts stay masked',
     short: 'Masked contacts',
     points: [
-      'Phone numbers, emails, links and app handles are blocked on Intro Cards and tables, and masked in Table Pass notes.',
+      'Phone numbers, emails, links and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
       'Pushing someone to Telegram, WhatsApp or another app before you meet is a common scam pattern and is not allowed.',
       'Swap contacts in person, only if you both want to.',
     ],
@@ -53,8 +53,8 @@ const RULES: Rule[] = [
     title: 'Check-in that cannot be faked',
     short: 'Check-in',
     points: [
-      'Each participant has a check-in code that changes every 60 seconds. You confirm a meetup by scanning or typing the other person\u2019s code during the table\u2019s time window.',
-      'With your permission we compare your position with the venue on our server (within 300 m) and keep only a yes or no. Your coordinates are never stored.',
+      'Each participant has a check-in code that changes every 60 seconds. You confirm a meetup by scanning or typing the other person\u2019s code during the meetup\u2019s time window.',
+      'Check-in only needs the code, so we never ask for your location and never store where you are.',
       'Met IRL counts go up once per pair per week, so they cannot be farmed. They are never for sale.',
     ],
   },
@@ -64,7 +64,7 @@ const RULES: Rule[] = [
     title: 'Hosts can mark no-shows',
     short: 'No-shows',
     points: [
-      'In the 48 hours after a table ends, the host can mark an approved guest who did not check in as a no-show.',
+      'In the 48 hours after a meetup ends, the host can mark an approved guest who did not check in as a no-show.',
       'Two no-shows in 30 days pause seat requests for 7 days. Checked-in guests can never be marked.',
     ],
   },
@@ -74,9 +74,9 @@ const RULES: Rule[] = [
     title: 'Report and block',
     short: 'Report and block',
     points: [
-      'Report any card, table, note or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
+      'Report any Intro Card, meetup card, note or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
       'Never show again is a permanent, two-way block: neither of you will see the other anywhere on the board.',
-      'Members removed for fraud are banned for good, and everyone who shared a Table Pass with them gets a safety notice.',
+      'Members removed for fraud are banned for good, and everyone who shared a Meetup Pass with them gets a safety notice.',
     ],
   },
   {
@@ -99,7 +99,7 @@ export default function SafetyPage() {
           <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Safety</p>
           <h1 className="max-w-[760px] text-[34px] font-bold leading-tight tracking-[-0.03em] md:text-[44px]">How the board stays clean</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
-            Small tables, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
+            Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
             Cebu City, Manila and Phnom Penh.
           </p>
         </div>
@@ -143,7 +143,7 @@ export default function SafetyPage() {
               <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
-          <Link href="/tables" className="btn-primary self-start md:self-auto">See this week&apos;s tables</Link>
+          <Link href="/meetups" className="btn-primary self-start md:self-auto">See this week&apos;s board</Link>
         </div>
       </section>
     </>

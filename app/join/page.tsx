@@ -8,7 +8,7 @@ import { JoinForm } from './JoinForm';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Join',
-  description: 'Join Meet in Asia to open tables, ask for seats and say hi to people around Cebu City, Manila and Phnom Penh. Free, 18+.',
+  description: 'Join Meet in Asia to post meetups, ask for seats and say hi to people around Cebu City, Manila and Phnom Penh. Free, 18+.',
   alternates: { canonical: 'https://meetin.asia/join' },
 };
 
@@ -33,7 +33,7 @@ export default async function JoinPage({ searchParams }: Props) {
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">
           Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
-          public venues.
+          public places.
         </p>
       </div>
       <div className="order-1 space-y-6 md:order-2">
@@ -41,7 +41,7 @@ export default async function JoinPage({ searchParams }: Props) {
           <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Free | 18+</p>
           <h1 className="text-[32px] font-bold leading-tight tracking-[-0.02em]">Join the board</h1>
           <p className="text-[15px] leading-relaxed text-ink-soft">
-            Open a table, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
+            Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
           </p>
         </div>
         <JoinForm returnTo={returnTo} initialError={errorText(error)} />

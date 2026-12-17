@@ -26,7 +26,7 @@ export const REASON_LABEL: Record<string, string> = {
 
 export const KIND_LABEL: Record<ReportKind, string> = {
   intro_card: 'Intro Card',
-  table: 'Table',
+  table: 'Meetup card',
   pass_note: 'Pass note',
   member: 'Member',
 };
@@ -115,11 +115,11 @@ export function groupReports(rows: ReportRow[], cards: CardRow[], tables: TableR
       hidden = t?.status === 'hidden';
       preview = t
         ? { title: t.title, body: t.note, meta: `${t.code} | ${cityName(t.city)} | ${t.status}` }
-        : { title: 'Table removed', body: null, meta: null };
+        : { title: 'Meetup card removed', body: null, meta: null };
     } else {
       const n = noteOf.get(head.target_id);
       hidden = n?.status === 'hidden';
-      preview = { title: `Note from ${name}`, body: n?.body ?? null, meta: 'Table Pass thread' };
+      preview = { title: `Note from ${name}`, body: n?.body ?? null, meta: 'Meetup Pass thread' };
     }
     items.push({
       key,
@@ -152,7 +152,7 @@ export function previewReportQueue(now: Date): QueueItem[] {
   ];
   const cards: CardRow[] = [
     { user_id: u(21), display_name: 'Marco', city: 'cebu-city', district: 'IT Park', intro: 'New here and looking for friends. Message me for a quick hello.', moderation_status: 'hidden' },
-    { user_id: u(22), display_name: 'Dee', city: 'manila', district: 'BGC', intro: 'Hosting a small coffee table this weekend.', moderation_status: 'active' },
+    { user_id: u(22), display_name: 'Dee', city: 'manila', district: 'BGC', intro: 'Hosting a small coffee meetup this weekend.', moderation_status: 'active' },
     { user_id: u(23), display_name: 'Kris', city: 'phnom-penh', district: 'BKK1', intro: 'Coffee and long walks along the river.', moderation_status: 'active' },
   ];
   const tables: TableRow[] = [{ id: u(31), code: 'BG-7Q', title: 'Coffee at my place near High Street', city: 'manila', status: 'open', ends_at: at(-600), note: 'Ask the guard for unit 12B.' }];

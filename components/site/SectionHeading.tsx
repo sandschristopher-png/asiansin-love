@@ -9,7 +9,8 @@ export function SectionHeading({
   eyebrow?: string;
   title: string;
   lead?: string;
-  action?: { href: string; label: string };
+  /** `primary` makes it the page's one solid button; use it on at most one heading per page. */
+  action?: { href: string; label: string; primary?: boolean };
 }) {
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -19,7 +20,7 @@ export function SectionHeading({
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (
-        <Link href={action.href} className="btn-secondary self-start md:self-auto">
+        <Link href={action.href} className={`${action.primary ? 'btn-primary' : 'btn-secondary'} self-start md:self-auto`}>
           {action.label}
         </Link>
       )}
@@ -27,7 +28,7 @@ export function SectionHeading({
   );
 }
 
-export function PreviewNotice({ what = 'sample tables' }: { what?: string }) {
+export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string }) {
   return (
     <div className="border-b border-hairline bg-accent-tint">
       <p className="mx-auto max-w-[1200px] px-4 py-2 text-xs text-accent-strong md:px-6">

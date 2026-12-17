@@ -54,7 +54,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Your Intro Card and its photo, removed from storage.</li>
-        <li>Your tables (open ones are cancelled at once), seat requests, hellos and Table Pass notes.</li>
+        <li>Your meetups (open ones are cancelled at once), seat requests, hellos and Meetup Pass notes.</li>
         <li>Anything left from earlier versions of Meet in Asia: profile, messages, photos, voice notes and verification selfies.</li>
         <li>Your sign-in. You are signed out at once and the account cannot be reopened.</li>
       </ul>

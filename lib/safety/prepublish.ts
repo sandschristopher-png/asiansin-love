@@ -1,13 +1,13 @@
 /**
  * Pre-publish screen for everything members write on the Weekly Board: Intro Cards (display name, intro), Open Tables
- * (title, note), "Say hi" notes and Table Pass coordination notes. Runs on the server before every write (the client may
+ * (title, note), "Say hi" notes and Meetup Pass coordination notes. Runs on the server before every write (the client may
  * run it too, for instant feedback). Unit tested in scripts/test-prepublish.mjs.
  *
  * Two modes:
  *   'public'     board text other members or visitors read. Blocks contact details of any kind (URLs, emails, phone
  *                numbers, @handles, messenger names), payment and scam terms, off-platform pushes, adult and
  *                harassment terms.
- *   'pass_note'  the short thread on a Table Pass between members who already accepted. Scam, money, off-platform push
+ *   'pass_note'  the short thread on a Meetup Pass between members who already accepted. Scam, money, off-platform push
  *                and harassment terms still BLOCK. Stray contact details (a number, an email, a link, an @handle) are
  *                MASKED instead of rejected, so plans can be made without leaking details before the meetup.
  *

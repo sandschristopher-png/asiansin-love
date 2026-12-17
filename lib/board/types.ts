@@ -1,4 +1,4 @@
-import type { CitySlug, ChipKey, GroupSize, Language, SpotKind, TimeSlot } from '@/lib/markets';
+import type { CitySlug, ChipKey, GroupSize, Language, TimeSlot } from '@/lib/markets';
 
 /** One row of public_board() / public_table(): no member ids, photos or notes. */
 export interface BoardTable {
@@ -15,25 +15,10 @@ export interface BoardTable {
   seats_taken: number;
   intent_tag: ChipKey;
   status: 'open' | 'full';
-  spot_id: string;
-  spot_name: string;
-  spot_kind: SpotKind;
-  district: string;
-  lat: number;
-  lng: number;
+  /** Public place or neighborhood, free text written by the host (checked by lib/board/place.ts). */
+  place: string;
   host_first_name: string;
   host_met_irl: number;
-}
-
-export interface Spot {
-  id: string;
-  slug: string;
-  city: CitySlug;
-  district: string;
-  name: string;
-  kind: SpotKind;
-  lat: number;
-  lng: number;
 }
 
 export interface BoardCounts {

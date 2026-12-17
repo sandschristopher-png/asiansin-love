@@ -1,28 +1,19 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Turnstile } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
-import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, spotKindLabel, type CitySlug } from '@/lib/markets';
-import type { Spot } from '@/lib/board/types';
+import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug } from '@/lib/markets';
+import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 
-
-export function OpenTableForm({
-  cities,
-  homeCity,
-  spots,
-  dates,
-}: {
-  cities: CitySlug[];
-  homeCity: CitySlug;
-  spots: Spot[];
-  dates: Record<string, string[]>;
-}) {
+/** Post a meetup card. The place is free text with a public-place confirmation; the server checks both again. */
+export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]; homeCity: CitySlug; dates: Record<string, string[]> }) {
   const router = useRouter();
   const [city, setCity] = useState<CitySlug>(homeCity);
-  const [spotId, setSpotId] = useState('');
+  const [place, setPlace] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(dates[homeCity]?.[0] ?? '');
   const [slot, setSlot] = useState<string>('afternoon');
@@ -34,16 +25,17 @@ export function OpenTableForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const citySpots = useMemo(() => spots.filter((s) => s.city === city), [spots, city]);
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!spotId) return setError('Pick a public spot.');
+    if (place.trim().length < 3) return setError('Name a public place or neighborhood.');
+    if (!confirmed) return setError('Confirm the place is public: no private homes or hotel rooms.');
     if (!token) return setError('Please complete the bot check.');
     setBusy(true);
     const r = await postJson<{ id: string }>('/api/tables', {
-      spot_id: spotId,
+      city,
+      place,
+      public_place_confirmed: confirmed,
       title,
       event_date: date,
       time_slot: slot,
@@ -59,7 +51,7 @@ export function OpenTableForm({
       setTsKey((k) => k + 1);
       return;
     }
-    router.push(`/tables/${r.data.id}`);
+    router.push(`/meetups/${r.data.id}`);
   };
 
   return (
@@ -76,7 +68,6 @@ export function OpenTableForm({
                 aria-pressed={city === c}
                 onClick={() => {
                   setCity(c);
-                  setSpotId('');
                   setDate(dates[c]?.[0] ?? '');
                 }}
               >
@@ -93,18 +84,25 @@ export function OpenTableForm({
         <span className="hint mono">{title.length}/{LIMITS.tableTitle}</span>
       </label>
 
-      <label className="block">
-        <span className="label">Public spot</span>
-        <select className="field" value={spotId} onChange={(e) => setSpotId(e.target.value)} required>
-          <option value="">Pick a cafe, park or restaurant</option>
-          {citySpots.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} ({spotKindLabel(s.kind)}, {s.district})
-            </option>
-          ))}
-        </select>
-        <span className="hint">Only listed public venues. Homes, hotels and private rooms are never allowed.</span>
-      </label>
+      <div className="space-y-3">
+        <label className="block">
+          <span className="label">Public place or neighborhood</span>
+          <input
+            className="field"
+            value={place}
+            maxLength={PLACE_MAX}
+            onChange={(e) => setPlace(e.target.value)}
+            placeholder={PLACE_PLACEHOLDER}
+            autoComplete="off"
+            required
+          />
+          <span className="hint">A cafe, park, mall or restaurant with other people around. No addresses or unit numbers.</span>
+        </label>
+        <label className="flex items-start gap-3 rounded-[8px] border border-hairline bg-white p-4 text-sm leading-relaxed text-ink">
+          <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-[#326273]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} required />
+          <span>{PUBLIC_PLACE_CONFIRMATION}</span>
+        </label>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -166,7 +164,7 @@ export function OpenTableForm({
         </p>
       )}
       <button type="submit" className="btn-primary" disabled={busy}>
-        {busy ? 'Posting' : 'Post table'}
+        {busy ? 'Posting' : 'Post meetup card'}
       </button>
     </form>
   );

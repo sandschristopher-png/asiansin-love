@@ -4,14 +4,12 @@ import { MapPin, ShieldCheck, QrCode } from 'lucide-react';
 import { SearchBox } from '@/components/site/SearchBox';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
-import { TableCard } from '@/components/board/TableCard';
+import { MeetupCard } from '@/components/board/MeetupCard';
 import { SampleMeetupCard } from '@/components/board/SampleMeetupCard';
 import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
-import { MapPreview } from '@/components/map/MapPreview';
-import { getAllCounts, getBoard, getSpots } from '@/lib/board/data';
+import { getAllCounts, getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MARKETS } from '@/lib/markets';
-import { plural } from '@/lib/board/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +17,7 @@ const STEPS = [
   {
     icon: MapPin,
     title: 'Public places only',
-    body: 'Every table is pinned to a public cafe, park or restaurant from the Spot Map. No home addresses, no hotel lobbies.',
+    body: 'Every meetup card names a public cafe, park, mall or restaurant. No home addresses, no condos, no hotel rooms.',
   },
   {
     icon: ShieldCheck,
@@ -29,19 +27,18 @@ const STEPS = [
   {
     icon: QrCode,
     title: 'Met IRL, not selfie walls',
-    body: "At the table you scan each other's rotating code. Each real meetup adds to a permanent Met IRL count that nobody can buy.",
+    body: "When you meet, you scan each other's rotating code. Each real meetup adds to a permanent Met IRL count that nobody can buy.",
   },
 ];
 
 export default async function Home() {
   const now = new Date();
-  const [counts, tables, spots] = await Promise.all([getAllCounts(), getBoard(null, 12), getSpots('cebu-city')]);
-  // One table per city first, so the homepage shows the spread of the three boards.
+  const [counts, tables] = await Promise.all([getAllCounts(), getBoard(null, 12)]);
+  // One meetup per city first, so the homepage shows the spread of the three boards.
   const picked = [
     ...MARKETS.map((m) => tables.find((t) => t.city === m.slug)).filter((t): t is NonNullable<typeof t> => Boolean(t)),
     ...tables,
   ].filter((t, i, all) => all.findIndex((x) => x.id === t.id) === i).slice(0, 3);
-  const cebuTables = tables.filter((t) => t.city === 'cebu-city');
 
   return (
     <>
@@ -63,11 +60,11 @@ export default async function Home() {
             Boards reset every week.
           </h1>
           <p className="mt-4 max-w-[560px] text-[16px] leading-relaxed text-white/90 md:text-[18px]">
-            Open a table at a public spot, grab a seat at someone else&apos;s, and check in together when you meet. Small groups,
-            daytime plans, 18+.
+            Post a meetup at a public place, grab a seat at someone else&apos;s, and check in together when you meet. Small
+            groups, daytime plans, 18+.
           </p>
           <div className="mt-7 w-full max-w-[560px] rounded-[8px] bg-white p-3">
-            <SearchBox id="hero-search" size="lg" placeholder="Search a city or spot" />
+            <SearchBox id="hero-search" size="lg" placeholder="Search a city" />
             <div className="mt-3 flex flex-wrap gap-2">
               {MARKETS.map((m) => (
                 <Link key={m.slug} href={`/cities/${m.slug}`} className="chip">
@@ -81,7 +78,7 @@ export default async function Home() {
 
       {/* City lounges */}
       <section className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
-        <SectionHeading eyebrow="City lounges" title="Three boards, one week at a time" lead="Each city has its own board. Tables drop off when their time slot ends, and Intro Cards stay up for seven days unless you tap Still around." />
+        <SectionHeading eyebrow="City lounges" title="Three boards, one week at a time" lead="Each city has its own board. Meetups drop off when their time slot ends, and Intro Cards stay up for seven days unless you tap Still around." />
         <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
@@ -89,45 +86,21 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Live tables */}
-      <section className="border-y border-hairline">
+      {/* This week's meetups */}
+      <section className="border-t border-hairline">
         <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
-          <SectionHeading eyebrow="Open this week" title="Tables with seats left" lead="Each table is a boarding pass: where, when, who is hosting and how many seats are open." action={{ href: '/tables', label: 'See all tables' }} />
+          <SectionHeading eyebrow="This week's board" title="Meetups with seats left" lead="Each meetup card is a boarding pass: where, when, who is hosting and how many seats are open." action={{ href: '/meetups', label: "See this week's board", primary: true }} />
           {picked.length === 0 ? (
             <EmptyBoardPanel cityName="your city" />
           ) : (
             <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {picked.map((t) => (
-                <TableCard key={t.id} table={t} now={now} showCity />
+                <MeetupCard key={t.id} meetup={t} now={now} showCity />
               ))}
               {picked.length < 3 && <OpenSlotCard cityName="your city" first={false} />}
             </div>
           )}
         </div>
-      </section>
-
-      {/* Spot Map split */}
-      <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-16 md:grid-cols-2 md:px-6 md:py-24">
-        <div className="space-y-4">
-          <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Spot map</p>
-          <h2 className="text-[26px] font-semibold leading-tight md:text-[30px]">Only places you would happily meet a stranger</h2>
-          <p className="text-[15px] leading-relaxed text-ink-soft">
-            Tables can only be pinned to listed public cafes, parks and restaurants: busy, daytime friendly, easy to leave. Browse
-            them by district before you pick a seat.
-          </p>
-          <ul className="grid gap-2 text-sm text-ink">
-            <li className="flex items-center gap-2"><span className="inline-block h-[18px] w-[18px] flex-none rounded-[6px] bg-accent" aria-hidden /> Public spot</li>
-            <li className="flex items-center gap-2"><span className="inline-block h-[18px] w-[18px] flex-none rounded-[6px] bg-accent-strong" aria-hidden /> Table open this week</li>
-          </ul>
-          <Link href="/map" className="btn-primary">Open the Spot Map</Link>
-        </div>
-        <Link href="/map?city=cebu-city" className="card block overflow-hidden">
-          <MapPreview spots={spots} tables={cebuTables} title="Spot Map preview for Cebu City" />
-          <div className="flex items-center justify-between border-t border-hairline bg-mist px-4 py-2.5">
-            <span className="text-sm font-semibold text-ink">Cebu City</span>
-            <span className="mono text-[13px] text-ink">{spots.length > 0 ? plural(spots.length, 'spot', 'spots') : 'Public spots only'}</span>
-          </div>
-        </Link>
       </section>
 
       {/* How it stays clean */}

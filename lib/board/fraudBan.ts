@@ -1,6 +1,6 @@
 /**
  * The fraud_ban hook shared by /api/admin/fraud-ban and the report queue's Ban action: hides the banned member's Intro
- * Card and live tables (fraud_ban_contacts) and sends every member who shared a Table Pass, a seat or a "Say hi" with
+ * Card and live tables (fraud_ban_contacts) and sends every member who shared a Meetup Pass, a seat or a "Say hi" with
  * them a safety notice. The notice never names the banned member.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -18,7 +18,7 @@ export async function notifyFraudBanContacts(db: SupabaseClient, bannedId: strin
       notifyBoard(db, id, {
         type: 'fraud_ban',
         title: 'Safety notice about a recent contact',
-        description: 'A member you met through a Table Pass was removed for fraud. Never send money to anyone you meet here. If you did, contact support.',
+        description: 'A member you met through a Meetup Pass was removed for fraud. Never send money to anyone you meet here. If you did, contact support.',
         link: '/safety#money',
         ref: bannedId,
       })

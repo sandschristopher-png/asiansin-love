@@ -5,9 +5,9 @@ import { slotTimes } from '@/lib/board/format';
 import { label } from '@/lib/markets';
 
 /**
- * Landing-page sample table with Camille's matcha and park photos. Camille is the editorial host, never a member, so this
- * card is marked as a sample, is not a link to a real table, carries no Met IRL count and is always captioned with the
- * "editorial host, not a member" line. The real board cards (TableCard) never show her.
+ * Landing-page sample meetup card with Camille's matcha and park photos. Camille is the editorial host, never a member, so this
+ * card is marked as a sample, is not a link to a real meetup, carries no Met IRL count and is always captioned with the
+ * "editorial host, not a member" line. The real board cards (MeetupCard) never show her.
  */
 export function SampleMeetupCard() {
   return (
@@ -37,7 +37,7 @@ export function SampleMeetupCard() {
         <div className="space-y-3.5 p-5">
           <div className="flex items-center justify-between gap-3">
             <span className="tag tag-accent">{label.chip('activities_walks')}</span>
-            <span className="tag">Sample table</span>
+            <span className="tag">Sample card</span>
           </div>
           <h3 id="sample-meetup-title" className="text-[17px] font-semibold leading-snug text-ink">
             Iced matcha, then a slow walk in the park
@@ -78,9 +78,9 @@ export function SampleMeetupCard() {
       {/* Tucked into the card as its footer, so the disclaimer always travels with the sample and stays compact. */}
       <figcaption className="border-t border-hairline px-5 py-3.5 text-[13px] leading-relaxed text-ink-soft">
         <span className="font-semibold text-ink">Camille is our editorial host, not a member.</span> This sample shows how a
-        table reads: one public spot, a time window and a small group.{' '}
-        <Link href="/tables" className="link">
-          See this week&apos;s real tables
+        meetup card reads: one public place, a time window and a small group.{' '}
+        <Link href="/meetups" className="link">
+          See this week&apos;s board
         </Link>
       </figcaption>
     </figure>

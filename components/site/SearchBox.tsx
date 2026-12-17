@@ -13,15 +13,13 @@ interface Item {
 
 const CITY_ITEMS: Item[] = MARKETS.map((m) => ({ label: m.name, sub: `${m.country} | city board`, href: `/cities/${m.slug}` }));
 
-let spotCache: Item[] | null = null;
-
 /**
- * City and spot search. Cities are built in; public spots load once from /api/spots on first focus. Enter opens the top
- * result. Squared field with the cyan focus ring.
+ * City search. The three launch cities are built in; Enter opens the top result. Squared field with the cyan focus
+ * ring.
  */
 export function SearchBox({
   id,
-  placeholder = 'Search a city or spot',
+  placeholder = 'Search a city',
   size = 'md',
   autoFocus = false,
   onNavigate,
@@ -37,30 +35,13 @@ export function SearchBox({
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [spots, setSpots] = useState<Item[]>(spotCache ?? []);
   const box = useRef<HTMLDivElement>(null);
-
-  const loadSpots = () => {
-    if (spotCache) return;
-    fetch('/api/spots')
-      .then((r) => (r.ok ? r.json() : { spots: [] }))
-      .then((j: { spots?: { slug: string; name: string; district: string; city: string }[] }) => {
-        spotCache = (j.spots ?? []).map((s) => ({
-          label: s.name,
-          sub: `${s.district} | ${MARKETS.find((m) => m.slug === s.city)?.name ?? ''}`,
-          href: `/map?spot=${encodeURIComponent(s.slug)}`,
-        }));
-        setSpots(spotCache);
-      })
-      .catch(() => {});
-  };
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const all = [...CITY_ITEMS, ...spots];
     if (!needle) return CITY_ITEMS;
-    return all.filter((i) => i.label.toLowerCase().includes(needle) || i.sub.toLowerCase().includes(needle)).slice(0, 8);
-  }, [q, spots]);
+    return CITY_ITEMS.filter((i) => i.label.toLowerCase().includes(needle) || i.sub.toLowerCase().includes(needle));
+  }, [q]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -90,15 +71,12 @@ export function SearchBox({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-label="Search a city or spot"
+        aria-label="Search a city"
         autoFocus={autoFocus}
         className={`field ${h} pl-9`}
         placeholder={placeholder}
         value={q}
-        onFocus={() => {
-          setOpen(true);
-          loadSpots();
-        }}
+        onFocus={() => setOpen(true)}
         onChange={(e) => {
           setQ(e.target.value);
           setActive(0);

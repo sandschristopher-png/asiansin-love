@@ -12,10 +12,12 @@
 -- Rules enforced here (service-role functions, called by the server routes after the prepublish filter and Turnstile):
 --   * one active table per host at a time (3 with an active Local Pass, see 20261218_09)
 --   * free hosts post in their Intro Card city; Local Pass hosts may post in any launch city
---   * event_date within the next 14 days (local), spot must be a public cafe, park or restaurant in the same city
+--   * event_date within the next 14 days (local)
+--   * place is free text (a public place or neighborhood, 3 to 60 characters) and the host must confirm it is public:
+--     the server route rejects contact details and private venues (homes, hotel rooms) before calling in here
 --   * seat requests refused during a no-show cooldown, for blocked pairs, own tables, ended or full tables
 --
--- Public reads (anon allowed) go through public_board() / public_table() / board_counts(): table, venue, host first
+-- Public reads (anon allowed) go through public_board() / public_table() / board_counts(): meetup, place, host first
 -- name and Met IRL count only. No member ids, photos or notes from members leave through them.
 --
 -- SAFE BEFORE CUTOVER: new objects only. Safe to re-run.
@@ -28,7 +30,8 @@ create table if not exists public.hangout_tables (
   code text not null check (code ~ '^[A-Z]{2}-[A-Z0-9]{2}$'),
   host_id uuid not null references auth.users(id) on delete cascade,
   city text not null check (city in ('cebu-city', 'manila', 'phnom-penh')),
-  spot_id uuid not null references public.spots(id),
+  place text not null check (char_length(btrim(place)) between 3 and 60),
+  public_place_confirmed boolean not null check (public_place_confirmed),
   title text not null check (char_length(btrim(title)) between 3 and 50),
   event_date date not null,
   time_slot text not null check (time_slot in ('morning', 'afternoon', 'evening')),
@@ -102,8 +105,8 @@ as $$
   select case p_group when 'one_on_one' then 2 when 'small_3_4' then 4 when 'small_5_6' then 6 end;
 $$;
 
--- Short table code: district prefix + 2 characters, unique among tables that have not ended.
-create or replace function public.new_table_code(p_city text, p_district text)
+-- Short meetup code: city prefix + 2 characters, unique among meetups that have not ended.
+create or replace function public.new_table_code(p_city text)
 returns text
 language plpgsql
 volatile
@@ -115,12 +118,7 @@ declare
   v_code text;
   i int := 0;
 begin
-  v_prefix := case p_district
-    when 'IT Park' then 'IT' when 'Ayala/Lahug' then 'AL' when 'Banilad' then 'BN'
-    when 'Makati' then 'MK' when 'BGC' then 'BG' when 'Pasay' then 'PS'
-    when 'BKK1' then 'BK' when 'Toul Tom Poung' then 'TT' when 'Riverside' then 'RS'
-    else case p_city when 'cebu-city' then 'CB' when 'manila' then 'MN' else 'PP' end
-  end;
+  v_prefix := case p_city when 'cebu-city' then 'CB' when 'manila' then 'MN' else 'PP' end;
   loop
     v_code := v_prefix || '-'
       || substr(v_alpha, 1 + floor(random() * length(v_alpha))::int, 1)
@@ -161,7 +159,9 @@ grant select on public.hangout_tables, public.seat_requests to authenticated;
 -- 3. Create a table (service role only) ----------------------------------------------------------------------------
 create or replace function public.create_hangout_table(
   p_host uuid,
-  p_spot_id uuid,
+  p_city text,
+  p_place text,
+  p_public_place_confirmed boolean,
   p_title text,
   p_event_date date,
   p_time_slot text,
@@ -175,7 +175,6 @@ security definer
 set search_path = public
 as $$
 declare
-  v_spot public.spots;
   v_today date;
   v_bounds record;
   v_row public.hangout_tables;
@@ -196,20 +195,25 @@ begin
     execute 'select public.has_local_pass($1)' into v_local_pass using p_host;
   end if;
 
-  select * into v_spot from public.spots where id = p_spot_id and is_public;
-  if v_spot.id is null or v_spot.kind not in ('cafe', 'park', 'restaurant') then
-    raise exception 'TABLE_BAD_SPOT' using errcode = 'P0001';
+  if public.city_time_zone(p_city) is null then
+    raise exception 'TABLE_BAD_CITY' using errcode = 'P0001';
   end if;
-  if v_spot.city <> v_home_city and not coalesce(v_local_pass, false) then
+  if char_length(btrim(coalesce(p_place, ''))) not between 3 and 60 then
+    raise exception 'TABLE_BAD_PLACE' using errcode = 'P0001';
+  end if;
+  if not coalesce(p_public_place_confirmed, false) then
+    raise exception 'TABLE_PLACE_NOT_CONFIRMED' using errcode = 'P0001';
+  end if;
+  if p_city <> v_home_city and not coalesce(v_local_pass, false) then
     raise exception 'TABLE_HOME_CITY_ONLY' using errcode = 'P0001';
   end if;
 
-  v_today := (now() at time zone public.city_time_zone(v_spot.city))::date;
+  v_today := (now() at time zone public.city_time_zone(p_city))::date;
   if p_event_date < v_today or p_event_date > v_today + 13 then
     raise exception 'TABLE_BAD_DATE' using errcode = 'P0001';
   end if;
 
-  select * into v_bounds from public.slot_bounds(p_event_date, p_time_slot, v_spot.city);
+  select * into v_bounds from public.slot_bounds(p_event_date, p_time_slot, p_city);
   if v_bounds.ends_at <= now() then
     raise exception 'TABLE_SLOT_PASSED' using errcode = 'P0001';
   end if;
@@ -221,10 +225,10 @@ begin
   end if;
 
   insert into public.hangout_tables (
-    code, host_id, city, spot_id, title, event_date, time_slot, starts_at, ends_at,
+    code, host_id, city, place, public_place_confirmed, title, event_date, time_slot, starts_at, ends_at,
     group_size, seats_total, intent_tag, note
   ) values (
-    public.new_table_code(v_spot.city, v_spot.district), p_host, v_spot.city, v_spot.id, btrim(p_title), p_event_date,
+    public.new_table_code(p_city), p_host, p_city, btrim(p_place), true, btrim(p_title), p_event_date,
     p_time_slot, v_bounds.starts_at, v_bounds.ends_at, p_group_size, public.seats_for_group(p_group_size),
     p_intent_tag, nullif(btrim(coalesce(p_note, '')), '')
   )
@@ -318,8 +322,8 @@ begin
 
   select id into v_pass from public.table_passes where table_id = v_table.id;
   if v_pass is null then
-    insert into public.table_passes (kind, table_id, spot_id, starts_at, ends_at)
-    values ('table', v_table.id, v_table.spot_id, v_table.starts_at, v_table.ends_at)
+    insert into public.table_passes (kind, table_id, city, place, starts_at, ends_at)
+    values ('table', v_table.id, v_table.city, v_table.place, v_table.starts_at, v_table.ends_at)
     returning id into v_pass;
     insert into public.pass_participants (pass_id, user_id, role) values (v_pass, v_table.host_id, 'host')
     on conflict do nothing;
@@ -335,10 +339,10 @@ begin
 end;
 $$;
 
-revoke all on function public.create_hangout_table(uuid, uuid, text, date, text, text, text, text) from public, anon, authenticated;
+revoke all on function public.create_hangout_table(uuid, text, text, boolean, text, date, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.request_seat(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.decide_seat(uuid, uuid, boolean) from public, anon, authenticated;
-grant execute on function public.create_hangout_table(uuid, uuid, text, date, text, text, text, text) to service_role;
+grant execute on function public.create_hangout_table(uuid, text, text, boolean, text, date, text, text, text, text) to service_role;
 grant execute on function public.request_seat(uuid, uuid) to service_role;
 grant execute on function public.decide_seat(uuid, uuid, boolean) to service_role;
 
@@ -347,7 +351,7 @@ create or replace function public.public_board(p_city text default null, p_limit
 returns table (
   id uuid, code text, city text, title text, event_date date, time_slot text, starts_at timestamptz, ends_at timestamptz,
   group_size text, seats_total integer, seats_taken integer, intent_tag text, status text,
-  spot_id uuid, spot_name text, spot_kind text, district text, lat double precision, lng double precision,
+  place text,
   host_first_name text, host_met_irl integer
 )
 language sql
@@ -359,11 +363,10 @@ as $$
          t.group_size, t.seats_total,
          1 + (select count(*)::integer from public.seat_requests r where r.table_id = t.id and r.status = 'approved'),
          t.intent_tag, t.status,
-         s.id, s.name, s.kind, s.district, s.lat, s.lng,
+         t.place,
          split_part(btrim(coalesce(c.display_name, 'Host')), ' ', 1),
          coalesce(m.met_irl_count, 0)
     from public.hangout_tables t
-    join public.spots s on s.id = t.spot_id
     left join public.intro_cards c on c.user_id = t.host_id
     left join public.member_trust m on m.user_id = t.host_id
    where t.status in ('open', 'full')
@@ -377,7 +380,7 @@ create or replace function public.public_table(p_id uuid)
 returns table (
   id uuid, code text, city text, title text, event_date date, time_slot text, starts_at timestamptz, ends_at timestamptz,
   group_size text, seats_total integer, seats_taken integer, intent_tag text, status text,
-  spot_id uuid, spot_name text, spot_kind text, district text, lat double precision, lng double precision,
+  place text,
   host_first_name text, host_met_irl integer
 )
 language sql
@@ -389,11 +392,10 @@ as $$
          t.group_size, t.seats_total,
          1 + (select count(*)::integer from public.seat_requests r where r.table_id = t.id and r.status = 'approved'),
          t.intent_tag, t.status,
-         s.id, s.name, s.kind, s.district, s.lat, s.lng,
+         t.place,
          split_part(btrim(coalesce(c.display_name, 'Host')), ' ', 1),
          coalesce(m.met_irl_count, 0)
     from public.hangout_tables t
-    join public.spots s on s.id = t.spot_id
     left join public.intro_cards c on c.user_id = t.host_id
     left join public.member_trust m on m.user_id = t.host_id
    where t.id = p_id and t.status in ('open', 'full') and t.ends_at > now();

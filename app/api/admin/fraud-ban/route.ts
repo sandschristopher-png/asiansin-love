@@ -5,7 +5,7 @@ import { notifyFraudBanContacts } from '@/lib/board/fraudBan';
 
 /**
  * Super admins only. Hides the banned member's Intro Card and tables, then sends a fraud_ban safety notice to every
- * member who shared a Table Pass or intro with them. Names are not included in the notice.
+ * member who shared a Meetup Pass or intro with them. Names are not included in the notice.
  */
 export async function POST(req: Request) {
   const auth = await verifyAdminCaller('super_admin');

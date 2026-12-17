@@ -1,4 +1,4 @@
-// Table Pass suite: rotating 60-second check-in codes (HMAC), secret handling, location check and the Met IRL
+// Meetup Pass suite: rotating 60-second check-in codes (HMAC), secret handling, no location, and the Met IRL
 // anti-farming rule. Run: node scripts/test-pass.mjs
 import { loadLib } from './lib/load-ts.mjs';
 
@@ -70,17 +70,12 @@ const b0 = token.bucketAt(t0);
   check('dev secret is random, stable per process, long', dev1 === dev2 && dev1.length === 64 && dev1 !== SECRET);
 }
 
-// --- Location: boolean only, about 300 m -------------------------------------------------------------------------------------------
+// --- No location: check-in is the rotating code only ---------------------------------------------------------------------
 {
-  const venue = { lat: 10.329, lng: 123.905 };
-  check('at the venue', checkin.locationVerified({ lat: 10.3291, lng: 123.9051 }, venue));
-  check('250 m away still ok', checkin.locationVerified({ lat: 10.329 + 0.00225, lng: 123.905 }, venue));
-  check('400 m away is not', !checkin.locationVerified({ lat: 10.329 + 0.0036, lng: 123.905 }, venue));
-  check('denied location = false', !checkin.locationVerified(null, venue) && !checkin.locationVerified({}, venue));
-  check('junk coordinates = false', !checkin.locationVerified({ lat: 'x', lng: 1 }, venue) && !checkin.locationVerified({ lat: 200, lng: 0 }, venue));
-  check('no venue = false', !checkin.locationVerified({ lat: 1, lng: 1 }, null));
-  const d = checkin.distanceMeters(10.329, 123.905, 10.338, 123.905);
-  check('distance about 1 km', d > 990 && d < 1010, String(d));
+  check('no location helpers are exported', !('locationVerified' in checkin) && !('distanceMeters' in checkin));
+  const fs = await import('node:fs');
+  const sql = fs.readFileSync('supabase/migrations/20261218_06_reputation.sql', 'utf8') + fs.readFileSync('supabase/migrations/20261218_05_intros_passes.sql', 'utf8');
+  check('confirm_checkin takes no location', /confirm_checkin\(p_pass uuid, p_scanner uuid, p_shower uuid\)/.test(sql) && !/location_verified|p_lat|p_lng/.test(sql));
 }
 
 // --- Window and anti-farming --------------------------------------------------------------------------------------------------------

@@ -35,7 +35,7 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
   return (
     <div className="space-y-2">
       {state === 'anon' && (
-        <Link href={`/join?returnTo=${encodeURIComponent(`/tables/${tableId}`)}`} className="btn-primary w-full justify-center">
+        <Link href={`/join?returnTo=${encodeURIComponent(`/meetups/${tableId}`)}`} className="btn-primary w-full justify-center">
           Join to ask for a seat
         </Link>
       )}
@@ -61,11 +61,11 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
       )}
       {state === 'approved' && (
         <Link href={passId ? `/pass/${passId}` : '/me'} className="btn-primary w-full justify-center">
-          Open your Table Pass
+          Open your Meetup Pass
         </Link>
       )}
-      {state === 'declined' && <p className="surface p-3 text-sm text-ink-soft">The host could not fit you in this time. Other tables are open this week.</p>}
-      {state === 'full' && <p className="surface p-3 text-sm text-ink-soft">This table is full.</p>}
+      {state === 'declined' && <p className="surface p-3 text-sm text-ink-soft">The host could not fit you in this time. Other meetups are open this week.</p>}
+      {state === 'full' && <p className="surface p-3 text-sm text-ink-soft">This meetup is full.</p>}
       {msg && (
         <p className="text-sm text-danger" role="alert">
           {msg}

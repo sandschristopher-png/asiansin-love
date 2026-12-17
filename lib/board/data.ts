@@ -1,12 +1,12 @@
 /**
  * Server-side reads for the Weekly Board. Public reads go through the anon client and the definer functions
- * (public_board, public_table, board_counts), so visitors only ever receive table, venue, host first name and Met IRL
+ * (public_board, public_table, board_counts), so visitors only ever receive the meetup, its place, host first name and Met IRL
  * count. Member reads use the member's session (RLS). Every read degrades to an empty result when Supabase is not
  * configured or a call fails, so a page never crashes on the board.
  */
 import { publicDb, sessionDb, serviceDb } from '@/lib/server/clients';
-import type { BoardCounts, BoardTable, IntroCardRow, MemberCard, Spot } from '@/lib/board/types';
-import { previewCounts, previewFixturesOn, previewTables, SEED_SPOTS } from '@/lib/board/previewFixtures';
+import type { BoardCounts, BoardTable, IntroCardRow, MemberCard } from '@/lib/board/types';
+import { previewCounts, previewFixturesOn, previewTables } from '@/lib/board/previewFixtures';
 import { liveTables } from '@/lib/board/expiry';
 import { CITY_SLUGS, type CitySlug } from '@/lib/markets';
 
@@ -48,17 +48,6 @@ export async function getCounts(city: CitySlug): Promise<BoardCounts> {
 export async function getAllCounts(): Promise<Record<CitySlug, BoardCounts>> {
   const entries = await Promise.all(CITY_SLUGS.map(async (c) => [c, await getCounts(c)] as const));
   return Object.fromEntries(entries) as Record<CitySlug, BoardCounts>;
-}
-
-export async function getSpots(city: CitySlug | null = null): Promise<Spot[]> {
-  if (previewFixturesOn()) return SEED_SPOTS.filter((s) => !city || s.city === city);
-  const db = publicDb();
-  if (!db) return [];
-  let q = db.from('spots').select('id, slug, city, district, name, kind, lat, lng').order('name');
-  if (city) q = q.eq('city', city);
-  const { data, error } = await q;
-  if (error) return [];
-  return (data ?? []) as Spot[];
 }
 
 /** The member's own Intro Card (any status), or null. */
