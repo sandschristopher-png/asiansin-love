@@ -10,7 +10,7 @@ These paths are served with a short cache (next.config.ts), so a replaced photo 
 
 | File | Where it shows | Size to export | Framing |
 | --- | --- | --- | --- |
-| `hero.webp` | Homepage hero, full bleed, under a dark scrim | 2000 x 1125 or larger (16:9) | Subject right of centre (the hero focuses at 72% horizontally; on phones the photo is a band above the headline), calm background on the left for the headline |
+| `hero.webp` | Homepage hero (4:5 frame beside the headline) and the share image | 2000 x 1125 (16:9) | Subject at the right of the frame (the hero focuses at 94% horizontally) |
 | `sample-matcha.webp` | Homepage sample table card, left half of the photo strip | 800 x 800 (1:1) | Iced matcha at a cafe, no other identifiable faces |
 | `sample-park.webp` | Homepage sample table card, right half of the photo strip | 800 x 800 (1:1) | Easy park hangout, head to feet in frame |
 | `host-card.webp` | /join, beside the sign-in form, with the "editorial host, not a member" note | 960 x 1200 (4:5) | Waist-up, relaxed, cafe or street |
