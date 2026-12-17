@@ -17,7 +17,7 @@ const GoogleIcon = () => (
   </svg>
 );
 
-/** Google OAuth or an emailed sign-in link. Both create the account on first use; there is no password. */
+/** Google OAuth or a 6-digit email code. Both create the account on first use; there is no password. */
 export function JoinForm({ returnTo, initialError }: { returnTo: string | null; initialError: string | null }) {
   const [adult, setAdult] = useState(false);
   const [email, setEmail] = useState('');
@@ -26,6 +26,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   const [busy, setBusy] = useState<null | 'google' | 'email'>(null);
   const [error, setError] = useState<string | null>(initialError);
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
 
   const callback = () => `${window.location.origin}/auth/callback${returnTo ? `?next=${encodeURIComponent(returnTo)}` : ''}`;
 
@@ -42,7 +43,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
     }
   };
 
-  const sendLink = async (e: React.FormEvent) => {
+  const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adult) return setError('Confirm you are 18 or older first.');
     if (!token) return setError('Please complete the bot check.');
@@ -53,18 +54,63 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
     setToken(null);
     setTsKey((k) => k + 1);
     if (!r.ok) return setError(r.error);
+    setCode('');
     setSent(true);
   };
 
+  const verifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy('email');
+    setError(null);
+    const r = await postJson<{ next: string }>('/api/auth/verify-code', { email, code, returnTo });
+    if (!r.ok) {
+      setBusy(null);
+      return setError(r.error);
+    }
+    // A full load so the header and every server component read the new session cookie.
+    window.location.assign(r.data.next);
+  };
+
   if (sent) {
+    const digits = code.replace(/[\s-]/g, '');
     return (
-      <div className="surface space-y-2 p-6" role="status">
-        <MailCheck aria-hidden className="h-6 w-6 text-accent" />
-        <h2 className="text-lg font-semibold">Check your email</h2>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          We sent a sign-in link to <span className="font-semibold text-ink">{email.trim()}</span>. Open it on this device. It expires in one hour.
-        </p>
-        <button type="button" className="btn-quiet" onClick={() => setSent(false)}>Use a different email</button>
+      <div className="surface motion-rise space-y-4 p-6">
+        <div className="space-y-2" role="status">
+          <MailCheck aria-hidden className="h-6 w-6 text-accent" />
+          <h2 className="text-lg font-semibold">Check your email</h2>
+          <p className="text-sm leading-relaxed text-ink-soft">
+            We sent a 6-digit code to <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
+          </p>
+        </div>
+        <form onSubmit={verifyCode} className="space-y-3" noValidate>
+          <label className="block">
+            <span className="label">Verification code</span>
+            <input
+              className="field mono text-[18px] tracking-[0.3em]"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/[^\d\s-]/g, ''))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={12}
+              placeholder="123456"
+              autoFocus
+            />
+          </label>
+          <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null || digits.length < 6}>
+            {busy === 'email' ? 'Checking' : 'Verify and continue'}
+          </button>
+        </form>
+        {error && <p className="motion-fade text-sm text-danger" role="alert">{error}</p>}
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => {
+            setSent(false);
+            setError(null);
+          }}
+        >
+          Use a different email or send a new code
+        </button>
       </div>
     );
   }
@@ -72,7 +118,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   return (
     <div className="space-y-5">
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#3D6D72]" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#326273]" />
         <span>
           I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
         </span>
@@ -84,14 +130,14 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
       <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
         <span className="h-px flex-1 bg-hairline" /> or <span className="h-px flex-1 bg-hairline" />
       </div>
-      <form onSubmit={sendLink} className="space-y-3" noValidate>
+      <form onSubmit={sendCode} className="space-y-3" noValidate>
         <label className="block">
           <span className="label">Email</span>
           <input type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
         </label>
         <Turnstile key={tsKey} onToken={setToken} />
         <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null || !email.trim()}>
-          {busy === 'email' ? 'Sending' : 'Email me a sign-in link'}
+          {busy === 'email' ? 'Sending' : 'Send verification code'}
         </button>
       </form>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}

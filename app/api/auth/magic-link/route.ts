@@ -2,19 +2,22 @@ import { fail, json, readJson } from '@/lib/server/api';
 import { sessionDb } from '@/lib/server/clients';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { normalizeEmail } from '@/lib/authCode';
 
 export const runtime = 'nodejs';
 
 /**
- * Email sign-in link, sent server-side so the bot check runs first. The cookie-backed client stores the PKCE verifier
- * in this browser, so the link (opened on the same device) lands on /auth/callback with ?code= like Google sign-in.
+ * Email sign-in, sent server-side so the bot check runs first. The email carries a 6-digit code (entered on /join and
+ * checked by /api/auth/verify-code) and a link. The cookie-backed client stores the PKCE verifier in this browser, so
+ * the link (opened on the same device) lands on /auth/callback with ?code= like Google sign-in.
+ * The code only appears if the Supabase "Magic Link" email template includes {{ .Token }}.
  */
 export async function POST(req: Request) {
   const b = await readJson<{ email?: unknown; returnTo?: unknown; turnstile?: unknown; adult?: unknown }>(req);
   if (!b) return fail('Invalid request.');
   if (b.adult !== true) return fail('Meet in Asia is for adults 18 and over.');
-  const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return fail('Enter a valid email address.');
+  const email = normalizeEmail(b.email);
+  if (!email) return fail('Enter a valid email address.');
 
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
@@ -31,7 +34,7 @@ export async function POST(req: Request) {
   if (error) {
     console.warn('[magic-link] send failed:', error.status, error.message);
     if (error.status === 429) return fail('Too many sign-in emails. Wait a minute and try again.', 429);
-    return fail('Could not send the link. Please try again.', 500);
+    return fail('Could not send the code. Please try again.', 500);
   }
   // Same answer whether or not the address already has an account.
   return json({ ok: true });
