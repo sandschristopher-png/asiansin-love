@@ -26,10 +26,10 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-10 md:grid-cols-[1fr_420px] md:px-6 md:py-16">
+    <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-10 md:grid-cols-[minmax(0,460px)_minmax(0,420px)] md:justify-between md:px-6 md:py-16">
       <div className="order-2 space-y-5 md:order-1">
-        <div className="relative aspect-[4/5] max-h-[520px] w-full overflow-hidden rounded-[8px] bg-mist">
-          <Image src="/images/camille/host-card.webp" alt="Camille, the Meet in Asia host, at a cafe table" fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" />
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-mist">
+          <Image src="/images/camille/host-card.webp" alt="Camille, the Meet in Asia host, at a cafe table" fill sizes="(min-width: 768px) 460px, 100vw" className="object-cover object-top" />
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">
           Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
