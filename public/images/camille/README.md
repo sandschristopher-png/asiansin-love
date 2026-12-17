@@ -20,28 +20,20 @@ Export notes: WebP, quality 80 to 85, sRGB, EXIF stripped, under 400 KB each.
 The sample table card (components/board/SampleMeetupCard.tsx) is marked "Sample table", has no Met IRL count, does not
 link to a real table and keeps the caption directly under it.
 
-Current files:
+Current files (the site uses exactly these five photos):
 
-- `hero.webp`: Camille in the denim jacket at a cafe table, 2000 x 1125.
-- `sample-matcha.webp`: iced matcha on a cafe terrace. The two background diners' faces are blurred and the crop stops
+- `hero.webp`: Camille in the denim jacket at an outdoor cafe table with an iced coffee, 2000 x 1125. Homepage hero
+  (shown 4:5, focused on her at the right) and the share image.
+- `host-card.webp`: chin on hands at a cafe table, waist-up 4:5 crop, 960 x 1200. /join.
+- `sample-matcha.webp`: iced matcha on a cafe terrace, 800 x 800. The background diners are blurred and the crop stops
   above the cup's pseudo-logo.
-- `sample-park.webp`: seated on the grass in a city park with a mat and bottle.
-- `host-card.webp`: outdoor cafe table, chin on hands, waist-up crop. The pseudo-text on the glass rim was softened, and
-  her face, neck and hands got the same skin texture pass as the hero photos. Also the large right slot of the homepage hero.
+- `sample-park.webp`: sitting on the grass in a city park with a mat and bottle, 800 x 800.
+- `../hero/park-walk.webp`: Camille and a friend on a tree-lined park path, 960 x 1200 (4:5). Homepage "Who it's for"
+  section, captioned "Photos: Camille, our editorial host. No one pictured is a member."
 
-All photos got a light luminance grain (stronger in shadows, like a phone sensor) so they do not read as perfectly clean
-renders. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
+All five got the same phone-camera pass so they read as real phone photos: skin texture on Camille (pores, fine relief,
+uneven tone), a slightly softer background, a muted grade, lens shading, a faint colour fringe, sensor grain and a JPEG
+round trip. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
 
 The city cards use the flat Dark Cyan illustrations in `public/images/cities/` (`cebu.webp`, `manila.webp`,
 `phnom-penh.webp`, 1200 x 900).
-
-Homepage hero photos live in `public/images/hero/`:
-
-- `cafe-group.webp` (1500 x 1000, 3:2): the main hero photo, a group selfie at an outdoor cafe table with Camille and
-  four others. Shown under the buttons at every width, with real alt text.
-- `park-selfie.webp` (960 x 1200, 4:5): Camille with a second person on a park path, top of the left column from lg up.
-  The right column's large slot reuses `host-card.webp` (Camille on her own).
-
-The hero caption reads "Photos: Camille, our editorial host. No one pictured is a member." All three got a phone-camera
-pass: added skin texture on Camille and the other generated faces (pores, fine relief, uneven tone), a softer background,
-slight wide-lens edge stretch on the group shot, a mild grade, lens shading and sensor grain.

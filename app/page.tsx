@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import { MapPin, ShieldCheck, QrCode } from 'lucide-react';
-import { HeroParallax } from '@/components/home/HeroParallax';
+import { Compass, MapPin, ShieldCheck, QrCode, Sun, Users } from 'lucide-react';
 import { PlanTicker } from '@/components/home/PlanTicker';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
@@ -33,6 +31,24 @@ const STEPS = [
   },
 ];
 
+const WHO = [
+  {
+    icon: Compass,
+    title: 'New in town',
+    body: 'Moved for work or school and starting from zero? Join a coffee or a walk and meet people who already know the city.',
+  },
+  {
+    icon: Users,
+    title: 'Locals who want a wider circle',
+    body: 'Your friends are busy or moved away. Post a plan for Saturday and see who else is free.',
+  },
+  {
+    icon: Sun,
+    title: 'Here for a few weeks or a few years',
+    body: 'Find people for a run, a museum trip or a Friday movie. Small groups, daytime plans, 18+.',
+  },
+];
+
 export default async function Home() {
   const now = new Date();
   const [counts, tables] = await Promise.all([getAllCounts(), getBoard(null, 12)]);
@@ -47,54 +63,70 @@ export default async function Home() {
       {previewFixturesOn() && <PreviewNotice />}
 
       {/* Hero */}
-      {/* Open-margin hero: headline, subcopy, a cycling example plan and the page's one primary button sit in clear space
-          in the centre. From lg up four editorial photos are staggered along the outer edges (flat 1px hairline frames,
-          8px corners, no rotation, no shadow); they rise in once with an 80 ms stagger and drift a little on scroll
-          (HeroParallax). The main photo, a group selfie at a cafe table, sits under the buttons at every width; below lg the
-          side columns are hidden. Portraits use object-top so no head is clipped. */}
-      <section className="relative overflow-hidden border-b border-hairline">
-        <HeroParallax className="mx-auto grid max-w-[1360px] gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)_minmax(0,180px)] lg:items-center lg:gap-10 lg:py-20 xl:grid-cols-[minmax(0,250px)_minmax(0,1fr)_minmax(0,250px)] xl:gap-12">
-          <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start" aria-hidden>
-            <HeroPhoto i={1} depth={-0.06} src="/images/hero/park-selfie.webp" ratio="aspect-[4/5]" position="object-top" />
-            <HeroPhoto i={3} depth={-0.12} src="/images/camille/sample-matcha.webp" ratio="aspect-square" position="object-top" className="ml-auto w-[76%]" />
-          </div>
-
-          <div className="mx-auto flex w-full min-w-0 max-w-[680px] flex-col items-center text-center">
+      {/* Hero: what the site is, in plain words, next to one editorial photo. No edge collage, no parallax. */}
+      <section className="border-b border-hairline">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center lg:gap-16 lg:py-20">
+          <div className="flex min-w-0 flex-col items-start">
             <p className="num mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Cebu City | Manila | Phnom Penh</p>
-            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px] md:text-[48px] lg:text-[40px] xl:text-[50px]">
-              Meet real people over{' '}
+            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px] md:text-[48px] xl:text-[52px]">
+              Make new friends over{' '}
               <span className="whitespace-nowrap"><span className="font-accent text-[1.08em] font-normal italic tracking-[-0.01em] text-accent-strong">coffee</span>.</span>
-              <br />
-              Boards reset every week.
             </h1>
-            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-ink-soft md:text-[18px]">
-              Post a meetup at a public place, grab a seat at someone else&apos;s, and check in together when you meet. Small
-              groups, daytime plans, 18+.
+            <p className="mt-5 max-w-[560px] text-[16px] leading-relaxed text-ink-soft md:text-[18px]">
+              Meet in Asia is a weekly board of small meetups in Cebu City, Manila and Phnom Penh. Post a plan at a public
+              place, grab a seat at someone else&apos;s, and check in together when you meet. The board resets every week.
             </p>
-            <div className="mt-7 flex w-full min-w-0 justify-center">
+            <div className="mt-7 flex w-full min-w-0">
               <PlanTicker />
             </div>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/meetups" className="btn-primary">See this week&apos;s board</Link>
               <Link href="/meetups/new" className="btn-quiet">+ Post a meetup</Link>
             </div>
-            <HeroPhoto
-              src="/images/hero/cafe-group.webp"
-              alt="Five friends taking a selfie at an outdoor cafe table, iced coffees in front of them"
-              ratio="aspect-[3/2]"
-              position="object-center"
-              className="mt-9 w-full max-w-[620px]"
-              sizes="(min-width: 768px) 620px, 100vw"
-              priority
-            />
-            <p className="mt-5 text-xs text-muted lg:mt-8">Photos: Camille, our editorial host. No one pictured is a member.</p>
           </div>
 
-          <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start lg:pt-16" aria-hidden>
-            <HeroPhoto i={2} depth={-0.1} src="/images/camille/hero.webp" ratio="aspect-[3/2]" position="object-[72%_22%]" />
-            <HeroPhoto i={4} depth={-0.04} src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
+          <figure className="mx-auto w-full max-w-[420px]">
+            <EditorialPhoto
+              src="/images/camille/hero.webp"
+              alt="Camille, our editorial host, with an iced coffee at an outdoor cafe table"
+              position="object-[94%_50%]"
+              sizes="(min-width: 1024px) 420px, (min-width: 480px) 420px, 100vw"
+              priority
+            />
+            <figcaption className="mt-3 text-xs text-muted">Camille is our editorial host, not a member.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Who it's for */}
+      <section className="border-b border-hairline">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:items-center md:gap-16 md:px-6 md:py-24">
+          <div className="min-w-0">
+            <SectionHeading eyebrow="Who it's for" title="Anyone who wants more friends in their city" lead="Small plans with people nearby, at places anyone can walk into. Come for the coffee, stay for the people." />
+            <ul className="grid gap-4">
+              {WHO.map((w) => (
+                <li key={w.title} className="card flex gap-4 p-5">
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint">
+                    <w.icon aria-hidden className="h-4 w-4 text-accent-strong" />
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="text-[16px] font-semibold text-ink">{w.title}</h3>
+                    <p className="text-sm leading-relaxed text-ink-soft">{w.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </HeroParallax>
+          <figure className="mx-auto w-full max-w-[340px]">
+            <EditorialPhoto
+              src="/images/hero/park-walk.webp"
+              alt="Camille and a friend taking a selfie on a tree-lined park path"
+              position="object-top"
+              sizes="(min-width: 768px) 340px, 100vw"
+            />
+            <figcaption className="mt-3 text-xs text-muted">Photos: Camille, our editorial host. No one pictured is a member.</figcaption>
+          </figure>
+        </div>
       </section>
 
       {/* City lounges */}
@@ -156,15 +188,10 @@ export default async function Home() {
   );
 }
 
-/** One framed editorial photo in the hero: 1px hairline, 8px corners, no shadow, no rotation. It rises in once (`i` sets
- * its place in the 80 ms stagger) and drifts by `depth` of the scroll distance on desktop. Decorative (the copy carries
- * the message), so the alt text is empty and the column is aria-hidden. */
-function HeroPhoto({ src, ratio, position, alt = '', sizes = '(min-width: 1024px) 250px, 180px', className = 'w-full', priority = false, i = 0, depth = 0 }: { src: string; ratio: string; position: string; alt?: string; sizes?: string; className?: string; priority?: boolean; i?: number; depth?: number }) {
+/** One framed editorial photo: 4:5, 1px hairline, 8px corners, no shadow, no rotation. It rises in once on load. */
+function EditorialPhoto({ src, alt, position, sizes, priority = false }: { src: string; alt: string; position: string; sizes: string; priority?: boolean }) {
   return (
-    <div
-      className={`hero-photo relative overflow-hidden rounded-[8px] border border-hairline bg-mist ${ratio} ${className}`}
-      style={{ '--i': i, '--depth': depth } as CSSProperties}
-    >
+    <div className="hero-photo relative aspect-[4/5] w-full overflow-hidden rounded-[8px] border border-hairline bg-mist">
       <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={`object-cover ${position}`} />
     </div>
   );

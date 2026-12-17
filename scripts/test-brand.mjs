@@ -84,26 +84,23 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('no .mono class left in the board UI', stray.length === 0, stray.join(','));
 }
 
-// --- Hero: staggered editorial photos around open centre -----------------------------------------------------------------
+// --- Hero and who it's for: plain copy, one photo each, five photos on the whole site ----------------------------------------
 {
   const home = read('app/page.tsx');
-  const desktop = (home.match(/<HeroPhoto\s[^>]*\/>/g) || []);
   const homeCode = home.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
-  check('hero frames are hairline, 8px, no shadow or rotation', /rounded-\[8px\] border border-hairline/.test(home) && !/rotate-|shadow/.test(homeCode));
-  check('four photos on the outer edges from lg up', (home.match(/hidden lg:flex lg:flex-col/g) || []).length === 2 && desktop.length >= 4);
-  check('varied ratios 4/5, 1/1 and 3/2', ['aspect-[4/5]', 'aspect-square', 'aspect-[3/2]'].every((r) => home.includes(r)));
-  check('portraits keep heads in frame (object-top)', desktop.filter((p) => /host-card|sample-park|sample-matcha|park-selfie/.test(p)).every((p) => p.includes('object-top')));
-  check('the group photo is the main hero image at every width', /<HeroPhoto\s+src="\/images\/hero\/cafe-group\.webp"[\s\S]*?aspect-\[3\/2\][\s\S]*?priority/.test(home) && !home.includes('grid-cols-3 gap-3 lg:hidden'));
-  check('hero carries the editorial host note', home.includes('Camille, our editorial host. No one pictured is a member.'));
-  check('edge columns: the park selfie, and Camille on her own on the right', home.includes('/images/hero/park-selfie.webp') && /i=\{4\}[^>]*\/images\/camille\/host-card\.webp/.test(home) && !home.includes('park-walk'));
+  check('photo frames are hairline, 8px, 4:5, no shadow or rotation', home.includes('hero-photo relative aspect-[4/5] w-full overflow-hidden rounded-[8px] border border-hairline') && !/rotate-|shadow/.test(homeCode));
+  check('hero says what the site is', home.includes('Make new friends over') && home.includes('Meet in Asia is a weekly board of small meetups'));
+  check('hero shows one photo, Camille at the cafe', (home.match(/<EditorialPhoto/g) || []).length === 2 && /<EditorialPhoto\s+src="\/images\/camille\/hero\.webp"[\s\S]*?priority/.test(home));
+  check('a who-it-is-for section follows the hero, with the park walk photo', /Who it&apos;s for|Who it's for/.test(home) && home.includes('/images/hero/park-walk.webp') && home.indexOf("Who it's for") < home.indexOf('City lounges'));
+  check('no edge collage or parallax left', !home.includes('HeroParallax') && !home.includes('lg:flex lg:flex-col') && !fs.existsSync('components/home/HeroParallax.tsx'));
+  check('captions keep Camille as editorial host, not a member', home.includes('Camille is our editorial host, not a member.') && home.includes('Photos: Camille, our editorial host. No one pictured is a member.'));
+  const photos = [...fs.readdirSync('public/images/camille'), ...fs.readdirSync('public/images/hero')].filter((f) => f.endsWith('.webp'));
+  check('exactly five photos on the site', photos.length === 5, photos.join(','));
   check('no full-bleed scrim hero', !home.includes('hero-scrim'));
   check('hero has the one primary button and the board section does not', (home.match(/btn-primary/g) || []).length === 1 && !home.includes('primary: true'));
   const css = read('app/globals.css');
-  check('edge photos rise in: 14px, 600ms, 80ms stagger, ease-out-expo', /@keyframes hero-photo-in \{ from \{ opacity: 0; transform: translateY\(14px\); \}/.test(css) && css.includes('animation: hero-photo-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards') && css.includes('calc(var(--i, 0) * 80ms)'));
-  check('parallax uses translate only, off for reduced motion', css.includes('translate: 0 calc(var(--hero-shift, 0px) * var(--depth, 0))') && /prefers-reduced-motion: reduce\)[\s\S]*\.hero-photo \{ translate: none/.test(css));
-  const par = read('components/home/HeroParallax.tsx');
-  check('parallax is one passive listener + rAF, no library', par.includes('{ passive: true }') && par.includes('requestAnimationFrame') && par.includes("'(prefers-reduced-motion: reduce)'") && !/from '(framer-motion|gsap|motion)/.test(par));
-  check('hero motion imports no animation library', ['app/page.tsx', 'components/home/HeroParallax.tsx', 'components/home/PlanTicker.tsx'].every((f) => !/from '(framer-motion|gsap|motion|react-spring)/.test(read(f))));
+  check('photos rise in: 14px, 600ms, ease-out-expo, no parallax', /@keyframes hero-photo-in \{ from \{ opacity: 0; transform: translateY\(14px\); \}/.test(css) && css.includes('animation: hero-photo-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards') && !css.includes('--hero-shift'));
+  check('hero motion imports no animation library', ['app/page.tsx', 'components/home/PlanTicker.tsx'].every((f) => !/from '(framer-motion|gsap|motion|react-spring)/.test(read(f))));
 }
 
 // --- Hero plan preview ------------------------------------------------------------------------------------------------------
