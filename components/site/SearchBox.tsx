@@ -120,7 +120,7 @@ export function SearchBox({
         }}
       />
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="card absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1">
+        <ul id={listId} role="listbox" className="card motion-drop absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1">
           {results.map((r, i) => (
             <li key={r.href} role="option" aria-selected={i === active}>
               <button

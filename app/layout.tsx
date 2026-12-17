@@ -5,6 +5,7 @@ import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
@@ -65,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <SiteHeader signedIn={Boolean(user)} />
         <main id="main" className="min-h-[60vh]">
-          {children}
+          <RouteEnter>{children}</RouteEnter>
         </main>
         <SiteFooter />
         <PwaRegister />

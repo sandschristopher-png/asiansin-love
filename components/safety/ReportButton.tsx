@@ -63,7 +63,7 @@ export function ReportButton({
         {buttonLabel}
       </button>
       {open && (
-        <div id={id} className="surface mt-2 space-y-3 p-4">
+        <div id={id} className="surface motion-drop mt-2 space-y-3 p-4">
           <fieldset className="space-y-1.5">
             <legend className="label">What happened?</legend>
             {REASONS.map((r) => (

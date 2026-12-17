@@ -95,7 +95,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-hairline bg-white lg:hidden">
+        <div id="mobile-menu" className="motion-drop border-t border-hairline bg-white lg:hidden">
           <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-4 md:px-6">
             <div className="md:hidden">
               <SearchBox onNavigate={() => setMenuOpen(false)} />

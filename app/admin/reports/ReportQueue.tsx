@@ -132,7 +132,7 @@ function QueueRow({ item, canBan, now, preview, onDone }: { item: QueueItem; can
         {canBan &&
           (confirmBan ? (
             <>
-              <button type="button" className="btn-danger" disabled={busy !== null} onClick={() => act('ban')}>
+              <button type="button" className="btn-danger motion-fade" disabled={busy !== null} onClick={() => act('ban')}>
                 {busy === 'ban' ? 'Banning' : `Ban ${item.reported_name}`}
               </button>
               <button type="button" className="btn-quiet" disabled={busy !== null} onClick={() => setConfirmBan(false)}>

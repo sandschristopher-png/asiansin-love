@@ -80,7 +80,7 @@ export default async function Home() {
       {/* City lounges */}
       <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
         <SectionHeading eyebrow="City lounges" title="Three boards, one week at a time" lead="Each city has its own board. Tables drop off when their time slot ends, and Intro Cards stay up for seven days unless you tap Still around." />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
           ))}
@@ -91,7 +91,7 @@ export default async function Home() {
       <section className="border-y border-hairline bg-white">
         <div className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
           <SectionHeading eyebrow="Open this week" title="Tables with seats left" lead="Each table is a boarding pass: where, when, who is hosting and how many seats are open." action={{ href: '/tables', label: 'See all tables' }} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {picked.map((t) => (
               <TableCard key={t.id} table={t} now={now} showCity />
             ))}

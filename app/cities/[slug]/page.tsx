@@ -103,7 +103,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               : `A small board this week: ${plural(all.length, 'table', 'tables')}, every seat worth taking.`}
           </p>
         )}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={`${district ?? 'all'}-${slot ?? 'any'}`} className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {tables.map((t) => (
             <TableCard key={t.id} table={t} now={now} />
           ))}

@@ -111,7 +111,7 @@ export function PassView(p: PassViewProps) {
                 </span>
                 <span className="flex items-center gap-3">
                   {x.checked_in ? (
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <span className="motion-fade flex items-center gap-1.5 text-xs font-semibold text-ink">
                       <CheckCircle2 aria-hidden className="h-4 w-4 text-accent" /> Checked in{x.location_verified ? ' at the venue' : ''}
                     </span>
                   ) : x.no_show ? (
@@ -228,21 +228,23 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-lg font-semibold">Check in together</h2>
-      {phase === 'no_plan' && <p className="text-sm text-ink-soft">Set a spot and time first. Check-in opens in that window.</p>}
-      {phase === 'before' && <p className="text-sm text-ink-soft">Check-in opens when the time window starts. Your code is ready below.</p>}
-      {phase === 'after' && <p className="text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
+      {phase === 'no_plan' && <p className="motion-fade text-sm text-ink-soft">Set a spot and time first. Check-in opens in that window.</p>}
+      {phase === 'before' && <p className="motion-fade text-sm text-ink-soft">Check-in opens when the time window starts. Your code is ready below.</p>}
+      {phase === 'after' && <p className="motion-fade text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
       {mine && (
-        <div className="flex items-center gap-4">
+        <div className="motion-rise flex items-center gap-4">
           <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} color="#222222" label="Your check-in QR code" />
           <div>
             <p className="text-xs text-muted">Your code</p>
-            <p className="mono text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">{mine.code}</p>
+            <p key={mine.code} className="motion-fade mono text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">
+              {mine.code}
+            </p>
             <p className="mono text-xs text-muted">Changes in {left}s</p>
           </div>
         </div>
       )}
       {phase === 'live' && !checkedIn && (
-        <form onSubmit={submit} className="space-y-2">
+        <form onSubmit={submit} className="motion-rise space-y-2">
           <label className="block">
             <span className="label">Their code</span>
             <input className="field mono uppercase tracking-[0.12em]" value={entry} onChange={(e) => setEntry(e.target.value)} maxLength={8} autoComplete="off" placeholder="ABC234" />
@@ -253,9 +255,9 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
           <p className="hint">We ask for your location once to confirm you are at the venue (within 300 m). Only a yes or no is stored.</p>
         </form>
       )}
-      {checkedIn && <p className="text-sm text-ink">You are checked in. Show your code so others can check in too.</p>}
+      {checkedIn && <p className="motion-rise text-sm text-ink">You are checked in. Show your code so others can check in too.</p>}
       {msg && (
-        <p className={`text-sm ${msg.ok ? 'text-accent-strong' : 'text-danger'}`} role={msg.ok ? 'status' : 'alert'}>
+        <p className={`motion-fade text-sm ${msg.ok ? 'text-accent-strong' : 'text-danger'}`} role={msg.ok ? 'status' : 'alert'}>
           {msg.text}
         </p>
       )}
@@ -327,7 +329,7 @@ function PlanSetter({ passId, spots, dates }: { passId: string; spots: Spot[]; d
           </select>
         </label>
       </div>
-      {err && <p className="text-sm text-danger" role="alert">{err}</p>}
+      {err && <p className="motion-fade text-sm text-danger" role="alert">{err}</p>}
       <button
         type="button"
         className="btn-primary"
@@ -395,7 +397,7 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
             <span className="hint mono">{body.length}/{LIMITS.passNote}</span>
             <button type="submit" className="btn-primary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
           </div>
-          {msg && <p className="text-xs text-ink-soft" role="status">{msg}</p>}
+          {msg && <p className="motion-fade text-xs text-ink-soft" role="status">{msg}</p>}
         </form>
       )}
     </section>

@@ -13,7 +13,7 @@ export function TableCard({ table, now, showCity = false }: { table: BoardTable;
   const today = isToday(table, table.city, now);
   const open = seatsOpen(table);
   return (
-    <article className="card flex h-full flex-col overflow-hidden">
+    <article className="card card-lift flex h-full flex-col overflow-hidden">
       <Link href={`/tables/${table.id}`} className="flex flex-1 flex-col focus-visible:outline-none focus-visible:[box-shadow:var(--glow-focus)]">
         <div className="flex-1 space-y-3 p-4">
           <div className="flex items-center justify-between gap-3">

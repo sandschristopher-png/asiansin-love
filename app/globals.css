@@ -63,6 +63,11 @@
   --glow-focus: 0 0 0 3px rgba(78, 135, 140, 0.16);
   --radius-control: 6px;
   --radius-card: 8px;
+  /* Motion: short, decelerating, transform and opacity only. Nothing bounces or overshoots. */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 120ms;
+  --dur-quick: 160ms;
+  --dur-enter: 220ms;
   color-scheme: light;
 }
 
@@ -112,7 +117,8 @@
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
-  transition: box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: box-shadow var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap),
+    border-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
 .btn-primary {
   background: var(--accent-strong);
@@ -121,6 +127,11 @@
   box-shadow: var(--glow-cta);
 }
 .btn-primary:hover { box-shadow: var(--glow-cta-hover); }
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-quiet:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.chip:active { transform: scale(0.98); }
 .btn-primary:focus-visible { outline: none; box-shadow: var(--glow-cta-hover), var(--glow-focus); }
 .btn-primary:disabled { background: #EBEBEB; border-color: #D4D4D4; color: #484848; box-shadow: none; cursor: not-allowed; }
 
@@ -156,6 +167,7 @@
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
+  transition: background-color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
 .btn-danger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18); }
 .btn-danger:disabled,
@@ -195,6 +207,8 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
+  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
+    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
 .chip:hover { background: var(--surface); }
 .chip[aria-pressed="true"],
@@ -228,6 +242,14 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
 }
+/* Linked cards (tables, city lounges, members): the hairline darkens and the card lifts 2px. No shadow. */
+.card-lift {
+  transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
+}
+@media (hover: hover) {
+  .card-lift:hover { border-color: var(--hairline-strong); transform: translateY(-2px); }
+}
+.card-lift:active { transform: translateY(0); }
 .surface {
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -261,6 +283,31 @@ a.link:hover { color: var(--ink); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-quiet:focus-visible, .field:focus-visible, .chip:focus-visible { outline: none; }
+
+/* --- Motion ------------------------------------------------------------------------------------------------------------
+   Enter animations only (exits are instant so nothing lingers). Every keyframe moves 4 to 6px at most and fades in.
+   Fill mode is `backwards`, never `both`: a finished animation must leave no transform behind, or it would become the
+   containing block for fixed and sticky children and override the .card-lift hover.
+   prefers-reduced-motion turns all of it off at the bottom of this file. */
+@keyframes mia-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mia-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Route and view changes (app/template.tsx re-mounts on every navigation). */
+.route-enter { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+/* A state that just appeared: Table Pass phases, check-in results, confirm steps. */
+.motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+/* Content swapped in place: the rotating check-in code, status lines. */
+.motion-fade { animation: mia-fade var(--dur-quick) ease-out backwards; }
+/* Menus, disclosure panels and drawers that open below their trigger. */
+.motion-drop { animation: mia-drop var(--dur-quick) var(--ease-snap) backwards; }
+/* Card grids: children rise in with a short stagger, capped so long lists never wait. */
+.motion-stagger > * { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+.motion-stagger > :nth-child(2) { animation-delay: 30ms; }
+.motion-stagger > :nth-child(3) { animation-delay: 60ms; }
+.motion-stagger > :nth-child(4) { animation-delay: 90ms; }
+.motion-stagger > :nth-child(5) { animation-delay: 120ms; }
+.motion-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
 
 /* Hero scrim over the photo: 65% top, 45% middle, 60% bottom (black). The only overlay on the site, for legibility. */
 .hero-scrim {
@@ -308,5 +355,14 @@ a.link:hover { color: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .card-lift:hover, .card-lift:active,
+  .btn-primary:active, .btn-secondary:active, .btn-quiet:active, .btn-danger:active, .chip:active { transform: none; }
 }
