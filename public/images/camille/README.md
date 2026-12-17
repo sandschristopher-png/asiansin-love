@@ -26,7 +26,8 @@ Current files:
 - `sample-matcha.webp`: iced matcha on a cafe terrace. The two background diners' faces are blurred and the crop stops
   above the cup's pseudo-logo.
 - `sample-park.webp`: seated on the grass in a city park with a mat and bottle.
-- `host-card.webp`: outdoor cafe table, chin on hands, waist-up crop. The pseudo-text on the glass rim was softened.
+- `host-card.webp`: outdoor cafe table, chin on hands, waist-up crop. The pseudo-text on the glass rim was softened, and
+  her face, neck and hands got the same skin texture pass as the hero photos. Also the large right slot of the homepage hero.
 
 All photos got a light luminance grain (stronger in shadows, like a phone sensor) so they do not read as perfectly clean
 renders. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
@@ -38,8 +39,8 @@ Homepage hero photos live in `public/images/hero/`:
 
 - `cafe-group.webp` (1500 x 1000, 3:2): the main hero photo, a group selfie at an outdoor cafe table with Camille and
   four others. Shown under the buttons at every width, with real alt text.
-- `park-selfie.webp` and `park-walk.webp` (960 x 1200, 4:5): Camille with a second person on a park path, in the side
-  columns from lg up.
+- `park-selfie.webp` (960 x 1200, 4:5): Camille with a second person on a park path, top of the left column from lg up.
+  The right column's large slot reuses `host-card.webp` (Camille on her own).
 
 The hero caption reads "Photos: Camille, our editorial host. No one pictured is a member." All three got a phone-camera
 pass: added skin texture on Camille and the other generated faces (pores, fine relief, uneven tone), a softer background,

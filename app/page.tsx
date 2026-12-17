@@ -92,7 +92,7 @@ export default async function Home() {
 
           <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start lg:pt-16" aria-hidden>
             <HeroPhoto i={2} depth={-0.1} src="/images/camille/hero.webp" ratio="aspect-[3/2]" position="object-[72%_22%]" />
-            <HeroPhoto i={4} depth={-0.04} src="/images/hero/park-walk.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
+            <HeroPhoto i={4} depth={-0.04} src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
           </div>
         </HeroParallax>
       </section>
