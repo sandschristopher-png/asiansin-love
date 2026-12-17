@@ -29,7 +29,7 @@ export function StillAroundButton({ live }: { live: boolean }) {
   const a = useAction();
   return (
     <div>
-      <button type="button" className={live ? 'btn-secondary' : 'btn-primary'} disabled={a.busy} onClick={() => a.run('/api/intro/still-around')}>
+      <button type="button" className="btn-secondary" data-live={live || undefined} disabled={a.busy} onClick={() => a.run('/api/intro/still-around')}>
         {a.busy ? 'Updating' : 'Still around'}
       </button>
       <Err error={a.error} />
@@ -42,7 +42,7 @@ export function SeatDecision({ requestId }: { requestId: string }) {
   return (
     <div>
       <div className="flex gap-2">
-        <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true })}>Approve</button>
+        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true })}>Approve</button>
         <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false })}>Decline</button>
       </div>
       <Err error={a.error} />
@@ -77,7 +77,7 @@ export function IntroResponse({ introId }: { introId: string }) {
       <div className="flex gap-2">
         <button
           type="button"
-          className="btn-primary"
+          className="btn-secondary"
           disabled={a.busy}
           onClick={() => a.run(`/api/say-hi/${introId}`, { accept: true }, 'POST', (d) => d.pass_id && router.push(`/pass/${d.pass_id}`))}
         >

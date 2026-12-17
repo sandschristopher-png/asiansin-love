@@ -34,7 +34,7 @@ export function SampleMeetupCard() {
           </div>
         </div>
 
-        <div className="space-y-3 p-4">
+        <div className="space-y-3.5 p-5">
           <div className="flex items-center justify-between gap-3">
             <span className="tag tag-accent">{label.chip('activities_walks')}</span>
             <span className="tag">Sample table</span>
@@ -55,7 +55,7 @@ export function SampleMeetupCard() {
         </div>
 
         <div className="perforation" aria-hidden />
-        <dl className="grid grid-cols-[1.2fr_1.3fr_0.8fr] gap-2 px-4 py-3">
+        <dl className="grid grid-cols-[1.2fr_1.3fr_0.8fr] gap-2 px-5 py-3.5">
           <div>
             <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
             <dd className="mono text-[13px] font-semibold text-ink">Saturday</dd>
@@ -69,7 +69,7 @@ export function SampleMeetupCard() {
             <dd className="mono text-[13px] font-semibold text-accent-strong">SAMPLE</dd>
           </div>
         </dl>
-        <div className="flex items-center justify-between gap-3 border-t border-hairline bg-mist px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 border-t border-hairline bg-mist px-5 py-3">
           <span className="mono text-[13px] font-semibold text-muted">Sample only</span>
           <span className="text-xs font-semibold text-accent-strong">{label.group('small_3_4')}</span>
         </div>

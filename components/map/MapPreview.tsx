@@ -45,7 +45,7 @@ export function MapPreview({ spots, tables, title }: { spots: Spot[]; tables: Bo
         }
         return (
         <g key={t.id} transform={`translate(${x}, ${y})`}>
-          <rect x={0} y={0} width={64} height={24} rx={6} fill="#3D6D72" />
+          <rect x={0} y={0} width={64} height={24} rx={6} fill="#326273" />
           <text x={32} y={16} textAnchor="middle" fontSize={12} fontWeight={600} fill="#FFFFFF" fontFamily="ui-monospace, monospace">
             {t.code}
           </text>

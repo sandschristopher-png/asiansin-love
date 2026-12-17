@@ -11,7 +11,6 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/tables', label: 'Open tables' },
       { href: '/map', label: 'Spot map' },
       { href: '/tables/new', label: 'Open a table' },
-      { href: '/plus', label: 'Local Pass' },
     ],
   },
   {
@@ -26,7 +25,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   },
 ];
 
-/** #F7F7F7 multi-column footer anchored by the wordmark lockup. */
+/** #F7F8F7 multi-column footer anchored by the wordmark lockup. */
 export function SiteFooter() {
   return (
     <footer className="border-t border-hairline bg-mist">

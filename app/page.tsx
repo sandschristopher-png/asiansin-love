@@ -66,7 +66,7 @@ export default async function Home() {
             daytime plans, 18+.
           </p>
           <div className="mt-7 w-full max-w-[560px] rounded-[8px] bg-white p-3">
-            <SearchBox id="hero-search" size="lg" placeholder="Search Cebu City, Manila, Phnom Penh or a spot" />
+            <SearchBox id="hero-search" size="lg" placeholder="Search a city or spot" />
             <div className="mt-3 flex flex-wrap gap-2">
               {MARKETS.map((m) => (
                 <Link key={m.slug} href={`/cities/${m.slug}`} className="chip">
@@ -79,9 +79,9 @@ export default async function Home() {
       </section>
 
       {/* City lounges */}
-      <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+      <section className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
         <SectionHeading eyebrow="City lounges" title="Three boards, one week at a time" lead="Each city has its own board. Tables drop off when their time slot ends, and Intro Cards stay up for seven days unless you tap Still around." />
-        <div className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
           ))}
@@ -89,10 +89,10 @@ export default async function Home() {
       </section>
 
       {/* Live tables */}
-      <section className="border-y border-hairline bg-white">
-        <div className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+      <section className="border-y border-hairline">
+        <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
           <SectionHeading eyebrow="Open this week" title="Tables with seats left" lead="Each table is a boarding pass: where, when, who is hosting and how many seats are open." action={{ href: '/tables', label: 'See all tables' }} />
-          <div className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {picked.map((t) => (
               <TableCard key={t.id} table={t} now={now} showCity />
             ))}
@@ -102,7 +102,7 @@ export default async function Home() {
       </section>
 
       {/* Spot Map split */}
-      <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-14 md:grid-cols-2 md:px-6 md:py-20">
+      <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-16 md:grid-cols-2 md:px-6 md:py-24">
         <div className="space-y-4">
           <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Spot map</p>
           <h2 className="text-[26px] font-semibold leading-tight md:text-[30px]">Only places you would happily meet a stranger</h2>
@@ -116,7 +116,7 @@ export default async function Home() {
           </ul>
           <Link href="/map" className="btn-primary">Open the Spot Map</Link>
         </div>
-        <Link href="/map?city=cebu-city" className="card block overflow-hidden focus-visible:outline-none focus-visible:[box-shadow:var(--glow-focus)]">
+        <Link href="/map?city=cebu-city" className="card block overflow-hidden">
           <MapPreview spots={spots} tables={cebuTables} title="Spot Map preview for Cebu City" />
           <div className="flex items-center justify-between border-t border-hairline bg-mist px-4 py-2.5">
             <span className="text-sm font-semibold text-ink">Cebu City</span>
@@ -127,7 +127,7 @@ export default async function Home() {
 
       {/* How it stays clean */}
       <section className="border-t border-hairline bg-mist">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-14 md:grid-cols-[360px_1fr] md:px-6 md:py-20">
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-16 md:grid-cols-[360px_1fr] md:gap-12 md:px-6 md:py-24">
           <SampleMeetupCard />
           <div>
             <SectionHeading eyebrow="How it stays clean" title="Small, public and accountable by design" />

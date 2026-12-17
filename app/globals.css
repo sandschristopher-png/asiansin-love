@@ -4,36 +4,38 @@
 @source not "../legacy";
 
 /* =====================================================================================================================
-   Meet in Asia: Dark Cyan editorial system (NoRoosters structure).
-   Neutral structure: #FFFFFF canvas, #F7F7F7 secondary surfaces, #222222 ink, #EBEBEB / #D4D4D4 1px hairlines.
-   Accent: #4E878C dark cyan (icons, wordmark highlight, active borders, map pins), #3D6D72 for primary fills (white text
-   at 5.9:1), #65B891 mint for tiny live / Met IRL dots only (never under white text), #EEF5F5 tint for quiet active states.
-   Corners 6px (controls) and 8px (cards) only. No drop shadows on content, no gradients, no bevels. The only glow is the
-   restrained cyan focus / CTA glow below.
+   Meet in Asia: calm editorial system.
+   Canvas #F7F8F7 (soft off-white), cards and header #FFFFFF, 1px #DDE4E4 hairlines, ink #192325, muted #566669.
+   Brand and primary buttons #326273 (Blue Slate, white text at 7:1). #4E878C Dark Cyan is the secondary accent (icons,
+   hover borders, map pins). #EEF5F5 tint for quiet active states. #65B891 mint only for tiny live dots (Today, Checked
+   in, Met IRL), never under text. #B9382C only for destructive actions (Ban, Auto-hidden).
+   Corners 6px (controls) and 8px (cards) only. Zero shadows, zero gradients: depth comes from hairlines and the canvas
+   versus card contrast. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
    ===================================================================================================================== */
 
 @theme {
-  --color-canvas: #FFFFFF;
-  --color-mist: #F7F7F7;
-  --color-ink: #222222;
-  --color-ink-soft: #484848;
-  --color-muted: #6A6A6A;
-  --color-hairline: #EBEBEB;
-  --color-hairline-strong: #D4D4D4;
+  --color-canvas: #F7F8F7;
+  --color-card: #FFFFFF;
+  --color-mist: #F7F8F7;
+  --color-ink: #192325;
+  --color-ink-soft: #3B4A4D;
+  --color-muted: #566669;
+  --color-hairline: #DDE4E4;
+  --color-hairline-strong: #C9D4D5;
   --color-accent: #4E878C;
-  --color-accent-strong: #3D6D72;
+  --color-accent-strong: #326273;
   --color-accent-live: #65B891;
   --color-accent-tint: #EEF5F5;
-  --color-danger: #B42318;
+  --color-danger: #B9382C;
 
-  /* Kept so the staff console and older shared components adopt the new palette without edits. */
-  --color-brand-canvas: #FFFFFF;
-  --color-brand-50: #F7F7F7;
-  --color-brand-100: #EBEBEB;
-  --color-brand-200: #D4D4D4;
+  /* Kept so the staff console and older shared components adopt the palette without edits. */
+  --color-brand-canvas: #F7F8F7;
+  --color-brand-50: #F7F8F7;
+  --color-brand-100: #DDE4E4;
+  --color-brand-200: #C9D4D5;
   --color-brand-500: #4E878C;
-  --color-brand-700: #3D6D72;
-  --color-brand-900: #222222;
+  --color-brand-700: #326273;
+  --color-brand-900: #192325;
   --color-periwinkle: #4E878C;
   --shadow-brand-sm: none;
   --shadow-brand-md: none;
@@ -41,26 +43,29 @@
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-brand: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --shadow-glow: 0 0 14px rgba(78, 135, 140, 0.24);
-  --shadow-glow-hover: 0 0 20px rgba(78, 135, 140, 0.34);
-  --shadow-focus: 0 0 0 3px rgba(78, 135, 140, 0.16);
+  --shadow-glow: none;
+  --shadow-glow-hover: none;
+  --shadow-focus: none;
 }
 
 :root {
-  --canvas: #FFFFFF;
-  --surface: #F7F7F7;
-  --ink: #222222;
-  --hairline: #EBEBEB;
-  --hairline-strong: #D4D4D4;
+  --canvas: #F7F8F7;
+  --card: #FFFFFF;
+  --surface: #F7F8F7;
+  --ink: #192325;
+  --ink-soft: #3B4A4D;
+  --muted: #566669;
+  --hairline: #DDE4E4;
+  --hairline-strong: #C9D4D5;
   --accent: #4E878C;
-  --accent-strong: #3D6D72;
+  --accent-strong: #326273;
+  --accent-strong-hover: #284F5D;
   --accent-live: #65B891;
   --accent-tint: #EEF5F5;
-  --glow-cta: 0 0 14px rgba(78, 135, 140, 0.24);
-  --glow-cta-hover: 0 0 20px rgba(78, 135, 140, 0.34);
-  --glow-focus: 0 0 0 3px rgba(78, 135, 140, 0.16);
+  --danger: #B9382C;
   --radius-control: 6px;
   --radius-card: 8px;
   /* Motion: short, decelerating, transform and opacity only. Nothing bounces or overshoots. */
@@ -117,31 +122,28 @@
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
-  transition: box-shadow var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap),
-    border-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
+    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
 .btn-primary {
   background: var(--accent-strong);
   color: #FFFFFF;
   border: 1px solid var(--accent-strong);
-  box-shadow: var(--glow-cta);
 }
-.btn-primary:hover { box-shadow: var(--glow-cta-hover); }
+.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-quiet:active:not(:disabled),
 .btn-danger:active:not(:disabled),
 .chip:active { transform: scale(0.98); }
-.btn-primary:focus-visible { outline: none; box-shadow: var(--glow-cta-hover), var(--glow-focus); }
-.btn-primary:disabled { background: #EBEBEB; border-color: #D4D4D4; color: #484848; box-shadow: none; cursor: not-allowed; }
+.btn-primary:disabled { background: #E8EDED; border-color: var(--hairline); color: var(--ink-soft); cursor: not-allowed; }
 
 .btn-secondary {
   background: #FFFFFF;
   color: var(--ink);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--hairline);
 }
-.btn-secondary:hover { background: var(--surface); }
-.btn-secondary:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--glow-focus); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent-strong); }
 
 .btn-quiet {
   background: transparent;
@@ -150,7 +152,6 @@
   padding: 0 0.5rem;
 }
 .btn-quiet:hover { background: var(--accent-tint); }
-.btn-quiet:focus-visible { outline: none; box-shadow: var(--glow-focus); }
 
 /* Destructive confirm step (admin Ban). Flat, no glow. */
 .btn-danger {
@@ -160,8 +161,8 @@
   min-height: 2.5rem;
   padding: 0 1rem;
   border-radius: var(--radius-control);
-  border: 1px solid var(--color-danger);
-  background: var(--color-danger);
+  border: 1px solid var(--danger);
+  background: var(--danger);
   color: #FFFFFF;
   font-weight: 600;
   font-size: 0.875rem;
@@ -169,7 +170,7 @@
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
-.btn-danger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18); }
+.btn-danger:hover { background: #A02F25; border-color: #A02F25; }
 .btn-danger:disabled,
 .btn-secondary:disabled,
 .btn-quiet:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -183,16 +184,16 @@
   background: #FFFFFF;
   color: var(--ink);
   font-size: 1rem;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color var(--dur-quick) var(--ease-snap);
 }
-.field::placeholder { color: #8A8A8A; }
+.field::placeholder { color: #6F7F82; }
 .field:focus,
-.field:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--glow-focus); }
+.field:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
 .field-surface { background: var(--surface); border-color: var(--hairline); }
 
 .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
-.hint { font-size: 0.75rem; color: #6A6A6A; }
+.hint { font-size: 0.75rem; color: var(--muted); }
 
 .chip {
   display: inline-flex;
@@ -200,7 +201,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   gap: 0.375rem;
   min-height: 2rem;
   padding: 0 0.625rem;
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-control);
   background: #FFFFFF;
   color: var(--ink);
@@ -210,7 +211,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
     color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
 }
-.chip:hover { background: var(--surface); }
+.chip:hover { border-color: var(--accent); }
 .chip[aria-pressed="true"],
 .chip[aria-current="page"],
 .chip[data-active="true"] {
@@ -219,7 +220,6 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   color: var(--accent-strong);
   font-weight: 600;
 }
-.chip:focus-visible { outline: none; box-shadow: var(--glow-focus); }
 
 .tag {
   display: inline-flex;
@@ -234,7 +234,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   font-weight: 500;
 }
 .tag-accent { background: var(--accent-tint); border-color: #D3E4E5; color: var(--accent-strong); }
-.tag-danger { background: #FFFFFF; border-color: var(--color-danger); color: var(--color-danger); font-weight: 600; }
+.tag-danger { background: #FFFFFF; border-color: var(--danger); color: var(--danger); font-weight: 600; }
 
 /* --- Surfaces ---------------------------------------------------------------------------------------------------------- */
 .card {
@@ -242,12 +242,12 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
 }
-/* Linked cards (tables, city lounges, members): the hairline darkens and the card lifts 2px. No shadow. */
+/* Linked cards (tables, city lounges): the hairline turns Dark Cyan and the card lifts 2px. No shadow. */
 .card-lift {
   transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
 }
 @media (hover: hover) {
-  .card-lift:hover { border-color: var(--hairline-strong); transform: translateY(-2px); }
+  .card-lift:hover { border-color: var(--accent); transform: translateY(-2px); }
 }
 .card-lift:active { transform: translateY(0); }
 .surface {
@@ -282,7 +282,7 @@ a.link {
 a.link:hover { color: var(--ink); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-quiet:focus-visible, .field:focus-visible, .chip:focus-visible { outline: none; }
+.btn-danger:focus-visible { outline-color: var(--danger); }
 
 /* --- Motion ------------------------------------------------------------------------------------------------------------
    Enter animations only (exits are instant so nothing lingers). Every keyframe moves 4 to 6px at most and fades in.
@@ -309,9 +309,9 @@ a.link:hover { color: var(--ink); }
 .motion-stagger > :nth-child(5) { animation-delay: 120ms; }
 .motion-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
 
-/* Hero scrim over the photo: 65% top, 45% middle, 60% bottom (black). The only overlay on the site, for legibility. */
+/* Hero scrim over the photo: one flat ink layer (no gradient), the only overlay on the site, for headline legibility. */
 .hero-scrim {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.45) 50%, rgba(0, 0, 0, 0.6) 100%);
+  background: rgba(25, 35, 37, 0.56);
 }
 }
 
@@ -336,8 +336,7 @@ a.link:hover { color: var(--ink); }
   justify-content: center;
 }
 .map-pin[data-kind="table"] { background: var(--accent-strong); }
-.map-pin[data-selected="true"] { box-shadow: var(--glow-focus); border-color: var(--accent-tint); }
-.map-pin:focus-visible { outline: none; box-shadow: var(--glow-focus); }
+.map-pin[data-selected="true"] { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .map-pin-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .map-pin-code {
   font-family: var(--font-mono-face), ui-monospace, monospace;

@@ -49,11 +49,10 @@ export default async function NewTablePage() {
           <p className="text-sm leading-relaxed text-ink-soft">
             {localPass
               ? 'Local Pass hosts can run up to 3 open tables at once.'
-              : 'Free members host one open table at a time. It leaves the board when its slot ends, or you can cancel it from My board.'}
+              : 'Members host one open table at a time. It leaves the board when its slot ends, or you can cancel it from My board.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href="/me#tables" className="btn-primary">My tables</Link>
-            {!localPass && <Link href="/plus" className="btn-secondary">About Local Pass</Link>}
           </div>
         </div>
       ) : (

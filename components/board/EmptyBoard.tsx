@@ -18,7 +18,7 @@ export function OpenSlotCard({ cityName, first }: { cityName: string; first: boo
           table is how a city board starts.
         </p>
       </div>
-      <Link href="/tables/new" className="btn-primary mt-5 self-start">
+      <Link href="/tables/new" className="btn-secondary mt-5 self-start">
         + Open a table
       </Link>
     </div>

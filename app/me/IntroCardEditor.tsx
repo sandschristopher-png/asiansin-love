@@ -212,14 +212,14 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       </label>
 
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#3D6D72]" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#326273]" />
         I am 18 or older and I will meet only at public venues.
       </label>
 
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       {saved && <p className="text-sm text-accent-strong" role="status">{card ? 'Saved.' : 'Posted. Your card is live for 7 days.'}</p>}
-      <button type="submit" className="btn-primary" disabled={busy !== null}>
+      <button type="submit" className="btn-secondary" disabled={busy !== null}>
         {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my Intro Card'}
       </button>
     </form>

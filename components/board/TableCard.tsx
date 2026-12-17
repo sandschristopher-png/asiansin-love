@@ -7,15 +7,15 @@ import { cityName, label } from '@/lib/markets';
 
 /**
  * A Hangout card styled as a flat boarding pass: white body (title, public venue, district, intent, host first name and
- * Met IRL), a perforation, a monospace strip (date, time, code) and a #F7F7F7 stub with the seats line.
+ * Met IRL), a perforation, a monospace strip (date, time, code) and a #F7F8F7 stub with the seats line.
  */
 export function TableCard({ table, now, showCity = false }: { table: BoardTable; now: Date; showCity?: boolean }) {
   const today = isToday(table, table.city, now);
   const open = seatsOpen(table);
   return (
     <article className="card card-lift flex h-full flex-col overflow-hidden">
-      <Link href={`/tables/${table.id}`} className="flex flex-1 flex-col focus-visible:outline-none focus-visible:[box-shadow:var(--glow-focus)]">
-        <div className="flex-1 space-y-3 p-4">
+      <Link href={`/tables/${table.id}`} className="flex flex-1 flex-col rounded-[8px] focus-visible:outline-offset-[-2px]">
+        <div className="flex-1 space-y-3.5 p-5">
           <div className="flex items-center justify-between gap-3">
             <span className="tag tag-accent">{label.chip(table.intent_tag)}</span>
             <span className="flex items-center gap-2">
@@ -48,7 +48,7 @@ export function TableCard({ table, now, showCity = false }: { table: BoardTable;
         </div>
 
         <div className="perforation" aria-hidden />
-        <dl className="grid grid-cols-[1.2fr_1.3fr_0.8fr] gap-2 px-4 py-3">
+        <dl className="grid grid-cols-[1.2fr_1.3fr_0.8fr] gap-2 px-5 py-3.5">
           <div>
             <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
             <dd className="mono text-[13px] font-semibold text-ink">{fmtDate(table.event_date)}</dd>
@@ -62,7 +62,7 @@ export function TableCard({ table, now, showCity = false }: { table: BoardTable;
             <dd className="mono text-[13px] font-semibold text-accent-strong">{table.code}</dd>
           </div>
         </dl>
-        <div className="flex items-center justify-between border-t border-hairline bg-mist px-4 py-2.5">
+        <div className="flex items-center justify-between border-t border-hairline bg-mist px-5 py-3">
           <span className={`mono text-[13px] font-semibold ${open === 0 ? 'text-muted' : 'text-ink'}`}>{seatsLine(table)}</span>
           <span className="text-xs font-semibold text-accent-strong">{label.group(table.group_size)}</span>
         </div>

@@ -62,8 +62,8 @@ export default async function TablesPage({ searchParams }: Props) {
           ))}
         </div>
       </div>
-      <section className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-12">
-        <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+        <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tables.map((t) => (
             <TableCard key={t.id} table={t} now={now} showCity={!city} />
           ))}

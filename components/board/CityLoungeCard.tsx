@@ -7,11 +7,11 @@ import { plural } from '@/lib/board/format';
 /** City Lounge card: Camille city slot photo, name, one line and the live counts. */
 export function CityLoungeCard({ market, counts, priority = false }: { market: Market; counts: BoardCounts; priority?: boolean }) {
   return (
-    <Link href={`/cities/${market.slug}`} className="card card-lift group flex flex-col overflow-hidden focus-visible:outline-none focus-visible:[box-shadow:var(--glow-focus)]">
+    <Link href={`/cities/${market.slug}`} className="card card-lift group flex flex-col overflow-hidden">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-accent-tint">
         <Image src={market.image} alt={`${market.name} city board`} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw" className="object-cover" priority={priority} />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-lg font-semibold text-ink">{market.name}</h3>
           <span className="text-xs text-muted">{market.country}</span>

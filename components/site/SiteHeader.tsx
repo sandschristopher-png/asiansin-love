@@ -78,7 +78,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
-          <Link href={cta.href} className="btn-primary">
+          <Link href={cta.href} className="btn-secondary">
             {cta.label}
           </Link>
           <button

@@ -29,9 +29,9 @@ export function timeAgo(iso: string | null | undefined): string {
 export function AdminAvatar({ url, name, size = 40 }: { url: string | null; name: string; size?: number }) {
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={name} width={size} height={size} className="rounded-full object-cover shrink-0 bg-[#EAE9F2]/60" style={{ width: size, height: size }} />
+    <img src={url} alt={name} width={size} height={size} className="rounded-[6px] object-cover shrink-0 bg-[#EEF5F5]/60" style={{ width: size, height: size }} />
   ) : (
-    <span className="rounded-full shrink-0 bg-[#EAE9F2]/60 flex items-center justify-center text-[#726E97]" style={{ width: size, height: size }}>
+    <span className="rounded-[6px] shrink-0 bg-[#EEF5F5]/60 flex items-center justify-center text-[#566669]" style={{ width: size, height: size }}>
       <UserRound className="w-1/2 h-1/2" aria-hidden />
     </span>
   );
@@ -41,8 +41,8 @@ export function PageTitle({ title, subtitle, right }: { title: string; subtitle?
   return (
     <div className="flex items-center justify-between gap-3 mb-4">
       <div>
-        <h1 className="text-lg font-semibold text-[#413B5E]">{title}</h1>
-        {subtitle && <p className="text-xs text-[#413B5E]/75 mt-0.5">{subtitle}</p>}
+        <h1 className="text-lg font-semibold text-[#192325]">{title}</h1>
+        {subtitle && <p className="text-xs text-[#192325]/75 mt-0.5">{subtitle}</p>}
       </div>
       {right}
     </div>
@@ -53,9 +53,9 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`mb-4 rounded-xl border px-3 py-2 text-sm ${
-        kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'
-      }`}
+      className={`mb-4 rounded-[8px] border px-3 py-2 text-sm ${
+ kind === 'error' ? 'border-danger bg-white text-danger' : 'border-accent bg-accent-tint text-accent-strong'
+ }`}
     >
       {children}
     </div>
@@ -64,17 +64,17 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
 
 export function EmptyState({ icon: Icon, title, body }: { icon: React.ComponentType<{ className?: string }>; title: string; body: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[#D0CDE1] bg-white py-14 px-6 text-center">
-      <Icon className="w-8 h-8 mx-auto text-[#726E97]" />
-      <p className="mt-3 font-semibold text-[#413B5E]">{title}</p>
-      <p className="mt-1 text-sm text-[#413B5E]/75">{body}</p>
+    <div className="rounded-[8px] border border-dashed border-[#DDE4E4] bg-white py-14 px-6 text-center">
+      <Icon className="w-8 h-8 mx-auto text-[#566669]" />
+      <p className="mt-3 font-semibold text-[#192325]">{title}</p>
+      <p className="mt-1 text-sm text-[#192325]/75">{body}</p>
     </div>
   );
 }
 
 export function Loading() {
   return (
-    <div className="py-16 flex justify-center text-[#726E97]">
+    <div className="py-16 flex justify-center text-[#566669]">
       <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading" />
     </div>
   );
@@ -104,17 +104,17 @@ export function BottomSheet({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-label="Close" onClick={onClose} />
-      <div className="relative w-full max-w-[480px] mx-auto max-h-[85dvh] rounded-t-3xl bg-white shadow-xl flex flex-col">
+      <div className="relative w-full max-w-[480px] mx-auto max-h-[85dvh] rounded-t-[8px] bg-white flex flex-col">
         <div className="pt-2.5 pb-1 flex justify-center" aria-hidden>
-          <span className="w-10 h-1 rounded-full bg-[#EAE9F2]/60" />
+          <span className="w-10 h-1 rounded-[6px] bg-[#EEF5F5]/60" />
         </div>
-        <header className="flex items-start justify-between gap-3 px-4 pb-3 border-b border-[#D0CDE1]">
+        <header className="flex items-start justify-between gap-3 px-4 pb-3 border-b border-[#DDE4E4]">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#413B5E]">{title}</p>
-            {subtitle && <p className="text-[11px] text-[#413B5E]/75 truncate">{subtitle}</p>}
+            <p className="text-sm font-semibold text-[#192325]">{title}</p>
+            {subtitle && <p className="text-[11px] text-[#192325]/75 truncate">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 -mr-1.5 rounded-lg hover:bg-[#EAE9F2]/40" aria-label="Close">
-            <X className="w-4 h-4 text-[#413B5E]/75" />
+          <button type="button" onClick={onClose} className="p-1.5 -mr-1.5 rounded-lg hover:bg-[#EEF5F5]/40" aria-label="Close">
+            <X className="w-4 h-4 text-[#192325]/75" />
           </button>
         </header>
         <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
@@ -126,10 +126,10 @@ export function BottomSheet({
 
 type BtnTone = 'primary' | 'neutral' | 'danger' | 'warn';
 const TONES: Record<BtnTone, string> = {
-  primary: 'bg-[#726E97] hover:bg-[#524E75] text-white border-transparent',
-  neutral: 'bg-white text-[#413B5E] border-[#D0CDE1] hover:bg-[#EAE9F2]/40',
-  danger: 'bg-red-600 text-white border-transparent hover:bg-red-700',
-  warn: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+  primary: 'bg-[#566669] hover:bg-[#326273] text-white border-transparent',
+  neutral: 'bg-white text-[#192325] border-[#DDE4E4] hover:bg-[#EEF5F5]/40',
+  danger: 'bg-danger text-white border-transparent hover:bg-[#A02F25]',
+  warn: 'bg-mist text-ink border-hairline-strong hover:bg-accent-tint',
 };
 
 export function AdminButton({
@@ -145,7 +145,7 @@ export function AdminButton({
       type="button"
       {...rest}
       disabled={busy || rest.disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border font-medium transition ${size === 'lg' ? 'h-10 px-4 text-sm' : 'px-3 py-1.5 text-xs'} disabled:opacity-50 disabled:cursor-not-allowed ${TONES[tone]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[8px] border font-medium transition ${size === 'lg' ? 'h-10 px-4 text-sm' : 'px-3 py-1.5 text-xs'} disabled:opacity-50 disabled:cursor-not-allowed ${TONES[tone]} ${className}`}
     >
       {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />}
       {children}

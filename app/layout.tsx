@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,12 +9,19 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// Plus Jakarta Sans for every word on the site; JetBrains Mono (tabular) for table codes, times and counts.
+// Plus Jakarta Sans for body copy and headings; Space Grotesk only for the "Meet in Asia" wordmark (one weight, so it
+// costs one small file); JetBrains Mono (tabular) for table codes, times and counts.
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-jakarta',
+});
+const wordmark = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['700'],
+  display: 'swap',
+  variable: '--font-wordmark-face',
 });
 const mono = JetBrains_Mono({
   subsets: ['latin'],
@@ -59,8 +66,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-white font-sans text-ink antialiased">
+    <html lang="en" className={`${plusJakarta.variable} ${wordmark.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>

@@ -95,7 +95,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <section className="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-12">
+      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
         {small && (
           <p className="mb-5 text-sm text-ink-soft">
             {all.length === 0
@@ -103,7 +103,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               : `A small board this week: ${plural(all.length, 'table', 'tables')}, every seat worth taking.`}
           </p>
         )}
-        <div key={`${district ?? 'all'}-${slot ?? 'any'}`} className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={`${district ?? 'all'}-${slot ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tables.map((t) => (
             <TableCard key={t.id} table={t} now={now} />
           ))}
@@ -133,9 +133,9 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
             </p>
             <div className="mt-4">
               {user ? (
-                <Link href={`/members/${city}`} className="btn-primary">See who is around</Link>
+                <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
               ) : (
-                <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-primary">Join to see who is around</Link>
+                <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-secondary">Join to see who is around</Link>
               )}
             </div>
           </div>

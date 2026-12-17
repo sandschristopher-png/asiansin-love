@@ -67,7 +67,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
           <SayHi to={m.user_id} name={first} onClose={() => setOpen(false)} />
         ) : (
           <div className="flex items-center justify-between gap-2">
-            <button type="button" className="btn-primary" onClick={() => setOpen(true)}>Say hi</button>
+            <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>Say hi</button>
             <ReportButton kind="intro_card" target={m.user_id} memberLabel={first} compact onDone={({ blocked }) => blocked && onBlocked()} />
           </div>
         )}
@@ -108,7 +108,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
         <legend className="label">Say hi to {name}</legend>
         {OPENERS.map((o) => (
           <label key={o.key} className="flex items-center gap-2 text-sm text-ink">
-            <input type="radio" name={`opener-${to}`} checked={opener === o.key} onChange={() => setOpener(o.key)} className="accent-[#3D6D72]" />
+            <input type="radio" name={`opener-${to}`} checked={opener === o.key} onChange={() => setOpener(o.key)} className="accent-[#326273]" />
             {o.label}
           </label>
         ))}

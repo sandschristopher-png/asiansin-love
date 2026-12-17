@@ -30,6 +30,7 @@
     "cap:sync": "node scripts/ensure-cap-web.mjs && cap sync android",
     "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FFFFFF\" --iconBackgroundColorDark \"#FFFFFF\" --splashBackgroundColor \"#FFFFFF\" --splashBackgroundColorDark \"#FFFFFF\"",
     "board:test": "node scripts/test-board.mjs",
+    "brand:test": "node scripts/test-brand.mjs",
     "pass:test": "node scripts/test-pass.mjs",
     "prepublish:test": "node scripts/test-prepublish.mjs",
     "localpass:test": "node scripts/test-billing.mjs"

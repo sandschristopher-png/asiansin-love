@@ -51,19 +51,19 @@ export function ReportedMoments() {
   if (items === null || items.length === 0) return null;
 
   return (
-    <section aria-label="Reported Moments" className="mt-6 rounded-2xl border border-[#D0CDE1] bg-white p-4">
-      <h2 className="text-sm font-semibold text-[#413B5E]">Reported Moments ({items.length})</h2>
+    <section aria-label="Reported Moments" className="mt-6 rounded-[8px] border border-[#DDE4E4] bg-white p-4">
+      <h2 className="text-sm font-semibold text-[#192325]">Reported Moments ({items.length})</h2>
       <ul className="mt-3 space-y-3">
         {items.map((m) => (
-          <li key={m.id} className="flex gap-3 rounded-xl border border-[#D0CDE1]/70 p-3">
+          <li key={m.id} className="flex gap-3 rounded-[8px] border border-[#DDE4E4]/70 p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={m.image_url} alt="" className="h-24 w-[4.8rem] shrink-0 rounded-lg object-cover" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#413B5E]">
-                @{m.author?.username || 'member'} <span className="font-normal text-slate-600">· {m.city} · rep {m.author?.reputation_score ?? '?'}</span>
+              <p className="text-xs font-semibold text-[#192325]">
+                @{m.author?.username || 'member'} <span className="font-normal text-muted">· {m.city} · rep {m.author?.reputation_score ?? '?'}</span>
               </p>
-              {m.caption && <p className="mt-0.5 text-xs text-slate-600 break-words">{m.caption}</p>}
-              <p className="mt-1 text-[11px] text-slate-600">
+              {m.caption && <p className="mt-0.5 text-xs text-muted break-words">{m.caption}</p>}
+              <p className="mt-1 text-[11px] text-muted">
                 {m.status === 'hidden' ? 'Hidden from the feed' : 'Live'} · {m.reportCount} report{m.reportCount === 1 ? '' : 's'}: {m.reasons.join(', ') || 'none'}
               </p>
               <div className="mt-2 flex gap-2">
@@ -71,7 +71,7 @@ export function ReportedMoments() {
                   type="button"
                   disabled={busy === m.id}
                   onClick={() => act(m.id, 'restore')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#284F5D] disabled:opacity-50"
                 >
                   {busy === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
                   Restore
@@ -80,7 +80,7 @@ export function ReportedMoments() {
                   type="button"
                   disabled={busy === m.id}
                   onClick={() => act(m.id, 'remove')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-red-500 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#A02F25] disabled:opacity-50"
                 >
                   <Trash2 className="h-3 w-3" />
                   Remove (-10)

@@ -213,34 +213,25 @@ export default async function MePage() {
             )}
           </section>
 
-          <section id="local-pass" className="surface scroll-mt-24 p-5">
-            <h2 className="text-lg font-semibold">{LOCAL_PASS_NAME}</h2>
-            {pass ? (
-              <>
-                <p className="mt-2 text-sm text-ink-soft">
-                  Active{board.subscription?.plan ? `, ${board.subscription.plan}` : ''}.{' '}
-                  {board.subscription?.current_period_end &&
-                    `${board.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} on ${board.subscription.current_period_end.slice(0, 10)}.`}
-                </p>
-                {!native && (
-                  <WebOnly>
-                    <div className="mt-3">
-                      <ManageLocalPass />
-                    </div>
-                  </WebOnly>
-                )}
-              </>
-            ) : (
+          {/* Paid plans are switched off. The card only appears for a member who still has an active Local Pass, so
+              they can manage or cancel it; nobody else sees any Local Pass copy. */}
+          {pass && (
+            <section id="local-pass" className="surface scroll-mt-24 p-5">
+              <h2 className="text-lg font-semibold">{LOCAL_PASS_NAME}</h2>
               <p className="mt-2 text-sm text-ink-soft">
-                Optional: up to 3 open tables and posting in all three cities. Everything else, including Met IRL, stays free.{' '}
-                {!native && (
-                  <WebOnly>
-                    <Link href="/plus" className="link">See Local Pass</Link>
-                  </WebOnly>
-                )}
+                Active{board.subscription?.plan ? `, ${board.subscription.plan}` : ''}.{' '}
+                {board.subscription?.current_period_end &&
+                  `${board.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} on ${board.subscription.current_period_end.slice(0, 10)}.`}
               </p>
-            )}
-          </section>
+              {!native && (
+                <WebOnly>
+                  <div className="mt-3">
+                    <ManageLocalPass />
+                  </div>
+                </WebOnly>
+              )}
+            </section>
+          )}
 
           <section className="space-y-2 p-1 text-sm">
             <p className="text-muted">Signed in as {user.email ?? 'member'}</p>

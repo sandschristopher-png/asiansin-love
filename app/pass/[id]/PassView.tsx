@@ -233,7 +233,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
       {phase === 'after' && <p className="motion-fade text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
       {mine && (
         <div className="motion-rise flex items-center gap-4">
-          <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} color="#222222" label="Your check-in QR code" />
+          <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} color="#192325" label="Your check-in QR code" />
           <div>
             <p className="text-xs text-muted">Your code</p>
             <p key={mine.code} className="motion-fade mono text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">
@@ -381,7 +381,7 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
             <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
             {n.sender_id !== me && (
               <div className="mt-1">
-                <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} compact />
+                <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} buttonLabel={`Report ${n.name}'s note`} compact />
               </div>
             )}
           </li>
@@ -395,7 +395,7 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
           </label>
           <div className="flex items-center justify-between gap-2">
             <span className="hint mono">{body.length}/{LIMITS.passNote}</span>
-            <button type="submit" className="btn-primary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
+            <button type="submit" className="btn-secondary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
           </div>
           {msg && <p className="motion-fade text-xs text-ink-soft" role="status">{msg}</p>}
         </form>

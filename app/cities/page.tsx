@@ -18,13 +18,13 @@ export default async function CitiesPage() {
   return (
     <>
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+      <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
         <SectionHeading
           eyebrow="Launch cities"
           title="Pick a city board"
           lead="We are starting small on purpose: three cities, public spots only, boards that reset every week. More cities open when these boards are busy."
         />
-        <div className="motion-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
           ))}
