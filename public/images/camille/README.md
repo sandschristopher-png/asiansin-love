@@ -10,7 +10,7 @@ These paths are served with a short cache (next.config.ts), so a replaced photo 
 
 | File | Where it shows | Size to export | Framing |
 | --- | --- | --- | --- |
-| `hero.webp` | Homepage hero (4:5 frame beside the headline) and the share image | 2000 x 1125 (16:9) | Subject at the right of the frame (the hero focuses at 94% horizontally) |
+| `hero.webp` | Homepage hero grid (tall anchor, 4:3 on phones) and the share image | 2000 x 1125 (16:9) | Subject at the right of the frame (the hero focuses at 94% horizontally) |
 | `sample-matcha.webp` | Homepage sample table card, left half of the photo strip | 800 x 800 (1:1) | Iced matcha at a cafe, no other identifiable faces |
 | `sample-park.webp` | Homepage sample table card, right half of the photo strip | 800 x 800 (1:1) | Easy park hangout, head to feet in frame |
 | `host-card.webp` | /join, beside the sign-in form, with the "editorial host, not a member" note | 960 x 1200 (4:5) | Waist-up, relaxed, cafe or street |
@@ -22,18 +22,18 @@ link to a real table and keeps the caption directly under it.
 
 Current files (the site uses exactly these five photos):
 
-- `hero.webp`: Camille in the denim jacket at an outdoor cafe table with an iced coffee, 2000 x 1125. Homepage hero
-  (shown 4:5, focused on her at the right) and the share image.
+- `hero.webp`: Camille in the denim jacket at an outdoor cafe table with an iced coffee, 2000 x 1125. The tall anchor of
+  the homepage hero grid (focused on her at the right) and the share image.
 - `host-card.webp`: chin on hands at a cafe table, waist-up 4:5 crop, 960 x 1200. /join.
 - `sample-matcha.webp`: iced matcha on a cafe terrace, 800 x 800. The background diners are blurred and the crop stops
   above the cup's pseudo-logo.
-- `sample-park.webp`: sitting on the grass in a city park with a mat and bottle, 800 x 800.
-- `../hero/park-walk.webp`: Camille and a friend on a tree-lined park path, 960 x 1200 (4:5). Homepage "Who it's for"
-  section, captioned "Photos: Camille, our editorial host. No one pictured is a member."
+- `sample-park.webp`: sitting on the grass in a city park with a mat and bottle, 800 x 800. Also the lower right frame of
+  the homepage hero grid (4:3, top-aligned).
+- `../hero/park-walk.webp`: Camille and a friend on a tree-lined park path, 1440 x 1080 (4:3). Homepage hero grid.
 
-All five got the same phone-camera pass so they read as real phone photos: skin texture on Camille (pores, fine relief,
-uneven tone), a slightly softer background, a muted grade, lens shading, a faint colour fringe, sensor grain and a JPEG
-round trip. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
+All five got the same light phone-camera pass so they read as real photos while staying clean: subtle skin texture on
+Camille, a slightly softer background, a muted grade, lens shading and very light grain. Keep the grain light: this is
+a professional site, not a film look. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
 
 The city cards use the flat Dark Cyan illustrations in `public/images/cities/` (`cebu.webp`, `manila.webp`,
 `phnom-penh.webp`, 1200 x 900).

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { Compass, MapPin, ShieldCheck, QrCode, Sun, Users } from 'lucide-react';
 import { PlanTicker } from '@/components/home/PlanTicker';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
@@ -63,69 +64,81 @@ export default async function Home() {
       {previewFixturesOn() && <PreviewNotice />}
 
       {/* Hero */}
-      {/* Hero: what the site is, in plain words, next to one editorial photo. No edge collage, no parallax. */}
+      {/* Hero: a structured two-column split. Left, what Meet in Asia is in two seconds; right, three real photos in one
+          tight grid (a tall cafe anchor beside two stacked 4:3 frames). The text stack and the three frames settle up once
+          on load with a 70 ms stagger; nothing moves on scroll. */}
       <section className="border-b border-hairline">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center lg:gap-16 lg:py-20">
-          <div className="flex min-w-0 flex-col items-start">
-            <p className="num mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Cebu City | Manila | Phnom Penh</p>
-            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px] md:text-[48px] xl:text-[52px]">
-              Make new friends over{' '}
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)] lg:items-center lg:gap-12 lg:py-20">
+          <div className="hero-rise flex min-w-0 flex-col items-start" style={{ '--i': 0 } as CSSProperties}>
+            <p className="num mb-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Cebu City · Manila · Phnom Penh</p>
+            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px] lg:text-[34px] xl:text-[40px]">
+              Meet new friends over{' '}
               <span className="whitespace-nowrap"><span className="font-accent text-[1.08em] font-normal italic tracking-[-0.01em] text-accent-strong">coffee</span>.</span>
+              <br />
+              Boards reset every week.
             </h1>
-            <p className="mt-5 max-w-[560px] text-[16px] leading-relaxed text-ink-soft md:text-[18px]">
-              Meet in Asia is a weekly board of small meetups in Cebu City, Manila and Phnom Penh. Post a plan at a public
-              place, grab a seat at someone else&apos;s, and check in together when you meet. The board resets every week.
+            <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-ink-soft md:text-[18px]">
+              Post a public meetup, grab a seat at someone else&apos;s, and meet new friends in person. Small groups, public plans, 18+.
             </p>
-            <div className="mt-7 flex w-full min-w-0">
+            <div className="mt-6 flex w-full min-w-0">
               <PlanTicker />
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link href="/meetups" className="btn-primary">See this week&apos;s board</Link>
               <Link href="/meetups/new" className="btn-quiet">+ Post a meetup</Link>
             </div>
           </div>
 
-          <figure className="mx-auto w-full max-w-[420px]">
-            <EditorialPhoto
-              src="/images/camille/hero.webp"
-              alt="Camille, our editorial host, with an iced coffee at an outdoor cafe table"
-              position="object-[94%_50%]"
-              sizes="(min-width: 1024px) 420px, (min-width: 480px) 420px, 100vw"
-              priority
-            />
-            <figcaption className="mt-3 text-xs text-muted">Camille is our editorial host, not a member.</figcaption>
+          <figure className="min-w-0">
+            <div className="grid grid-cols-2 gap-2.5 lg:gap-3">
+              <HeroFrame
+                i={1}
+                src="/images/camille/hero.webp"
+                alt="Camille, our editorial host, with an iced coffee at an outdoor cafe table"
+                className="col-span-2 aspect-[4/3] lg:col-span-1 lg:row-span-2 lg:aspect-auto lg:h-full"
+                position="object-[94%_0%]"
+                sizes="(min-width: 1024px) 280px, 100vw"
+                priority
+              />
+              <HeroFrame
+                i={2}
+                src="/images/hero/park-walk.webp"
+                alt="Camille and a friend taking a selfie on a tree-lined park path"
+                className="aspect-[4/3]"
+                position="object-top"
+                sizes="(min-width: 1024px) 280px, 50vw"
+              />
+              <HeroFrame
+                i={3}
+                src="/images/camille/sample-park.webp"
+                alt="Camille sitting on the grass in a city park"
+                className="aspect-[4/3]"
+                position="object-top"
+                sizes="(min-width: 1024px) 280px, 50vw"
+              />
+            </div>
+            <figcaption className="mt-3 text-xs text-muted">Photos: Camille, our editorial host. No one pictured is a member.</figcaption>
           </figure>
         </div>
       </section>
 
       {/* Who it's for */}
       <section className="border-b border-hairline">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:items-center md:gap-16 md:px-6 md:py-24">
-          <div className="min-w-0">
-            <SectionHeading eyebrow="Who it's for" title="Anyone who wants more friends in their city" lead="Small plans with people nearby, at places anyone can walk into. Come for the coffee, stay for the people." />
-            <ul className="grid gap-4">
-              {WHO.map((w) => (
-                <li key={w.title} className="card flex gap-4 p-5">
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint">
-                    <w.icon aria-hidden className="h-4 w-4 text-accent-strong" />
-                  </span>
-                  <div className="space-y-1">
-                    <h3 className="text-[16px] font-semibold text-ink">{w.title}</h3>
-                    <p className="text-sm leading-relaxed text-ink-soft">{w.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <figure className="mx-auto w-full max-w-[340px]">
-            <EditorialPhoto
-              src="/images/hero/park-walk.webp"
-              alt="Camille and a friend taking a selfie on a tree-lined park path"
-              position="object-top"
-              sizes="(min-width: 768px) 340px, 100vw"
-            />
-            <figcaption className="mt-3 text-xs text-muted">Photos: Camille, our editorial host. No one pictured is a member.</figcaption>
-          </figure>
+        <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
+          <SectionHeading eyebrow="Who it's for" title="Anyone who wants more friends in their city" lead="Small plans with people nearby, at places anyone can walk into. Come for the coffee, stay for the people." />
+          <ul className="grid gap-4 md:grid-cols-3">
+            {WHO.map((w) => (
+              <li key={w.title} className="card flex gap-4 p-5">
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint">
+                  <w.icon aria-hidden className="h-4 w-4 text-accent-strong" />
+                </span>
+                <div className="space-y-1">
+                  <h3 className="text-[16px] font-semibold text-ink">{w.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink-soft">{w.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -188,10 +201,11 @@ export default async function Home() {
   );
 }
 
-/** One framed editorial photo: 4:5, 1px hairline, 8px corners, no shadow, no rotation. It rises in once on load. */
-function EditorialPhoto({ src, alt, position, sizes, priority = false }: { src: string; alt: string; position: string; sizes: string; priority?: boolean }) {
+/** One hero photo frame: 1px hairline, 8px corners, object-cover, no shadow, no tilt. `i` sets its place in the
+ * entrance stagger (the text stack is 0). The grid cell sets the size. */
+function HeroFrame({ src, alt, className, position, sizes, i, priority = false }: { src: string; alt: string; className: string; position: string; sizes: string; i: number; priority?: boolean }) {
   return (
-    <div className="hero-photo relative aspect-[4/5] w-full overflow-hidden rounded-[8px] border border-hairline bg-mist">
+    <div className={`hero-rise relative overflow-hidden rounded-[8px] border border-hairline bg-mist ${className}`} style={{ '--i': i } as CSSProperties}>
       <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={`object-cover ${position}`} />
     </div>
   );

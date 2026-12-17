@@ -357,16 +357,19 @@ a.link:hover { color: var(--ink); }
   pointer-events: none;
 }
 
-/* Homepage editorial photos rise in once on load (14px, 600 ms). Off under prefers-reduced-motion (see the block below). */
-@keyframes hero-photo-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.hero-photo {
-  animation: hero-photo-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+/* Homepage hero entrance: the text stack and the three photo frames settle up once on load (12px, 550 ms, 70 ms
+   stagger by --i). Nothing is scroll-linked. Off under prefers-reduced-motion (see the block below). */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.hero-rise {
+  animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 /* Example meetup preview: each slide eases up one row. */
 .plan-ticker-track { margin: 0; padding: 0; list-style: none; }
 .plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;

@@ -84,22 +84,28 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('no .mono class left in the board UI', stray.length === 0, stray.join(','));
 }
 
-// --- Hero and who it's for: plain copy, one photo each, five photos on the whole site ----------------------------------------
+// --- Hero: two-column split, three real photos in one grid; five photos on the whole site ---------------------------------
 {
   const home = read('app/page.tsx');
   const homeCode = home.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
-  check('photo frames are hairline, 8px, 4:5, no shadow or rotation', home.includes('hero-photo relative aspect-[4/5] w-full overflow-hidden rounded-[8px] border border-hairline') && !/rotate-|shadow/.test(homeCode));
-  check('hero says what the site is', home.includes('Make new friends over') && home.includes('Meet in Asia is a weekly board of small meetups'));
-  check('hero shows one photo, Camille at the cafe', (home.match(/<EditorialPhoto/g) || []).length === 2 && /<EditorialPhoto\s+src="\/images\/camille\/hero\.webp"[\s\S]*?priority/.test(home));
-  check('a who-it-is-for section follows the hero, with the park walk photo', /Who it&apos;s for|Who it's for/.test(home) && home.includes('/images/hero/park-walk.webp') && home.indexOf("Who it's for") < home.indexOf('City lounges'));
-  check('no edge collage or parallax left', !home.includes('HeroParallax') && !home.includes('lg:flex lg:flex-col') && !fs.existsSync('components/home/HeroParallax.tsx'));
-  check('captions keep Camille as editorial host, not a member', home.includes('Camille is our editorial host, not a member.') && home.includes('Photos: Camille, our editorial host. No one pictured is a member.'));
+  const frames = home.match(/<HeroFrame[\s\S]*?\/>/g) || [];
+  check('hero is a max-w-6xl split, about 52/48', home.includes('max-w-6xl') && home.includes('lg:grid-cols-[minmax(0,52fr)_minmax(0,48fr)]'));
+  check('hero copy: eyebrow, headline, subcopy', home.includes('Cebu City · Manila · Phnom Penh') && home.includes('Meet new friends over') && home.includes('Boards reset every week.') && home.includes('Post a public meetup, grab a seat at someone else&apos;s, and meet new friends in person. Small groups, public plans, 18+.'));
+  check('three hero frames: tall cafe anchor, two stacked 4:3', frames.length === 3 && frames[0].includes('/images/camille/hero.webp') && frames[0].includes('lg:row-span-2') && frames.slice(1).every((f) => f.includes('aspect-[4/3]') && f.includes('object-top')));
+  check('phone: wide 4:3 anchor on top, two side by side', frames[0].includes('col-span-2 aspect-[4/3]') && home.includes('grid grid-cols-2 gap-2.5 lg:gap-3'));
+  check('no two denim shots side by side in the hero', !frames.some((f) => f.includes('host-card')));
+  check('frames are hairline, 8px, no shadow or tilt', home.includes('hero-rise relative overflow-hidden rounded-[8px] border border-hairline') && !/rotate-|shadow/.test(homeCode));
+  check('no edge collage or parallax left', !home.includes('HeroParallax') && !home.includes('lg:flex lg:flex-col') && !fs.existsSync('components/home/HeroParallax.tsx') && !read('app/globals.css').includes('--hero-shift'));
+  check('who-it-is-for section follows the hero', home.indexOf("Who it's for") > home.indexOf('<HeroFrame') && home.indexOf("Who it's for") < home.indexOf('City lounges'));
+  check('caption keeps Camille as editorial host, not a member', home.includes('Photos: Camille, our editorial host. No one pictured is a member.'));
   const photos = [...fs.readdirSync('public/images/camille'), ...fs.readdirSync('public/images/hero')].filter((f) => f.endsWith('.webp'));
   check('exactly five photos on the site', photos.length === 5, photos.join(','));
   check('no full-bleed scrim hero', !home.includes('hero-scrim'));
-  check('hero has the one primary button and the board section does not', (home.match(/btn-primary/g) || []).length === 1 && !home.includes('primary: true'));
+  check('one solid primary button, a quiet secondary', (home.match(/btn-primary/g) || []).length === 1 && home.includes('className="btn-quiet">+ Post a meetup') && !home.includes('primary: true'));
   const css = read('app/globals.css');
-  check('photos rise in: 14px, 600ms, ease-out-expo, no parallax', /@keyframes hero-photo-in \{ from \{ opacity: 0; transform: translateY\(14px\); \}/.test(css) && css.includes('animation: hero-photo-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards') && !css.includes('--hero-shift'));
+  check('entrance: 12px, 550ms, ease-out-expo, 70ms stagger', /@keyframes hero-rise \{ from \{ opacity: 0; transform: translateY\(12px\); \}/.test(css) && css.includes('animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards') && css.includes('calc(var(--i, 0) * 70ms)'));
+  check('entrance off for reduced motion', /prefers-reduced-motion: reduce\)[\s\S]*\.hero-rise \{ animation: none; \}/.test(css));
+  check('text stack and three frames take part in the stagger', (home.match(/hero-rise/g) || []).length >= 2 && /'--i': 0/.test(home) && [1, 2, 3].every((n) => home.includes(`i={${n}}`)));
   check('hero motion imports no animation library', ['app/page.tsx', 'components/home/PlanTicker.tsx'].every((f) => !/from '(framer-motion|gsap|motion|react-spring)/.test(read(f))));
 }
 
@@ -113,6 +119,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('plan preview pauses on hover and focus', t.includes('onMouseEnter={() => setPaused(true)}') && t.includes('onFocus={() => setPaused(true)}'));
   check('plan preview respects reduced motion', t.includes("'(prefers-reduced-motion: reduce)'") && t.includes('if (paused || reduced) return;'));
   check('plan preview is flat (hairline, 8px, white, no shadow)', t.includes('rounded-[8px] border border-hairline bg-white') && !/shadow|gradient/.test(t.replace(/\/\*[\s\S]*?\*\//g, '')));
+  check('plan rows wrap instead of truncating', !t.includes('truncate') && t.includes('data-plan-text') && t.includes('Math.max(0, ...heights)'));
   check('plan preview reads once for screen readers', t.includes('className="sr-only"') && t.includes('aria-hidden>'));
   check('plan preview copy has no dashes or arrows', !/[\u2013\u2014\u2190-\u21ff]/.test(t));
   check('homepage shows the plan preview above the primary button', /<PlanTicker \/>[\s\S]*btn-primary/.test(read('app/page.tsx')));
