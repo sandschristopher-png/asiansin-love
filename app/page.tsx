@@ -6,11 +6,12 @@ import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading'
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
 import { TableCard } from '@/components/board/TableCard';
 import { SampleMeetupCard } from '@/components/board/SampleMeetupCard';
-import { OpenSlotCard } from '@/components/board/EmptyBoard';
+import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
 import { MapPreview } from '@/components/map/MapPreview';
 import { getAllCounts, getBoard, getSpots } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MARKETS } from '@/lib/markets';
+import { plural } from '@/lib/board/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,12 +93,16 @@ export default async function Home() {
       <section className="border-y border-hairline">
         <div className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24">
           <SectionHeading eyebrow="Open this week" title="Tables with seats left" lead="Each table is a boarding pass: where, when, who is hosting and how many seats are open." action={{ href: '/tables', label: 'See all tables' }} />
-          <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {picked.map((t) => (
-              <TableCard key={t.id} table={t} now={now} showCity />
-            ))}
-            {picked.length < 3 && <OpenSlotCard cityName="your city" first={picked.length === 0} />}
-          </div>
+          {picked.length === 0 ? (
+            <EmptyBoardPanel cityName="your city" />
+          ) : (
+            <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {picked.map((t) => (
+                <TableCard key={t.id} table={t} now={now} showCity />
+              ))}
+              {picked.length < 3 && <OpenSlotCard cityName="your city" first={false} />}
+            </div>
+          )}
         </div>
       </section>
 
@@ -111,8 +116,8 @@ export default async function Home() {
             them by district before you pick a seat.
           </p>
           <ul className="grid gap-2 text-sm text-ink">
-            <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[6px] bg-accent" aria-hidden /> Public spot</li>
-            <li className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-[6px] bg-accent-strong" aria-hidden /> Table open this week</li>
+            <li className="flex items-center gap-2"><span className="inline-block h-[18px] w-[18px] flex-none rounded-[6px] bg-accent" aria-hidden /> Public spot</li>
+            <li className="flex items-center gap-2"><span className="inline-block h-[18px] w-[18px] flex-none rounded-[6px] bg-accent-strong" aria-hidden /> Table open this week</li>
           </ul>
           <Link href="/map" className="btn-primary">Open the Spot Map</Link>
         </div>
@@ -120,16 +125,18 @@ export default async function Home() {
           <MapPreview spots={spots} tables={cebuTables} title="Spot Map preview for Cebu City" />
           <div className="flex items-center justify-between border-t border-hairline bg-mist px-4 py-2.5">
             <span className="text-sm font-semibold text-ink">Cebu City</span>
-            <span className="mono text-[13px] text-ink">{spots.length} spots</span>
+            <span className="mono text-[13px] text-ink">{spots.length > 0 ? plural(spots.length, 'spot', 'spots') : 'Public spots only'}</span>
           </div>
         </Link>
       </section>
 
       {/* How it stays clean */}
       <section className="border-t border-hairline bg-mist">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-16 md:grid-cols-[360px_1fr] md:gap-12 md:px-6 md:py-24">
-          <SampleMeetupCard />
-          <div>
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-16 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] md:items-center md:gap-16 md:px-6 md:py-24">
+          <div className="order-2 md:order-1">
+            <SampleMeetupCard />
+          </div>
+          <div className="order-1 md:order-2">
             <SectionHeading eyebrow="How it stays clean" title="Small, public and accountable by design" />
             <ol className="grid gap-4">
               {STEPS.map((s, i) => (

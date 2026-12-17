@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TableCard } from '@/components/board/TableCard';
-import { OpenSlotCard } from '@/components/board/EmptyBoard';
+import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
@@ -63,12 +63,16 @@ export default async function TablesPage({ searchParams }: Props) {
         </div>
       </div>
       <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
-        <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {tables.map((t) => (
-            <TableCard key={t.id} table={t} now={now} showCity={!city} />
-          ))}
-          {tables.length < 3 && <OpenSlotCard cityName={cityLabel ?? 'your city'} first={tables.length === 0} />}
-        </div>
+        {tables.length === 0 ? (
+          <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? 'your city'} clearHref={all.length > 0 ? href(city, null) : null} />
+        ) : (
+          <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {tables.map((t) => (
+              <TableCard key={t.id} table={t} now={now} showCity={!city} />
+            ))}
+            {tables.length < 3 && <OpenSlotCard cityName={cityLabel ?? 'your city'} first={false} />}
+          </div>
+        )}
       </section>
     </>
   );

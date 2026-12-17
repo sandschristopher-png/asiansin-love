@@ -52,10 +52,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('wordmark is one colour (no "in" highlight span)', !/<span[^>]*text-accent[^-][^>]*>\s*in\s*<\/span>/.test(wm) && wm.includes('>Meet in Asia</span>'));
   check('wordmark uses the wordmark font', wm.includes('font-wordmark') && wm.includes('text-accent-strong'));
   const layout = read('app/layout.tsx');
-  check('wordmark font is Space Grotesk', layout.includes('Space_Grotesk') && layout.includes('--font-wordmark-face'));
-  check('body font stays Plus Jakarta Sans', layout.includes('Plus_Jakarta_Sans') && layout.includes('--font-jakarta'));
-  check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   const og = read('app/board/[city]/image/route.tsx');
+  check('wordmark font is Space Grotesk', layout.includes('Space_Grotesk') && layout.includes('--font-wordmark-face'));
+  check('body font is DM Sans (variable)', layout.includes('DM_Sans(') && layout.includes('--font-dm-sans') && layout.includes("weight: 'variable'"));
+  check('Plus Jakarta Sans is gone from the live site', !layout.includes('Plus_Jakarta') && !read('app/globals.css').includes('--font-jakarta') && !og.includes('jakarta'));
+  check('share image uses DM Sans', og.includes("font('dm-sans-latin-400-normal.woff')") && fs.existsSync('assets/fonts/dm-sans-latin-700-normal.woff'));
+  check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   check('share image wordmark has no M badge', !/>\s*M\s*<\/div>/.test(og) && og.includes("fontFamily: 'Wordmark'"));
 }
 

@@ -11,8 +11,8 @@ import { label } from '@/lib/markets';
  */
 export function SampleMeetupCard() {
   return (
-    <figure className="space-y-3" aria-labelledby="sample-meetup-title">
-      <div className="card overflow-hidden">
+    <figure className="card overflow-hidden" aria-labelledby="sample-meetup-title">
+      <div>
         <div className="grid grid-cols-2 gap-px bg-hairline">
           <div className="relative aspect-square bg-accent-tint">
             <Image
@@ -75,10 +75,10 @@ export function SampleMeetupCard() {
         </div>
       </div>
 
-      <figcaption className="text-sm leading-relaxed text-ink-soft">
+      {/* Tucked into the card as its footer, so the disclaimer always travels with the sample and stays compact. */}
+      <figcaption className="border-t border-hairline px-5 py-3.5 text-[13px] leading-relaxed text-ink-soft">
         <span className="font-semibold text-ink">Camille is our editorial host, not a member.</span> This sample shows how a
-        table reads on the board: one public spot, a time window and a small group. She writes the city guides and keeps the
-        boards tidy.{' '}
+        table reads: one public spot, a time window and a small group.{' '}
         <Link href="/tables" className="link">
           See this week&apos;s real tables
         </Link>

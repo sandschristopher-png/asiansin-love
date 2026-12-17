@@ -22,9 +22,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
   const [tables, counts, regular, semibold, bold, mono, wordmark] = await Promise.all([
     getBoard(market.slug as CitySlug, 5),
     getCounts(market.slug as CitySlug),
-    font('plus-jakarta-sans-latin-400-normal.woff'),
-    font('plus-jakarta-sans-latin-600-normal.woff'),
-    font('plus-jakarta-sans-latin-700-normal.woff'),
+    font('dm-sans-latin-400-normal.woff'),
+    font('dm-sans-latin-600-normal.woff'),
+    font('dm-sans-latin-700-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
     font('space-grotesk-latin-700-normal.woff'),
   ]);
@@ -34,7 +34,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F7F8F7', color: '#192325', fontFamily: 'Jakarta', padding: 72 }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F7F8F7', color: '#192325', fontFamily: 'Body', padding: 72 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -1.4, color: '#326273' }}>Meet in Asia</div>
           <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 22, color: '#566669' }}>WEEK OF {fmtDate(today).toUpperCase()}</div>
@@ -86,9 +86,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
       width: 1080,
       height: 1350,
       fonts: [
-        { name: 'Jakarta', data: regular, weight: 400, style: 'normal' },
-        { name: 'Jakarta', data: semibold, weight: 600, style: 'normal' },
-        { name: 'Jakarta', data: bold, weight: 700, style: 'normal' },
+        { name: 'Body', data: regular, weight: 400, style: 'normal' },
+        { name: 'Body', data: semibold, weight: 600, style: 'normal' },
+        { name: 'Body', data: bold, weight: 700, style: 'normal' },
         { name: 'Mono', data: mono, weight: 600, style: 'normal' },
         { name: 'Wordmark', data: wordmark, weight: 700, style: 'normal' },
       ],

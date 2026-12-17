@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Lock, MapPin } from 'lucide-react';
 import { BoardCounts } from '@/components/board/BoardCounts';
 import { TableCard } from '@/components/board/TableCard';
-import { OpenSlotCard } from '@/components/board/EmptyBoard';
+import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
 import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts, getSpots } from '@/lib/board/data';
@@ -103,16 +103,15 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               : `A small board this week: ${plural(all.length, 'table', 'tables')}, every seat worth taking.`}
           </p>
         )}
-        <div key={`${district ?? 'all'}-${slot ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {tables.map((t) => (
-            <TableCard key={t.id} table={t} now={now} />
-          ))}
-          {(small || tables.length === 0) && <OpenSlotCard cityName={market.name} first={all.length === 0} />}
-        </div>
-        {tables.length === 0 && all.length > 0 && (
-          <p className="mt-5 text-sm text-ink-soft">
-            No tables fit these filters. <Link href={`/cities/${city}`} className="link">Show all tables</Link>
-          </p>
+        {tables.length === 0 ? (
+          <EmptyBoardPanel key={`${district ?? 'all'}-${slot ?? 'any'}`} cityName={market.name} clearHref={all.length > 0 ? `/cities/${city}` : null} />
+        ) : (
+          <div key={`${district ?? 'all'}-${slot ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {tables.map((t) => (
+              <TableCard key={t.id} table={t} now={now} />
+            ))}
+            {small && <OpenSlotCard cityName={market.name} first={false} />}
+          </div>
         )}
         {counts.tables_wrapped > 0 && (
           <p className="mono mt-8 text-[13px] text-muted">Wrapped in the last 7 days: {plural(counts.tables_wrapped, 'table', 'tables')}</p>

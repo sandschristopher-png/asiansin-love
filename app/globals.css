@@ -41,9 +41,9 @@
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-brand: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-glow: none;

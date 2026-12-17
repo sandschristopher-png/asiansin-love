@@ -10,13 +10,15 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://meetin.asia/safety' },
 };
 
-type Rule = { id: string; icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; title: string; points: string[] };
+/** `short` is the jump-link label: short enough that all seven fit on one row on desktop. */
+type Rule = { id: string; icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; title: string; short: string; points: string[] };
 
 const RULES: Rule[] = [
   {
     id: 'public-venues',
     icon: MapPin,
     title: 'Public venues, set time slots',
+    short: 'Public venues',
     points: [
       'Every table meets at a listed public cafe, park or restaurant. Homes, hotel rooms, private rooms and bars late at night are never listed.',
       'Slots are morning (08:00 to 12:00), afternoon (12:00 to 17:00) and early evening (17:00 to 22:00), local time.',
@@ -27,6 +29,7 @@ const RULES: Rule[] = [
     id: 'money',
     icon: Wallet,
     title: 'Never send money',
+    short: 'Never send money',
     points: [
       'Nobody you meet here should ask for money, load, GCash or Maya transfers, gift cards, crypto, an allowance or help with a bill. Ever.',
       'Posts and notes that mention payments, remittances or investments are blocked before they are published.',
@@ -37,6 +40,7 @@ const RULES: Rule[] = [
     id: 'off-platform',
     icon: Ban,
     title: 'Contacts stay masked',
+    short: 'Masked contacts',
     points: [
       'Phone numbers, emails, links and app handles are blocked on Intro Cards and tables, and masked in Table Pass notes.',
       'Pushing someone to Telegram, WhatsApp or another app before you meet is a common scam pattern and is not allowed.',
@@ -47,6 +51,7 @@ const RULES: Rule[] = [
     id: 'check-in',
     icon: QrCode,
     title: 'Check-in that cannot be faked',
+    short: 'Check-in',
     points: [
       'Each participant has a check-in code that changes every 60 seconds. You confirm a meetup by scanning or typing the other person\u2019s code during the table\u2019s time window.',
       'With your permission we compare your position with the venue on our server (within 300 m) and keep only a yes or no. Your coordinates are never stored.',
@@ -57,6 +62,7 @@ const RULES: Rule[] = [
     id: 'no-shows',
     icon: UserCheck,
     title: 'Hosts can mark no-shows',
+    short: 'No-shows',
     points: [
       'In the 48 hours after a table ends, the host can mark an approved guest who did not check in as a no-show.',
       'Two no-shows in 30 days pause seat requests for 7 days. Checked-in guests can never be marked.',
@@ -66,6 +72,7 @@ const RULES: Rule[] = [
     id: 'reporting',
     icon: Flag,
     title: 'Report and block',
+    short: 'Report and block',
     points: [
       'Report any card, table, note or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
       'Never show again is a permanent, two-way block: neither of you will see the other anywhere on the board.',
@@ -76,6 +83,7 @@ const RULES: Rule[] = [
     id: 'adults',
     icon: ShieldCheck,
     title: 'Adults only, no solicitation',
+    short: 'Adults only',
     points: [
       'Meet in Asia is for people 18 and over. Report anyone who may be younger.',
       'This is a social board for coffee and small-group hangouts. Commercial, sexual or adult offers and comments about bodies are removed and lead to a ban.',
@@ -97,24 +105,27 @@ export default function SafetyPage() {
         </div>
       </section>
       <div className="border-b border-hairline bg-mist">
-        <nav className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 py-3 md:flex-wrap md:px-6" aria-label="Safety topics">
+        <nav className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-3 md:px-6" aria-label="Safety topics">
+          <span className="mono mr-1 hidden flex-none text-[11px] font-semibold uppercase tracking-[0.12em] text-muted lg:inline">Jump to</span>
           {RULES.map((r) => (
-            <a key={r.id} href={`#${r.id}`} className="chip">{r.title}</a>
+            <a key={r.id} href={`#${r.id}`} className="chip flex-none">{r.short}</a>
           ))}
         </nav>
       </div>
       <div className="mx-auto grid max-w-[1200px] gap-5 px-4 py-10 md:grid-cols-2 md:px-6 md:py-12">
-        {RULES.map((r) => {
+        {RULES.map((r, i) => {
           const Icon = r.icon;
+          // An odd card out at the end spans both columns, with its points side by side, instead of sitting alone.
+          const wide = RULES.length % 2 === 1 && i === RULES.length - 1;
           return (
-            <section key={r.id} id={r.id} className="card scroll-mt-24 p-6">
+            <section key={r.id} id={r.id} className={`card scroll-mt-24 p-6 ${wide ? 'md:col-span-2' : ''}`}>
               <h2 className="flex items-center gap-2.5 text-lg font-semibold">
                 <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-accent-tint text-accent-strong">
                   <Icon aria-hidden className="h-4 w-4" />
                 </span>
                 {r.title}
               </h2>
-              <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-ink-soft">
+              <ul className={`mt-4 text-[15px] leading-relaxed text-ink-soft ${wide ? 'space-y-2.5 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:space-y-0' : 'space-y-2.5'}`}>
                 {r.points.map((p) => (
                   <li key={p} className="border-l-2 border-hairline pl-3">{p}</li>
                 ))}

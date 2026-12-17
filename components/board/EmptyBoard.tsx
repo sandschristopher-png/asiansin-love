@@ -24,3 +24,37 @@ export function OpenSlotCard({ cityName, first }: { cityName: string; first: boo
     </div>
   );
 }
+
+/**
+ * Full-width empty state for a board with no tables to show. It spans the whole container instead of sitting alone in the
+ * first column of a three-column grid. `clearHref` turns it into the "nothing matches this filter" version.
+ */
+export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; clearHref?: string | null }) {
+  const filtered = Boolean(clearHref);
+  return (
+    <div className="card motion-rise px-6 py-12 text-center md:px-10 md:py-16">
+      <div className="mx-auto flex max-w-[520px] flex-col items-center gap-3">
+        <span className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] bg-accent-tint text-accent-strong" aria-hidden>
+          <Coffee className="h-5 w-5" />
+        </span>
+        <h2 className="text-[20px] font-semibold leading-snug text-ink md:text-[22px]">
+          {filtered ? 'No tables match this filter yet' : `Be the first table in ${cityName} this week`}
+        </h2>
+        <p className="text-[15px] leading-relaxed text-ink-soft">
+          Pick a public cafe, park or restaurant, a day in the next two weeks and a time slot. Small boards fill fast: one good
+          table is how a city board starts.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/tables/new" className="btn-secondary">
+            + Open a table
+          </Link>
+          {filtered && clearHref && (
+            <Link href={clearHref} className="btn-quiet">
+              Show all tables
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

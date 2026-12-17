@@ -98,7 +98,21 @@ export function SpotMapView({ spots, tables, initialCity, initialSpot }: { spots
               </li>
             );
           })}
-          {ordered.length === 0 && <li className="px-4 py-6 text-sm text-ink-soft">No listed spots in {market.name} yet.</li>}
+          {ordered.length === 0 && (
+            <li className="p-4">
+              <div className="card motion-fade flex items-start gap-3 p-5">
+                <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-accent-tint text-accent-strong" aria-hidden>
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-[15px] font-semibold text-ink">No listed spots in {market.name} yet.</p>
+                  <p className="text-sm leading-relaxed text-ink-soft">
+                    Public cafes, parks and restaurants show up here once they are listed. Try another city above.
+                  </p>
+                </div>
+              </div>
+            </li>
+          )}
         </ul>
       </div>
       <div className="relative order-1 h-[52vh] min-h-[320px] md:order-2 md:h-auto">
