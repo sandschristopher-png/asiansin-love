@@ -33,3 +33,14 @@ renders. If a file is ever missing, the components fall back to a flat `#EEF5F5`
 
 The city cards use the flat Dark Cyan illustrations in `public/images/cities/` (`cebu.webp`, `manila.webp`,
 `phnom-penh.webp`, 1200 x 900).
+
+Homepage hero photos live in `public/images/hero/`:
+
+- `cafe-group.webp` (1500 x 1000, 3:2): the main hero photo, a group selfie at an outdoor cafe table with Camille and
+  four others. Shown under the buttons at every width, with real alt text.
+- `park-selfie.webp` and `park-walk.webp` (960 x 1200, 4:5): Camille with a second person on a park path, in the side
+  columns from lg up.
+
+The hero caption reads "Photos: Camille, our editorial host. No one pictured is a member." All three got a phone-camera
+pass: added skin texture on Camille and the other generated faces (pores, fine relief, uneven tone), a softer background,
+slight wide-lens edge stretch on the group shot, a mild grade, lens shading and sensor grain.

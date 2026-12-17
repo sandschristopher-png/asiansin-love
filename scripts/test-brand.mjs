@@ -87,14 +87,15 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 // --- Hero: staggered editorial photos around open centre -----------------------------------------------------------------
 {
   const home = read('app/page.tsx');
-  const desktop = (home.match(/<HeroPhoto [^>]*\/>/g) || []);
+  const desktop = (home.match(/<HeroPhoto\s[^>]*\/>/g) || []);
   const homeCode = home.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   check('hero frames are hairline, 8px, no shadow or rotation', /rounded-\[8px\] border border-hairline/.test(home) && !/rotate-|shadow/.test(homeCode));
   check('four photos on the outer edges from lg up', (home.match(/hidden lg:flex lg:flex-col/g) || []).length === 2 && desktop.length >= 4);
   check('varied ratios 4/5, 1/1 and 3/2', ['aspect-[4/5]', 'aspect-square', 'aspect-[3/2]'].every((r) => home.includes(r)));
-  check('portraits keep heads in frame (object-top)', desktop.filter((p) => /host-card|sample-park|sample-matcha/.test(p)).every((p) => p.includes('object-top')));
-  check('below lg the side columns hide and a 3-up strip shows', home.includes('grid-cols-3 gap-3 lg:hidden'));
-  check('hero carries the editorial host note', home.includes('Camille, our editorial host, not a member.'));
+  check('portraits keep heads in frame (object-top)', desktop.filter((p) => /host-card|sample-park|sample-matcha|park-selfie|park-walk/.test(p)).every((p) => p.includes('object-top')));
+  check('the group photo is the main hero image at every width', /<HeroPhoto\s+src="\/images\/hero\/cafe-group\.webp"[\s\S]*?aspect-\[3\/2\][\s\S]*?priority/.test(home) && !home.includes('grid-cols-3 gap-3 lg:hidden'));
+  check('hero carries the editorial host note', home.includes('Camille, our editorial host. No one pictured is a member.'));
+  check('edge columns carry the park photos', desktop.filter((p) => /\/images\/hero\/park-(selfie|walk)\.webp/.test(p)).length >= 2);
   check('no full-bleed scrim hero', !home.includes('hero-scrim'));
   check('hero has the one primary button and the board section does not', (home.match(/btn-primary/g) || []).length === 1 && !home.includes('primary: true'));
   const css = read('app/globals.css');

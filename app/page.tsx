@@ -50,13 +50,13 @@ export default async function Home() {
       {/* Open-margin hero: headline, subcopy, a cycling example plan and the page's one primary button sit in clear space
           in the centre. From lg up four editorial photos are staggered along the outer edges (flat 1px hairline frames,
           8px corners, no rotation, no shadow); they rise in once with an 80 ms stagger and drift a little on scroll
-          (HeroParallax). Below lg the side columns are hidden and three photos sit in one tidy row. Portraits use
-          object-top so no head is clipped. */}
+          (HeroParallax). The main photo, a group selfie at a cafe table, sits under the buttons at every width; below lg the
+          side columns are hidden. Portraits use object-top so no head is clipped. */}
       <section className="relative overflow-hidden border-b border-hairline">
         <HeroParallax className="mx-auto grid max-w-[1360px] gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)_minmax(0,180px)] lg:items-center lg:gap-10 lg:py-20 xl:grid-cols-[minmax(0,250px)_minmax(0,1fr)_minmax(0,250px)] xl:gap-12">
           <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start" aria-hidden>
-            <HeroPhoto i={0} depth={-0.06} src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" priority />
-            <HeroPhoto i={2} depth={-0.12} src="/images/camille/sample-matcha.webp" ratio="aspect-square" position="object-top" className="ml-auto w-[76%]" />
+            <HeroPhoto i={1} depth={-0.06} src="/images/hero/park-selfie.webp" ratio="aspect-[4/5]" position="object-top" />
+            <HeroPhoto i={3} depth={-0.12} src="/images/camille/sample-matcha.webp" ratio="aspect-square" position="object-top" className="ml-auto w-[76%]" />
           </div>
 
           <div className="mx-auto flex w-full min-w-0 max-w-[680px] flex-col items-center text-center">
@@ -78,17 +78,21 @@ export default async function Home() {
               <Link href="/meetups" className="btn-primary">See this week&apos;s board</Link>
               <Link href="/meetups/new" className="btn-quiet">+ Post a meetup</Link>
             </div>
-            <div className="mt-9 grid w-full max-w-[540px] grid-cols-3 gap-3 lg:hidden" aria-hidden>
-              <HeroPhoto i={0} src="/images/camille/host-card.webp" ratio="aspect-[4/5]" position="object-top" priority />
-              <HeroPhoto i={1} src="/images/camille/hero.webp" ratio="aspect-[4/5]" position="object-[72%_20%]" />
-              <HeroPhoto i={2} src="/images/camille/sample-park.webp" ratio="aspect-[4/5]" position="object-top" />
-            </div>
-            <p className="mt-5 text-xs text-muted lg:mt-8">Photos: Camille, our editorial host, not a member.</p>
+            <HeroPhoto
+              src="/images/hero/cafe-group.webp"
+              alt="Five friends taking a selfie at an outdoor cafe table, iced coffees in front of them"
+              ratio="aspect-[3/2]"
+              position="object-center"
+              className="mt-9 w-full max-w-[620px]"
+              sizes="(min-width: 768px) 620px, 100vw"
+              priority
+            />
+            <p className="mt-5 text-xs text-muted lg:mt-8">Photos: Camille, our editorial host. No one pictured is a member.</p>
           </div>
 
           <div className="hidden lg:flex lg:flex-col lg:gap-6 lg:self-start lg:pt-16" aria-hidden>
-            <HeroPhoto i={1} depth={-0.1} src="/images/camille/hero.webp" ratio="aspect-[3/2]" position="object-[72%_22%]" />
-            <HeroPhoto i={3} depth={-0.04} src="/images/camille/sample-park.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
+            <HeroPhoto i={2} depth={-0.1} src="/images/camille/hero.webp" ratio="aspect-[3/2]" position="object-[72%_22%]" />
+            <HeroPhoto i={4} depth={-0.04} src="/images/hero/park-walk.webp" ratio="aspect-[4/5]" position="object-top" className="w-[82%]" />
           </div>
         </HeroParallax>
       </section>
@@ -155,13 +159,13 @@ export default async function Home() {
 /** One framed editorial photo in the hero: 1px hairline, 8px corners, no shadow, no rotation. It rises in once (`i` sets
  * its place in the 80 ms stagger) and drifts by `depth` of the scroll distance on desktop. Decorative (the copy carries
  * the message), so the alt text is empty and the column is aria-hidden. */
-function HeroPhoto({ src, ratio, position, className = 'w-full', priority = false, i = 0, depth = 0 }: { src: string; ratio: string; position: string; className?: string; priority?: boolean; i?: number; depth?: number }) {
+function HeroPhoto({ src, ratio, position, alt = '', sizes = '(min-width: 1024px) 250px, 180px', className = 'w-full', priority = false, i = 0, depth = 0 }: { src: string; ratio: string; position: string; alt?: string; sizes?: string; className?: string; priority?: boolean; i?: number; depth?: number }) {
   return (
     <div
       className={`hero-photo relative overflow-hidden rounded-[8px] border border-hairline bg-mist ${ratio} ${className}`}
       style={{ '--i': i, '--depth': depth } as CSSProperties}
     >
-      <Image src={src} alt="" fill priority={priority} sizes="(min-width: 1024px) 250px, 180px" className={`object-cover ${position}`} />
+      <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={`object-cover ${position}`} />
     </div>
   );
 }
