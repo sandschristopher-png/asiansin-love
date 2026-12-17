@@ -8,7 +8,7 @@ These paths are served with a short cache (next.config.ts), so a replaced photo 
 
 | File | Where it shows | Size to export | Framing |
 | --- | --- | --- | --- |
-| `hero.webp` | Homepage hero, full bleed, under a dark scrim | 2400 x 1350 (16:9) | Subject right of centre (the hero focuses at 65% horizontally), calm background on the left for the headline |
+| `hero.webp` | Homepage hero, full bleed, under a dark scrim | 2400 x 1350 (16:9) | Subject right of centre (the hero focuses at 72% horizontally; on phones the photo is a band above the headline), calm background on the left for the headline |
 | `cebu.webp` | Cebu City lounge card | 1200 x 900 (4:3) | Cafe or street scene in Cebu, no other identifiable faces |
 | `manila.webp` | Manila lounge card | 1200 x 900 (4:3) | Park or walkable street, Makati or BGC |
 | `phnom-penh.webp` | Phnom Penh lounge card | 1200 x 900 (4:3) | Riverside or cafe street, BKK1 |

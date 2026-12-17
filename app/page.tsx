@@ -50,7 +50,7 @@ export default async function Home() {
           From md up the copy overlays the photo. The 65/45/60 scrim covers the photo at every size. */}
       <section className="relative isolate overflow-hidden bg-ink">
         <div className="relative h-[260px] sm:h-[340px] md:absolute md:inset-0 md:-z-10 md:h-auto" aria-hidden>
-          <Image src="/images/camille/hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-[64%_20%] md:object-[65%_center]" />
+          <Image src="/images/camille/hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-[72%_28%] md:object-[72%_center]" />
           <div className="hero-scrim absolute inset-0" />
         </div>
         <div className="mx-auto flex max-w-[1200px] flex-col justify-end px-4 pb-12 pt-6 md:min-h-[640px] md:px-6 md:pb-20 md:pt-24">
