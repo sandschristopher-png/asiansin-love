@@ -1,0 +1,227 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Camera, X } from 'lucide-react';
+import { Turnstile } from '@/components/forms/Turnstile';
+import { postJson } from '@/lib/client/api';
+import { CHIPS, LANGUAGES, LIMITS, MARKETS, type CitySlug } from '@/lib/markets';
+import type { IntroCardRow } from '@/lib/board/types';
+
+const MAX_SIDE = 1080;
+const MAX_BYTES = 1024 * 1024;
+
+/**
+ * Re-encodes the chosen photo to WebP on a canvas. Drawing to a canvas drops every metadata chunk (EXIF, GPS, XMP), so
+ * the upload carries pixels only. Orientation is applied first so the photo is upright.
+ */
+async function toWebp(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  for (const q of [0.82, 0.7, 0.55]) {
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', q));
+    if (!blob || blob.type !== 'image/webp') throw new Error('webp');
+    if (blob.size <= MAX_BYTES) return blob;
+  }
+  throw new Error('size');
+}
+
+export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null; photoUrl: string | null }) {
+  const router = useRouter();
+  const [name, setName] = useState(card?.display_name ?? '');
+  const [city, setCity] = useState<CitySlug>(card?.city ?? 'cebu-city');
+  const [district, setDistrict] = useState(card?.district ?? '');
+  const [status, setStatus] = useState<'living_here' | 'visiting'>(card?.status ?? 'living_here');
+  const [month, setMonth] = useState(card?.visiting_month?.slice(0, 7) ?? '');
+  const [looking, setLooking] = useState<string[]>(card?.looking_for ?? []);
+  const [langs, setLangs] = useState<string[]>(card?.languages ?? ['English']);
+  const [intro, setIntro] = useState(card?.intro ?? '');
+  const [photo, setPhoto] = useState<string | null>(card?.photo_url ?? null);
+  const [preview, setPreview] = useState<string | null>(photoUrl);
+  const [adult, setAdult] = useState(Boolean(card));
+  const [token, setToken] = useState<string | null>(null);
+  const [tsKey, setTsKey] = useState(0);
+  const [busy, setBusy] = useState<null | 'photo' | 'save'>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const market = MARKETS.find((m) => m.slug === city) ?? MARKETS[0];
+  const toggle = (list: string[], v: string, max: number) => (list.includes(v) ? list.filter((x) => x !== v) : list.length >= max ? list : [...list, v]);
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setBusy('photo');
+    try {
+      const blob = await toWebp(file);
+      const form = new FormData();
+      form.set('photo', new File([blob], 'photo.webp', { type: 'image/webp' }));
+      const res = await fetch('/api/intro/photo', { method: 'POST', body: form });
+      const data = (await res.json().catch(() => ({}))) as { path?: string; error?: string };
+      if (!res.ok || !data.path) throw new Error(data.error || 'upload');
+      setPhoto(data.path);
+      setPreview(URL.createObjectURL(blob));
+    } catch (e) {
+      const m = e instanceof Error ? e.message : '';
+      setError(m === 'webp' ? 'This browser cannot prepare the photo. Try another browser.' : m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSaved(false);
+    if (!adult) return setError('Confirm you are 18 or older.');
+    if (!token) return setError('Please complete the bot check.');
+    setBusy('save');
+    const r = await postJson('/api/intro', {
+      display_name: name,
+      city,
+      district,
+      status,
+      visiting_month: status === 'visiting' ? month : null,
+      looking_for: looking,
+      languages: langs,
+      intro,
+      photo_url: photo,
+      is_adult_confirmed: adult,
+      turnstile: token,
+    });
+    setBusy(null);
+    setToken(null);
+    setTsKey((k) => k + 1);
+    if (!r.ok) return setError(r.error);
+    setSaved(true);
+    router.refresh();
+  };
+
+  return (
+    <form onSubmit={save} className="space-y-5" noValidate>
+      <div className="flex items-center gap-4">
+        <div className="relative h-24 w-24 flex-none overflow-hidden rounded-[8px] border border-hairline bg-mist">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Your Intro Card photo" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-muted">
+              <Camera aria-hidden className="h-6 w-6" />
+            </span>
+          )}
+        </div>
+        <div className="space-y-2">
+          <label className="btn-secondary cursor-pointer">
+            {busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} disabled={busy !== null} />
+          </label>
+          {preview && (
+            <button
+              type="button"
+              className="btn-quiet text-xs"
+              onClick={() => {
+                setPhoto(null);
+                setPreview(null);
+              }}
+            >
+              <X aria-hidden className="h-3.5 w-3.5" /> Remove photo
+            </button>
+          )}
+          <p className="hint">One clear photo of you. Re-encoded in your browser; location and camera data are removed.</p>
+        </div>
+      </div>
+
+      <label className="block">
+        <span className="label">First name or nickname</span>
+        <input className="field" value={name} maxLength={LIMITS.displayName} onChange={(e) => setName(e.target.value)} required />
+      </label>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="label">City</span>
+          <select
+            className="field"
+            value={city}
+            onChange={(e) => {
+              setCity(e.target.value as CitySlug);
+              setDistrict('');
+            }}
+          >
+            {MARKETS.map((m) => (
+              <option key={m.slug} value={m.slug}>{m.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">District</span>
+          <select className="field" value={district} onChange={(e) => setDistrict(e.target.value)} required>
+            <option value="">Pick a district</option>
+            {market.districts.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend className="label">Status</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}>Living here</button>
+          <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}>Visiting</button>
+          {status === 'visiting' && (
+            <input type="month" className="field mono w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
+          )}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="label">Looking for (up to 2)</legend>
+        <div className="flex flex-wrap gap-2">
+          {CHIPS.map((c) => (
+            <button key={c.key} type="button" className="chip" aria-pressed={looking.includes(c.key)} onClick={() => setLooking((l) => toggle(l, c.key, LIMITS.lookingForMax))}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="label">Languages (up to 3)</legend>
+        <div className="flex flex-wrap gap-2">
+          {LANGUAGES.map((l) => (
+            <button key={l} type="button" className="chip" aria-pressed={langs.includes(l)} onClick={() => setLangs((x) => toggle(x, l, LIMITS.languagesMax))}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="block">
+        <span className="label">Short intro</span>
+        <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => setIntro(e.target.value)} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
+        <span className="hint">
+          <span className="mono">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers and emails are removed or blocked.
+        </span>
+      </label>
+
+      <label className="flex items-start gap-2 text-sm text-ink">
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#3D6D72]" />
+        I am 18 or older and I will meet only at public venues.
+      </label>
+
+      <Turnstile key={tsKey} onToken={setToken} />
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {saved && <p className="text-sm text-accent-strong" role="status">{card ? 'Saved.' : 'Posted. Your card is live for 7 days.'}</p>}
+      <button type="submit" className="btn-primary" disabled={busy !== null}>
+        {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my Intro Card'}
+      </button>
+    </form>
+  );
+}

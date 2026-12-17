@@ -46,7 +46,7 @@ export function AdminHeader({ name }: { name: string }) {
         </div>
         <div className="flex items-center gap-3 min-w-0">
           <span className="text-xs font-semibold text-[#413B5E] truncate max-w-[120px]">{name}</span>
-          <Link href="/discover" className="shrink-0 text-xs text-slate-600 hover:text-[#413B5E]/85 transition-colors flex items-center gap-1">
+          <Link href="/" className="shrink-0 text-xs text-slate-600 hover:text-[#413B5E]/85 transition-colors flex items-center gap-1">
             <LogOut className="w-3.5 h-3.5" aria-hidden />
             Exit
           </Link>

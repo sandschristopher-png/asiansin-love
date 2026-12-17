@@ -1,58 +1,29 @@
 import type { MetadataRoute } from 'next';
-import { CITY_SEO_DATA, SITE_URL } from '@/lib/seo/cityData';
-import { CITY_PAGE_CITIES, CITIES_UPDATED, cityHref } from '@/lib/cities';
+import { CITY_SLUGS } from '@/lib/markets';
 
-/** Legacy keyword pages (app/dating/[slug]) that still render. cebu / manila / bangkok /
- *  cambodia / khmer-dating 301 to the city hubs (next.config.ts), so they are not listed. */
-const DATING_SLUGS = [
-  'filipina-dating', 'filipino-dating', 'thai-dating',
-  'indonesia-dating', 'jakarta-dating', 'myanmar-dating', 'burmese-dating',
-  'vietnam-dating', 'saigon-dating', 'verified-asian-dating',
-];
+const SITE_URL = 'https://meetin.asia';
 
-/**
- * Public, crawlable pages only. Signed-in screens (/discover, /messages, /favorites, /profile...)
- * redirect crawlers to /login, so they are not listed.
- */
+/** Public, crawlable pages of the Weekly Board only. Member pages and archived URLs are never listed. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-
-  const core: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${SITE_URL}/plus`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${SITE_URL}/features`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${SITE_URL}/travel`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${SITE_URL}/safety`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${SITE_URL}/standards`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${SITE_URL}/delete-account`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-  ];
-
-  const cities: MetadataRoute.Sitemap = Object.values(CITY_SEO_DATA).map((city) => ({
-    url: city.canonicalUrl,
+  const page = (path: string, changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly', priority: number) => ({
+    url: `${SITE_URL}${path}`,
     lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.9,
-  }));
-
-  // City directory and its pages (lib/cities.ts). lastModified is the copy's own update date.
-  const cityPages: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/cities`, lastModified: new Date(CITIES_UPDATED), changeFrequency: 'weekly', priority: 0.8 },
-    ...CITY_PAGE_CITIES.map((city) => ({
-      url: `${SITE_URL}${cityHref(city.slug)}`,
-      lastModified: new Date(city.updated),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    })),
+    changeFrequency,
+    priority,
+  });
+  return [
+    page('', 'daily', 1.0),
+    page('/cities', 'daily', 0.9),
+    ...CITY_SLUGS.map((slug) => page(`/cities/${slug}`, 'daily', 0.9)),
+    page('/tables', 'daily', 0.8),
+    page('/map', 'weekly', 0.7),
+    page('/safety', 'monthly', 0.6),
+    page('/plus', 'monthly', 0.5),
+    page('/join', 'monthly', 0.5),
+    page('/contact', 'yearly', 0.3),
+    page('/terms', 'yearly', 0.3),
+    page('/privacy', 'yearly', 0.3),
+    page('/delete-account', 'yearly', 0.3),
   ];
-
-  const legacy: MetadataRoute.Sitemap = DATING_SLUGS.map((slug) => ({
-    url: `${SITE_URL}/dating/${slug}`,
-    lastModified: now,
-    changeFrequency: 'weekly',
-    priority: 0.6,
-  }));
-
-  return [...core, ...cities, ...cityPages, ...legacy];
 }

@@ -1,9 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 
 export interface LegalSection {
-  /** Optional anchor, so other pages can link straight to the section (for example /terms#refunds). */
+  /** Optional anchor, so other pages can link straight to the section (for example /terms#cancellation). */
   id?: string;
   title: string;
   body: React.ReactNode;
@@ -13,10 +12,11 @@ const LEGAL_LINKS = [
   { href: '/terms', label: 'Terms' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/safety', label: 'Safety' },
+  { href: '/contact', label: 'Contact' },
   { href: '/delete-account', label: 'Delete account' },
 ];
 
-/** Static legal / policy page inside the 480px app column (Terms, Privacy, Safety). */
+/** Terms, Privacy and other policy pages: a flat editorial column with a numbered section list. */
 export function LegalPage({
   eyebrow,
   title,
@@ -31,46 +31,42 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div className="min-h-full bg-white text-[#413B5E]">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-4 py-3 flex items-center gap-3">
-        <Link
-          href="/"
-          className="w-9 h-9 rounded-full flex items-center justify-center text-[#413B5E]/85 hover:text-[#726E97] hover:bg-[#EAE9F2]/70 transition"
-          aria-label="Back to home"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#726E97]">{eyebrow}</p>
-          <h1 className="text-sm font-semibold text-[#413B5E] truncate">{title}</h1>
-        </div>
-      </header>
-
-      <main className="w-full max-w-[480px] mx-auto px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom,24px))] space-y-3">
-        <div className="p-4 rounded-3xl bg-white border border-[#D0CDE1] space-y-2">
-          <div className="text-xs text-[#413B5E]/85 leading-relaxed space-y-2">{intro}</div>
-          <p className="text-[10px] text-slate-600">Last updated {updated}</p>
-        </div>
-
-        {sections.map((s, i) => (
-          <section key={s.title} id={s.id} className="scroll-mt-16 p-4 rounded-3xl bg-white border border-[#D0CDE1] space-y-2">
-            <h2 className="text-[13px] font-semibold text-[#413B5E]">
-              {i + 1}. {s.title}
-            </h2>
-            <div className="text-xs text-[#413B5E]/85 leading-relaxed space-y-2 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:space-y-1 [&_a]:font-semibold [&_a]:text-[#726E97] [&_a]:underline">
-              {s.body}
-            </div>
-          </section>
-        ))}
-
-        <nav className="flex items-center justify-center gap-4 pt-2 text-[11px] font-semibold text-[#726E97]">
+    <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-10 md:grid-cols-[220px_1fr] md:px-6 md:py-14">
+      <aside className="hidden md:block">
+        <nav className="sticky top-24 space-y-1 text-sm" aria-label="Policy pages">
           {LEGAL_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:underline">
+            <Link key={l.href} href={l.href} className="block rounded-[6px] px-2 py-1.5 text-ink-soft hover:bg-mist hover:text-ink">
               {l.label}
             </Link>
           ))}
         </nav>
-      </main>
+      </aside>
+      <article className="min-w-0 max-w-[720px]">
+        <p className="mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>
+        <h1 className="mt-2 text-[34px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
+        <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">{intro}</div>
+        <p className="mono mt-3 text-xs text-muted">Last updated {updated}</p>
+        <div className="mt-8 divide-y divide-hairline border-t border-hairline">
+          {sections.map((s, i) => (
+            <section key={s.title} id={s.id} className="scroll-mt-24 py-6">
+              <h2 className="text-lg font-semibold text-ink">
+                <span className="mono mr-2 text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
+                {s.title}
+              </h2>
+              <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_a]:font-semibold [&_a]:text-accent-strong [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+                {s.body}
+              </div>
+            </section>
+          ))}
+        </div>
+        <nav className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-accent-strong md:hidden" aria-label="Policy pages">
+          {LEGAL_LINKS.map((l) => (
+            <Link key={l.href} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      </article>
     </div>
   );
 }

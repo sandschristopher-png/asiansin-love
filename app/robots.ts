@@ -1,30 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/seo/cityData';
+
+const SITE_URL = 'https://meetin.asia';
 
 /**
- * One rule set for every crawler (Googlebot, Bingbot, which also feeds Yahoo and DuckDuckGo,
- * and the rest): public marketing and city pages are open; APIs, admin and signed-in screens are
- * not crawled.
+ * Public board pages are open to crawlers; member-only pages, APIs and auth routes are not. Archived earlier URLs
+ * 308-redirect (next.config.ts), so they are not listed here at all.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: [
-        '/api/',
-        // No /admin entry: listing it would reveal the stealth-404 admin console.
-        '/settings',
-        '/onboarding',
-        '/chat/',
-        '/messages',
-        '/favorites',
-        '/notifications',
-        '/announcements',
-        '/profile/edit',
-        '/auth/',
-        '/reset-password',
-      ],
+      // No /admin entry: listing it would reveal the stealth-404 admin console.
+      disallow: ['/api/', '/auth/', '/me', '/members/', '/pass/', '/tables/new'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

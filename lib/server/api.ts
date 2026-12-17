@@ -1,0 +1,74 @@
+/**
+ * Small helpers shared by the Weekly Board API routes: JSON responses, the signed-in caller, and member-facing messages
+ * for the error codes the database functions raise.
+ */
+import { NextResponse } from 'next/server';
+import { currentUser, serviceDb, type SessionUser } from '@/lib/server/clients';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+export const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => json({ error, ...extra }, status);
+
+const MESSAGES: Record<string, string> = {
+  INTRO_CARD_REQUIRED: 'Post your Intro Card first.',
+  TABLE_BAD_SPOT: 'Pick a listed public cafe, park or restaurant.',
+  TABLE_BAD_DATE: 'Pick a day within the next two weeks.',
+  TABLE_SLOT_PASSED: 'That time slot has already ended.',
+  TABLE_BAD_SLOT: 'Pick morning, afternoon or evening.',
+  TABLE_HOME_CITY_ONLY: 'Tables go in your Intro Card city. Local Pass lets you post in all three cities.',
+  ONE_ACTIVE_TABLE: 'You already host the maximum number of open tables.',
+  TABLE_NOT_OPEN: 'This table is no longer taking requests.',
+  TABLE_FULL: 'This table is full.',
+  OWN_TABLE: 'You are hosting this table.',
+  SEAT_COOLDOWN: 'Seat requests are paused for 7 days after two no-shows.',
+  SEAT_ALREADY_REQUESTED: 'You already asked for a seat at this table.',
+  SEAT_REQUEST_GONE: 'That request was already answered.',
+  NOT_HOST: 'Only the host can do that.',
+  INTRO_SELF: 'That is your own card.',
+  INTRO_RECIPIENT_UNAVAILABLE: 'This member is not available right now.',
+  INTRO_DAILY_LIMIT: 'You can say hi to 3 people a day. Try again tomorrow.',
+  INTRO_ALREADY_OPEN: 'You two already have an open intro.',
+  INTRO_GONE: 'That intro was already answered.',
+  PASS_NOT_FOUND: 'Pass not found.',
+  PASS_LOCKED: 'The plan is locked after the first check-in.',
+  CHECKIN_SAME_MEMBER: 'Scan the other person\u2019s code, not your own.',
+  CHECKIN_NOT_PARTICIPANT: 'That code is not from this table.',
+  CHECKIN_OUTSIDE_WINDOW: 'Check-in opens during the table\u2019s time slot.',
+  CHECKIN_TABLE_CLOSED: 'This table was closed.',
+  NO_SHOW_NOT_ALLOWED: 'No-shows can only be marked for approved guests.',
+  NO_SHOW_CHECKED_IN: 'This guest checked in.',
+  NO_SHOW_OUTSIDE_WINDOW: 'No-shows can be marked in the 48 hours after the table ends.',
+  NO_SHOW_ALREADY_MARKED: 'Already marked.',
+  NOTE_DAILY_LIMIT: 'That is a lot of notes for one table. Try again tomorrow.',
+  NOTE_TOO_FAST: 'Slow down a little.',
+  REPORT_TARGET_NOT_FOUND: 'We could not find that.',
+  REPORT_SELF: 'You cannot report yourself.',
+};
+
+/** Maps a Postgres error raised by our functions ("CODE") to a member-facing message. */
+export function dbError(err: { message?: string } | null | undefined): { code: string; message: string } {
+  const raw = err?.message ?? '';
+  const code = Object.keys(MESSAGES).find((k) => raw.includes(k)) ?? 'UNKNOWN';
+  return { code, message: MESSAGES[code] ?? 'Something went wrong. Please try again.' };
+}
+
+export type Authed = { user: SessionUser; db: SupabaseClient };
+
+/** The signed-in caller plus the service client, or a ready error response. */
+export async function requireMember(): Promise<Authed | NextResponse> {
+  const user = await currentUser();
+  if (!user) return fail('Please sign in.', 401);
+  const db = serviceDb();
+  if (!db) return fail('Service unavailable.', 503);
+  return { user, db };
+}
+
+export async function readJson<T = Record<string, unknown>>(req: Request): Promise<T | null> {
+  try {
+    return (await req.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);

@@ -1,0 +1,31 @@
+import { NextResponse, after } from 'next/server';
+import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
+import { notifyBoard } from '@/lib/board/notify';
+
+/** Host approves or declines a seat request. Approval adds both to the table's pass. */
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  if (!isUuid(id)) return fail('Not found.', 404);
+  const auth = await requireMember();
+  if (auth instanceof NextResponse) return auth;
+  const { user, db } = auth;
+  const b = await readJson<{ approve?: unknown }>(req);
+  if (!b || typeof b.approve !== 'boolean') return fail('Invalid request.');
+
+  const { data: passId, error } = await db.rpc('decide_seat', { p_host: user.id, p_request: id, p_approve: b.approve });
+  if (error) {
+    const e = dbError(error);
+    return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
+  }
+
+  after(async () => {
+    const { data: r } = await db.from('seat_requests').select('requester_id, table_id').eq('id', id).maybeSingle();
+    if (!r) return;
+    const { data: t } = await db.from('hangout_tables').select('code').eq('id', r.table_id).maybeSingle();
+    const code = (t?.code as string) ?? 'your table';
+    await notifyBoard(db, r.requester_id as string, b.approve
+      ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your Table Pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
+      : { type: 'seat_declined', title: `The host could not fit you in at ${code}`, description: 'Other tables are open this week.', link: '/tables', actorId: user.id, ref: id });
+  });
+  return json({ pass_id: passId ?? null });
+}

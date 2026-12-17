@@ -30,7 +30,11 @@
     "place:test": "node scripts/test-moment-place.mjs",
     "showcase:capture": "node scripts/capture-showcase.ts",
     "cap:sync": "node scripts/ensure-cap-web.mjs && cap sync android",
-    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FAF9FC\" --iconBackgroundColorDark \"#FAF9FC\" --splashBackgroundColor \"#FAF9FC\" --splashBackgroundColorDark \"#FAF9FC\""
+    "cap:assets": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor \"#FAF9FC\" --iconBackgroundColorDark \"#FAF9FC\" --splashBackgroundColor \"#FAF9FC\" --splashBackgroundColorDark \"#FAF9FC\"",
+    "board:test": "node scripts/test-board.mjs",
+    "pass:test": "node scripts/test-pass.mjs",
+    "prepublish:test": "node scripts/test-prepublish.mjs",
+    "localpass:test": "node scripts/test-billing.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.4.2",
@@ -54,11 +58,14 @@
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "stripe": "^23.3.0",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@midscene/web": "^1.14.0",
     "@playwright/test": "^1.64.0",
     "@tailwindcss/postcss": "^4.3.3",

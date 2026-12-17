@@ -17,12 +17,12 @@ ok('a browser and a Plus member together: no ad', shouldShowAds({ native: false,
 
 // The Android back button
 const back = (path, historyLength = 5, dialogOpen = false) => decideBack({ path, historyLength, dialogOpen });
-ok('an open sheet closes first, anywhere', back('/discover', 5, true) === 'close_dialog' && back('/chat/abc', 1, true) === 'close_dialog');
-ok('a sub-page goes back through history', back('/profile/abc') === 'history_back' && back('/chat/abc') === 'history_back' && back('/moments/map') === 'history_back' && back('/travel/') === 'history_back');
-ok('a sub-page with no history leaves the app', back('/profile/abc', 1) === 'exit');
-ok('a root tab other than Discover goes to Discover', ROOT_TABS.filter((t) => t !== '/discover').every((t) => back(t) === 'go_discover') && back('/messages/', 5) === 'go_discover');
-ok('Discover leaves the app', back('/discover') === 'exit' && back('/discover/') === 'exit');
-ok('the five tabs are the bottom bar', ROOT_TABS.length === 5);
+ok('an open sheet closes first, anywhere', back('/tables', 5, true) === 'close_dialog' && back('/pass/abc', 1, true) === 'close_dialog');
+ok('a sub-page goes back through history', back('/tables/abc') === 'history_back' && back('/pass/abc') === 'history_back' && back('/cities/manila') === 'history_back' && back('/members/cebu-city/') === 'history_back');
+ok('a sub-page with no history leaves the app', back('/tables/abc', 1) === 'exit');
+ok('a top-level page other than home goes home', ROOT_TABS.filter((t) => t !== '/').every((t) => back(t) === 'go_home') && back('/me/', 5) === 'go_home');
+ok('the home board leaves the app', back('/') === 'exit' && back('') === 'exit');
+ok('the five top-level pages', ROOT_TABS.length === 5);
 
 console.log(`native gates: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

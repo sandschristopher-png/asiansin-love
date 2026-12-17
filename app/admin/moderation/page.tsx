@@ -18,7 +18,6 @@ import {
 import { REPUTATION_RULES } from '@/lib/reputation';
 import { ReputationBadge } from '@/components/ReputationBadge';
 import { ThemedSelect } from '@/components/ui/ThemedSelect';
-import { ReportedMoments } from '@/components/admin/ReportedMoments';
 import { IpRiskFlags } from '@/components/admin/IpRiskFlags';
 
 interface ModeratedMessage {
@@ -387,7 +386,6 @@ export default function AdminModerationPage() {
         </div>
       )}
 
-      <ReportedMoments />
       <IpRiskFlags />
     </div>
   );

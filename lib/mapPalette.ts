@@ -1,21 +1,21 @@
 /**
  * Meet in Asia's colors for the spot map. OpenFreeMap's "positron" is a cold grey; once its style has loaded
- * (MapCanvas calls applyMapPalette on `style.load`) the land, water, parks, roads and labels are repainted in the site's warm
- * lavender-neutral palette so the #726E97 pins sit on a map that belongs to the page.
+ * (MapCanvas calls applyMapPalette on `style.load`) the land, water, parks, roads and labels are repainted in the site's neutral
+ * palette (white, #F7F7F7 mist, cyan-tinted water) so the Dark Cyan pins sit on a map that belongs to the page.
  *
  * Every lookup is guarded: a layer that the chosen style does not have (a different NEXT_PUBLIC_MAP_STYLE_URL, or a later
  * change to positron) is skipped, and nothing here can throw into the map. No imports, so it can be tested with a fake map.
  */
 
-export const LAND = '#FAF9FC'; // warm alabaster: the page surface
-export const WATER = '#DFE3EE'; // muted periwinkle-slate
-export const PARK = '#EAEFE9'; // whisper-soft sage
+export const LAND = '#F7F7F7'; // mist: the secondary surface
+export const WATER = '#D6E6E7'; // cyan-tinted water
+export const PARK = '#E6EFEA'; // soft green
 export const ROAD = '#FFFFFF'; // primary roads
-export const ROAD_CASING = '#E6E4EE'; // their delicate casings
-export const LABEL = '#4B5563'; // street and neighborhood names: dark slate
+export const ROAD_CASING = '#EBEBEB'; // hairline casings
+export const LABEL = '#484848'; // street and neighborhood names: ink-soft
 
-const ROAD_MINOR = '#EFEDF4';
-const BUILDING = '#F1EFF6';
+const ROAD_MINOR = '#F1F1F1';
+const BUILDING = '#EFEFEF';
 
 type Paint = readonly [layerId: string, property: string, value: string];
 

@@ -1,12 +1,14 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
+import { serviceDb } from '@/lib/server/clients'
+import { stripeClient } from '@/lib/billing/stripeServer'
 
 export const runtime = 'nodejs'
 
 
-/** Storage folders keyed by the member id (photos, verification selfies, voice notes). */
-const USER_FOLDER_BUCKETS = ['avatars', 'user_photos', 'verifications', 'voice-notes']
+/** Storage folders keyed by the member id (Intro Card photos; legacy photos, verification selfies, voice notes). */
+const USER_FOLDER_BUCKETS = ['avatars', 'user_photos', 'verifications', 'voice-notes', 'intro-photos']
 
 /**
  * Removes the member's files from storage. Best-effort: the account rows are already gone, so a
@@ -44,9 +46,25 @@ export async function POST() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Billing: Plus is handled by hand while payments move to a new processor, so there is no
-  // subscription to cancel here. When the new processor goes live, cancel its subscription for
-  // this member before deleting (and refuse to delete if that fails, so nobody is billed after).
+  // Billing: cancel an active Local Pass at Stripe first, and refuse to delete if that fails, so nobody is billed after
+  // their account is gone. (Earlier Google Play memberships are cancelled in Google Play; see /delete-account.)
+  const admin = serviceDb()
+  if (admin) {
+    const { data: sub } = await admin.from('subscriptions').select('stripe_subscription_id, status').eq('user_id', user.id).maybeSingle()
+    if (sub?.stripe_subscription_id && ['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'].includes(sub.status as string)) {
+      const stripe = stripeClient()
+      try {
+        if (!stripe) throw new Error('Stripe not configured')
+        await stripe.subscriptions.cancel(sub.stripe_subscription_id as string)
+      } catch (err) {
+        console.error('[account/delete] Local Pass cancel failed:', err instanceof Error ? err.message : err)
+        return NextResponse.json({ error: 'We could not cancel your Local Pass. Please email support before deleting.' }, { status: 502 })
+      }
+    }
+    // Board content goes first, so nothing of this member stays visible even if the account function is slow.
+    await admin.from('hangout_tables').update({ status: 'cancelled' }).eq('host_id', user.id).in('status', ['open', 'full'])
+    await admin.from('intro_cards').delete().eq('user_id', user.id)
+  }
 
 
   // Call the secure deletion function
