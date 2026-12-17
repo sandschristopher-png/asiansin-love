@@ -25,7 +25,7 @@ const mono = JetBrains_Mono({
 const SITE_TITLE = 'Meet in Asia | Coffee meetups and small-group hangouts';
 const SITE_DESCRIPTION =
   'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. Open a table, grab a seat, meet in person. 18+.';
-const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2400, height: 1350, alt: 'Meet in Asia: coffee meetups in Cebu City, Manila and Phnom Penh' };
+const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Cebu City, Manila and Phnom Penh' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meetin.asia'),

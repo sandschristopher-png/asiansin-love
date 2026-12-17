@@ -16,6 +16,15 @@ These paths are served with a short cache (next.config.ts), so a replaced photo 
 
 Export notes: WebP, quality 80 to 85, sRGB, EXIF stripped, under 400 KB each.
 
-Current files are fallbacks: `hero.webp` and `host-card.webp` are colour-neutralised crops of the existing Camille
-street photo (`public/Camille-PH-Landing-lavender.jpg`); the three city cards are flat illustrations in the Dark Cyan
-palette. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
+Current files:
+
+- `hero.webp`: Camille in the denim jacket at a cafe table, 2000 x 1125, focal point at 72% horizontally.
+- `host-card.webp`: Camille at an outdoor cafe table, chin on hands, 4:5 waist-up crop. The pseudo-text on the glass rim
+  was softened.
+- `cebu.webp`: Camille with an iced matcha on a cafe terrace. The two background diners' faces are blurred (slot rule: no
+  other identifiable faces) and the crop stops above the cup's pseudo-logo.
+- `manila.webp`: Camille seated on the grass in a city park, cropped from head to crossed legs with the mat and bottle.
+- `phnom-penh.webp`: still the flat Dark Cyan illustration until a riverside or BKK1 cafe photo exists.
+
+All photo slots got a light luminance grain (stronger in shadows, like a phone sensor) so they do not read as perfectly
+clean renders. If a file is ever missing, the components fall back to a flat `#EEF5F5` panel.
