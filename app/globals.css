@@ -9,8 +9,9 @@
    them. Ink #0D1B1E for text and the closing band (#F8FAF8 text on it). Buttons: #8EAF9D muted teal (hover #7A9D8A) on
    light bands and #A6D8D4 pearl aqua (hover #92CAC5) on the ink band, both with #0D1B1E text. #355E54 deep pine only for
    small text links, the active nav and city-tab underline, the wordmark's final period and the favicon period.
-   Corners 8px (controls, most photos), 10px (the two wide editorial photos) and one top arch (the park photo). No pills,
-   no 4-sided card boxes, no drop shadows, no glow blobs. Fields and the search bar are borderless tints with a pine focus
+   Corners 8px (controls, city photos), 10px (the hero) and 12px (the three homepage feature photos). No pills, no
+   4-sided card boxes, no glow blobs, and no drop shadows except one soft ink lift on those three feature photos (set in
+   app/page.tsx; every photo frame carries a hairline .photo-ring). Fields and the search bar are borderless tints with a pine focus
    ring. The only gradient is the dark scrim on the homepage hero photo.
    ===================================================================================================================== */
 
@@ -414,6 +415,17 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 }
 /* City photos: one uniform matte grade, slightly toned saturation and contrast. */
 .photo-matte { filter: saturate(0.86) contrast(0.94); }
+/* A hairline inner ring drawn over a framed photo (an inset ring on the <img> itself would sit under the pixels). */
+.photo-ring { position: relative; }
+.photo-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  outline: 1px solid rgba(13, 27, 30, 0.06);
+  outline-offset: -1px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
