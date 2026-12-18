@@ -148,17 +148,17 @@
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
 /* Option 4 split button hierarchy: rounded-full ONLY on real action buttons (h-9 px-5 in header, h-10 px-6 elsewhere). */
 .btn-primary {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 transition-colors duration-150 antialiased hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E6EBE7] disabled:text-[#374345] disabled:ring-0 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#D5E8E0]/55 disabled:text-[#0D1B1E]/45 disabled:ring-[#8EAF9D]/25 disabled:active:scale-100;
 }
 
 /* Header CTA (Join / Post a meetup): quiet outline pill on the exact h-9 header midline. */
 .btn-header {
-  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#355E54] bg-transparent px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#24423B] transition-colors duration-150 antialiased hover:bg-[#DCECE6] hover:text-[#0D1B1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#355E54] bg-transparent px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#24423B] transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#DCECE6] hover:text-[#0D1B1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
 /* Borderless light tint pill (Continue with Google on /join). */
 .btn-tint {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0D1B1E]/[0.05] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-colors duration-150 antialiased hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0D1B1E]/[0.05] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
 /* Underlined text actions: no pill or box. */
@@ -336,11 +336,12 @@ a.link:hover { color: var(--ink); }
    Menus and in-place state changes only. Nothing on the public pages fades or slides in as you scroll.
    prefers-reduced-motion turns all of it off at the bottom of this file. */
 @keyframes mia-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mia-route { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @keyframes mia-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Route and view changes (app/template.tsx re-mounts on every navigation): a plain fade. */
-.route-enter { animation: mia-fade var(--dur-enter) ease-out backwards; }
+/* Route and view changes (RouteEnter re-mounts on pathname change): a soft editorial settle. */
+.route-enter { animation: mia-route 260ms var(--ease-editorial) backwards; }
 /* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
 .motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */
@@ -401,7 +402,7 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 /* The one accent word in the hero, over the dark scrim. */
 /* Primary on dark surfaces (hero photo scrim, #0D1B1E closing band): warm pale mint wash, ink text, no inset ring. */
 .btn-on-ink {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-colors duration-150 antialiased hover:bg-[#C1E3D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#C1E3D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 /* Text tabs (home city tabs, board filters): a crisp 2px pine underline on the active tab. */
 .ul-tab { color: var(--ink-soft); transition: color var(--dur-quick) ease; }

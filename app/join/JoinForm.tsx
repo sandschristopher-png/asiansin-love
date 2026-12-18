@@ -127,7 +127,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
         {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
       </button>
       <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
-        <span className="h-px flex-1 bg-hairline" /> or <span className="h-px flex-1 bg-hairline" />
+        <span className="h-px flex-1 bg-[#0D1B1E]/10" /> or <span className="h-px flex-1 bg-[#0D1B1E]/10" />
       </div>
       <form onSubmit={sendCode} className="space-y-3" noValidate>
         <label className="block">

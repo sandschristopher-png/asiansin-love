@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, m } from 'framer-motion';
 import { Search } from 'lucide-react';
+import { EASE } from '@/components/motion/MotionProvider';
 import { MARKETS } from '@/lib/markets';
 
 interface Item {
@@ -65,7 +67,7 @@ export function SearchBox({
   return (
     <div ref={box} className="relative w-full">
       <div
-        className={`flex w-full items-center gap-2 rounded-full border-0 bg-[#0D1B1E]/[0.045] px-3.5 transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus-within:ring-2 focus-within:ring-[#355E54]/40 ${h}`}
+        className={`flex w-full items-center gap-2 rounded-full border-0 bg-[#0D1B1E]/[0.045] px-3.5 transition-[background-color,box-shadow] duration-200 hover:bg-[#0D1B1E]/[0.07] focus-within:ring-2 focus-within:ring-[#355E54]/40 ${h}`}
       >
         <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
         <input
@@ -102,25 +104,35 @@ export function SearchBox({
           }}
         />
       </div>
-      {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="card motion-drop absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1">
-          {results.map((r, i) => (
-            <li key={r.href} role="option" aria-selected={i === active}>
-              <button
-                type="button"
-                onMouseEnter={() => setActive(i)}
-                onClick={() => go(r)}
-                className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left ${i === active ? 'bg-accent-tint' : ''}`}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>
-                  <span className="block truncate text-xs text-muted">{r.sub}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <AnimatePresence>
+        {open && results.length > 0 && (
+          <m.ul
+            id={listId}
+            role="listbox"
+            initial={{ opacity: 0, y: -4, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.99 }}
+            transition={{ duration: 0.18, ease: EASE }}
+            className="card absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1"
+          >
+            {results.map((r, i) => (
+              <li key={r.href} role="option" aria-selected={i === active}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => go(r)}
+                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors duration-150 ${i === active ? 'bg-accent-tint' : 'hover:bg-[#0D1B1E]/[0.03]'}`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>
+                    <span className="block truncate text-xs text-muted">{r.sub}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </m.ul>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

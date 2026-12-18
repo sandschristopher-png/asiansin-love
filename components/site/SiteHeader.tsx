@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AnimatePresence, m } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import { EASE } from '@/components/motion/MotionProvider';
 import { Wordmark } from '@/components/site/Wordmark';
 import { SearchBox } from '@/components/site/SearchBox';
 
@@ -33,7 +35,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
+    <header className="sticky top-0 z-40 border-b border-[#0D1B1E]/[0.08] bg-canvas">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
@@ -51,13 +53,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
+              className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
             >
               {l.label}
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
+            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
               My board
             </Link>
           )}
@@ -69,43 +71,63 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#0D1B1E]/[0.05] text-[#0D1B1E] transition-colors duration-150 hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0D1B1E]/[0.05] text-[#0D1B1E] transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.95] lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <m.span
+                key={menuOpen ? 'close' : 'open'}
+                initial={{ opacity: 0, rotate: menuOpen ? -45 : 45, scale: 0.85 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: menuOpen ? 45 : -45, scale: 0.85 }}
+                transition={{ duration: 0.16, ease: EASE }}
+                className="inline-flex items-center justify-center"
+              >
+                {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </m.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div id="mobile-menu" className="motion-drop border-t border-hairline bg-canvas lg:hidden">
-          <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
-            <div className="md:hidden">
-              <SearchBox onNavigate={() => setMenuOpen(false)} />
-            </div>
-            <nav aria-label="Mobile" className="grid">
-              {[...LINKS, ...(signedIn ? [{ href: '/me', label: 'My board' }] : [])].map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={active(l.href) ? 'page' : undefined}
-                  className={`ledger-row py-3 text-[15px] font-medium ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
-                >
-                  {l.label}
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <m.div
+            id="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: EASE }}
+            className="overflow-hidden border-t border-[#0D1B1E]/[0.08] bg-canvas lg:hidden"
+          >
+            <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
+              <div className="md:hidden">
+                <SearchBox onNavigate={() => setMenuOpen(false)} />
+              </div>
+              <nav aria-label="Mobile" className="grid">
+                {[...LINKS, ...(signedIn ? [{ href: '/me', label: 'My board' }] : [])].map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={active(l.href) ? 'page' : undefined}
+                    className={`border-b border-[#0D1B1E]/[0.06] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="pt-1">
+                <Link href={cta.href} onClick={() => setMenuOpen(false)} className="btn-header w-full">
+                  {cta.label}
                 </Link>
-              ))}
-            </nav>
-            <div className="pt-1">
-              <Link href={cta.href} onClick={() => setMenuOpen(false)} className="btn-header w-full">
-                {cta.label}
-              </Link>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </m.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

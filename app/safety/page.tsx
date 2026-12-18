@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
 export const metadata: Metadata = {
@@ -106,18 +107,20 @@ export default function SafetyPage() {
       {/* Open rule rows on the surface, separated by spacing alone: title, then the points. No boxes, counters or rules. */}
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-8 md:py-12">
         {RULES.map((r) => (
-          <section key={r.id} id={r.id} className="grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10">
-            <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">{r.title}</h2>
-            <ul className="space-y-3 text-[15px] leading-relaxed text-ink-soft">
-              {r.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          </section>
+          <Reveal key={r.id}>
+            <section id={r.id} className="grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10">
+              <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">{r.title}</h2>
+              <ul className="space-y-3 text-[15px] leading-relaxed text-ink-soft">
+                {r.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </section>
+          </Reveal>
         ))}
       </div>
       <section className="band-wash">
-        <div className="mx-auto flex max-w-[1160px] flex-col gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
+        <Reveal className="mx-auto flex max-w-[1160px] flex-col gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
           <div>
             <h2 className="text-xl font-semibold">In danger right now?</h2>
             <p className="mt-1 text-sm text-ink-soft">
@@ -125,8 +128,8 @@ export default function SafetyPage() {
               <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
-          <Link href="/meetups" className="btn-primary self-start md:self-auto">See this week&apos;s board</Link>
-        </div>
+          <Link href="/meetups" className="btn-primary self-start md:self-auto">See open plans</Link>
+        </Reveal>
       </section>
     </>
   );

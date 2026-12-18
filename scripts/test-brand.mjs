@@ -44,7 +44,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('no glow blobs left', !/ambient-glow/.test(css));
   const shadows = [...css.matchAll(/box-shadow:\s*([^;]+);/g)].map((m) => m[1].trim());
   check('no box-shadow other than none', shadows.every((v) => v.startsWith('none')), shadows.join(' | '));
-  check('buttons: Option 4 split hierarchy (quiet pine outline header, warm pale mint #D5E8E0 -> #C1E3D8 primary CTAs)', /\.btn-primary \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*ring-1 ring-inset ring-\[#8EAF9D\]\/45[^}]*hover:bg-\[#C1E3D8\][^}]*hover:ring-\[#7AA18E\]\/60/.test(css) && /\.btn-on-ink \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*hover:bg-\[#C1E3D8\]/.test(css) && !/\.btn-on-ink \{[^}]*ring-inset/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full[^}]*border-\[1\.5px\] border-\[#355E54\][^}]*text-\[#24423B\][^}]*hover:bg-\[#DCECE6\] hover:text-\[#0D1B1E\]/.test(css) && /\.btn-tint \{[^}]*h-10[^}]*rounded-full[^}]*bg-\[#0D1B1E\]\/\[0\.05\][^}]*hover:bg-\[#0D1B1E\]\/\[0\.08\]/.test(css) && css.includes('active:scale-[0.98]'));
+  check('buttons: Option 4 split hierarchy (quiet pine outline header, warm pale mint #D5E8E0 -> #C1E3D8 primary CTAs)', /\.btn-primary \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*ring-1 ring-inset ring-\[#8EAF9D\]\/45[^}]*hover:bg-\[#C1E3D8\][^}]*hover:ring-\[#7AA18E\]\/60/.test(css) && /\.btn-on-ink \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*hover:bg-\[#C1E3D8\]/.test(css) && !/\.btn-on-ink \{[^}]*ring-inset/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full[^}]*border-\[1\.5px\] border-\[#355E54\][^}]*text-\[#24423B\][^}]*hover:bg-\[#DCECE6\] hover:text-\[#0D1B1E\]/.test(css) && /\.btn-tint \{[^}]*h-10[^}]*rounded-full[^}]*bg-\[#0D1B1E\]\/\[0\.05\][^}]*hover:bg-\[#0D1B1E\]\/\[0\.08\]/.test(css) && css.includes('active:scale-[0.97]'));
   check('wash band is flat #F2EDE0 sand', css.includes('.band-wash { background: #F2EDE0; }'));
   check('ink closing band with #F8FAF8 text', css.includes('.band-ink { background: var(--ink); color: #F8FAF8; }'));
   check('canvas is the body background', read('app/layout.tsx').includes('bg-canvas'));
@@ -185,8 +185,8 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const PUBLIC = ['app/page.tsx', 'app/cities/page.tsx', 'app/cities/[slug]/page.tsx', 'app/meetups/page.tsx', 'app/safety/page.tsx', 'app/join/page.tsx', 'app/join/JoinForm.tsx', ...walk('components/site'), ...walk('components/home'), ...walk('components/board')].filter((f) => /\.tsx?$/.test(f));
   const bad = (re) => PUBLIC.filter((f) => re.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '')));
   const list = (a) => (a.length ? `: ${a.join(', ')}` : '');
-  const pills = bad(/rounded-full|rounded-\[(?:11|1[3-9]|[2-9][0-9])px\]|rounded-(?:lg|xl|2xl|3xl)\b|rounded-t-\[|rounded-b-\[/).filter((f) => f !== 'components/site/SearchBox.tsx');
-  check(`no pills or soft radii on public pages outside SearchBox and action buttons${list(pills)}`, pills.length === 0);
+  const pills = bad(/rounded-full|rounded-\[(?:11|1[3-9]|[2-9][0-9])px\]|rounded-(?:lg|xl|2xl|3xl)\b|rounded-t-\[|rounded-b-\[/).filter((f) => !['components/site/SearchBox.tsx', 'components/site/SiteHeader.tsx', 'components/board/PlanSelect.tsx'].includes(f));
+  check(`no pills or soft radii on public pages outside SearchBox, mobile menu circle, PlanSelect, and action buttons${list(pills)}`, pills.length === 0);
   // The one homepage square crop is deliberate and checked by eye (the park photo, focused low).
   const SQUARE_CROPS = ['object-cover object-[50%_90%]'];
   const crop = PUBLIC.filter((f) => /object-cover|object-\[|aspect-\[(?!4\/3\] w-full items-end)/.test(SQUARE_CROPS.reduce((t, c) => t.split(c).join(''), read(f).replace(/\/\*[\s\S]*?\*\//g, ''))));

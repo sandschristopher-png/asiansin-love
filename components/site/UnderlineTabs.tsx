@@ -31,7 +31,7 @@ export function UnderlineTabs({
       ref={listRef}
       role={asTabs ? 'tablist' : undefined}
       aria-label={ariaLabel}
-      className={`relative flex gap-6 overflow-x-auto border-b border-hairline [scrollbar-width:none] ${className}`}
+      className={`relative flex w-fit max-w-full gap-6 overflow-x-auto [scrollbar-width:none] ${className}`}
     >
       {items.map((t) => {
         const on = t.key === active;

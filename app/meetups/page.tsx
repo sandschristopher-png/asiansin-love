@@ -43,7 +43,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">
-              Open meetups{cityLabel ? ` in ${cityLabel}` : ' this week'}
+              Open meetups{cityLabel ? ` in ${cityLabel}` : ''}
             </h1>
             <p className="num text-[14px] text-muted">
               {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with open seats.` : 'Meetups can be posted up to two weeks ahead.'}
@@ -53,9 +53,9 @@ export default async function MeetupsPage({ searchParams }: Props) {
           {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
         </div>
 
-        <div className="mt-5 flex items-end gap-4 border-b border-hairline">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <UnderlineTabs
-            className="min-w-0 flex-1 border-b-0"
+            className="min-w-0"
             ariaLabel="City"
             active={city ?? 'all'}
             items={[{ key: 'all', label: 'All cities', href: href(null, slot) }, ...MARKETS.map((m) => ({ key: m.slug, label: m.name, href: href(m.slug, slot) }))]}
@@ -67,11 +67,11 @@ export default async function MeetupsPage({ searchParams }: Props) {
           />
         </div>
 
-        <div className="pt-6">
+        <div key={`${city ?? 'all'}-${slot ?? 'any'}`} className="motion-fade pt-6">
           {meetups.length === 0 ? (
-            <EmptyBoardPanel key={`${city ?? 'all'}-${slot ?? 'any'}`} cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
+            <EmptyBoardPanel cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
           ) : (
-            <ul key={`${city ?? 'all'}-${slot ?? 'any'}`} className={MEETUP_LIST}>
+            <ul className={MEETUP_LIST}>
               {meetups.map((t) => (
                 <MeetupCard key={t.id} meetup={t} />
               ))}

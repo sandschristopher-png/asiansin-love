@@ -2,14 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 
-/** One quiet borderless select at the end of the board's filter row (the time-of-day filter on /meetups). */
+/** One quiet borderless pill select at the end of the board's filter row (the time-of-day filter on /meetups). */
 export function PlanSelect({ options, value, label = 'Plan' }: { options: { value: string; label: string; href: string }[]; value: string; label?: string }) {
   const router = useRouter();
   return (
     <label className="flex min-h-[44px] flex-none items-center gap-2 text-[13px] font-medium text-muted">
       <span className="sr-only sm:not-sr-only">{label}:</span>
       <select
-        className="field !h-10 !min-h-0 !w-auto !py-0 pr-8 text-[14px] font-semibold text-ink"
+        className="h-9 cursor-pointer rounded-full border-0 bg-[#0D1B1E]/[0.045] px-4 text-[14px] font-semibold text-ink transition-[background-color,box-shadow] duration-200 hover:bg-[#0D1B1E]/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40"
         value={value}
         onChange={(e) => {
           const o = options.find((x) => x.value === e.target.value);
