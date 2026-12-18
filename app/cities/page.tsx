@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
-import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
+import { Accent, SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { getAllCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MARKETS } from '@/lib/markets';
@@ -21,7 +21,7 @@ export default async function CitiesPage() {
       <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
         <SectionHeading
           eyebrow="Launch cities"
-          title="Pick a city board"
+          title={<>Pick a city <Accent>board</Accent></>}
           lead="We are starting small on purpose: three cities, public places only, boards that reset every week. More cities open when these boards are busy."
         />
         <div className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/server/clients';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { Accent, Eyebrow } from '@/components/site/SectionHeading';
 import { JoinForm } from './JoinForm';
 
 export const dynamic = 'force-dynamic';
@@ -26,25 +27,50 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-10 md:grid-cols-[minmax(0,460px)_minmax(0,420px)] md:justify-between md:px-6 md:py-16">
-      <div className="order-2 space-y-5 md:order-1">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-mist">
-          <Image src="/images/camille/host-card.webp" alt="Camille, the Meet in Asia host, at a cafe table" fill sizes="(min-width: 768px) 460px, 100vw" className="object-cover object-top" />
-        </div>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
-          public places.
-        </p>
-      </div>
-      <div className="order-1 space-y-6 md:order-2">
-        <div className="space-y-2">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Free | 18+</p>
-          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em]">Join the board</h1>
-          <p className="text-[15px] leading-relaxed text-ink-soft">
-            Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
+    <div className="overflow-x-clip">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+        {/* Form first on every screen: phones can sign in right away, with no tall image above it. */}
+        <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
+          <div className="space-y-2">
+            <Eyebrow>Free | 18+</Eyebrow>
+            <h1 className="display text-[34px] font-semibold md:text-[44px]">
+              Join the <Accent>board</Accent>
+            </h1>
+            <p className="text-[15px] leading-relaxed text-ink-soft">
+              Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
+            </p>
+          </div>
+          <JoinForm returnTo={returnTo} initialError={errorText(error)} />
+          <p className="text-xs leading-relaxed text-muted lg:hidden">
+            Everyone you meet here posted their own Intro Card and agreed to meet at public places.
           </p>
         </div>
-        <JoinForm returnTo={returnTo} initialError={errorText(error)} />
+
+        {/* Desktop only: the full, uncropped iced matcha photo with a charcoal-teal scrim and overlay type. */}
+        <figure className="relative hidden min-w-0 lg:block">
+          <div className="photo-zoom relative overflow-hidden rounded-[8px] border border-hairline bg-mist">
+            <Image
+              src="/images/camille/matcha.webp"
+              alt="Camille, our editorial host, holding an iced matcha at a cafe"
+              width={1400}
+              height={1400}
+              sizes="(min-width: 1152px) 540px, 45vw"
+              className="block h-auto w-full"
+              priority
+            />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#172326]/85 via-[#172326]/30 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 space-y-3 p-8">
+              <Eyebrow onNight>Cebu City · Manila · Phnom Penh</Eyebrow>
+              <p className="font-accent text-[30px] italic leading-[1.12] tracking-[-0.01em] text-[#F7F8F7] xl:text-[34px]">
+                Coffee, matcha, and small-group plans in public places.
+              </p>
+            </div>
+          </div>
+          <figcaption className="mt-3 text-xs text-muted">
+            Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
+            public places.
+          </figcaption>
+        </figure>
       </div>
     </div>
   );

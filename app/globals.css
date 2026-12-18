@@ -9,8 +9,11 @@
    Brand and primary buttons #326273 (Blue Slate, white text at 7:1). #4E878C Dark Cyan is the secondary accent (icons,
    hover borders, map pins). #EEF5F5 tint for quiet active states. #65B891 mint only for tiny live dots (Today, Checked
    in, Met IRL), never under text. #B9382C only for destructive actions (Ban, Auto-hidden).
-   Corners 6px (controls) and 8px (cards) only. Zero shadows, zero gradients: depth comes from hairlines and the canvas
-   versus card contrast. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
+   Corners 6px (controls) and 8px (cards) only. No drop shadows: depth comes from hairlines, the band colours and the
+   canvas versus card contrast. The only gradients are the low-opacity radial ambient glows (.ambient-glow, 6 to 10%
+   amber or teal) behind the hero and inside the night band, and the only box-shadow is the teal hover glow on .btn-primary.
+   Editorial bands: #F7F8F7 canvas, #F1ECE3 sand, #FFFFFF white and one #172326 night band. Muted tag accents: terracotta
+   #C46D52, sage #3F6A58, amber #C98A3A. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
    ===================================================================================================================== */
 
 @theme {
@@ -27,6 +30,11 @@
   --color-accent-live: #65B891;
   --color-accent-tint: #EEF5F5;
   --color-danger: #B9382C;
+  --color-sand: #F1ECE3;
+  --color-night: #172326;
+  --color-terracotta: #C46D52;
+  --color-sage: #3F6A58;
+  --color-amber: #C98A3A;
 
   /* Kept so the staff console and older shared components adopt the palette without edits. */
   --color-brand-canvas: #F7F8F7;
@@ -127,14 +135,14 @@
   line-height: 1;
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
-    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap), box-shadow var(--dur-quick) var(--ease-snap);
 }
 .btn-primary {
   background: var(--accent-strong);
   color: #FFFFFF;
   border: 1px solid var(--accent-strong);
 }
-.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); box-shadow: 0 0 0 4px rgba(50, 98, 115, 0.10), 0 8px 24px -10px rgba(50, 98, 115, 0.55); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-quiet:active:not(:disabled),
@@ -246,7 +254,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
 }
-/* Linked cards (tables, city lounges): the hairline turns Dark Cyan and the card lifts 2px. No shadow. */
+/* Linked cards (Meetup Cards, city lounges): on hover the hairline shifts to Dark Cyan and the card lifts 2px. No shadow. */
 .card-lift {
   transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
 }
@@ -357,19 +365,64 @@ a.link:hover { color: var(--ink); }
   pointer-events: none;
 }
 
-/* Homepage hero entrance: the text stack and the three photo frames settle up once on load (12px, 550 ms, 70 ms
-   stagger by --i). Nothing is scroll-linked. Off under prefers-reduced-motion (see the block below). */
-@keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.hero-rise {
-  animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
+/* --- Editorial homepage ------------------------------------------------------------------------------------------------ */
+.band-sand { background: var(--color-sand); }
+.band-white { background: #FFFFFF; }
+.band-night { background: var(--color-night); color: #F7F8F7; }
+/* Editorial headings: tight tracking and leading. */
+.display { letter-spacing: -0.03em; line-height: 1.08; }
+/* Low-opacity radial ambient glows: amber and teal, 6 to 10%, behind the hero and inside the night band. Decorative only. */
+.ambient-glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ambient-glow-hero {
+  background:
+    radial-gradient(42rem 28rem at 82% 18%, rgba(201, 138, 58, 0.08), transparent 70%),
+    radial-gradient(36rem 26rem at 8% 90%, rgba(50, 98, 115, 0.07), transparent 70%);
 }
+.ambient-glow-night {
+  background:
+    radial-gradient(40rem 26rem at 18% 12%, rgba(78, 135, 140, 0.10), transparent 70%),
+    radial-gradient(34rem 24rem at 88% 100%, rgba(201, 138, 58, 0.07), transparent 70%);
+}
+/* Hairline-divided 01 / 02 / 03 index rows. The top hairline draws in from the left when the row reveals. */
+.index-row { position: relative; }
+.index-row::before, .index-row:last-child::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--hairline);
+  transform-origin: left center; transform: scaleX(0); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
+}
+.index-row::before { top: 0; }
+.index-row:last-child::after { bottom: 0; }
+.index-row[data-revealed='true']::before, .index-row[data-revealed='true']:last-child::after { transform: scaleX(1); }
+/* Light-outlined secondary button for the night band. */
+.btn-on-night {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0 1rem;
+  border: 1px solid rgba(247, 248, 247, 0.45); border-radius: var(--radius-control); color: #F7F8F7;
+  font-weight: 600; font-size: 0.875rem; transition: border-color var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap);
+}
+.btn-on-night:hover { border-color: #F7F8F7; background: rgba(247, 248, 247, 0.06); }
+/* Photo frames zoom 1.03x on hover inside their clipped frame. */
+.photo-zoom img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) { .photo-zoom:hover img { transform: scale(1.03); } }
+
+/* Scroll reveal (components/site/ScrollReveal.tsx): 650 ms ease-out-expo, transform and opacity only, once. */
+[data-reveal] { transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--reveal-delay, 0ms); }
+[data-reveal='up'] { opacity: 0; transform: translateY(24px); }
+[data-reveal='left'] { opacity: 0; transform: translateX(-28px); }
+[data-reveal='right'] { opacity: 0; transform: translateX(28px); }
+[data-reveal][data-revealed='true'] { opacity: 1; transform: none; }
+.reveal-mask { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.reveal-line { display: block; transform: translateY(105%); transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--line-delay, 0ms); }
+[data-reveal='mask'][data-revealed='true'] .reveal-line { transform: none; }
+
 /* Example meetup preview: each slide eases up one row. */
 .plan-ticker-track { margin: 0; padding: 0; list-style: none; }
 .plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise { animation: none; }
+  [data-reveal], .reveal-line, .index-row::before, .index-row:last-child::after { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .btn-primary:hover { box-shadow: none; }
+  .photo-zoom img { transition: none; }
+  .photo-zoom:hover img { transform: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;

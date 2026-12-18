@@ -58,7 +58,7 @@ export function PassView(p: PassViewProps) {
       <div className="space-y-6">
         <article className="card overflow-hidden">
           <div className="space-y-3 p-5 md:p-6">
-            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetup Pass | participants only</p>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Meetup Pass | participants only</p>
             <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
             {p.place ? (
               <p className="flex items-start gap-2 text-[15px] text-ink-soft">
@@ -226,7 +226,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
         <form onSubmit={submit} className="motion-rise space-y-2">
           <label className="block">
             <span className="label">Their code</span>
-            <input className="field code uppercase tracking-[0.12em]" value={entry} onChange={(e) => setEntry(e.target.value)} maxLength={8} autoComplete="off" placeholder="ABC234" />
+            <input className="field code uppercase tracking-[0.14em]" value={entry} onChange={(e) => setEntry(e.target.value)} maxLength={8} autoComplete="off" placeholder="ABC234" />
           </label>
           <button type="submit" className="btn-primary w-full justify-center" disabled={busy || entry.trim().length < 6}>
             {busy ? 'Checking' : 'Confirm we met'}

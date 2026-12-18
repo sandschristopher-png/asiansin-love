@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MapPin, ShieldCheck } from 'lucide-react';
 import { getPublicTable } from '@/lib/board/data';
 import { isToday } from '@/lib/board/expiry';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
@@ -75,8 +74,7 @@ export default async function MeetupPage({ params }: Props) {
               )}
             </div>
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">{t.title}</h1>
-            <p className="flex items-start gap-2 text-[15px] text-ink-soft">
-              <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
+            <p className="text-[15px] text-ink-soft">
               <span>
                 <span className="font-semibold text-ink">{t.place}</span> | {cityName(t.city)}
               </span>
@@ -120,8 +118,7 @@ export default async function MeetupPage({ params }: Props) {
             </p>
           </div>
           <div className="surface space-y-2 p-5 text-sm leading-relaxed text-ink-soft">
-            <p className="flex items-center gap-2 font-semibold text-ink">
-              <ShieldCheck aria-hidden className="h-4 w-4 text-accent" />
+            <p className="font-semibold text-ink">
               Meet clean
             </p>
             <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
