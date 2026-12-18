@@ -161,7 +161,8 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check(`the disclaimer is nowhere else${repeats.length ? `: ${repeats.join(', ')}` : ''}`, repeats.length === 0);
   check('footer: one rules sentence, the one disclaimer, one credits line, no uppercase strip', footer.includes('18+, public places only, no payments between members.') && footer.includes('{EDITORIAL_NOTE}') && footer.includes('City photos via Wikimedia Commons: {PHOTO_CREDITS}.') && !/className="meta|uppercase|rounded-\[24px\]|bg-white/.test(footer.replace(/\/\*[\s\S]*?\*\//g, '')));
   check('/meetups filters: city tabs and one plan select, no chips', read('app/meetups/page.tsx').includes('<UnderlineTabs') && read('app/meetups/page.tsx').includes('<PlanSelect') && !read('app/meetups/page.tsx').includes('className="chip"'));
-  check('/join: matcha photo uncropped under an ink scrim, desktop only, form first', /<figure className="relative hidden min-w-0 lg:block">/.test(read('app/join/page.tsx')) && read('app/join/page.tsx').includes('className="block h-auto w-full rounded-[8px]"') && read('app/join/page.tsx').includes('from-[#0D1B1E]/80'));
+  const join = read('app/join/page.tsx');
+  check('/join: one centred form column on #F8FAF8, no photo or overlay', join.includes('<div className="bg-[#F8FAF8]">') && join.includes('className="mx-auto max-w-[440px] space-y-6 px-6 py-20"') && !/<Image|<figure|matcha|bg-gradient-/.test(join) && join.includes('stay private') && !join.includes('stay masked'));
   check('/safety: open rule rows, bare jump links, no counters or eyebrow', !/ledger-row|padStart|uppercase|<Accent/.test(read('app/safety/page.tsx')) && !/className="(card|chip)\b/.test(read('app/safety/page.tsx')));
 }
 
@@ -214,9 +215,9 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const list = (a) => (a.length ? `: ${a.join(', ')}` : '');
   const shadow = offenders(/(?<![\w-])shadow-(?:2xs|xs|sm|md|lg|xl|2xl|inner|\[)/);
   check(`no shadow utilities${list(shadow)}`, shadow.length === 0);
-  // The only gradients in markup: the ink photo scrims on the homepage hero and the /join photo.
-  const grad = offenders(/bg-gradient-|(?:linear|radial|conic)-gradient\(/).filter((f) => f !== 'app/join/page.tsx');
-  check(`no gradients outside the photo scrims${list(grad)}`, grad.length === 0 && (read('app/join/page.tsx').match(/bg-gradient-/g) || []).length === 1 && (read('components/home/HomeHero.tsx').match(/bg-gradient-/g) || []).length === 1);
+  // The only gradient in markup: the ink photo scrim on the homepage hero (components/home, outside LIVE).
+  const grad = offenders(/bg-gradient-|(?:linear|radial|conic)-gradient\(/);
+  check(`no gradients outside the hero scrim${list(grad)}`, grad.length === 0 && (read('components/home/HomeHero.tsx').match(/bg-gradient-/g) || []).length === 1);
   const dark = offenders(/(?<![\w-])dark:/);
   check(`no dark: variants${list(dark)}`, dark.length === 0);
   // Soft shapes now: no square 2px to 4px corners left on cards or controls.
