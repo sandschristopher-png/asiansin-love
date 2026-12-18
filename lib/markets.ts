@@ -24,9 +24,13 @@ export interface Market {
   blurb: string;
   /** City card photo slot (public/cities/<slug>.webp). Camille never appears on the city cards. */
   image: string;
-  /** Pixel size of the photo, so it renders uncropped at its natural ratio. null until a real photo is in the slot: the
-   *  card then shows a clean neutral placeholder. To add one, drop the file in public/cities/ and set its size here. */
+  /** Pixel size of the photo, so it renders uncropped at its natural ratio. null shows a clean neutral placeholder instead.
+   *  To change a photo, replace the file in public/cities/ and update its size, alt text and credit here. */
   imageSize: readonly [number, number] | null;
+  /** Attribution for a freely licensed city photo (Wikimedia Commons), shown on the card and linked on /cities. */
+  imageCredit: { author: string; license: string; licenseUrl: string; source: string } | null;
+  /** Alt text for the city photo. */
+  imageAlt: string;
 }
 
 export const MARKETS: readonly Market[] = [
@@ -40,7 +44,14 @@ export const MARKETS: readonly Market[] = [
     center: [10.3157, 123.8854],
     blurb: 'Coffee rows in IT Park, slow lunches around Ayala and Banilad.',
     image: '/cities/cebu.webp',
-    imageSize: null,
+    imageSize: [1200, 900],
+    imageAlt: 'The Cebu Business Park and IT Park skyline on a clear day',
+    imageCredit: {
+      author: 'Patrickroque01',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Cebu_Business_Park_and_IT_Park_skyline,_Kamputhaw_(Cebu_City;_09-07-2022).jpg',
+    },
   },
   {
     slug: 'manila',
@@ -52,7 +63,14 @@ export const MARKETS: readonly Market[] = [
     center: [14.5547, 121.0244],
     blurb: 'Park benches in Makati, walkable blocks in BGC, sunsets in Pasay.',
     image: '/cities/manila.webp',
-    imageSize: null,
+    imageSize: [1200, 900],
+    imageAlt: 'The lawns and trees of Ayala Triangle Gardens in Makati',
+    imageCredit: {
+      author: 'RioHondo',
+      license: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Ayala_Triangle_Gardens.jpg',
+    },
   },
   {
     slug: 'phnom-penh',
@@ -64,7 +82,14 @@ export const MARKETS: readonly Market[] = [
     center: [11.5564, 104.9282],
     blurb: 'Cafe streets in BKK1, market lunches in Toul Tom Poung, river walks.',
     image: '/cities/phnom-penh.webp',
-    imageSize: null,
+    imageSize: [1200, 900],
+    imageAlt: 'Riverside Park in Phnom Penh at golden hour, with palms along the promenade',
+    imageCredit: {
+      author: 'Christophe95',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Riverside_Park,_Phnom_Penh.jpg',
+    },
   },
 ];
 

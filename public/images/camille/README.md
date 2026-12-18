@@ -17,5 +17,7 @@ the full frame and update its `width` and `height` props.
 Processing: a light phone-camera pass only (soft grain, gentle skin texture). Keep it subtle: this is a professional site.
 Do not add a second close-up of the same face anywhere on the site.
 
-City cards use photo slots in `public/cities/` (`cebu.webp`, `manila.webp`, `phnom-penh.webp`). Until a real photo is
-there, the card shows a neutral placeholder. Add the file and set its `imageSize` in `lib/markets.ts`.
+City cards use real, freely licensed photos from Wikimedia Commons in `public/cities/` (`cebu.webp`, `manila.webp`,
+`phnom-penh.webp`, 1200 x 900, metadata stripped, otherwise unedited). Each card shows the photographer and license, and
+/cities links the source pages and licenses. The size, alt text and credit live in `lib/markets.ts`; a city with
+`imageSize: null` falls back to a neutral placeholder.

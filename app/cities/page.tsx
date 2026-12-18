@@ -34,6 +34,18 @@ export default async function CitiesPage() {
           time slot (morning, afternoon or evening). They leave the board when the slot ends. Intro Cards stay up for seven days
           from when you post or tap Still around.
         </div>
+        {MARKETS.some((m) => m.imageCredit) && (
+          <p className="mt-6 text-xs leading-relaxed text-muted">
+            City photos from Wikimedia Commons:{' '}
+            {MARKETS.filter((m) => m.imageCredit).map((m, i, all) => (
+              <span key={m.slug}>
+                <a href={m.imageCredit!.source} className="link" rel="noopener noreferrer" target="_blank">{m.name}</a> by{' '}
+                {m.imageCredit!.author} (<a href={m.imageCredit!.licenseUrl} className="link" rel="noopener noreferrer" target="_blank">{m.imageCredit!.license}</a>)
+                {i < all.length - 1 ? '; ' : '.'}
+              </span>
+            ))}
+          </p>
+        )}
       </section>
     </>
   );
