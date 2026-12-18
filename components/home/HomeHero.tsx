@@ -23,9 +23,12 @@ export function HomeHero() {
           />
           <div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-[10px] bg-gradient-to-tr from-[#0D1B1E]/85 via-[#0D1B1E]/25 to-transparent sm:block" />
           <div className="pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:p-12">
-            <div className="max-w-[560px] space-y-4 lg:space-y-6 xl:max-w-[620px]">
-              <h1 className="display text-[32px] font-bold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[60px]">
-                Small plans around the city.
+            <div className="max-w-[560px] space-y-3 lg:space-y-5 xl:max-w-[620px]">
+              <p className="text-[13px] font-medium tracking-[0.01em] text-accent-strong sm:text-white/80">
+                Manila · Cebu City · Phnom Penh
+              </p>
+              <h1 className="display text-[32px] font-bold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[58px]">
+                Post a plan. Grab a seat.
               </h1>
               <div className="hidden space-y-6 lg:block">
                 <HeroLine onDark />
@@ -45,8 +48,8 @@ export function HomeHero() {
 
 function HeroLine({ onDark = false }: { onDark?: boolean }) {
   return (
-    <p className={`max-w-[460px] text-[16px] leading-relaxed lg:text-[18px] ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>
-      Free public hangouts for newcomers, visitors, and locals. Two people or a small group.
+    <p className={`max-w-[480px] text-[16px] leading-relaxed lg:text-[18px] ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>
+      Free public meetups for newcomers, visitors, and locals. Pick a cafe, park, or movie, open a few seats, and meet up in public.
     </p>
   );
 }

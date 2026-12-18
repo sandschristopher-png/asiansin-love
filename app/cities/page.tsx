@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
+import { Reveal } from '@/components/motion/Reveal';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { getAllCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
@@ -25,11 +26,13 @@ export default async function CitiesPage() {
         />
         <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
-            <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
+            <Reveal key={m.slug} variant="media" delay={i * 0.07}>
+              <CityLoungeCard market={m} counts={counts[m.slug]} priority={i === 0} />
+            </Reveal>
           ))}
         </div>
         {/* Open on the page: a heading and two plain paragraphs, no box. Mirrors lib/board/expiry.ts. */}
-        <div className="mt-12 max-w-[680px] space-y-3">
+        <Reveal className="mt-12 max-w-[680px] space-y-3">
           <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
           <p className="text-[15px] leading-[1.6] text-ink-soft">
             Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon, or evening). Each one
@@ -39,7 +42,7 @@ export default async function CitiesPage() {
             Your Intro Card is the short profile other members see: your name, district, languages, and a line about you. It
             stays up for seven days. Tap Still around on My board to keep it up for seven more.
           </p>
-        </div>
+        </Reveal>
         {MARKETS.some((m) => m.imageCredit) && (
           <p className="mt-6 text-xs leading-relaxed text-muted">
             City photos from Wikimedia Commons:{' '}

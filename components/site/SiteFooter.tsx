@@ -41,11 +41,11 @@ const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
 export function SiteFooter() {
   return (
     <footer className="band-ground">
-      <div className="mx-auto max-w-[1160px] space-y-2 px-5 pt-12 sm:px-8">
+      <div className="mx-auto max-w-[1160px] space-y-2 px-5 pt-10 sm:px-8">
         <p className="text-[14px] font-medium text-ink">18+, public places only, and no payments between members.</p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
       </div>
-      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-6 gap-y-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-6 gap-y-10 px-5 pt-8 pb-10 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
