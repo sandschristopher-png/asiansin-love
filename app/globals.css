@@ -9,8 +9,8 @@
    Brand and primary buttons #326273 (Blue Slate, white text at 7:1). #4E878C Dark Cyan is the secondary accent (icons,
    hover borders, map pins). #EEF5F5 tint for quiet active states. #65B891 mint only for tiny live dots (Today, Checked
    in, Met IRL), never under text. #B9382C only for destructive actions (Ban, Auto-hidden).
-   Corners 6px (controls) and 8px (cards) only. Zero shadows, zero gradients: depth comes from hairlines and the canvas
-   versus card contrast. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
+   Corners 6px (controls) and 8px (cards) only. Depth comes from hairlines and alternating editorial bands; the only
+   gradients are faint radial ambient glows and the only shadows are the card lift and the primary button's hover glow. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
    ===================================================================================================================== */
 
 @theme {
@@ -27,6 +27,12 @@
   --color-accent-live: #65B891;
   --color-accent-tint: #EEF5F5;
   --color-danger: #B9382C;
+  /* Editorial surfaces and city/plan accents. */
+  --color-sand: #F1ECE3;
+  --color-night: #172326;
+  --color-terracotta: #C46D52;
+  --color-sage: #3F6A58;
+  --color-amber: #C98A3A;
 
   /* Kept so the staff console and older shared components adopt the palette without edits. */
   --color-brand-canvas: #F7F8F7;
@@ -134,7 +140,12 @@
   color: #FFFFFF;
   border: 1px solid var(--accent-strong);
 }
-.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+.btn-primary { transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap), box-shadow 240ms var(--ease-snap), transform var(--dur-press) var(--ease-snap); }
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-strong-hover);
+  border-color: var(--accent-strong-hover);
+  box-shadow: 0 0 0 4px rgba(50, 98, 115, 0.12), 0 10px 24px -12px rgba(50, 98, 115, 0.6);
+}
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-quiet:active:not(:disabled),
@@ -246,12 +257,17 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
 }
-/* Linked cards (tables, city lounges): the hairline turns Dark Cyan and the card lifts 2px. No shadow. */
+/* Linked cards (meetups, city lounges): the hairline shifts toward Dark Cyan, the card lifts 2px and a whisper-soft,
+   diffused shadow appears under it. */
 .card-lift {
-  transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
+  transition: border-color var(--dur-quick) var(--ease-snap), transform 260ms var(--ease-snap), box-shadow 260ms var(--ease-snap);
 }
 @media (hover: hover) {
-  .card-lift:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-lift:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--hairline));
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px -22px rgba(23, 35, 38, 0.32), 0 2px 8px -6px rgba(23, 35, 38, 0.12);
+  }
 }
 .card-lift:active { transform: translateY(0); }
 .surface {
@@ -313,6 +329,116 @@ a.link:hover { color: var(--ink); }
 .motion-stagger > :nth-child(5) { animation-delay: 120ms; }
 .motion-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
 
+/* --- Editorial rhythm ---------------------------------------------------------------------------------------------------
+   Sections alternate alabaster (#F7F8F7), sand (#F1ECE3) and white, and each page closes on one deep charcoal-teal band
+   (#172326). The only gradients on the site are the faint ambient glows (7 to 9% amber and teal) behind the hero and
+   inside the closing band; the only shadows are the whisper-soft card lift and the primary button's hover glow. */
+.band-alabaster { background: #F7F8F7; }
+.band-sand { background: #F1ECE3; }
+.band-white { background: #FFFFFF; }
+.band-night { background: #172326; color: #F7F8F7; }
+.band-night h1, .band-night h2, .band-night h3 { color: #F7F8F7; }
+.ambient-glow { position: relative; isolation: isolate; }
+.ambient-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 60% at 82% 18%, rgba(201, 138, 58, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 8% 92%, rgba(50, 98, 115, 0.08), transparent 70%);
+}
+.band-night.ambient-glow::before {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(201, 138, 58, 0.08), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 90% 100%, rgba(78, 135, 140, 0.10), transparent 70%);
+}
+
+/* 11px uppercase eyebrow, tracked 0.14em, no pill border. */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+.band-night .eyebrow { color: #A9C7CD; }
+/* Tight editorial headings and the one Newsreader italic accent word each carries. */
+.heading-editorial { letter-spacing: -0.03em; line-height: 1.08; font-weight: 600; }
+.accent-word {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
+  color: var(--accent-strong);
+}
+.band-night .accent-word { color: #A9C7CD; }
+
+/* 01 / 02 / 03 index rows divided by 1px #DDE4E4 hairlines (they draw in from the left when revealed). */
+.index-rows { list-style: none; margin: 0; padding: 0; }
+.index-rows > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+}
+.index-rows > li::before,
+.index-rows > li:last-child::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hairline);
+  transform-origin: left center;
+}
+.index-rows > li::before { top: 0; }
+.index-rows > li:last-child::after { bottom: 0; }
+.index-num { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-strong); font-variant-numeric: tabular-nums; padding-top: 0.2rem; }
+
+/* City accent label: squared 6px corners, tinted by --city (terracotta, sage or amber). */
+.city-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--city, #326273) 32%, #FFFFFF);
+  background: color-mix(in srgb, var(--city, #326273) 7%, #FFFFFF);
+  color: var(--city, #326273);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Photos are never cropped: full natural ratio, width set by the container. 12px muted one-line caption below. */
+.photo-frame { border-radius: var(--radius-card); border: 1px solid var(--hairline); background: #EEF1EF; overflow: hidden; }
+.photo-frame img { display: block; width: 100%; height: auto; }
+.photo-caption { margin-top: 0.625rem; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.band-night .photo-caption { color: #A3B3B5; }
+.band-night .photo-frame { border-color: rgba(247, 248, 247, 0.14); background: #1E2E31; }
+
+/* Quiet light-outlined button for the dark closing band. */
+.btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(247, 248, 247, 0.45);
+  color: #F7F8F7;
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  transition: border-color var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap);
+}
+.btn-outline-light:hover { border-color: #F7F8F7; background: rgba(247, 248, 247, 0.06); }
+
 /* Hero scrim over the photo: one flat ink layer (no gradient), the only overlay on the site, for headline legibility. */
 .hero-scrim {
   background: rgba(25, 35, 37, 0.56);
@@ -364,12 +490,41 @@ a.link:hover { color: var(--ink); }
   animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
+/* Hero headline: each line rises out of its own mask once on load. */
+@keyframes mask-up { from { transform: translateY(108%); } to { transform: none; } }
+.mask-line { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.mask-line > span { display: block; animation: mask-up 820ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
+
+/* <ScrollReveal>: hidden only when scripts run and motion is welcome, so content never disappears without JS. 700 ms
+   ease-out-expo; up 24px for centered photos, headings and cards, +/-28px side slides for split photos, and hairlines
+   that draw in from the left on index rows. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal='up'] { transform: translateY(24px); }
+  [data-reveal='left'] { transform: translateX(-28px); }
+  [data-reveal='right'] { transform: translateX(28px); }
+  [data-reveal='lines'] { opacity: 1; }
+  [data-reveal][data-shown] { opacity: 1; transform: none; }
+  [data-reveal] .index-rows > li::before,
+  [data-reveal] .index-rows > li:last-child::after {
+    transform: scaleX(0);
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--row, 0) * 90ms + 120ms);
+  }
+  [data-reveal][data-shown] .index-rows > li::before,
+  [data-reveal][data-shown] .index-rows > li:last-child::after { transform: scaleX(1); }
+}
+
 /* Example meetup preview: each slide eases up one row. */
 .plan-ticker-track { margin: 0; padding: 0; list-style: none; }
 .plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise { animation: none; }
+  .hero-rise, .mask-line > span { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
@@ -378,6 +533,6 @@ a.link:hover { color: var(--ink); }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  .card-lift:hover, .card-lift:active,
+  .card-lift:hover, .card-lift:active, [data-reveal],
   .btn-primary:active, .btn-secondary:active, .btn-quiet:active, .btn-danger:active, .chip:active { transform: none; }
 }

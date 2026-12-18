@@ -1,53 +1,29 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { slotTimes } from '@/lib/board/format';
 import { label } from '@/lib/markets';
 
 /**
- * Landing-page sample meetup card with Camille's matcha and park photos. Camille is the editorial host, never a member, so this
+ * Sample meetup card written by Camille. It carries no photos (no dual-cropped faces), only squared 6px labels. Camille is the editorial host, never a member, so this
  * card is marked as a sample, is not a link to a real meetup, carries no Met IRL count and is always captioned with the
  * "editorial host, not a member" line. The real board cards (MeetupCard) never show her.
  */
 export function SampleMeetupCard() {
   return (
-    <figure className="card overflow-hidden" aria-labelledby="sample-meetup-title">
+    <figure className="card h-full overflow-hidden" aria-labelledby="sample-meetup-title">
       <div>
-        <div className="grid grid-cols-2 gap-px bg-hairline">
-          <div className="relative aspect-square bg-accent-tint">
-            <Image
-              src="/images/camille/sample-matcha.webp"
-              alt="Camille, our editorial host, with an iced matcha at a cafe terrace"
-              fill
-              sizes="(min-width: 768px) 180px, 50vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="relative aspect-square bg-accent-tint">
-            <Image
-              src="/images/camille/sample-park.webp"
-              alt="Camille sitting on the grass in a city park with a yoga mat"
-              fill
-              sizes="(min-width: 768px) 180px, 50vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-
         <div className="space-y-3.5 p-5">
           <div className="flex items-center justify-between gap-3">
             <span className="tag tag-accent">{label.chip('activities_walks')}</span>
-            <span className="tag">Sample card</span>
+            <span className="city-tag" style={{ '--city': '#3F6A58' } as CSSProperties}>Sample card</span>
           </div>
           <h3 id="sample-meetup-title" className="text-[17px] font-semibold leading-snug text-ink">
             Iced matcha, then a slow walk in the park
           </h3>
-          <p className="flex items-start gap-1.5 text-sm text-ink-soft">
-            <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
-            <span>
-              <span className="font-medium text-ink">Ayala Triangle Gardens</span>
-              <span className="text-muted"> | Makati</span>
-            </span>
+          <p className="text-sm text-ink-soft">
+            <span className="text-muted">At </span>
+            <span className="font-medium text-ink">Ayala Triangle Gardens</span>
+            <span className="text-muted"> · Makati</span>
           </p>
           <p className="text-sm text-ink-soft">
             Written by <span className="font-semibold text-ink">Camille</span>, our editor

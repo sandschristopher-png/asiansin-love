@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { Photo } from '@/components/site/Photo';
+import { Accent } from '@/components/site/SectionHeading';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/server/clients';
 import { safeReturnTo } from '@/lib/authRedirect';
@@ -26,25 +27,41 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-10 md:grid-cols-[minmax(0,460px)_minmax(0,420px)] md:justify-between md:px-6 md:py-16">
-      <div className="order-2 space-y-5 md:order-1">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px] bg-mist">
-          <Image src="/images/camille/host-card.webp" alt="Camille, the Meet in Asia host, at a cafe table" fill sizes="(min-width: 768px) 460px, 100vw" className="object-cover object-top" />
+    <div className="band-alabaster overflow-x-clip">
+      <div className="mx-auto grid max-w-[1200px] gap-12 px-4 py-10 md:px-6 md:py-16 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:py-20">
+        {/* The form comes first at every width: nothing pushes it below a photo on phones. */}
+        <div className="space-y-6">
+          <div className="space-y-3">
+            <p className="eyebrow">Free · 18+</p>
+            <h1 className="heading-editorial text-[34px] md:text-[42px]">
+              Join the <Accent>board</Accent>
+            </h1>
+            <p className="text-[15px] leading-relaxed text-ink-soft">
+              Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
+            </p>
+          </div>
+          <JoinForm returnTo={returnTo} initialError={errorText(error)} />
         </div>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
-          public places.
-        </p>
-      </div>
-      <div className="order-1 space-y-6 md:order-2">
-        <div className="space-y-2">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Free | 18+</p>
-          <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em]">Join the board</h1>
-          <p className="text-[15px] leading-relaxed text-ink-soft">
-            Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until you meet.
-          </p>
+
+        {/* Desktop only: the iced matcha photo, shown whole, with a charcoal-teal scrim and editorial type at the bottom. */}
+        <div className="hidden lg:block">
+          <Photo
+            src="/images/camille/sample-matcha.webp"
+            alt="Camille, our editorial host, holding an iced matcha at a cafe terrace"
+            width={800}
+            height={800}
+            sizes="(min-width: 1200px) 640px, 50vw"
+            caption="Camille is our editorial host, not a member."
+          >
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#172326]/85 via-[#172326]/30 to-transparent" aria-hidden />
+            <div className="absolute inset-x-0 bottom-0 p-8">
+              <p className="eyebrow !text-[#C9DCE0]">Cebu City · Manila · Phnom Penh</p>
+              <p className="mt-3 max-w-[460px] text-[30px] leading-[1.12] tracking-[-0.02em] text-[#F7F8F7]">
+                <span className="font-accent italic">Coffee, matcha, and small-group plans in public places.</span>
+              </p>
+            </div>
+          </Photo>
         </div>
-        <JoinForm returnTo={returnTo} initialError={errorText(error)} />
       </div>
     </div>
   );

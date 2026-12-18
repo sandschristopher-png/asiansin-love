@@ -159,14 +159,15 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
 // --- Camille stays editorial: never on the city cards, always captioned on the sample card ---------------------------------
 {
   for (const m of markets.MARKETS) {
-    check(`city card ${m.slug} uses a city illustration`, m.image.startsWith('/images/cities/') && fs.existsSync(`public${m.image}`));
+    check(`city card ${m.slug} uses a real city photo slot`, /^\/cities\/(cebu|manila|phnom-penh)\.webp$/.test(m.image));
+    check(`city card ${m.slug} has an editorial accent`, ['#C46D52', '#3F6A58', '#C98A3A'].includes(m.accent));
     check(`city card ${m.slug} is not a Camille photo`, !m.image.includes('camille'));
   }
   const sample = fs.readFileSync('components/board/SampleMeetupCard.tsx', 'utf8');
   check('sample card carries the editorial host caption', sample.includes('Camille is our editorial host, not a member.'));
   check('sample card is marked as a sample', sample.includes('Sample card') && sample.includes('SAMPLE'));
   check('sample card shows no Met IRL count', !sample.includes('Met IRL:') && !sample.includes('live-dot'));
-  check('sample card photos exist', ['sample-matcha', 'sample-park'].every((f) => fs.existsSync(`public/images/camille/${f}.webp`)));
+  check('sample card has no dual-cropped photos or pill tags', !sample.includes('next/image') && !/rounded-full/.test(sample));
   const home = fs.readFileSync('app/page.tsx', 'utf8');
   check('landing page shows the sample card', home.includes('<SampleMeetupCard />'));
 }

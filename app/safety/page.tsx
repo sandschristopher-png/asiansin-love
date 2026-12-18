@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Ban, Flag, MapPin, QrCode, ShieldCheck, UserCheck, Wallet } from 'lucide-react';
+import { Accent } from '@/components/site/SectionHeading';
+import { ScrollReveal } from '@/components/site/ScrollReveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
 export const metadata: Metadata = {
@@ -11,12 +12,11 @@ export const metadata: Metadata = {
 };
 
 /** `short` is the jump-link label: short enough that all seven fit on one row on desktop. */
-type Rule = { id: string; icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; title: string; short: string; points: string[] };
+type Rule = { id: string; title: string; short: string; points: string[] };
 
 const RULES: Rule[] = [
   {
     id: 'public-venues',
-    icon: MapPin,
     title: 'Public places, set time slots',
     short: 'Public places',
     points: [
@@ -27,7 +27,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'money',
-    icon: Wallet,
     title: 'Never send money',
     short: 'Never send money',
     points: [
@@ -38,7 +37,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'off-platform',
-    icon: Ban,
     title: 'Contacts stay masked',
     short: 'Masked contacts',
     points: [
@@ -49,7 +47,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'check-in',
-    icon: QrCode,
     title: 'Check-in that cannot be faked',
     short: 'Check-in',
     points: [
@@ -60,7 +57,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'no-shows',
-    icon: UserCheck,
     title: 'Hosts can mark no-shows',
     short: 'No-shows',
     points: [
@@ -70,7 +66,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'reporting',
-    icon: Flag,
     title: 'Report and block',
     short: 'Report and block',
     points: [
@@ -81,7 +76,6 @@ const RULES: Rule[] = [
   },
   {
     id: 'adults',
-    icon: ShieldCheck,
     title: 'Adults only, no solicitation',
     short: 'Adults only',
     points: [
@@ -93,59 +87,63 @@ const RULES: Rule[] = [
 
 export default function SafetyPage() {
   return (
-    <>
-      <section className="border-b border-hairline">
-        <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-10 md:px-6 md:py-14">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Safety</p>
-          <h1 className="max-w-[760px] text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">How the board stays clean</h1>
+    <div className="overflow-x-clip">
+      <section className="band-alabaster ambient-glow border-b border-hairline">
+        <div className="mx-auto max-w-[1200px] space-y-4 px-4 py-12 md:px-6 md:py-20">
+          <p className="eyebrow">Safety</p>
+          <h1 className="heading-editorial max-w-[760px] text-[34px] md:text-[48px]">
+            How the board stays <Accent>clean</Accent>
+          </h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
             Cebu City, Manila and Phnom Penh.
           </p>
         </div>
       </section>
-      <div className="border-b border-hairline bg-mist">
-        <nav className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-3 md:px-6" aria-label="Safety topics">
-          <span className="num mr-1 hidden flex-none text-[11px] font-semibold uppercase tracking-[0.12em] text-muted lg:inline">Jump to</span>
+      <div className="border-b border-hairline bg-white">
+        <nav className="mx-auto flex max-w-[1200px] items-center gap-1.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] md:px-6" aria-label="Safety topics">
+          <span className="eyebrow mr-2 hidden flex-none text-muted lg:inline">Jump to</span>
           {RULES.map((r) => (
-            <a key={r.id} href={`#${r.id}`} className="chip flex-none">{r.short}</a>
+            <a key={r.id} href={`#${r.id}`} className="chip min-h-[1.875rem] flex-none">{r.short}</a>
           ))}
         </nav>
       </div>
-      <div className="mx-auto grid max-w-[1200px] gap-5 px-4 py-10 md:grid-cols-2 md:px-6 md:py-12">
-        {RULES.map((r, i) => {
-          const Icon = r.icon;
-          // An odd card out at the end spans both columns, with its points side by side, instead of sitting alone.
-          const wide = RULES.length % 2 === 1 && i === RULES.length - 1;
-          return (
-            <section key={r.id} id={r.id} className={`card scroll-mt-24 p-6 ${wide ? 'md:col-span-2' : ''}`}>
-              <h2 className="flex items-center gap-2.5 text-lg font-semibold">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-accent-tint text-accent-strong">
-                  <Icon aria-hidden className="h-4 w-4" />
-                </span>
-                {r.title}
-              </h2>
-              <ul className={`mt-4 text-[15px] leading-relaxed text-ink-soft ${wide ? 'space-y-2.5 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:space-y-0' : 'space-y-2.5'}`}>
-                {r.points.map((p) => (
-                  <li key={p} className="border-l-2 border-hairline pl-3">{p}</li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-      <section className="border-t border-hairline bg-mist">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
-          <div>
-            <h2 className="text-xl font-semibold">In danger right now?</h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              Call local emergency services first: 911 in the Philippines, 117 (police) in Cambodia. Then tell us at{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
-            </p>
-          </div>
-          <Link href="/meetups" className="btn-primary self-start md:self-auto">See this week&apos;s board</Link>
+      <section className="band-sand border-b border-hairline">
+        <div className="mx-auto grid max-w-[1200px] gap-5 px-4 py-12 md:grid-cols-2 md:px-6 md:py-16">
+          {RULES.map((r, i) => {
+            // An odd card out at the end spans both columns, with its points side by side, instead of sitting alone.
+            const wide = RULES.length % 2 === 1 && i === RULES.length - 1;
+            return (
+              <ScrollReveal key={r.id} as="section" delay={(i % 2) * 70} className={`card scroll-mt-24 p-6 md:p-7 ${wide ? 'md:col-span-2' : ''}`}>
+                <div id={r.id} className="scroll-mt-24">
+                  <p className="index-num">{String(i + 1).padStart(2, '0')}</p>
+                  <h2 className="mt-2 text-[20px] font-semibold tracking-[-0.02em]">{r.title}</h2>
+                  <ul className={`mt-4 text-[15px] leading-relaxed text-ink-soft ${wide ? 'space-y-2.5 md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:space-y-0' : 'space-y-2.5'}`}>
+                    {r.points.map((p) => (
+                      <li key={p} className="border-l border-hairline-strong pl-3">{p}</li>
+                    ))}
+                  </ul>
+                </div>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </section>
-    </>
+      <section className="band-night ambient-glow">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between md:px-6 md:py-20">
+          <div>
+            <p className="eyebrow">Emergencies</p>
+            <h2 className="heading-editorial mt-3 text-[28px] md:text-[34px]">
+              In danger right <Accent>now</Accent>?
+            </h2>
+            <p className="mt-3 max-w-[620px] text-sm leading-relaxed text-[#C9D4D5]">
+              Call local emergency services first: 911 in the Philippines, 117 (police) in Cambodia. Then tell us at{' '}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-white underline underline-offset-[3px]">{SUPPORT_EMAIL}</a>.
+            </p>
+          </div>
+          <Link href="/meetups" className="btn-outline-light self-start md:self-auto">See this week&apos;s board</Link>
+        </div>
+      </section>
+    </div>
   );
 }

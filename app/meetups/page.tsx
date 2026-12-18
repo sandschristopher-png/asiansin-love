@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
-import { PreviewNotice } from '@/components/site/SectionHeading';
+import { PreviewNotice, Accent } from '@/components/site/SectionHeading';
+import { ScrollReveal } from '@/components/site/ScrollReveal';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { plural } from '@/lib/board/format';
@@ -35,13 +36,13 @@ export default async function MeetupsPage({ searchParams }: Props) {
   const cityLabel = city ? MARKETS.find((m) => m.slug === city)?.name : null;
 
   return (
-    <>
+    <div className="overflow-x-clip">
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="border-b border-hairline">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
-          <div className="space-y-2">
-            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetups | all cities</p>
-            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">This week&apos;s board</h1>
+      <section className="band-alabaster ambient-glow border-b border-hairline">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-14">
+          <div className="space-y-3">
+            <p className="eyebrow">Meetups · {cityLabel ?? 'all cities'}</p>
+            <h1 className="heading-editorial text-[34px] md:text-[48px]">This week&apos;s <Accent>board</Accent></h1>
             <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">
               <span className="num font-semibold text-ink">{plural(all.length, 'meetup card', 'meetup cards')}</span> with seats{cityLabel ? ` in ${cityLabel}` : ''}. Every
               meetup happens at a public place and leaves the board when its slot ends.
@@ -50,30 +51,34 @@ export default async function MeetupsPage({ searchParams }: Props) {
           <Link href="/meetups/new" className="btn-primary self-start md:self-auto">+ Post a meetup</Link>
         </div>
       </section>
-      <div className="border-b border-hairline bg-mist">
-        <div className="mx-auto flex max-w-[1200px] gap-2 overflow-x-auto px-4 py-3 md:flex-wrap md:px-6" role="navigation" aria-label="Filter meetups">
-          <Link href={href(null, intent)} className="chip" data-active={!city}>All cities</Link>
+      <div className="border-b border-hairline bg-white">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-1.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] md:flex-wrap md:px-6" role="navigation" aria-label="Filter meetups">
+          <span className="eyebrow mr-2 hidden flex-none text-muted md:inline">City</span>
+          <Link href={href(null, intent)} className="chip min-h-[1.875rem] flex-none" data-active={!city}>All cities</Link>
           {MARKETS.map((m) => (
-            <Link key={m.slug} href={href(m.slug, intent)} className="chip" data-active={city === m.slug}>{m.name}</Link>
+            <Link key={m.slug} href={href(m.slug, intent)} className="chip min-h-[1.875rem] flex-none" data-active={city === m.slug}>{m.name}</Link>
           ))}
-          <span className="mx-1 hidden w-px self-stretch bg-hairline-strong md:block" aria-hidden />
+          <span className="mx-2 h-5 w-px flex-none bg-hairline-strong" aria-hidden />
+          <span className="eyebrow mr-2 hidden flex-none text-muted md:inline">Plan</span>
           {CHIPS.map((c) => (
-            <Link key={c.key} href={href(city, intent === c.key ? null : c.key)} className="chip" data-active={intent === c.key}>{c.label}</Link>
+            <Link key={c.key} href={href(city, intent === c.key ? null : c.key)} className="chip min-h-[1.875rem] flex-none" data-active={intent === c.key}>{c.label}</Link>
           ))}
         </div>
       </div>
-      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+      <section className="band-alabaster mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
         {meetups.length === 0 ? (
           <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? 'your city'} clearHref={all.length > 0 ? href(city, null) : null} />
         ) : (
-          <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {meetups.map((t) => (
-              <MeetupCard key={t.id} meetup={t} now={now} showCity={!city} />
+          <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {meetups.map((t, i) => (
+              <ScrollReveal key={t.id} delay={(i % 3) * 70}>
+                <MeetupCard meetup={t} now={now} showCity={!city} />
+              </ScrollReveal>
             ))}
             {meetups.length < 3 && <OpenSlotCard cityName={cityLabel ?? 'your city'} first={false} />}
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

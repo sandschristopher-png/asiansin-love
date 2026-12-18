@@ -14,7 +14,9 @@ export const PLAN_TICK_MS = 2800;
 
 /**
  * Calm inline preview that slides vertically through example meetups every 2.8 s. Flat: white panel, 1px hairline,
- * 8px corners, the green live dot, no shadow. Hover or keyboard focus pauses it; prefers-reduced-motion keeps it on the
+ * 8px corners, a tracked THIS WEEK label in #326273 (no status dot), no shadow. The panel is locked at min-h-[56px] with
+ * the row vertically centred, and the window holds 48px (two lines) before it has measured, so wrapping plan names never
+ * make the buttons or photo below jump. Hover or keyboard focus pauses it; prefers-reduced-motion keeps it on the
  * first example with no movement. Screen readers get the whole list once instead of a line that changes under them.
  * Rows wrap instead of truncating: every row takes the height of the tallest one (two lines on a phone, one on desktop),
  * so each slide moves by exactly one row and no plan is cut off.
@@ -71,16 +73,15 @@ export function PlanTicker() {
 
   return (
     <div
-      className="inline-flex w-full min-w-0 max-w-full items-center gap-3 rounded-[8px] border border-hairline bg-white py-2.5 pl-3.5 pr-4 text-left sm:w-auto"
+      className="flex min-h-[56px] w-full min-w-0 max-w-full items-center gap-3 rounded-[8px] border border-hairline bg-white py-1 pl-3.5 pr-4 text-left sm:inline-flex sm:w-auto"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span className="live-dot flex-none" aria-hidden />
-      <span className="flex-none text-[13px] font-medium text-muted">This week</span>
+      <span className="eyebrow flex-none">This week</span>
       <span className="h-4 w-px flex-none bg-hairline" aria-hidden />
-      <div ref={viewRef} className="relative min-w-0 flex-1 overflow-hidden" style={{ height: rowH || undefined }} aria-hidden>
+      <div ref={viewRef} className="relative min-w-0 flex-1 overflow-hidden" style={{ height: rowH || 48 }} aria-hidden>
         <ul
           className="plan-ticker-track"
           data-animate={animate && !reduced ? 'true' : 'false'}
@@ -88,7 +89,7 @@ export function PlanTicker() {
           onTransitionEnd={onEnd}
         >
           {rows.map((r, i) => (
-            <li key={i} className="flex items-center text-[15px] leading-6" style={{ height: rowH || undefined }}>
+            <li key={i} className="flex items-center text-[14px] leading-6 sm:text-[15px]" style={{ height: rowH || 48 }}>
               <span data-plan-text className="block">
                 <span className="font-semibold text-accent-strong">{r.city}</span>
                 <span className="text-muted"> · </span>
