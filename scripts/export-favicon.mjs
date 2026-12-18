@@ -10,8 +10,8 @@
 //   "m"     #0D1B1E ink
 //   "."     #355E54 deep pine
 //
-// The pair is centred on its own ink box (the "m" x-height box; the period sits on the same baseline), at about 62% of
-// the tile width (68% in the 16 px favicon), which leaves generous padding so it still reads on a dark browser tab.
+// The pair is centred on its own ink box (the "m" x-height box; the period sits on the same baseline) and fills about
+// 84% of the tile width (90% in the 16 px favicon), so the mark reads large and clear in a browser tab.
 //
 // This replaces the icon outputs of export-icons.mjs (the older "M" tile); google-oauth-logo.png and badge-72.png are
 // not written here and keep their current files.
@@ -50,7 +50,7 @@ function layout(size) {
  * The mark in a 100 x 100 box. `width` is the pair's ink width as a share of the box; `tile` draws the rounded tile
  * (false leaves a full-bleed square for Apple and maskable icons, whose platforms cut their own shape).
  */
-function svg({ width = 0.62, tile = true } = {}) {
+function svg({ width = 0.84, tile = true } = {}) {
   const probe = layout(100);
   const s = (100 * width) / (probe.box.x2 - probe.box.x1) * 100;
   const { mPath, dotPath, box } = layout(s);
@@ -99,9 +99,9 @@ function ico(images) {
 }
 
 const tile = svg();
-const tileSmall = svg({ width: 0.68 }); // 16 px only: a slightly larger pair so the three stems of the "m" stay open
-const fullBleed = svg({ tile: false });
-const maskable = svg({ tile: false, width: 0.5 }); // inside Android's 80% safe zone
+const tileSmall = svg({ width: 0.9 }); // 16 px only: the pair nearly edge to edge so the three stems of the "m" stay open
+const fullBleed = svg({ tile: false, width: 0.8 }); // iOS rounds its own corners, so keep a little more margin
+const maskable = svg({ tile: false, width: 0.64 }); // still inside Android's 80% safe-zone circle
 
 const OUTPUTS = [
   ['app/icon.svg', tile],

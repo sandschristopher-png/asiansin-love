@@ -22,16 +22,21 @@ const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';
 const BAND = 'py-9 lg:py-11';
 const H2 = 'text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[38px]';
 const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
+/** One two-column split for every editorial band and the empty board: equal columns, a 64px desktop gutter. */
+const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';
+/** Feature photos: 12px corners, a hairline inner ring and a soft two-layer ink lift (the hero and city photos stay flat). */
+const FEATURE = 'photo-ring overflow-hidden rounded-[12px] shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]';
 
 /** How it works: three steps stacked down the column, one quiet hairline between them. No counters. */
 const STEPS = [
   { title: 'Post a plan', body: 'Pick a public spot, a day coming up, and how many seats are open.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. The host says yes, and contact details stay private until you meet.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once their time slot ends.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once they pass.' },
 ];
 
-/** Plain formats under "Two people, or a small group": quiet lines, no chips or icons. */
+/** Plain formats under "Two people, or a small group": one quiet line split by middle dots, no chips or icons. */
 const FORMATS = ['Lunch or coworking', 'Friday movie', 'Park walk'];
+const FORMAT_LINE = FORMATS.join(' · ');
 
 export default async function Home() {
   // Each city's board is rendered here, so the city tabs switch at once. Trimmed to a short list.
@@ -44,13 +49,9 @@ export default async function Home() {
       return [
         c.key,
         list.length === 0 ? (
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <EmptyBoardPanel cityName={c.label} tight />
-            </div>
-            <div className="lg:col-span-6">
-              <CitySnapshot market={market} />
-            </div>
+          <div className={SPLIT}>
+            <EmptyBoardPanel cityName={c.label} tight />
+            <CitySnapshot market={market} />
           </div>
         ) : (
           <ul className={MEETUP_LIST}>
@@ -71,20 +72,20 @@ export default async function Home() {
       <HomeHero />
 
       {/* Flat bands alternate below the hero, with no rules between them: cream, white, cream, white, cream, ink. */}
-      {/* 2. How it works (cream): Camille on the grass under one soft top arch, three steps stacked beside her. */}
+      {/* 2. How it works (cream): Camille on the grass in a square 12px frame, three steps centred beside her. */}
       <section className={`band-wash mt-9 lg:mt-11 ${BAND}`}>
-        <div className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,270px)_minmax(0,1fr)] md:gap-12 lg:gap-16`}>
-          <Reveal className="order-2 md:order-none">
+        <div className={`${WRAP} ${SPLIT}`}>
+          <Reveal className={`order-2 aspect-square w-full max-w-[440px] lg:order-none lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-solo.webp"
               alt="Camille, our editorial host, sitting cross-legged on the grass in a city park"
               width={1200}
               height={1600}
-              sizes="(min-width: 1024px) 270px, 240px"
-              className="block h-auto w-full max-w-[240px] rounded-t-[135px] rounded-b-[8px] lg:max-w-[270px]"
+              sizes="(min-width: 1024px) 440px, (min-width: 480px) 440px, calc(100vw - 40px)"
+              className="block h-full w-full object-cover object-[50%_90%]"
             />
           </Reveal>
-          <Reveal className="min-w-0 max-w-[560px]">
+          <Reveal className="min-w-0 max-w-[480px] lg:justify-self-start">
             <h2 className={H2}>How it works</h2>
             <div className="mt-6 space-y-4">
               {STEPS.map((s, i) => (
@@ -94,7 +95,7 @@ export default async function Home() {
                 </div>
               ))}
             </div>
-            <p className="mt-6 text-[14px] font-medium text-ink">Free to join. Public places only. No payments between members. Just casual meetups and new friends.</p>
+            <p className="mt-6 text-[14px] font-medium text-ink">Free to join, public places only, and no payments between members.</p>
           </Reveal>
         </div>
       </section>
@@ -111,22 +112,24 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 10px frame, beside the copy. */}
+      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 12px frame, beside the copy. */}
       <section className={`band-wash ${BAND}`}>
-        <Reveal className={`${WRAP} grid items-center gap-8 lg:grid-cols-12`}>
-          <Image
-            src="/images/camille/cinema.webp"
-            alt="Two friends smiling together in a movie theater before a screening"
-            width={1440}
-            height={1080}
-            sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
-            className="block h-auto w-full max-w-[520px] rounded-[10px] lg:col-span-6"
-          />
-          <div className="min-w-0 max-w-[44ch] space-y-4 lg:col-span-6">
+        <Reveal className={`${WRAP} ${SPLIT}`}>
+          <div className={`w-full max-w-[520px] lg:justify-self-end ${FEATURE}`}>
+            <Image
+              src="/images/camille/cinema.webp"
+              alt="Two friends smiling together in a movie theater before a screening"
+              width={1440}
+              height={1080}
+              sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
+              className="block h-auto w-full"
+            />
+          </div>
+          <div className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-start">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
               A Friday screening, a weekend matinee, or dinner after the credits. Pick a theater and showtime, open a couple of
-              seats, and turn a solo movie night into a good hang.
+              seats, and turn a solo movie night into a relaxed night out.
             </p>
           </div>
         </Reveal>
@@ -134,28 +137,26 @@ export default async function Home() {
 
       {/* 5. Two people, or a small group (white): copy and three plain formats beside the park selfie. */}
       <section className={`band-ground ${BAND}`}>
-        <Reveal className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)] md:gap-16`}>
-          <div className="order-2 min-w-0 md:order-none">
+        <Reveal className={`${WRAP} ${SPLIT}`}>
+          <div className="order-2 min-w-0 max-w-[460px] lg:order-none lg:justify-self-end">
             <h2 className={H2}>Two people, or a small group</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
               Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
               new friends who enjoy the same things. Pull up a chair for two, or make it four. Everyone starts with one simple
               plan.
             </p>
-            <ul className="mt-5 space-y-1.5 text-[15px] font-medium text-ink">
-              {FORMATS.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
+            <p className="mt-5 text-[15px] font-medium text-ink">{FORMAT_LINE}</p>
           </div>
-          <Image
-            src="/images/hero/park-walk.webp"
-            alt="Camille and a new friend taking a selfie on a park path after a walk"
-            width={1200}
-            height={1600}
-            sizes="(min-width: 1024px) 280px, 250px"
-            className="block h-auto w-full max-w-[250px] rounded-[8px] md:justify-self-end lg:max-w-[280px]"
-          />
+          <div className={`aspect-square w-full max-w-[430px] lg:justify-self-start ${FEATURE}`}>
+            <Image
+              src="/images/hero/park-walk.webp"
+              alt="Camille and a new friend taking a selfie on a park path after a walk"
+              width={1200}
+              height={1600}
+              sizes="(min-width: 1024px) 430px, (min-width: 480px) 430px, calc(100vw - 40px)"
+              className="block h-full w-full object-cover object-top"
+            />
+          </div>
         </Reveal>
       </section>
 
@@ -173,16 +174,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 7. Closing band: #0D1B1E ink, plain type, one pearl aqua button with ink text. */}
+      {/* 7. Closing band: #0D1B1E ink, headline and line on the left, one pearl aqua button on the right from sm. */}
       <section className="band-ink py-10 lg:py-12">
-        <div className={WRAP}>
-          <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[44px]">See who is free</h2>
-          <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
-            Manila, Cebu City, and Phnom Penh. One board each, free to join.
-          </p>
-          <div className="mt-6">
-            <Link href="/meetups" className="btn-on-ink">Browse open plans</Link>
+        <div className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
+          <div className="min-w-0">
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[44px]">See who is free</h2>
+            <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
+              Manila, Cebu City, and Phnom Penh. One board each, free to join.
+            </p>
           </div>
+          <Link href="/meetups" className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open plans</Link>
         </div>
       </section>
     </div>

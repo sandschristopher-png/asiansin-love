@@ -15,7 +15,7 @@ export function EmptyBoardPanel({ cityName, clearHref, tight = false }: { cityNa
       <h3 className="text-[20px] font-semibold text-ink">
         {filtered ? 'No meetups match this filter.' : cityName ? `Nothing posted in ${cityName} just yet.` : 'Nothing posted just yet.'}
       </h3>
-      <p className="mt-2 max-w-[46ch] text-[15px] font-normal leading-[1.6] text-muted">
+      <p className={`mt-2 text-[15px] font-normal leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}>
         {filtered
           ? 'Try another time of day, or see everything on this board.'
           : line}

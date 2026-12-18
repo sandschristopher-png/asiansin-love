@@ -46,7 +46,7 @@ export function HomeHero() {
 function HeroLine({ onDark = false }: { onDark?: boolean }) {
   return (
     <p className={`max-w-[460px] text-[16px] leading-relaxed lg:text-[18px] ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>
-      A free hangout board for newcomers, visitors, and locals. Two people or a small group, always in public.
+      Free public hangouts for newcomers, visitors, and locals. Two people or a small group.
     </p>
   );
 }

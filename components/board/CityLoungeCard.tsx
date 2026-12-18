@@ -14,7 +14,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
   return (
     <Link href={`/cities/${market.slug}`} className="group flex flex-col gap-3 rounded-[8px]">
       {market.imageSize ? (
-        <div className="overflow-hidden rounded-[8px]">
+        <div className="photo-ring overflow-hidden rounded-[8px]">
           <Image
             src={market.image}
             alt={market.imageAlt}
