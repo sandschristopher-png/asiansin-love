@@ -27,7 +27,7 @@ const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';
 /** Feature photos: 12px corners, a hairline inner ring and a soft two-layer ink lift (the hero and city photos stay flat). */
 const FEATURE = 'photo-ring overflow-hidden rounded-[12px] shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]';
 
-/** How it works: three steps stacked down the column, one quiet hairline between them. No counters. */
+/** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
   { title: 'Post a plan', body: 'Pick a public spot, a day coming up, and how many seats are open.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. The host says yes, and contact details stay private until you meet.' },
@@ -87,9 +87,9 @@ export default async function Home() {
           </Reveal>
           <Reveal className="min-w-0 max-w-[480px] lg:justify-self-start">
             <h2 className={H2}>How it works</h2>
-            <div className="mt-6 space-y-4">
-              {STEPS.map((s, i) => (
-                <div key={s.title} className={`space-y-1.5 ${i > 0 ? 'border-t border-[#0D1B1E]/10 pt-4' : ''}`}>
+            <div className="mt-6 space-y-6">
+              {STEPS.map((s) => (
+                <div key={s.title} className="space-y-1.5">
                   <h3 className="text-[19px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink">{s.title}</h3>
                   <p className="text-[15px] font-normal leading-[1.6] text-muted">{s.body}</p>
                 </div>
@@ -135,7 +135,7 @@ export default async function Home() {
         </Reveal>
       </section>
 
-      {/* 5. Two people, or a small group (white): copy and three plain formats beside the park selfie. */}
+      {/* 5. Two people, or a small group (white): copy and the formats line beside the uncropped park selfie (3:4). */}
       <section className={`band-ground ${BAND}`}>
         <Reveal className={`${WRAP} ${SPLIT}`}>
           <div className="order-2 min-w-0 max-w-[460px] lg:order-none lg:justify-self-end">
@@ -147,14 +147,14 @@ export default async function Home() {
             </p>
             <p className="mt-5 text-[15px] font-medium text-ink">{FORMAT_LINE}</p>
           </div>
-          <div className={`aspect-square w-full max-w-[430px] lg:justify-self-start ${FEATURE}`}>
+          <div className={`w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-start ${FEATURE}`}>
             <Image
               src="/images/hero/park-walk.webp"
               alt="Camille and a new friend taking a selfie on a park path after a walk"
               width={1200}
               height={1600}
-              sizes="(min-width: 1024px) 430px, (min-width: 480px) 430px, calc(100vw - 40px)"
-              className="block h-full w-full object-cover object-top"
+              sizes="(min-width: 1024px) 380px, 360px"
+              className="block h-auto w-full"
             />
           </div>
         </Reveal>

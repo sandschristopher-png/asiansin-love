@@ -34,7 +34,8 @@ const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
   .join(' · ');
 
 /**
- * Open multi-column footer on the #F8FAF8 ground, anchored by the wordmark, with no rule above it. It opens with the house rules and the one editorial
+ * Open multi-column footer on the #F8FAF8 ground, anchored by the wordmark, with no rule above it and one quiet rule
+ * above the credits strip. It opens with the house rules and the one editorial
  * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with the photo credits line.
  */
 export function SiteFooter() {
@@ -69,11 +70,13 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-[1160px] space-y-2 px-5 pb-8 text-xs leading-relaxed text-muted sm:px-8">
-        <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
-          <span>No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.</span>
+      <div className="mx-auto max-w-[1160px] px-5 pb-8 text-xs leading-relaxed text-muted sm:px-8">
+        <div className="space-y-2 border-t border-[#0D1B1E]/10 pt-6">
+          <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
+            <span>No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.</span>
+          </div>
         </div>
       </div>
     </footer>

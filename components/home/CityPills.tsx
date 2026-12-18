@@ -7,7 +7,7 @@ import { EASE } from '@/components/motion/MotionProvider';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
 /**
- * The homepage's one city control, above the board: bare text tabs on a hairline with a 2px #355E54 underline under the
+ * The homepage's one city control, above the board: bare text tabs (no rule under the row) with a 2px #355E54 underline under the
  * active city, which slides between tabs as one shared layout element (transform only, the editorial curve). No pill
  * track, box or fill. Selecting a city drives the board heading and listings below (HomeCity context). Real tabs: arrow
  * keys, Home and End; 48px targets.
@@ -27,7 +27,7 @@ export function CityPills() {
   };
 
   return (
-    <div ref={listRef} role="tablist" aria-label="Choose your city" className="relative flex gap-8 overflow-x-auto border-b border-hairline [scrollbar-width:none]">
+    <div ref={listRef} role="tablist" aria-label="Choose your city" className="relative flex w-fit max-w-full gap-8 overflow-x-auto [scrollbar-width:none]">
       {HERO_CITIES.map((c) => {
         const on = c.key === city;
         return (
@@ -51,7 +51,7 @@ export function CityPills() {
                 aria-hidden
                 layoutId="home-city-underline"
                 transition={{ duration: 0.28, ease: EASE }}
-                className="absolute inset-x-0 -bottom-px h-[2px] bg-[#355E54]"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#355E54]"
               />
             )}
           </button>
