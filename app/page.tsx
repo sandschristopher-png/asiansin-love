@@ -117,9 +117,9 @@ export default async function Home() {
         <div className={`${WRAP} py-20 lg:py-24`}>
           <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:items-center md:gap-16">
             <div className="order-2 min-w-0 space-y-4 md:order-none">
-              <h2 className="display text-[30px] font-semibold text-ink md:text-[40px]">Small groups, three to six people.</h2>
+              <h2 className="display text-[30px] font-semibold text-ink md:text-[40px]">Two people, or a small group.</h2>
               <p className="max-w-[520px] text-[16px] leading-relaxed text-muted">
-                Groups stay small, three to six people or a quiet catch-up for two, so everyone actually talks. New in town, a local
+                Plans stay small, from a walk for two up to six people, so everyone actually talks. New in town, a local
                 who wants a wider circle, or here for a few months: everyone starts with one plan.
               </p>
             </div>

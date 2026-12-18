@@ -11,7 +11,7 @@ Camille alone in the park beside How it works, 3. the iced matcha photo, 4. Cami
 | --- | --- | --- |
 | `camille/hero.webp` | Homepage hero (photo 1), and the share image | 2000 x 1125 |
 | `hero/park-solo.webp` | Homepage, beside How it works (photo 2) | 1200 x 1600 |
-| `hero/park-walk.webp` | Homepage, beside "Small groups, three to six people." (photo 4) | 1200 x 1600 |
+| `hero/park-walk.webp` | Homepage, beside "Two people, or a small group." (photo 4) | 1200 x 1600 |
 | `camille/matcha.webp` | Homepage, beside "Casual plans, zero pressure." (photo 3); /join, desktop only, under the ink scrim | 1400 x 1400 |
 
 Processing: a light phone-camera pass only (soft grain, gentle skin texture). Keep it subtle: this is a professional site.

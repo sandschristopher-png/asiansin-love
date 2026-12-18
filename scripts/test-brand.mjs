@@ -199,7 +199,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('Cebu blurb leads with lunch and coworking around IT Park', markets.MARKETS.find((m) => m.slug === 'cebu-city').blurb.startsWith('Lunch and coworking around IT Park'));
   const home = read('app/page.tsx');
   check('matcha block: 420px uncropped photo, upright heading, iced matcha', home.includes('src="/images/camille/matcha.webp"') && home.includes('max-w-[420px] rounded-[8px]') && home.includes('Casual plans, zero pressure.</h2>') && home.includes('an iced matcha'));
-  check('park selfie block: 360/400px uncropped photo, real heading, generous gap', home.includes('max-w-[360px] rounded-[8px] md:justify-self-end lg:max-w-[400px]') && home.includes('Small groups, three to six people.</h2>') && home.includes('a quiet catch-up for two') && home.includes('py-20 lg:py-24'));
+  check('park selfie block: 360/400px uncropped photo, real heading, generous gap', home.includes('max-w-[360px] rounded-[8px] md:justify-self-end lg:max-w-[400px]') && home.includes('Two people, or a small group.</h2>') && home.includes('from a walk for two up to six people') && home.includes('py-20 lg:py-24'));
   const visible = (home + read('components/home/HomeHero.tsx') + read('components/site/SiteFooter.tsx') + read('components/board/EmptyBoard.tsx')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/alt="[^"]*"/g, '');
   check('"coffee" at most twice in the homepage copy', (visible.match(/coffee/gi) || []).length <= 2, String((visible.match(/coffee/gi) || []).length));
   const homeCity = read('components/home/HomeCity.tsx');
