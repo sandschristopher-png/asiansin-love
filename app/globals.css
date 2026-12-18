@@ -412,8 +412,8 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
   position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent-strong);
   transform-origin: left center; pointer-events: none;
 }
-/* City photos: one uniform matte grade, slightly toned saturation and contrast. */
-.photo-matte { filter: saturate(0.86) contrast(0.94); }
+/* City photos: crisp natural grade with balanced color and contrast (no washout). */
+.photo-matte { filter: saturate(1.04) contrast(1.03); }
 /* A hairline inner ring drawn over a framed photo (an inset ring on the <img> itself would sit under the pixels). */
 .photo-ring { position: relative; }
 .photo-ring::after {
