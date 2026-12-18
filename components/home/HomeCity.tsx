@@ -15,11 +15,14 @@ export function HomeCityProvider({ children }: { children: ReactNode }) {
 export const useHomeCity = () => useContext(Ctx);
 
 /**
- * The homepage board for the active city: one heading, the one Post button, then that city's open ledger rows and a
- * link to its full board. The city tabs above are the only city control. Every city's panel is server-rendered and mounted, so switching is instant.
+ * The homepage board for the active city: one heading, the one Post button (hidden when the city is empty, where the
+ * empty state carries its own), then that city's rows and a link to its full board. The city tabs above are the only
+ * city control. Every city's panel is server-rendered and mounted, so switching is instant.
  */
-export function HomeCityBoard({ panels }: { panels: Record<HeroCityKey, ReactNode> }) {
+export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<HeroCityKey, ReactNode>; emptyCities?: readonly HeroCityKey[] }) {
   const { city } = useHomeCity();
+  // An empty city shows its own "+ Post the first meetup" button, so the header button steps aside: one Post per view.
+  const empty = emptyCities.includes(city);
   const label = HERO_CITIES.find((c) => c.key === city)?.label ?? 'Manila';
   return (
     <div>
@@ -27,7 +30,7 @@ export function HomeCityBoard({ panels }: { panels: Record<HeroCityKey, ReactNod
         <h2 className="display text-[28px] font-semibold text-ink md:text-[36px]" aria-live="polite">
           Open meetups in {label}
         </h2>
-        <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
+        {!empty && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
       </div>
       {HERO_CITIES.map((c) => (
         <div key={c.key} id={`city-panel-${c.key}`} role="tabpanel" aria-labelledby={`city-tab-${c.key}`} hidden={c.key !== city} className="pt-4">

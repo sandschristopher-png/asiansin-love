@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Accent } from '@/components/site/SectionHeading';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
 export const metadata: Metadata = {
-  title: 'Safety: how the board stays clean',
+  title: 'Safety: how the board stays safe',
   description:
     'How Meet in Asia keeps coffee meetups and small-group hangouts safe: public venues only, masked contacts, rotating check-in codes, no money requests, two-report auto-hide and permanent blocks.',
   alternates: { canonical: 'https://meetin.asia/safety' },
@@ -51,7 +50,7 @@ const RULES: Rule[] = [
     points: [
       'Each participant has a check-in code that changes every 60 seconds. You confirm a meetup by scanning or typing the other person\u2019s code during the meetup\u2019s time window.',
       'Check-in only needs the code, so we never ask for your location and never store where you are.',
-      'Met IRL counts go up once per pair per week, so they cannot be farmed. They are never for sale.',
+      'A Met IRL check-in counts once per pair per week, so it cannot be farmed. It is never for sale.',
     ],
   },
   {
@@ -89,27 +88,25 @@ export default function SafetyPage() {
     <>
       <section className="band-wash">
         <div className="mx-auto max-w-[1120px] space-y-3 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Safety</p>
-          <h1 className="display max-w-[760px] text-[34px] font-semibold md:text-[48px]">How the board stays <Accent>clean</Accent></h1>
+          <h1 className="display max-w-[760px] text-[34px] font-semibold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
-            Cebu City, Manila and Phnom Penh.
+            Manila, Cebu City and Phnom Penh.
           </p>
         </div>
       </section>
-      <div className="border-b border-hairline">
-        <nav className="mx-auto flex max-w-[1120px] items-center gap-x-6 overflow-x-auto px-4 sm:px-6 lg:px-8 py-3" aria-label="Safety topics">
-          <span className="num hidden flex-none text-[11px] font-semibold uppercase tracking-[0.14em] text-muted lg:inline">Jump to</span>
+      <div className="band-wash">
+        <nav className="mx-auto flex max-w-[1120px] items-center gap-x-6 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8" aria-label="Safety topics">
+          <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
             <a key={r.id} href={`#${r.id}`} className="link flex min-h-[44px] flex-none items-center text-sm font-medium">{r.short}</a>
           ))}
         </nav>
       </div>
-      {/* Open, hairline-divided rule rows on the surface: number, title, then the points. No boxes. */}
+      {/* Open rule rows on the surface, separated by spacing alone: title, then the points. No boxes, counters or rules. */}
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        {RULES.map((r, i) => (
-          <section key={r.id} id={r.id} className="ledger-row grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[4rem_minmax(0,2fr)_minmax(0,3fr)] md:py-10">
-            <p className="num pt-1 text-[13px] font-semibold tracking-[0.06em] text-accent-strong">{String(i + 1).padStart(2, '0')}</p>
+        {RULES.map((r) => (
+          <section key={r.id} id={r.id} className="grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10">
             <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">{r.title}</h2>
             <ul className="space-y-3 text-[15px] leading-relaxed text-ink-soft">
               {r.points.map((p) => (
@@ -119,7 +116,7 @@ export default function SafetyPage() {
           </section>
         ))}
       </div>
-      <section className="band-white border-t border-hairline">
+      <section className="band-wash">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
           <div>
             <h2 className="text-xl font-semibold">In danger right now?</h2>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, IBM_Plex_Sans, JetBrains_Mono, Newsreader } from 'next/font/google';
+import { Hanken_Grotesk, IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -10,20 +10,13 @@ import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
 // IBM Plex Sans for UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Hanken Grotesk Bold
-// for the "Meet in Asia" wordmark only. Newsreader italic for one accent word per major heading. JetBrains Mono strictly
-// for short codes such as CB-4K.
+// for the "Meet in Asia" wordmark only. Headings stay upright: no italic serif accent words. JetBrains Mono strictly for
+// short codes such as CB-4K.
 const sans = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-sans-face',
-});
-const accent = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['italic'],
-  display: 'swap',
-  variable: '--font-accent-face',
 });
 const wordmark = Hanken_Grotesk({
   subsets: ['latin'],
@@ -38,10 +31,10 @@ const mono = JetBrains_Mono({
   variable: '--font-mono-face',
 });
 
-const SITE_TITLE = 'Meet in Asia | Coffee meetups and small-group hangouts';
+const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
-const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Cebu City, Manila and Phnom Penh' };
+  'A weekly city board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
+const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Manila, Cebu City and Phnom Penh' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meetin.asia'),
@@ -74,7 +67,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${sans.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${wordmark.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content

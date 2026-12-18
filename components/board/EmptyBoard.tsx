@@ -1,13 +1,13 @@
 import Link from 'next/link';
 
 /**
- * The one empty state for a board: open on the section surface, one hairline below, a title, one line and one button.
- * No box, counters or filler rows. `clearHref` turns it into the "nothing matches this filter" version.
+ * The one empty state for a board: open on the section surface, a title, one line and one button. No box, hairline,
+ * counters or filler rows. `clearHref` turns it into the "nothing matches this filter" version.
  */
 export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; clearHref?: string | null }) {
   const filtered = Boolean(clearHref);
   return (
-    <div className="ledger-row py-10 md:py-12">
+    <div className="py-10 md:py-12">
       <h3 className="text-[20px] font-semibold text-ink">
         {filtered ? 'No meetups match this filter.' : `No meetups posted in ${cityName} yet.`}
       </h3>

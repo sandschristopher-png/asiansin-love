@@ -5,7 +5,7 @@ import { cityName } from '@/lib/markets';
 
 /**
  * One open ledger row on the board, directly on the section surface (render it inside a <ul>):
- *   1. Plain tracked metadata: city, day and time slot, separated by middle dots.
+ *   1. Plain metadata: city, day and time slot, separated by middle dots.
  *   2. The plan, then who hosts it and the public place.
  *   3. Open spots and one underlined action.
  * No card box, avatar, badge or icon: one bottom hairline separates the rows. Full details live on the meetup page.

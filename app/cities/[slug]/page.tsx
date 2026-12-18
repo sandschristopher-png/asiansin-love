@@ -65,7 +65,8 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
             <p className="text-[14px] leading-relaxed text-muted">{market.blurb}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
+            {/* An empty board shows its own "+ Post the first meetup", so this one steps aside: one Post button per view. */}
+            {all.length > 0 && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
             <ShareBoardButton city={city} cityName={market.name} />
           </div>
         </div>
@@ -91,7 +92,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       </section>
 
       {/* People around and where meetups happen: two flat columns, no boxes. */}
-      <section className="border-t border-hairline bg-white">
+      <section className="band-wash">
         <div className="mx-auto grid max-w-[1120px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:px-8">
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">

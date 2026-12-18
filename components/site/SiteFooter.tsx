@@ -28,29 +28,27 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 export const EDITORIAL_NOTE =
   'Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at public places.';
 
-/** Open multi-column footer on the ground, anchored by the wordmark, opening with the house rules and the one disclaimer. */
+/** City photo credits, consolidated on one quiet line (Wikimedia Commons; the source pages are linked on /cities). */
+const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
+  .map((m) => `${m.name}: ${m.imageCredit!.author}, ${m.imageCredit!.license}`)
+  .join('; ');
+
+/**
+ * Open multi-column footer on the ground, anchored by the wordmark. It opens with the house rules and the one editorial
+ * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with the photo credits line.
+ */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-hairline bg-canvas">
-      {/* House rules and the editorial note: plain tracked text on the surface, one hairline below. No box. */}
-      <div className="mx-auto max-w-[1120px] px-5 pt-10 sm:px-6 lg:px-8">
-        <div className="ledger-row space-y-3 pb-6">
-          <ul className="meta flex flex-wrap items-center gap-x-3 gap-y-1.5 text-ink-soft" aria-label="House rules">
-            {['Members 18+', 'Public places only', 'No payments between members', 'Host-moderated'].map((t, i) => (
-              <li key={t} className="flex items-center gap-x-3">
-                {i > 0 && <span aria-hidden>·</span>}
-                {t}
-              </li>
-            ))}
-          </ul>
-          <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
-        </div>
+    <footer className="band-ground border-t border-hairline">
+      <div className="mx-auto max-w-[1120px] space-y-2 px-5 pt-12 sm:px-6 lg:px-8">
+        <p className="text-[14px] font-medium text-ink">18+, public places only, no payments between members.</p>
+        <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
       </div>
-      <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] py-12 md:py-16">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16 lg:px-8">
         <div className="space-y-3">
           <Wordmark />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh. 18+.
+            A weekly city board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. 18+.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -58,7 +56,7 @@ export function SiteFooter() {
         </div>
         {COLUMNS.map((c) => (
           <div key={c.title}>
-            <h2 className="meta mb-3 text-muted">{c.title}</h2>
+            <h2 className="mb-3 text-[13px] font-semibold text-ink">{c.title}</h2>
             <ul className="space-y-2">
               {c.links.map((l) => (
                 <li key={l.href}>
@@ -71,8 +69,9 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-hairline">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 sm:px-6 lg:px-8 py-5 text-xs text-muted md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto max-w-[1120px] space-y-2 px-5 pb-8 text-xs leading-relaxed text-muted sm:px-6 lg:px-8">
+        <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}.</p>
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
           <span>No solicitation. Report anything off to the host or to us.</span>
         </div>

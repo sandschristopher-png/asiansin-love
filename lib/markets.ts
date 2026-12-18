@@ -3,11 +3,11 @@
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
  * supabase/migrations/20261218_0[2-4]_*.sql list exactly the same keys (scripts/test-board.mjs checks the two agree).
  *
- * Launch scope: Philippines (Cebu City, Manila) and Cambodia (Phnom Penh). English only.
+ * Launch scope: Philippines (Manila, Cebu City) and Cambodia (Phnom Penh). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
  */
 
-export const CITY_SLUGS = ['cebu-city', 'manila', 'phnom-penh'] as const;
+export const CITY_SLUGS = ['manila', 'cebu-city', 'phnom-penh'] as const;
 export type CitySlug = (typeof CITY_SLUGS)[number];
 
 export interface Market {
@@ -33,26 +33,8 @@ export interface Market {
   imageAlt: string;
 }
 
+/** In display order everywhere: Manila, Cebu City, Phnom Penh. */
 export const MARKETS: readonly Market[] = [
-  {
-    slug: 'cebu-city',
-    name: 'Cebu City',
-    country: 'Philippines',
-    timeZone: 'Asia/Manila',
-    utcOffsetHours: 8,
-    districts: ['IT Park', 'Ayala/Lahug', 'Banilad', 'Other'],
-    center: [10.3157, 123.8854],
-    blurb: 'Coffee rows in IT Park, slow lunches around Ayala and Banilad.',
-    image: '/cities/cebu.webp',
-    imageSize: [1200, 900],
-    imageAlt: 'The Cebu Business Park and IT Park skyline on a clear day',
-    imageCredit: {
-      author: 'Patrickroque01',
-      license: 'CC BY-SA 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      source: 'https://commons.wikimedia.org/wiki/File:Cebu_Business_Park_and_IT_Park_skyline,_Kamputhaw_(Cebu_City;_09-07-2022).jpg',
-    },
-  },
   {
     slug: 'manila',
     name: 'Manila',
@@ -70,6 +52,25 @@ export const MARKETS: readonly Market[] = [
       license: 'CC BY 3.0',
       licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
       source: 'https://commons.wikimedia.org/wiki/File:Ayala_Triangle_Gardens.jpg',
+    },
+  },
+  {
+    slug: 'cebu-city',
+    name: 'Cebu City',
+    country: 'Philippines',
+    timeZone: 'Asia/Manila',
+    utcOffsetHours: 8,
+    districts: ['IT Park', 'Ayala/Lahug', 'Banilad', 'Other'],
+    center: [10.3157, 123.8854],
+    blurb: 'Lunch and coworking around IT Park, slow afternoons around Ayala and Banilad.',
+    image: '/cities/cebu.webp',
+    imageSize: [1200, 900],
+    imageAlt: 'The Cebu Business Park and IT Park skyline on a clear day',
+    imageCredit: {
+      author: 'Patrickroque01',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Cebu_Business_Park_and_IT_Park_skyline,_Kamputhaw_(Cebu_City;_09-07-2022).jpg',
     },
   },
   {

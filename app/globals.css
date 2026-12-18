@@ -5,9 +5,9 @@
 
 /* =====================================================================================================================
    Meet in Asia: editorial tea-green and mint.
-   Ground #F8FAF8 (soft tea-paper white). Alternating bands are #E8DCB9 at 18% over white (.band-wash), full-bleed, no
-   border boxes. Ink #0D1B1E for text and the closing band (with #F8FAF8 text on it). #C3DBC5 tea green for 1px hairlines,
-   subtle tints and the hero's italic accent over the dark scrim; never white text on it. #355E54 mint-slate for solid
+   Ground #F8FAF8 (soft tea-paper white). Alternating bands are flat #F2EDE0 sand (.band-wash), full-bleed, no border
+   boxes. Ink #0D1B1E for text and the closing band (with #F8FAF8 text on it). #C3DBC5 tea green for 1px hairlines,
+   subtle tints; never white text on it. #355E54 mint-slate for solid
    primary buttons (white text), underlined links, the active nav underline and :focus-visible outlines. #7798AB steel
    blue for quiet secondary labels only.
    Corners 6px (controls) and 8px (photo frames) only: no pills. No drop shadows, no glow blobs. The only gradients are
@@ -56,7 +56,6 @@
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-brand: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-wordmark: var(--font-hanken-grotesk), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-glow: none;
@@ -130,8 +129,8 @@
 /* Legacy screens (Moments, old navbar) still use .mono; the board UI does not. */
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
-/* Plain tracked metadata: 11px uppercase, 0.12em, tabular figures, separated by middle dots in the markup. */
-.meta { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+/* Plain metadata: 13px sentence case (no uppercase micro-labels), tabular figures, middle dots in the markup. */
+.meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
 .btn-primary,
@@ -364,7 +363,7 @@ a.link:hover { color: var(--ink); }
 /* --- Editorial pages --------------------------------------------------------------------------------------------------- */
 /* Full-bleed section shifts: the ground, a sand wash (#E8DCB9 at 18% over white), open white and the ink closing band. */
 .band-ground { background: var(--canvas); }
-.band-wash { background: color-mix(in srgb, var(--wash) 18%, #FFFFFF); }
+.band-wash { background: #F2EDE0; }
 .band-white { background: #FFFFFF; }
 .band-ink { background: var(--ink); color: #F8FAF8; }
 /* Editorial headings: tight tracking and leading. */
@@ -372,7 +371,6 @@ a.link:hover { color: var(--ink); }
 /* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
 .ledger-row { border-bottom: 1px solid color-mix(in srgb, var(--tea) 80%, transparent); }
 /* The one accent word in the hero, over the dark scrim. */
-.hero-accent { color: var(--tea); }
 /* Squared light-outlined button for the ink closing band. */
 .btn-on-ink {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem;

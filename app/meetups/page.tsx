@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "This week's meetups",
-  description: 'Coffee meetups and small-group hangouts open this week in Cebu City, Manila and Phnom Penh. Public places, daytime and early evening slots, 2 to 6 seats.',
+  description: 'Coffee meetups and small-group hangouts open this week in Manila, Cebu City and Phnom Penh. Public places, daytime and early evening slots, 2 to 6 seats.',
   alternates: { canonical: 'https://meetin.asia/meetups' },
 };
 
@@ -45,11 +45,12 @@ export default async function MeetupsPage({ searchParams }: Props) {
             <h1 className="display text-[30px] font-semibold text-ink md:text-[40px]">
               Open meetups{cityLabel ? ` in ${cityLabel}` : ' this week'}
             </h1>
-            <p className="meta num text-ink-soft">
+            <p className="num text-[14px] text-muted">
               {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with seats this week.` : 'Boards reset every week.'}
             </p>
           </div>
-          <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
+          {/* An empty board shows its own "+ Post the first meetup", so this one steps aside: one Post button per view. */}
+          {all.length > 0 && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
         </div>
 
         <div className="mt-5 flex items-end gap-4 border-b border-hairline">

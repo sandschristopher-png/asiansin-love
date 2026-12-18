@@ -1,44 +1,41 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Accent, Eyebrow } from '@/components/site/SectionHeading';
 
 /**
- * Homepage hero: Camille in the denim jacket with an iced coffee, full width and uncropped (w-full h-auto, explicit size)
- * in an 8px frame, with one bottom-left ink scrim so her face stays bright. Text is anchored bottom-left with no boxes.
- *   lg and up: eyebrow, headline, the locked-height THIS WEEK ticker and the two CTAs, all over the scrim.
- *   Below lg: only the eyebrow and headline sit on the photo; the ticker and CTAs follow directly below it.
+ * Homepage hero: Camille in the denim jacket, uncropped at the photo's natural ratio (w-full h-auto, explicit size) in an
+ * 8px frame inside the page container, not edge to edge. One bottom-left #0D1B1E scrim keeps the type legible and her
+ * face clear. Plain upright headline, one short line, two actions. Phones (below sm) keep the photo clean: the headline,
+ * line and actions follow below it. From sm the headline sits on the photo, and from lg the line and actions join it.
  */
-export function HomeHero({ ticker }: { ticker: readonly string[] }) {
+export function HomeHero() {
   return (
     <section className="band-ground pt-4 sm:pt-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative">
           <Image
             src="/images/camille/hero.webp"
-            alt="Camille, our editorial host, smiling with an iced coffee at a sidewalk cafe table"
+            alt="Camille, our editorial host, smiling at a sidewalk cafe table in a denim jacket"
             width={2000}
             height={1125}
             priority
             sizes="(min-width: 1280px) 1216px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
             className="block h-auto w-full rounded-[8px]"
           />
-          <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[8px] bg-gradient-to-tr from-[#0D1B1E]/80 via-[#0D1B1E]/30 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-8 lg:p-12">
-            <div className="max-w-[520px] space-y-2 sm:space-y-3 lg:space-y-5 xl:max-w-[600px]">
-              <Eyebrow onDark>Cebu City · Manila · Phnom Penh</Eyebrow>
-              <h1 className="display text-[24px] font-semibold text-white sm:text-[38px] lg:text-[48px] xl:text-[60px]">
-                Meet new friends over <Accent onDark>coffee</Accent>.
-                <span className="mt-1 block text-[0.62em] font-medium tracking-[-0.02em] text-white/90">Boards reset every week.</span>
+          <div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-[8px] bg-gradient-to-tr from-[#0D1B1E]/85 via-[#0D1B1E]/25 to-transparent sm:block" />
+          <div className="pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:p-12">
+            <div className="max-w-[560px] space-y-4 lg:space-y-6 xl:max-w-[620px]">
+              <h1 className="display text-[32px] font-semibold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[60px]">
+                Meet people in person this week.
               </h1>
-              <div className="hidden lg:block">
-                <HeroTicker items={ticker} onDark />
+              <div className="hidden space-y-6 lg:block">
+                <HeroLine onDark />
                 <HeroActions onDark />
               </div>
             </div>
           </div>
         </div>
-        <div className="space-y-3 pt-2 lg:hidden">
-          <HeroTicker items={ticker} />
+        <div className="space-y-5 pt-4 sm:pt-5 lg:hidden">
+          <HeroLine />
           <HeroActions />
         </div>
       </div>
@@ -46,17 +43,10 @@ export function HomeHero({ ticker }: { ticker: readonly string[] }) {
   );
 }
 
-/** THIS WEEK: plain tracked text in a locked 56px line so nothing shifts when the counts change. No status dot. */
-function HeroTicker({ items, onDark = false }: { items: readonly string[]; onDark?: boolean }) {
+function HeroLine({ onDark = false }: { onDark?: boolean }) {
   return (
-    <p className={`meta flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-1 ${onDark ? 'text-wash' : 'text-ink-soft'}`}>
-      <span className={onDark ? '' : 'text-steel'}>This week</span>
-      {items.map((t) => (
-        <span key={t} className="flex items-center gap-x-3">
-          <span aria-hidden>·</span>
-          <span className="num">{t}</span>
-        </span>
-      ))}
+    <p className={`max-w-[460px] text-[16px] leading-relaxed lg:text-[18px] ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>
+      Small plans in public places, posted by people in your city. One board each week.
     </p>
   );
 }
@@ -68,7 +58,7 @@ function HeroActions({ onDark = false }: { onDark?: boolean }) {
       <Link href="/meetups" className="btn-primary">See this week&apos;s board</Link>
       <Link
         href="/meetups/new"
-        className={`text-sm font-semibold underline decoration-1 underline-offset-4 transition-colors ${onDark ? 'text-white hover:text-tea' : 'text-accent-strong hover:text-ink'}`}
+        className={`inline-flex min-h-[44px] items-center text-sm font-semibold underline decoration-1 underline-offset-4 transition-colors ${onDark ? 'text-white hover:text-tea' : 'text-accent-strong hover:text-ink'}`}
       >
         + Post a meetup
       </Link>
