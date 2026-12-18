@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return {};
   const url = `https://meetin.asia/cities/${m.slug}`;
   const title = `${m.name} board: coffee meetups and small-group hangouts`;
-  const description = `This week's board in ${m.name}: meetups at public cafes, parks and restaurants, small groups, daytime plans. Boards reset every week.`;
+  const description = `This week's board in ${m.name}: meetups at public cafes, parks and restaurants, small groups, daytime plans. Meetups can be posted up to two weeks ahead.`;
   return {
     title,
     description,
@@ -99,8 +99,8 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               {counts.people_around > 0 ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
             </h2>
             <p className="text-[14px] leading-relaxed text-muted">
-              Intro Cards (name, district, languages and a short intro) are visible to signed-in members only, and each card
-              stays up for seven days.
+              Intro Cards are short member profiles (name, district, languages and a line about them). Only signed-in members
+              can see them. Each card stays up for seven days, and its owner can tap Still around to keep it up for seven more.
             </p>
             {user ? (
               <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>

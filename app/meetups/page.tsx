@@ -46,7 +46,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
               Open meetups{cityLabel ? ` in ${cityLabel}` : ' this week'}
             </h1>
             <p className="num text-[14px] text-muted">
-              {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with seats this week.` : 'Boards reset every week.'}
+              {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with open seats.` : 'Meetups can be posted up to two weeks ahead.'}
             </p>
           </div>
           {/* An empty board shows its own "+ Post the first meetup", so this one steps aside: one Post button per view. */}
@@ -68,7 +68,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
 
         <div className="pt-6">
           {meetups.length === 0 ? (
-            <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? 'your city'} clearHref={all.length > 0 ? href(city, null) : null} />
+            <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
           ) : (
             <ul key={`${city ?? 'all'}-${intent ?? 'any'}`} className={MEETUP_LIST}>
               {meetups.map((t) => (

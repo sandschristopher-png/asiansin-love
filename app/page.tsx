@@ -24,8 +24,8 @@ const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
 /** How it works: three plain columns, a title and one sentence each. No counters, no dividers. */
 const STEPS = [
   { title: 'Post a plan', body: 'Pick a public place, a day this week and how many seats are open.' },
-  { title: 'Ask for a seat', body: 'Ask to join a plan that suits you. The host confirms, and contact details stay private.' },
-  { title: 'Meet in public', body: 'Meet at the place on the plan, check in together, and the board resets next week.' },
+  { title: 'Ask for a seat', body: 'Pick a plan that fits your week and send a request. The host confirms, and contact details stay private until you meet.' },
+  { title: 'Meet in public', body: 'Meet at the place on the plan and check in together. The meetup leaves the board when its time slot ends.' },
 ];
 
 export default async function Home() {
@@ -38,7 +38,7 @@ export default async function Home() {
       return [
         c.key,
         list.length === 0 ? (
-          <EmptyBoardPanel cityName={c.label} />
+          <EmptyBoardPanel cityName={c.label} tight />
         ) : (
           <ul className={MEETUP_LIST}>
             {list.map((t) => (
@@ -107,7 +107,7 @@ export default async function Home() {
             className="block h-auto w-full max-w-[540px] rounded-[8px] lg:col-span-7 lg:max-w-none"
           />
           <div className="min-w-0 max-w-[44ch] space-y-4 lg:col-span-5">
-            <h2 className={H2}>Meet up for a movie.</h2>
+            <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
               A Friday screening, a weekend matinee, or dinner after the credits. Pick a theater and showtime, open a couple of
               seats, and share the row with people from your city.
@@ -120,7 +120,7 @@ export default async function Home() {
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:gap-16`}>
           <div className="order-2 min-w-0 space-y-4 md:order-none">
-            <h2 className={H2}>Two people, or a small group.</h2>
+            <h2 className={H2}>Two people, or a small group</h2>
             <p className={`max-w-[46ch] ${BODY}`}>
               Plans stay small, from a walk for two up to six people, so everyone actually talks. New in town, a local
               who wants a wider circle, or here for a few months: everyone starts with one plan.
@@ -152,12 +152,12 @@ export default async function Home() {
       {/* 7. Closing band: #0D1B1E ink, plain type, one squared light-outlined button. */}
       <section className="band-ink py-14 lg:py-16">
         <div className={WRAP}>
-          <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[48px]">See who is free this week.</h2>
+          <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[48px]">See who is free this week</h2>
           <p className="mt-4 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
-            Manila, Cebu City and Phnom Penh. One board each, reset every week.
+            Manila, Cebu City and Phnom Penh. One board each, with meetups up to two weeks ahead.
           </p>
           <div className="mt-8">
-            <Link href="/meetups" className="btn-on-ink">See this week&apos;s board</Link>
+            <Link href="/meetups" className="btn-on-ink">Browse open meetups</Link>
           </div>
         </div>
       </section>

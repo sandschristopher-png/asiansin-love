@@ -37,7 +37,7 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
           {panels[c.key]}
         </div>
       ))}
-      <div className="mt-6">
+      <div className={empty ? 'mt-3' : 'mt-6'}>
         <Link href={`/cities/${city}`} className="link inline-flex min-h-[44px] items-center text-sm">All meetups in {label} this week</Link>
       </div>
     </div>

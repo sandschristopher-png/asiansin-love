@@ -31,9 +31,12 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
       <div className="space-y-2">
         <h3 className="text-[20px] font-semibold text-ink underline-offset-4 group-hover:underline">{market.name}</h3>
         <p className="text-sm leading-relaxed text-ink-soft">{market.blurb}</p>
-        <p className="num text-[13px] font-medium text-ink">
-          {counts.tables_open > 0 ? `${plural(counts.tables_open, 'meetup', 'meetups')} open this week` : 'No meetups posted yet this week'}
-        </p>
+        {/* An empty city gets a plain link cue; the honest empty message lives on the board itself. */}
+        {counts.tables_open > 0 ? (
+          <p className="num text-[13px] font-medium text-ink">{plural(counts.tables_open, 'meetup', 'meetups')} open this week</p>
+        ) : (
+          <p className="text-[13px] font-semibold text-accent-strong underline decoration-1 underline-offset-4">Browse {market.name}</p>
+        )}
       </div>
     </Link>
   );
