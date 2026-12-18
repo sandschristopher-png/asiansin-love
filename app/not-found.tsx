@@ -5,14 +5,17 @@ export const metadata: Metadata = { title: 'Page not found', robots: { index: fa
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col items-start gap-4 px-4 py-20 md:px-6 md:py-28">
-      <p className="num text-[13px] font-semibold text-accent-strong">404 | NO TABLE HERE</p>
-      <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em]">This page is not on the board</h1>
-      <p className="text-[15px] leading-relaxed text-ink-soft">
-        It may have ended with last week&apos;s board, or the link was mistyped. This week&apos;s meetups are one tap away.
+    <div className="mx-auto flex max-w-[640px] flex-col items-start gap-4 px-5 py-20 sm:px-8 md:py-28">
+      <p className="num text-[13px] font-medium text-accent-strong">404 · Page not found</p>
+      <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.025em] text-ink md:text-[40px]">
+        This page is not on the board
+      </h1>
+      <p className="text-[15px] leading-[1.6] text-ink-soft">
+        That plan may have already passed, or the link was mistyped. Open plans across Manila, Cebu City, and Phnom Penh
+        are one tap away.
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Link href="/meetups" className="btn-primary">See this week&apos;s board</Link>
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Link href="/meetups" className="btn-primary">See open plans</Link>
         <Link href="/cities" className="btn-secondary">Browse cities</Link>
       </div>
     </div>
