@@ -16,7 +16,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Meet in Asia is a city social board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom
+          Meet in Asia is a city social board for public meetups and small-group hangouts in Manila, Cebu City and Phnom
           Penh. You must be <strong>at least 18 years old</strong> (or the age of majority where you live, if higher) to create an
           account. By signing up you confirm that you meet this requirement and that what you post about yourself is true.
         </p>

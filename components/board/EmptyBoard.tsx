@@ -11,10 +11,10 @@ export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; cle
       <h3 className="text-[20px] font-semibold text-ink">
         {filtered ? 'No meetups match this filter.' : `No meetups posted in ${cityName} yet.`}
       </h3>
-      <p className="mt-2 max-w-[460px] text-[15px] leading-relaxed text-muted">
+      <p className="mt-2 max-w-[46ch] text-[15px] font-normal leading-[1.6] text-muted">
         {filtered
           ? 'Try another plan type, or see everything on this board.'
-          : 'Grab a coffee, a walk, or a coworking table and open the first seat.'}
+          : 'Open the first seat for a movie, a walk, dinner, or coworking.'}
       </p>
       <div className="mt-6">
         {filtered ? (

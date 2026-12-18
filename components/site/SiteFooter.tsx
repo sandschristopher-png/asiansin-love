@@ -34,12 +34,12 @@ const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
   .join('; ');
 
 /**
- * Open multi-column footer on the ground, anchored by the wordmark. It opens with the house rules and the one editorial
+ * Open multi-column footer on the #F8FAF8 ground, anchored by the wordmark, with no rule above it. It opens with the house rules and the one editorial
  * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with the photo credits line.
  */
 export function SiteFooter() {
   return (
-    <footer className="band-ground border-t border-hairline">
+    <footer className="band-ground">
       <div className="mx-auto max-w-[1120px] space-y-2 px-5 pt-12 sm:px-6 lg:px-8">
         <p className="text-[14px] font-medium text-ink">18+, public places only, no payments between members.</p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
@@ -48,7 +48,7 @@ export function SiteFooter() {
         <div className="space-y-3">
           <Wordmark />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            A weekly city board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. 18+.
+            A weekly city board for public meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. 18+.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

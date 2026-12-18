@@ -27,7 +27,7 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="display text-[28px] font-semibold text-ink md:text-[36px]" aria-live="polite">
+        <h2 className="display text-[28px] font-bold text-ink md:text-[36px]" aria-live="polite">
           Open meetups in {label}
         </h2>
         {!empty && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}

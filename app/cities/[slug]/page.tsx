@@ -61,7 +61,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[620px] space-y-2">
-            <h1 className="display text-[30px] font-semibold text-ink md:text-[40px]">Open meetups in {market.name}</h1>
+            <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">Open meetups in {market.name}</h1>
             <p className="text-[14px] leading-relaxed text-muted">{market.blurb}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

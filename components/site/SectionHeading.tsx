@@ -15,7 +15,7 @@ export function SectionHeading({
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        <h2 className="display text-[24px] font-semibold text-ink md:text-[30px]">{title}</h2>
+        <h2 className="display text-[24px] font-bold text-ink md:text-[30px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (

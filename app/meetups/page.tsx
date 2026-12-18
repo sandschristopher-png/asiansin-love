@@ -42,7 +42,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <h1 className="display text-[30px] font-semibold text-ink md:text-[40px]">
+            <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">
               Open meetups{cityLabel ? ` in ${cityLabel}` : ' this week'}
             </h1>
             <p className="num text-[14px] text-muted">
