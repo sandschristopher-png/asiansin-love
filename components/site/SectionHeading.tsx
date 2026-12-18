@@ -47,9 +47,10 @@ export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string 
 }
 
 /** One accent word per major heading: Newsreader italic in #326273 (a lighter teal on the night band for contrast). */
-export function Accent({ children, onNight = false }: { children: ReactNode; onNight?: boolean }) {
+export function Accent({ children, onNight = false, luminous = false }: { children: ReactNode; onNight?: boolean; luminous?: boolean }) {
+  const tone = luminous ? 'hero-accent' : onNight ? 'text-[#9CC3C6]' : 'text-accent-strong';
   return (
-    <span className={`font-accent text-[1.08em] font-normal italic tracking-[-0.01em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'}`}>
+    <span className={`font-accent text-[1.08em] font-normal italic tracking-[-0.01em] ${tone}`}>
       {children}
     </span>
   );

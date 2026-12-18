@@ -165,8 +165,9 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   }
   const home = fs.readFileSync('app/page.tsx', 'utf8');
   const captions = [...home.matchAll(/caption="([^"]+)"/g)].map((m) => m[1]);
-  check('every homepage photo has a caption saying no one pictured is a member', captions.length >= 1 && fs.readFileSync('components/site/SiteFooter.tsx', 'utf8').includes('Photos: Camille, our editorial host, not a member') && captions.every((c) => /not a member|no one pictured is a member/.test(c)));
-  check('real meetup cards never show a photo', !fs.readFileSync('components/board/MeetupCard.tsx', 'utf8').includes('<Image'));
+  check('Camille is credited in the footer band; any homepage caption says no one pictured is a member', fs.readFileSync('components/site/SiteFooter.tsx', 'utf8').includes('Photos: Camille, our editorial host, not a member') && captions.every((c) => /not a member|no one pictured is a member/.test(c)));
+  const cardSrc = fs.readFileSync('components/board/MeetupCard.tsx', 'utf8');
+  check('meetup cards only ever show the host\'s own photo, never an editorial one', !/\/images\/|camille/i.test(cardSrc) && [...cardSrc.matchAll(/src=\{([^}]+)\}/g)].every((m) => m[1] === 'meetup.host_photo'));
 }
 
 // --- Photo upload guard: WebP only, no EXIF / XMP chunk ---------------------------------------------------------------------

@@ -24,14 +24,14 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   },
 ];
 
-/** #F7F8F7 multi-column footer anchored by the wordmark lockup. */
+/** Warm sand multi-column footer anchored by the wordmark lockup, opening with the one house-rules band. */
 export function SiteFooter() {
   return (
-    <footer className="bg-mist">
-      {/* One slim trust strip: every site-wide disclaimer lives here, nowhere else. */}
-      <div className="border-y border-hairline bg-white">
-        <ul className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 text-[13px] text-muted sm:px-6 lg:px-8" aria-label="House rules">
-          {['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+', 'Photos: Camille, our editorial host, not a member'].map((t, i) => (
+    <footer className="border-t border-black/[0.05] bg-[#F3EFE8]">
+      {/* One quiet band for every safety and host note on the site: nothing like it anywhere else. */}
+      <div className="mx-auto max-w-[1120px] px-5 pt-10 sm:px-6 lg:px-8">
+        <ul className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[24px] bg-white/80 px-6 py-5 text-[13px] text-muted" aria-label="House rules">
+          {['Members 18+', 'Public places only', 'No payments between members', 'Host-moderated', 'Photos: Camille, our editorial host, not a member'].map((t, i) => (
             <li key={t} className="flex items-center gap-x-3">
               {i > 0 && <span aria-hidden className="text-hairline-strong">·</span>}
               {t}
@@ -64,7 +64,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-hairline">
+      <div className="border-t border-black/[0.06]">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 sm:px-6 lg:px-8 py-5 text-xs text-muted md:flex-row md:items-center md:justify-between">
           <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
           <span>No solicitation. Report anything off to the host or to us.</span>

@@ -17,7 +17,7 @@
    ===================================================================================================================== */
 
 @theme {
-  --color-canvas: #F7F9F8;
+  --color-canvas: #FAF7F2;
   --color-card: #FFFFFF;
   --color-mist: #F7F8F7;
   --color-ink: #111817;
@@ -63,7 +63,7 @@
 }
 
 :root {
-  --canvas: #F7F9F8;
+  --canvas: #FAF7F2;
   --card: #FFFFFF;
   --surface: #F7F8F7;
   --ink: #111817;
@@ -75,7 +75,7 @@
   --accent-strong: #326273;
   --accent-strong-hover: #284F5D;
   /* Mint + charcoal: the primary action and the active-state glows. */
-  --bg: #F7F9F8;
+  --bg: #FAF7F2;
   --surface: #FFFFFF;
   --ink-muted: #4B5855;
   --border: #D7E0DD;
@@ -86,8 +86,10 @@
   --accent-live: #65B891;
   --accent-tint: #EEF5F5;
   --danger: #B9382C;
-  --radius-control: 6px;
-  --radius-card: 8px;
+  /* Soft, human shapes: pill buttons and pills, 12px fields, 24px cards. */
+  --radius-control: 12px;
+  --radius-card: 24px;
+  --radius-pill: 9999px;
   /* Motion: short, decelerating, transform and opacity only. Nothing bounces or overshoots. */
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --dur-press: 120ms;
@@ -138,9 +140,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: var(--radius-control);
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1;
@@ -183,7 +185,7 @@
   justify-content: center;
   min-height: 2.5rem;
   padding: 0 1rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--danger);
   background: var(--danger);
   color: #FFFFFF;
@@ -225,7 +227,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   min-height: 2rem;
   padding: 0 0.625rem;
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: #FFFFFF;
   color: var(--ink);
   font-size: 0.8125rem;
@@ -249,7 +251,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   align-items: center;
   gap: 0.25rem;
   padding: 0.125rem 0.4375rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: var(--surface);
   color: var(--ink);
@@ -262,7 +264,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
 /* --- Surfaces ---------------------------------------------------------------------------------------------------------- */
 .card {
   background: #FFFFFF;
-  border: 1px solid var(--hairline);
+  border: 1px solid rgba(17, 24, 23, 0.06);
   border-radius: var(--radius-card);
 }
 /* Linked cards (Meetup Cards, city lounges): on hover the hairline shifts to Dark Cyan and the card lifts 2px. No shadow. */
@@ -270,7 +272,7 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
 }
 @media (hover: hover) {
-  .card-lift:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-lift:hover { border-color: rgba(16, 185, 129, 0.35); transform: translateY(-2px); }
 }
 .card-lift:active { transform: translateY(0); }
 .surface {
@@ -407,7 +409,7 @@ a.link:hover { color: var(--ink); }
 /* Light-outlined secondary button for the night band. */
 .btn-on-night {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0 1rem;
-  border: 1px solid rgba(247, 248, 247, 0.45); border-radius: var(--radius-control); color: #F7F8F7;
+  border: 1px solid rgba(247, 248, 247, 0.45); border-radius: var(--radius-pill); color: #F7F8F7;
   font-weight: 600; font-size: 0.875rem; transition: border-color var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap);
 }
 .btn-on-night:hover { border-color: #F7F8F7; background: rgba(247, 248, 247, 0.06); }
@@ -415,32 +417,17 @@ a.link:hover { color: var(--ink); }
 .photo-zoom img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (hover: hover) { .photo-zoom:hover img { transform: scale(1.03); } }
 
-/* --- City hero stage (components/home/CityHeroStage.tsx, CitySwitcher.tsx) --------------------------------------------- */
-/* Ambient mint ring framing the stage: the only glow around a photo. */
-.city-stage { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22), 0 12px 40px -12px rgba(16, 185, 129, 0.18); }
-/* Stacked photo layers. Idle layers wait at 1.07x, invisible; the active one settles to 1x; the outgoing one drifts to
-   1.04x while it fades. Overlapping, so there is never a blank frame. Opacity and transform only. */
-.city-layer { opacity: 0; transform: scale(1.07); z-index: 0; will-change: opacity, transform; }
-.city-layer[data-state='active'] {
-  opacity: 1; transform: scale(1); z-index: 2;
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.city-layer[data-state='leaving'] {
-  opacity: 0; transform: scale(1.04); z-index: 1;
-  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1), transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* Slow Ken Burns drift on the live photo; it keeps running while the photo leaves so nothing snaps. */
-@keyframes city-drift { from { transform: scale(1); } to { transform: scale(1.025); } }
-.city-drift { transform-origin: 50% 30%; }
-.city-layer[data-state='active'] .city-drift, .city-layer[data-state='leaving'] .city-drift { animation: city-drift 12s linear forwards; }
-@keyframes city-line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.city-line { animation: city-line-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-/* The oversized city names: inactive 45%, hover 80%, active 100% with a soft mint bloom. Mint focus ring. */
-.city-tab { opacity: 0.45; transition: opacity 200ms ease, text-shadow 300ms ease; }
-@media (hover: hover) { .city-tab:hover { opacity: 0.8; } }
-.city-tab[data-active='true'] { opacity: 1; text-shadow: 0 0 24px rgba(16, 185, 129, 0.4); }
-.city-tab:focus-visible, .ul-tab:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
-/* The shared 2px mint bar (hero switcher and board filter tabs): sized and moved with transform only. */
+/* --- Homepage hero and city pills (components/home/HomeHero.tsx, CityPills.tsx) ---------------------------------------- */
+/* The one accent word in the hero: Fraunces italic in a luminous mint, with a faint glow so it reads on the photo. */
+.hero-accent { color: #7BEFC4; text-shadow: 0 0 28px rgba(110, 231, 183, 0.35); }
+/* The city selector: a white rounded track, a soft mint pill that slides to the active city. */
+.city-pills { border: 1px solid rgba(17, 24, 23, 0.07); }
+.city-pill-highlight { background: #D1FAE5; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25); }
+.city-pill { color: var(--ink-muted); transition: color 200ms ease; }
+@media (hover: hover) { .city-pill:hover { color: var(--ink); } }
+.city-pill[data-active='true'] { color: #064E3B; }
+.city-pill:focus-visible, .ul-tab:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+/* The shared 2px mint bar (board filter tabs on /meetups and city pages): sized and moved with transform only. */
 .city-bar {
   position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--mint);
   box-shadow: 0 0 12px var(--mint-glow); transform-origin: left center; pointer-events: none;
@@ -449,8 +436,27 @@ a.link:hover { color: var(--ink); }
 .ul-tab { color: var(--ink-muted); transition: color 150ms ease; }
 .ul-tab:hover { color: var(--ink); }
 .ul-tab[data-active='true'] { color: var(--ink); }
+/* Meetup Cards: soft mint initial avatar, a calm open-spots pill and one pill-shaped action. */
+.host-avatar { background: #D1FAE5; color: #064E3B; }
+.card-action {
+  display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 9999px;
+  background: #ECFDF5; color: #047857; font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.meetup-card:hover .card-action, .meetup-card:focus-visible .card-action { background: #047857; color: #FFFFFF; }
+.meetup-card:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+/* Soft surfaces: the empty board, How it works cards and the closing invitation. */
+.empty-board { background: #F0FAF5; border: 1px solid rgba(16, 185, 129, 0.14); }
+.soft-panel { background: #FFFFFF; border: 1px solid rgba(17, 24, 23, 0.06); border-radius: var(--radius-card); }
+.step-dot {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 9999px;
+  background: #D1FAE5; color: #064E3B; font-weight: 700; font-size: 0.9375rem;
+}
+.invite-panel {
+  border-radius: 32px; border: 1px solid rgba(16, 185, 129, 0.16); background: #ECFAF3;
+}
 /* Seat status on Meetup Cards. */
-.seat-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 2px 8px; background: #E6F7F1; color: #064E3B; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.seat-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 12px; background: #E6F7F1; color: #064E3B; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .seat-status::before { content: ''; width: 6px; height: 6px; border-radius: 6px; background: var(--mint); }
 .seat-status[data-full='true'] { background: var(--mist, #EEF1F0); color: var(--ink-muted); }
 .seat-status[data-full='true']::before { background: #9AA8A4; }
@@ -469,9 +475,7 @@ a.link:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], .reveal-line, .index-row::before, .index-row:last-child::after { opacity: 1 !important; transform: none !important; transition: none !important; }
   .btn-primary:hover { box-shadow: none; }
-  .city-layer, .city-layer[data-state='active'], .city-layer[data-state='leaving'] { transform: none !important; }
-  .city-drift { animation: none !important; }
-  .city-line { animation: none !important; }
+  .city-pill-highlight { transition: none !important; }
   .photo-zoom img { transition: none; }
   .photo-zoom:hover img { transform: none; }
   *, *::before, *::after {

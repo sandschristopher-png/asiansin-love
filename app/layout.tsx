@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -10,7 +10,7 @@ import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
 // Plus Jakarta Sans for body copy, headings and UI (dates, times and counts use tabular-nums). Space Grotesk for the
-// "Meet in Asia" wordmark and the oversized hero city switcher. Newsreader italic for the rare accent word. JetBrains
+// "Meet in Asia" wordmark and the oversized hero city switcher. Fraunces italic for the one warm accent word ("coffee" in the hero). JetBrains
 // Mono strictly for short codes such as CB-4K.
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -18,7 +18,7 @@ const sans = Plus_Jakarta_Sans({
   display: 'swap',
   variable: '--font-sans-face',
 });
-const accent = Newsreader({
+const accent = Fraunces({
   subsets: ['latin'],
   weight: 'variable',
   style: ['italic'],

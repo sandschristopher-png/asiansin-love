@@ -31,7 +31,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-white">
+    <header className="sticky top-0 z-40 border-b border-black/[0.05] bg-[#FAF7F2]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
@@ -49,13 +49,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`rounded-[6px] px-3 py-2 text-sm font-medium ${active(l.href) ? 'text-accent-strong' : 'text-ink hover:bg-mist'}`}
+              className={`rounded-full px-4 py-2 text-sm font-medium ${active(l.href) ? 'text-accent-strong' : 'text-ink hover:bg-black/[0.04]'}`}
             >
               {l.label}
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" className={`rounded-[6px] px-3 py-2 text-sm font-medium ${active('/me') ? 'text-accent-strong' : 'text-ink hover:bg-mist'}`}>
+            <Link href="/me" className={`rounded-full px-4 py-2 text-sm font-medium ${active('/me') ? 'text-accent-strong' : 'text-ink hover:bg-black/[0.04]'}`}>
               My board
             </Link>
           )}
@@ -79,7 +79,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {menuOpen && (
-        <div id="mobile-menu" className="motion-drop border-t border-hairline bg-white lg:hidden">
+        <div id="mobile-menu" className="motion-drop border-t border-black/[0.05] bg-[#FAF7F2] lg:hidden">
           <div className="mx-auto max-w-[1120px] space-y-3 px-4 py-4 md:px-6">
             <div className="md:hidden">
               <SearchBox onNavigate={() => setMenuOpen(false)} />
@@ -90,7 +90,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   key={l.href}
                   href={l.href}
                   aria-current={active(l.href) ? 'page' : undefined}
-                  className={`rounded-[6px] px-3 py-2.5 text-[15px] font-medium ${active(l.href) ? 'bg-accent-tint text-accent-strong' : 'text-ink hover:bg-mist'}`}
+                  className={`rounded-full px-4 py-2.5 text-[15px] font-medium ${active(l.href) ? 'bg-accent-tint text-accent-strong' : 'text-ink hover:bg-black/[0.04]'}`}
                 >
                   {l.label}
                 </Link>

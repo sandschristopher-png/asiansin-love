@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import { DEFAULT_HERO_CITY, HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
 const Ctx = createContext<{ city: HeroCityKey; setCity: (c: HeroCityKey) => void }>({ city: DEFAULT_HERO_CITY, setCity: () => {} });
 
-/** The homepage's one active city, shared by the hero switcher and the board, so tapping a city updates both. */
+/** The homepage's one active city: the pills under the hero set it, the board heading and listings read it. */
 export function HomeCityProvider({ children }: { children: ReactNode }) {
   const [city, setCity] = useState<HeroCityKey>(DEFAULT_HERO_CITY);
   return <Ctx.Provider value={{ city, setCity }}>{children}</Ctx.Provider>;
@@ -16,29 +15,23 @@ export function HomeCityProvider({ children }: { children: ReactNode }) {
 export const useHomeCity = () => useContext(Ctx);
 
 /**
- * The homepage board: header strip (title and the one Post button), the city tabs attached to the board top, then the
- * active city's cards. Every city's panel is server-rendered and mounted, so switching is instant.
+ * The homepage board for the active city: one heading, the one Post button, then that city's cards. There is no second
+ * city row here: the pills above are the only city control. Every city's panel is server-rendered and mounted, so
+ * switching is instant.
  */
 export function HomeCityBoard({ panels }: { panels: Record<HeroCityKey, ReactNode> }) {
-  const { city, setCity } = useHomeCity();
+  const { city } = useHomeCity();
   const label = HERO_CITIES.find((c) => c.key === city)?.label ?? 'Manila';
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink md:text-[26px]" aria-live="polite">
+        <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-ink md:text-[32px]" aria-live="polite">
           Open meetups in {label}
         </h2>
         <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
       </div>
-      <UnderlineTabs
-        className="mt-5"
-        ariaLabel="Board city"
-        items={HERO_CITIES.map((c) => ({ key: c.key, label: c.label }))}
-        active={city}
-        onSelect={(k) => setCity(k as HeroCityKey)}
-      />
       {HERO_CITIES.map((c) => (
-        <div key={c.key} role="tabpanel" hidden={c.key !== city} className="pt-6">
+        <div key={c.key} id={`city-panel-${c.key}`} role="tabpanel" aria-labelledby={`city-tab-${c.key}`} hidden={c.key !== city} className="pt-8">
           {panels[c.key]}
         </div>
       ))}
