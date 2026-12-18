@@ -4,15 +4,17 @@
 @source not "../legacy";
 
 /* =====================================================================================================================
-   Meet in Asia: muted sage-mint.
+   Meet in Asia: muted sage-mint (Option 4 split button hierarchy).
    Ground #F8FAF8 off-white. Alternating bands are flat #F2EDE0 warm cream (.band-wash), full-bleed, with no rules between
-   them. Ink #0D1B1E for text and the closing band (#F8FAF8 text on it). Buttons: #8EAF9D muted teal (hover #7A9D8A) on
-   light bands and #A6D8D4 pearl aqua (hover #92CAC5) on the ink band, both with #0D1B1E text. #355E54 deep pine only for
-   small text links, the active nav and city-tab underline, the wordmark's final period and the favicon period.
-   Corners 8px (controls, city photos), 10px (the hero) and 12px (the three homepage feature photos). No pills, no
-   4-sided card boxes, no glow blobs, and no drop shadows except one soft ink lift on those three feature photos (set in
-   app/page.tsx; every photo frame carries a hairline .photo-ring). Fields and the search bar are borderless tints with a pine focus
-   ring. The only gradient is the dark scrim on the homepage hero photo.
+   them. Ink #0D1B1E for text and the closing band (#F8FAF8 text on it). Buttons: quiet #355E54 outline in the header
+   (.btn-header, hover #DCECE6); warm pale mint wash #D5E8E0 (hover #C1E3D8) with #0D1B1E text for primary CTAs (.btn-primary
+   with an inset #8EAF9D/45 ring on light bands, .btn-on-ink without ring on dark surfaces). #355E54 deep pine for small text
+   links, active nav and city-tab underlines, the wordmark's final period and the favicon period.
+   Corners: rounded-full strictly on real action buttons and the single-line Search a city bar; 8px (inputs, city photos),
+   10px (the hero and multi-line textareas) and 12px (the three homepage feature photos). No 4-sided card boxes, no glow
+   blobs, and no drop shadows except one soft ink lift on those three feature photos (set in app/page.tsx; every photo frame
+   carries a hairline .photo-ring). Fields and the search bar are borderless tints with a pine focus ring. The only gradient
+   is the dark scrim on the homepage hero photo.
    ===================================================================================================================== */
 
 @theme {
@@ -83,11 +85,11 @@
   /* Corners: 8px for controls and most photo frames, 10px for the two wide editorial frames, one arch (park photo). */
   --radius-control: 8px;
   --radius-card: 8px;
-  /* Buttons: muted teal on light bands, pearl aqua on the ink band, ink text on both. */
-  --btn-fill: #8EAF9D;
-  --btn-fill-hover: #7A9D8A;
-  --btn-ink-fill: #A6D8D4;
-  --btn-ink-fill-hover: #92CAC5;
+  /* Buttons: warm pale mint wash on light bands and dark surfaces, ink text on both. */
+  --btn-fill: #D5E8E0;
+  --btn-fill-hover: #C1E3D8;
+  --btn-ink-fill: #D5E8E0;
+  --btn-ink-fill-hover: #C1E3D8;
   --tint: rgba(13, 27, 30, 0.045);
   --tint-hover: rgba(13, 27, 30, 0.07);
   --ring: rgba(53, 94, 84, 0.4);
@@ -143,43 +145,47 @@
 .meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
-/* Flat squared buttons: 8px corners, px-5 py-2.5, 14px / 15px semibold, a crisp press, no borders and no shadows. */
-.btn-primary,
-.btn-secondary,
-.btn-quiet,
+/* Option 4 split button hierarchy: rounded-full ONLY on real action buttons (h-9 px-5 in header, h-10 px-6 elsewhere). */
+.btn-primary {
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 transition-colors duration-150 antialiased hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E6EBE7] disabled:text-[#374345] disabled:ring-0 disabled:active:scale-100;
+}
+
+/* Header CTA (Join / Post a meetup): quiet outline pill on the exact h-9 header midline. */
+.btn-header {
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#355E54] bg-transparent px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#24423B] transition-colors duration-150 antialiased hover:bg-[#DCECE6] hover:text-[#0D1B1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+}
+
+/* Borderless light tint pill (Continue with Google on /join). */
 .btn-tint {
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0D1B1E]/[0.05] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-colors duration-150 antialiased hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+}
+
+/* Underlined text actions: no pill or box. */
+.btn-secondary,
+.btn-quiet {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.625rem 1.25rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0;
   border: 0;
   border-radius: var(--radius-control);
   font-weight: 600;
   font-size: 0.875rem;
+  letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap),
-    transform 120ms var(--ease-editorial);
+  -webkit-font-smoothing: antialiased;
+  transition: color 150ms var(--ease-snap), transform 120ms var(--ease-editorial);
 }
-@media (min-width: 640px) {
-  .btn-primary, .btn-secondary, .btn-quiet, .btn-tint { font-size: 0.9375rem; }
-}
-.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled), .btn-quiet:active:not(:disabled),
-.btn-tint:active:not(:disabled), .btn-on-ink:active { transform: scale(0.98); }
-
-/* Primary on light bands: muted teal, ink text (never white). */
-.btn-primary { background: var(--btn-fill); color: var(--ink); }
-.btn-primary:hover { background: var(--btn-fill-hover); }
-.btn-primary:disabled { background: #E6EBE7; color: var(--ink-soft); cursor: not-allowed; }
+.btn-secondary:active:not(:disabled),
+.btn-quiet:active:not(:disabled) { transform: scale(0.98); }
 
 /* Secondary: bare ink text with a crisp 1.5px underline. No box. */
 .btn-secondary {
   background: transparent;
   color: var(--ink);
-  padding-left: 0;
-  padding-right: 0;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
@@ -196,10 +202,6 @@
   text-underline-offset: 5px;
 }
 .btn-quiet:hover { color: var(--ink); }
-
-/* Borderless light tint (Continue with Google, the menu toggle). */
-.btn-tint { background: rgba(13, 27, 30, 0.05); color: var(--ink); }
-.btn-tint:hover { background: var(--tint-hover); }
 
 /* Destructive confirm step (admin Ban). Flat. */
 .btn-danger {
@@ -240,7 +242,7 @@
 .field::placeholder { color: #5F6B6D; }
 .field:focus,
 .field:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
-textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
+textarea.field { min-height: 6rem; border-radius: 10px; resize: vertical; line-height: 1.5; }
 .field-surface { background: var(--tint); }
 
 .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
@@ -396,15 +398,10 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 /* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
 .ledger-row { border-bottom: 1px solid color-mix(in srgb, var(--tea) 80%, transparent); }
 /* The one accent word in the hero, over the dark scrim. */
-/* Primary on the ink closing band: pearl aqua fill, ink text. Same shape as .btn-primary. */
+/* Primary on dark surfaces (hero photo scrim, #0D1B1E closing band): warm pale mint wash, ink text, no inset ring. */
 .btn-on-ink {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.625rem 1.25rem;
-  border: 0; border-radius: var(--radius-control); background: var(--btn-ink-fill); color: var(--ink);
-  font-weight: 600; font-size: 0.875rem; line-height: 1; white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap), transform 120ms var(--ease-editorial);
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-colors duration-150 antialiased hover:bg-[#C1E3D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
-@media (min-width: 640px) { .btn-on-ink { font-size: 0.9375rem; } }
-.btn-on-ink:hover { background: var(--btn-ink-fill-hover); }
 /* Text tabs (home city tabs, board filters): a crisp 2px pine underline on the active tab. */
 .ul-tab { color: var(--ink-soft); transition: color var(--dur-quick) ease; }
 .ul-tab:hover { color: var(--ink); }

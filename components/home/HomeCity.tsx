@@ -24,7 +24,7 @@ export const useHomeCity = () => useContext(Ctx);
  */
 export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<HeroCityKey, ReactNode>; emptyCities?: readonly HeroCityKey[] }) {
   const { city } = useHomeCity();
-  // An empty city shows its own "+ Post the first meetup" button, so the header button steps aside: one Post per view.
+  // An empty city shows its own "Post the first meetup" button, so the header button steps aside: one Post per view.
   const empty = emptyCities.includes(city);
   const label = HERO_CITIES.find((c) => c.key === city)?.label ?? 'Manila';
   return (
@@ -33,7 +33,7 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
         <h2 className="display text-[28px] font-bold text-ink md:text-[36px]" aria-live="polite">
           Open meetups in {label}
         </h2>
-        {!empty && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
+        {!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <m.div

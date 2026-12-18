@@ -24,7 +24,7 @@ export function EmptyBoardPanel({ cityName, clearHref, tight = false }: { cityNa
         {filtered ? (
           <Link href={clearHref!} className="btn-secondary">Show all meetups</Link>
         ) : (
-          <Link href="/meetups/new" className="btn-primary">+ Post the first meetup</Link>
+          <Link href="/meetups/new" className="btn-primary">Post the first meetup</Link>
         )}
       </div>
     </div>

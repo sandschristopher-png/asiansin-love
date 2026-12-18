@@ -14,8 +14,8 @@ interface Item {
 const CITY_ITEMS: Item[] = MARKETS.map((m) => ({ label: m.name, sub: `${m.country} | city board`, href: `/cities/${m.slug}` }));
 
 /**
- * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted 8px bar (hover
- * deepens the tint, focus adds a soft pine ring), 44px tall to sit on the Join button's midline.
+ * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted rounded-full bar
+ * (hover deepens the tint, focus-within adds a soft pine ring), 36px (h-9) tall to sit on the Join button's midline.
  */
 export function SearchBox({
   id,
@@ -59,44 +59,49 @@ export function SearchBox({
     router.push(item.href);
   };
 
-  const h = size === 'lg' ? 'h-12 text-base' : 'h-11 text-sm';
+  const h = size === 'lg' ? 'h-12' : 'h-9';
+  const textSize = size === 'lg' ? 'text-base' : 'text-[16px] sm:text-[14px]';
 
   return (
     <div ref={box} className="relative w-full">
-      <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
-      <input
-        id={id}
-        type="search"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-label="Search a city"
-        autoFocus={autoFocus}
-        className={`field ${h} pl-9`}
-        placeholder={placeholder}
-        value={q}
-        onFocus={() => setOpen(true)}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setActive(0);
-          setOpen(true);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setActive((a) => Math.min(a + 1, results.length - 1));
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setActive((a) => Math.max(a - 1, 0));
-          } else if (e.key === 'Enter') {
-            e.preventDefault();
-            go(results[active]);
-          } else if (e.key === 'Escape') {
-            setOpen(false);
-          }
-        }}
-      />
+      <div
+        className={`flex w-full items-center gap-2 rounded-full border-0 bg-[#0D1B1E]/[0.045] px-3.5 transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus-within:ring-2 focus-within:ring-[#355E54]/40 ${h}`}
+      >
+        <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
+        <input
+          id={id}
+          type="search"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-label="Search a city"
+          autoFocus={autoFocus}
+          className={`h-full w-full min-w-0 bg-transparent text-ink placeholder:text-[#5F6B6D] focus:outline-none focus-visible:outline-none ${textSize}`}
+          placeholder={placeholder}
+          value={q}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setActive(0);
+            setOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setActive((a) => Math.min(a + 1, results.length - 1));
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setActive((a) => Math.max(a - 1, 0));
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              go(results[active]);
+            } else if (e.key === 'Escape') {
+              setOpen(false);
+            }
+          }}
+        />
+      </div>
       {open && results.length > 0 && (
         <ul id={listId} role="listbox" className="card motion-drop absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1">
           {results.map((r, i) => (

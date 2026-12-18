@@ -56,7 +56,7 @@ export default async function MembersPage({ params }: Props) {
         {members.length === 0 ? (
           <div className="surface p-6 text-sm text-ink-soft">
             No live cards in {market.name} right now. Post a meetup instead: people join meetups before they post cards.
-            <div className="mt-3"><Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link></div>
+            <div className="mt-3"><Link href="/meetups/new" className="btn-primary">Post a meetup</Link></div>
           </div>
         ) : (
           <MemberGrid members={members} me={user.id} />

@@ -67,7 +67,7 @@ export default async function MePage() {
           </dl>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>
+          <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>
           {card && <Link href={`/members/${card.city}`} className="btn-secondary">Who is around</Link>}
         </div>
       </header>

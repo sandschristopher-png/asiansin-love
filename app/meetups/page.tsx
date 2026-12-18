@@ -49,8 +49,8 @@ export default async function MeetupsPage({ searchParams }: Props) {
               {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with open seats.` : 'Meetups can be posted up to two weeks ahead.'}
             </p>
           </div>
-          {/* An empty board shows its own "+ Post the first meetup", so this one steps aside: one Post button per view. */}
-          {all.length > 0 && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
+          {/* An empty board shows its own "Post the first meetup", so this one steps aside: one Post button per view. */}
+          {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
         </div>
 
         <div className="mt-5 flex items-end gap-4 border-b border-hairline">

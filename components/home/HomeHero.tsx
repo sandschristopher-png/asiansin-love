@@ -51,16 +51,16 @@ function HeroLine({ onDark = false }: { onDark?: boolean }) {
   );
 }
 
-/** One solid squared primary button and one plain underlined link. */
+/** One pill primary button (no inset ring over the dark photo scrim) and one plain underlined link. */
 function HeroActions({ onDark = false }: { onDark?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <Link href="/meetups" className="btn-primary">See open plans</Link>
+      <Link href="/meetups" className={onDark ? 'btn-on-ink' : 'btn-primary'}>See open plans</Link>
       <Link
         href="/meetups/new"
-        className={`inline-flex min-h-[44px] items-center text-[14px] font-semibold underline decoration-[1.5px] underline-offset-[5px] transition-colors active:scale-[0.98] sm:text-[15px] ${onDark ? 'text-white hover:text-tea' : 'text-accent-strong hover:text-ink'}`}
+        className={`inline-flex min-h-[40px] items-center text-[14px] font-semibold underline decoration-[1.5px] underline-offset-[5px] transition-colors active:scale-[0.98] ${onDark ? 'text-white hover:text-tea' : 'text-accent-strong hover:text-ink'}`}
       >
-        + Post a meetup
+        Post a meetup
       </Link>
     </div>
   );
