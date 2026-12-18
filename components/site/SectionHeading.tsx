@@ -29,13 +29,20 @@ export function SectionHeading({
   );
 }
 
+/**
+ * Preview-data notice (local and preview builds with BOARD_PREVIEW_FIXTURES=1 only). Kept out of the page flow: a small
+ * collapsed tab pinned to the bottom-left corner, so the navbar meets the hero directly.
+ */
 export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string }) {
   return (
-    <div className="border-b border-hairline bg-accent-tint">
-      <p className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-2 text-xs text-accent-strong">
-        Preview data: {what} shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
+    <details className="fixed bottom-3 left-3 z-50 max-w-[calc(100vw-1.5rem)] rounded-[6px] border border-hairline bg-white text-xs text-muted sm:max-w-[360px]">
+      <summary className="flex min-h-[36px] cursor-pointer list-none items-center px-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        Preview data
+      </summary>
+      <p className="border-t border-hairline px-3 py-2 leading-relaxed">
+        Showing {what} because no database is connected (BOARD_PREVIEW_FIXTURES=1).
       </p>
-    </div>
+    </details>
   );
 }
 

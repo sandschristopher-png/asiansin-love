@@ -120,12 +120,15 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('hero and board share one city', stage.includes('useHomeCity()') && homeCity.includes('export function HomeCityBoard') && home.includes('<HomeCityProvider>') && /<CityHeroStage \/>[\s\S]*<HomeCityBoard panels=\{panels\} \/>[\s\S]*<\/HomeCityProvider>/.test(home));
   check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
   check('board filters are text tabs with the sliding underline', homeCity.includes('<UnderlineTabs') && tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
-  check('one grid pattern: 1 column, 2 from md, gap-4', ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('grid grid-cols-1 gap-4 md:grid-cols-2')));
+  const grid = read('lib/board/grid.ts');
+  check('one grid pattern: 1 column, 2 from md, gap-4, via one helper', grid.includes("'grid grid-cols-1 gap-4 md:grid-cols-2'") && ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('meetupGridClass(')));
+  check('three cards go to three columns from lg (no orphan slot)', grid.includes('count % 2 === 1 && count % 3 === 0') && grid.includes('lg:grid-cols-3'));
   check('one container and band rhythm', home.includes("WRAP = 'mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8'") && home.includes("BAND = 'py-12 md:py-16'"));
   check('how it works: flat 01 / 02 / 03 row', home.includes("String(i + 1).padStart(2, '0')") && home.includes('md:grid-cols-3') && (home.match(/title: '/g) || []).length === 3);
   check('no tiny city pills or chips on the homepage', !/\bchip\b|rounded-full/.test(home + stage + sw + homeCity));
   check('credits stay quiet: none on the stage', !/Photo:|Wikimedia|CC BY/.test(stage.replace(/Photos: Camille/, '')));
-  check('stage caption keeps Camille as editorial host, not a member', stage.includes('Camille, our editorial host, not a member.'));
+  check('no caption under the stage; Camille is credited in the trust strip as editorial host, not a member', !stage.includes('not a member.') && read('components/site/SiteFooter.tsx').includes("'Photos: Camille, our editorial host, not a member'"));
+  check('preview notice is out of the page flow', read('components/site/SectionHeading.tsx').includes('<details className="fixed bottom-3 left-3 z-50'));
   check('no icons or SVGs on the homepage, cards or empty states', ['app/page.tsx', 'components/board/MeetupCard.tsx', 'components/board/EmptyBoard.tsx', 'components/home/CityHeroStage.tsx', 'components/home/CitySwitcher.tsx', 'components/home/HomeCity.tsx'].every((f) => !/lucide-react|<svg/.test(read(f))));
   check('page clips sideways overflow', home.includes('<div className="overflow-x-clip">'));
   const sr = read('components/site/ScrollReveal.tsx');
@@ -144,7 +147,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('empty state: one white card, title, line, one CTA', empty.includes('rounded-[8px] border border-hairline bg-white p-8 text-center md:p-10') && empty.includes('No meetups posted in ${cityName} yet.') && empty.includes('Grab a coffee, a walk, or a coworking table and open the first seat.') && empty.includes('+ Post the first meetup') && !empty.includes('OpenSlotCard'));
   check('no zero counters on city cards', read('components/board/CityLoungeCard.tsx').includes("counts.tables_open > 0 ?") && !fs.existsSync('components/board/BoardCounts.tsx'));
   const footer = read('components/site/SiteFooter.tsx');
-  check('one slim trust strip near the footer', footer.includes("['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+']") && footer.includes('border-y border-hairline') && footer.includes('py-4 text-[13px] text-muted'));
+  check('one slim trust strip near the footer', footer.includes("['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+', 'Photos: Camille, our editorial host, not a member']") && footer.includes('border-y border-hairline') && footer.includes('py-4 text-[13px] text-muted'));
   check('/meetups filters: city tabs and one plan select, no chips', read('app/meetups/page.tsx').includes('<UnderlineTabs') && read('app/meetups/page.tsx').includes('<PlanSelect') && !read('app/meetups/page.tsx').includes('className="chip"'));
 }
 

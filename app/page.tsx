@@ -8,6 +8,7 @@ import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
+import { meetupGridClass } from '@/lib/board/grid';
 import { cityName } from '@/lib/markets';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
@@ -33,7 +34,7 @@ export default async function Home() {
       boards[i].length === 0 ? (
         <EmptyBoardPanel cityName={c.label} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className={meetupGridClass(boards[i].length)}>
           {boards[i].map((t) => (
             <MeetupCard key={t.id} meetup={t} />
           ))}

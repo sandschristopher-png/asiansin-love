@@ -8,6 +8,7 @@ import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
+import { meetupGridClass } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
 import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
@@ -80,7 +81,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           {tables.length === 0 ? (
             <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} clearHref={all.length > 0 ? `/cities/${city}` : null} />
           ) : (
-            <div key={slot ?? 'any'} className="motion-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div key={slot ?? 'any'} className={`motion-stagger ${meetupGridClass(tables.length)}`}>
               {tables.map((t) => (
                 <MeetupCard key={t.id} meetup={t} />
               ))}

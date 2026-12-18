@@ -31,7 +31,7 @@ export function SiteFooter() {
       {/* One slim trust strip: every site-wide disclaimer lives here, nowhere else. */}
       <div className="border-y border-hairline bg-white">
         <ul className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 text-[13px] text-muted sm:px-6 lg:px-8" aria-label="House rules">
-          {['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+'].map((t, i) => (
+          {['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+', 'Photos: Camille, our editorial host, not a member'].map((t, i) => (
             <li key={t} className="flex items-center gap-x-3">
               {i > 0 && <span aria-hidden className="text-hairline-strong">·</span>}
               {t}

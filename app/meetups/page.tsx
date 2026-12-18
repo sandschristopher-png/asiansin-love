@@ -7,6 +7,7 @@ import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
+import { meetupGridClass } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
 import { CHIPS, MARKETS, isChip, isCitySlug } from '@/lib/markets';
 
@@ -68,7 +69,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
           {meetups.length === 0 ? (
             <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? 'your city'} clearHref={all.length > 0 ? href(city, null) : null} />
           ) : (
-            <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className="motion-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className={`motion-stagger ${meetupGridClass(meetups.length)}`}>
               {meetups.map((t) => (
                 <MeetupCard key={t.id} meetup={t} showCity={!city} />
               ))}

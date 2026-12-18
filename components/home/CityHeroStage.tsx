@@ -70,9 +70,9 @@ export function CityHeroStage() {
         {/* One directional scrim keeps the type crisp on the lower edge without darkening the face near the top. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-t from-black/80 via-black/35 to-black/15" />
 
-        <div className="relative z-[4] flex min-h-[inherit] flex-col justify-end gap-5 p-5 sm:p-8 md:gap-7 md:p-12">
-          <div className="max-w-[640px] space-y-3">
-            <h1 className="font-wordmark text-[32px] font-bold leading-[1.04] tracking-[-0.035em] text-white sm:text-[44px] md:text-[56px]">
+        <div className="relative z-[4] flex min-h-[inherit] flex-col justify-end gap-4 px-5 pb-7 pt-5 sm:gap-6 sm:p-8 sm:pb-9 md:gap-7 md:p-12">
+          <div className="max-w-[640px] space-y-2 sm:space-y-3">
+            <h1 className="font-wordmark text-[32px] font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-[44px] md:text-[56px]">
               Make new friends over coffee.
             </h1>
             <p key={city.key} className="city-line text-[15px] leading-snug text-white/85 md:text-[17px]" aria-live="polite">
@@ -83,9 +83,6 @@ export function CityHeroStage() {
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-muted">
-        Public places only, 18+. Photos: Camille, our editorial host, not a member.
-      </p>
     </div>
   );
 }
