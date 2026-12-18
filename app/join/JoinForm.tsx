@@ -73,7 +73,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   if (sent) {
     const digits = code.replace(/[\s-]/g, '');
     return (
-      <div className="surface motion-rise space-y-4 p-6">
+      <div className="motion-rise space-y-4">
         <div className="space-y-2" role="status">
           <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Link sent</p>
           <h2 className="text-lg font-semibold">Check your email</h2>
@@ -117,7 +117,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   return (
     <div className="space-y-5">
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#326273]" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#355E54]" />
         <span>
           I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
         </span>

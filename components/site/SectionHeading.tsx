@@ -17,7 +17,7 @@ export function SectionHeading({
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink md:text-[26px]">{title}</h2>
+        <h2 className="display text-[24px] font-semibold text-ink md:text-[30px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (
@@ -46,9 +46,9 @@ export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string 
   );
 }
 
-/** One accent word per major heading: Newsreader italic in #326273 (a lighter teal on the night band for contrast). */
-export function Accent({ children, onNight = false, luminous = false }: { children: ReactNode; onNight?: boolean; luminous?: boolean }) {
-  const tone = luminous ? 'hero-accent' : onNight ? 'text-[#9CC3C6]' : 'text-accent-strong';
+/** One accent word per major heading: Newsreader italic in #355E54, or #C3DBC5 tea green over the dark scrim and ink band. */
+export function Accent({ children, onDark = false }: { children: ReactNode; onDark?: boolean }) {
+  const tone = onDark ? 'hero-accent' : 'text-accent-strong';
   return (
     <span className={`font-accent text-[1.08em] font-normal italic tracking-[-0.01em] ${tone}`}>
       {children}
@@ -56,10 +56,10 @@ export function Accent({ children, onNight = false, luminous = false }: { childr
   );
 }
 
-/** 11px uppercase eyebrow, tracked 0.14em, tabular figures. */
-export function Eyebrow({ children, onNight = false, className = '' }: { children: ReactNode; onNight?: boolean; className?: string }) {
+/** 11px uppercase eyebrow, tracked 0.14em, tabular figures. `onDark` is #E8DCB9 over a dark scrim or the ink band. */
+export function Eyebrow({ children, onDark = false, className = '' }: { children: ReactNode; onDark?: boolean; className?: string }) {
   return (
-    <p className={`num text-[11px] font-semibold uppercase tracking-[0.14em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'} ${className}`}>
+    <p className={`num text-[11px] font-semibold uppercase tracking-[0.14em] ${onDark ? 'text-wash' : 'text-accent-strong'} ${className}`}>
       {children}
     </p>
   );

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { IBM_Plex_Sans, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,23 +9,23 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// Plus Jakarta Sans for body copy, headings and UI (dates, times and counts use tabular-nums). Space Grotesk for the
-// "Meet in Asia" wordmark and the oversized hero city switcher. Fraunces italic for the one warm accent word ("coffee" in the hero). JetBrains
-// Mono strictly for short codes such as CB-4K.
-const sans = Plus_Jakarta_Sans({
+// IBM Plex Sans for UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Plus Jakarta Sans Bold
+// for the "Meet in Asia" wordmark only. Newsreader italic for one accent word per major heading. JetBrains Mono strictly
+// for short codes such as CB-4K.
+const sans = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-sans-face',
 });
-const accent = Fraunces({
+const accent = Newsreader({
   subsets: ['latin'],
-  weight: 'variable',
+  weight: ['400', '500'],
   style: ['italic'],
   display: 'swap',
   variable: '--font-accent-face',
 });
-const wordmark = Space_Grotesk({
+const wordmark = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['700'],
   display: 'swap',
@@ -68,7 +68,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FFFFFF',
+  themeColor: '#F8FAF8',
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -76,9 +76,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${sans.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
-        <noscript>
-          <style>{'[data-reveal],.reveal-line,.index-row::before,.index-row:last-child::after{opacity:1!important;transform:none!important}'}</style>
-        </noscript>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>

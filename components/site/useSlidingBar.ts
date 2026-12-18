@@ -1,15 +1,14 @@
 'use client';
 
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react';
-import { SPRING_EASE, SPRING_MS } from '@/lib/cityHero';
 
 /** Width of the bar element before scaling; the bar is sized with scaleX so it only ever animates transform. */
 const BAR_BASE = 100;
 
 /**
- * The shared 2px mint bar under the active tab (hero city switcher, board filters). Measures the active label inside
- * the list and returns the bar's style: translateX + scaleX on the stiffness 380 / damping 32 spring curve. The first
- * placement snaps; later moves spring. Re-measures on resize and once web fonts load.
+ * The shared 1px mint-slate underline under the active tab (home city tabs, board filters). Measures the active label
+ * inside the list and returns the bar's style: translateX + scaleX on a short decelerating ease, no overshoot. The first
+ * placement snaps. Re-measures on resize and once web fonts load.
  */
 export function useSlidingBar(listRef: RefObject<HTMLElement | null>, activeKey: string, labelSelector = '[data-tab-label]') {
   const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
@@ -41,7 +40,7 @@ export function useSlidingBar(listRef: RefObject<HTMLElement | null>, activeKey:
     width: BAR_BASE,
     opacity: bar ? 1 : 0,
     transform: bar ? `translateX(${bar.x}px) scaleX(${bar.w / BAR_BASE})` : undefined,
-    transition: animate ? `transform ${SPRING_MS}ms ${SPRING_EASE}` : 'none',
+    transition: animate ? 'transform 200ms cubic-bezier(0.2, 0, 0, 1)' : 'none',
   };
   return style;
 }

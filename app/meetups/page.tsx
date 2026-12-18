@@ -7,7 +7,7 @@ import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
-import { meetupGridClass } from '@/lib/board/grid';
+import { MEETUP_LIST } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
 import { CHIPS, MARKETS, isChip, isCitySlug } from '@/lib/markets';
 
@@ -42,10 +42,10 @@ export default async function MeetupsPage({ searchParams }: Props) {
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink md:text-[26px]">
+            <h1 className="display text-[30px] font-semibold text-ink md:text-[40px]">
               Open meetups{cityLabel ? ` in ${cityLabel}` : ' this week'}
             </h1>
-            <p className="num text-[13px] font-medium text-muted">
+            <p className="meta num text-ink-soft">
               {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with seats this week.` : 'Boards reset every week.'}
             </p>
           </div>
@@ -69,11 +69,11 @@ export default async function MeetupsPage({ searchParams }: Props) {
           {meetups.length === 0 ? (
             <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? 'your city'} clearHref={all.length > 0 ? href(city, null) : null} />
           ) : (
-            <div key={`${city ?? 'all'}-${intent ?? 'any'}`} className={`motion-stagger ${meetupGridClass(meetups.length)}`}>
+            <ul key={`${city ?? 'all'}-${intent ?? 'any'}`} className={MEETUP_LIST}>
               {meetups.map((t) => (
-                <MeetupCard key={t.id} meetup={t} showCity={!city} />
+                <MeetupCard key={t.id} meetup={t} />
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </section>

@@ -27,7 +27,7 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="overflow-x-clip">
+    <div className="band-ground overflow-x-clip">
       <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 py-12 md:py-16">
         {/* Form first on every screen: phones can sign in right away, with no tall image above it. */}
         <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
@@ -41,35 +41,29 @@ export default async function JoinPage({ searchParams }: Props) {
             </p>
           </div>
           <JoinForm returnTo={returnTo} initialError={errorText(error)} />
-          <p className="text-xs leading-relaxed text-muted lg:hidden">
-            Everyone you meet here posted their own Intro Card and agreed to meet at public places.
-          </p>
         </div>
 
-        {/* Desktop only: the full, uncropped iced matcha photo with a charcoal-teal scrim and overlay type. */}
+        {/* Desktop only (phones get the form with no tall photo above it): the full, uncropped iced matcha photo with an
+            ink bottom scrim and overlay type. The editorial note lives in the footer only. */}
         <figure className="relative hidden min-w-0 lg:block">
-          <div className="photo-zoom relative overflow-hidden rounded-[8px] border border-hairline bg-mist">
+          <div className="relative">
             <Image
               src="/images/camille/matcha.webp"
               alt="Camille, our editorial host, holding an iced matcha at a cafe"
               width={1400}
               height={1400}
               sizes="(min-width: 1152px) 540px, 45vw"
-              className="block h-auto w-full"
+              className="block h-auto w-full rounded-[8px]"
               priority
             />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#172326]/85 via-[#172326]/30 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[8px] bg-gradient-to-t from-[#0D1B1E]/80 via-[#0D1B1E]/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 space-y-3 p-8">
-              <Eyebrow onNight>Cebu City · Manila · Phnom Penh</Eyebrow>
-              <p className="font-accent text-[30px] italic leading-[1.12] tracking-[-0.01em] text-[#F7F8F7] xl:text-[34px]">
+              <Eyebrow onDark>Cebu City · Manila · Phnom Penh</Eyebrow>
+              <p className="font-accent text-[30px] italic leading-[1.12] tracking-[-0.01em] text-[#F8FAF8] xl:text-[34px]">
                 Coffee, matcha, and small-group plans in public places.
               </p>
             </div>
           </div>
-          <figcaption className="mt-3 text-xs text-muted">
-            Camille is our editorial host, not a member. Everyone you meet here posted their own Intro Card and agreed to meet at
-            public places.
-          </figcaption>
         </figure>
       </div>
     </div>

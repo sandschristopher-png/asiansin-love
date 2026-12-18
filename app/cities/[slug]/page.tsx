@@ -8,7 +8,7 @@ import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
-import { meetupGridClass } from '@/lib/board/grid';
+import { MEETUP_LIST } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
 import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
@@ -61,7 +61,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[620px] space-y-2">
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink md:text-[26px]">Open meetups in {market.name}</h1>
+            <h1 className="display text-[30px] font-semibold text-ink md:text-[40px]">Open meetups in {market.name}</h1>
             <p className="text-[14px] leading-relaxed text-muted">{market.blurb}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -81,11 +81,11 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           {tables.length === 0 ? (
             <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} clearHref={all.length > 0 ? `/cities/${city}` : null} />
           ) : (
-            <div key={slot ?? 'any'} className={`motion-stagger ${meetupGridClass(tables.length)}`}>
+            <ul key={slot ?? 'any'} className={MEETUP_LIST}>
               {tables.map((t) => (
                 <MeetupCard key={t.id} meetup={t} />
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </section>

@@ -1,8 +1,7 @@
 /**
- * Balanced meetup grids: never a lone orphan card in a row.
- *   balancedCount trims a list to 1, 2, 3, 4 or 6 (5 becomes 4, 7+ becomes 6) for teaser boards like the homepage.
- *   meetupGridClass picks columns that divide the count: 3 sit in one row of three on wide screens and stack below
- *   that; 6 make 2 by 3 or 3 by 2; 1 stays one comfortable card. Full boards with other counts use two columns.
+ * Meetup boards are open ledger lists: one column of rows on the section surface, each divided by one bottom hairline.
+ *   balancedCount trims a teaser list (the homepage) to 1, 2, 3, 4 or 6 so it stays short and even.
+ *   MEETUP_LIST is the list class every board uses.
  */
 export function balancedCount(n: number): number {
   if (n >= 6) return 6;
@@ -10,10 +9,4 @@ export function balancedCount(n: number): number {
   return n;
 }
 
-export function meetupGridClass(count: number): string {
-  const base = 'grid grid-cols-1 gap-6';
-  if (count === 1) return `${base} max-w-[560px]`;
-  if (count === 3) return `${base} lg:grid-cols-3`;
-  if (count % 6 === 0) return `${base} md:grid-cols-2 lg:grid-cols-3`;
-  return `${base} md:grid-cols-2`;
-}
+export const MEETUP_LIST = 'grid grid-cols-1';

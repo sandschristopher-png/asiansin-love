@@ -63,9 +63,10 @@ export default async function MeetupPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <article className="card overflow-hidden">
           <div className="space-y-4 p-5 md:p-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="tag tag-accent">{label.chip(t.intent_tag)}</span>
-              <span className="tag">{GROUP[t.group_size] ?? t.group_size}</span>
+            <div className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
+              <span>{label.chip(t.intent_tag)}</span>
+              <span aria-hidden>·</span>
+              <span>{GROUP[t.group_size] ?? t.group_size}</span>
               {today && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <span className="live-dot" aria-hidden />
