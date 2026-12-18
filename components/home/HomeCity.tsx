@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { AnimatePresence, m } from 'framer-motion';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { DEFAULT_HERO_CITY, HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
+import { EASE } from '@/components/motion/MotionProvider';
 
 const Ctx = createContext<{ city: HeroCityKey; setCity: (c: HeroCityKey) => void }>({ city: DEFAULT_HERO_CITY, setCity: () => {} });
 
@@ -16,8 +18,9 @@ export const useHomeCity = () => useContext(Ctx);
 
 /**
  * The homepage board for the active city: one heading, the one Post button (hidden when the city is empty, where the
- * empty state carries its own), then that city's rows and a link to its full board. The city tabs above are the only
- * city control. Every city's panel is server-rendered and mounted, so switching is instant.
+ * empty state carries its own), then that city's rows and a link to its full board. Every city's panel is rendered on
+ * the server; switching tabs crossfades the panel (opacity and a 6px rise, 220ms on the editorial curve). An empty city
+ * shows its honest empty state beside an open snapshot of the city, with no orphan link underneath.
  */
 export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<HeroCityKey, ReactNode>; emptyCities?: readonly HeroCityKey[] }) {
   const { city } = useHomeCity();
@@ -32,14 +35,26 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
         </h2>
         {!empty && <Link href="/meetups/new" className="btn-primary">+ Post a meetup</Link>}
       </div>
-      {HERO_CITIES.map((c) => (
-        <div key={c.key} id={`city-panel-${c.key}`} role="tabpanel" aria-labelledby={`city-tab-${c.key}`} hidden={c.key !== city} className="pt-4">
-          {panels[c.key]}
-        </div>
-      ))}
-      <div className={empty ? 'mt-3' : 'mt-6'}>
-        <Link href={`/cities/${city}`} className="link inline-flex min-h-[44px] items-center text-sm">All meetups in {label} this week</Link>
-      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={city}
+          id={`city-panel-${city}`}
+          role="tabpanel"
+          aria-labelledby={`city-tab-${city}`}
+          className="pt-4"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+        >
+          {panels[city]}
+          {!empty && (
+            <div className="mt-6">
+              <Link href={`/cities/${city}`} className="link inline-flex min-h-[44px] items-center text-sm">All meetups in {label} this week</Link>
+            </div>
+          )}
+        </m.div>
+      </AnimatePresence>
     </div>
   );
 }

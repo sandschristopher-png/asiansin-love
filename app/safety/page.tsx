@@ -40,7 +40,7 @@ const RULES: Rule[] = [
     points: [
       'Phone numbers, emails, links and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
       'Pushing someone to Telegram, WhatsApp or another app before you meet is a common scam pattern and is not allowed.',
-      'Swap contacts in person, only if you both want to.',
+      'Swap contacts once you meet, and only if you both want to.',
     ],
   },
   {
@@ -87,16 +87,16 @@ export default function SafetyPage() {
   return (
     <>
       <section className="band-wash">
-        <div className="mx-auto max-w-[1120px] space-y-3 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="mx-auto max-w-[1160px] space-y-3 px-5 sm:px-8 py-12 md:py-16">
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
-            Manila, Cebu City and Phnom Penh.
+            Manila, Cebu City, and Phnom Penh.
           </p>
         </div>
       </section>
       <div className="band-wash">
-        <nav className="mx-auto flex max-w-[1120px] items-center gap-x-6 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8" aria-label="Safety topics">
+        <nav className="mx-auto flex max-w-[1160px] items-center gap-x-6 overflow-x-auto px-5 pb-4 sm:px-8" aria-label="Safety topics">
           <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
             <a key={r.id} href={`#${r.id}`} className="link flex min-h-[44px] flex-none items-center text-sm font-medium">{r.short}</a>
@@ -104,7 +104,7 @@ export default function SafetyPage() {
         </nav>
       </div>
       {/* Open rule rows on the surface, separated by spacing alone: title, then the points. No boxes, counters or rules. */}
-      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-8 md:py-12">
         {RULES.map((r) => (
           <section key={r.id} id={r.id} className="grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10">
             <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">{r.title}</h2>
@@ -117,7 +117,7 @@ export default function SafetyPage() {
         ))}
       </div>
       <section className="band-wash">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
+        <div className="mx-auto flex max-w-[1160px] flex-col gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
           <div>
             <h2 className="text-xl font-semibold">In danger right now?</h2>
             <p className="mt-1 text-sm text-ink-soft">

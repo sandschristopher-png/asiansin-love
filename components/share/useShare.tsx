@@ -5,7 +5,7 @@ import { ShareDrawer, type ShareData } from '@/components/share/ShareDrawer';
 
 export const SITE_URL = 'https://meetin.asia';
 const DEFAULT_TITLE = 'Meet in Asia';
-const DEFAULT_TEXT = 'Public coffee meetups and small-group plans in Manila, Cebu City and Phnom Penh on Meet in Asia. 18+.';
+const DEFAULT_TEXT = 'Free public meetups and small-group plans in Manila, Cebu City, and Phnom Penh on Meet in Asia. 18+.';
 
 export type ShareOptions = Partial<ShareData>;
 

@@ -5,16 +5,20 @@ import Link from 'next/link';
  * counters or filler rows. `clearHref` turns it into the "nothing matches this filter" version.
  */
 export function EmptyBoardPanel({ cityName, clearHref, tight = false }: { cityName: string | null; clearHref?: string | null; tight?: boolean }) {
+  // The homepage (tight) invites the first post; the full boards keep the plain line.
+  const line = tight
+    ? 'Be the first to put something on the board. A movie, a walk, dinner, or coworking all count.'
+    : 'Start the first plan for a movie, a walk, dinner, or coworking.';
   const filtered = Boolean(clearHref);
   return (
-    <div className={tight ? 'pt-6' : 'py-10 md:py-12'}>
+    <div className={tight ? 'pt-2' : 'py-10 md:py-12'}>
       <h3 className="text-[20px] font-semibold text-ink">
-        {filtered ? 'No meetups match this filter.' : cityName ? `No meetups posted in ${cityName} yet.` : 'No meetups posted yet this week.'}
+        {filtered ? 'No meetups match this filter.' : cityName ? `Nothing posted in ${cityName} just yet.` : 'Nothing posted just yet.'}
       </h3>
       <p className="mt-2 max-w-[46ch] text-[15px] font-normal leading-[1.6] text-muted">
         {filtered
-          ? 'Try another plan type, or see everything on this board.'
-          : 'Open the first seat for a movie, a walk, dinner, or coworking.'}
+          ? 'Try another time of day, or see everything on this board.'
+          : line}
       </p>
       <div className="mt-6">
         {filtered ? (

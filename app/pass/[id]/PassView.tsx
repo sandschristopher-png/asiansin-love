@@ -85,7 +85,7 @@ export function PassView(p: PassViewProps) {
             </div>
           </dl>
           <div className="border-t border-hairline bg-mist px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
-            Phone numbers, emails, handles and links are masked in notes. Keep plans here until you have met in person.
+            Phone numbers, emails, handles and links are masked in notes. Keep plans here until you meet.
           </div>
         </article>
 

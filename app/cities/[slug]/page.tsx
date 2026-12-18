@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return {};
   const url = `https://meetin.asia/cities/${m.slug}`;
   const title = `${m.name} board: coffee meetups and small-group hangouts`;
-  const description = `This week's board in ${m.name}: meetups at public cafes, parks and restaurants, small groups, daytime plans. Meetups can be posted up to two weeks ahead.`;
+  const description = `This week's board in ${m.name}: meetups at public cafes, parks, and restaurants, small groups, and daytime plans. Meetups can be posted up to two weeks ahead.`;
   return {
     title,
     description,
@@ -58,7 +58,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
   return (
     <>
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+      <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[620px] space-y-2">
             <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">Open meetups in {market.name}</h1>
@@ -93,14 +93,15 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
 
       {/* People around and where meetups happen: two flat columns, no boxes. */}
       <section className="band-wash">
-        <div className="mx-auto grid max-w-[1120px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:px-8">
+        <div className="mx-auto grid max-w-[1160px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-16">
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
               {counts.people_around > 0 ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
             </h2>
             <p className="text-[14px] leading-relaxed text-muted">
-              Intro Cards are short member profiles (name, district, languages and a line about them). Only signed-in members
-              can see them. Each card stays up for seven days, and its owner can tap Still around to keep it up for seven more.
+              Intro Cards are short member profiles (name, district, languages, and a line about them). Only signed-in members
+              can see them. Each card stays up for seven days, and its owner can tap Still around on My board to keep it up for
+              seven more.
             </p>
             {user ? (
               <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
@@ -111,8 +112,8 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Where meetups happen</h2>
             <p className="text-[14px] leading-relaxed text-muted">
-              Public cafes, parks, malls and coworking spots with other people around, in{' '}
-              {market.districts.filter((d) => d !== 'Other').join(', ')} and nearby. Private homes, condos and hotel rooms are never allowed.
+              Public cafes, parks, malls, and coworking spots with other people around, in {market.hubs.join(', ')}, and nearby.
+              Private homes, condos, and hotel rooms are never allowed.
             </p>
           </div>
         </div>

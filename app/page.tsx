@@ -6,6 +6,8 @@ import { CityPills } from '@/components/home/CityPills';
 import { HomeCityBoard, HomeCityProvider } from '@/components/home/HomeCity';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
+import { CitySnapshot } from '@/components/home/CitySnapshot';
+import { Reveal } from '@/components/motion/Reveal';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
 import { getAllCounts, getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
@@ -15,30 +17,41 @@ import { MARKETS } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
 
-/** One container and one band rhythm for every homepage section below the hero. */
-const WRAP = 'mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8';
-const BAND = 'py-12 lg:py-16';
-const H2 = 'text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[40px]';
+/** One container and one band rhythm for every homepage section below the hero: short, so the page scrolls quickly. */
+const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';
+const BAND = 'py-9 lg:py-11';
+const H2 = 'text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[38px]';
 const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
 
-/** How it works: three plain columns, a title and one sentence each. No counters, no dividers. */
+/** How it works: three steps stacked down the column, one quiet hairline between them. No counters. */
 const STEPS = [
-  { title: 'Post a plan', body: 'Pick a public place, a day this week and how many seats are open.' },
-  { title: 'Ask for a seat', body: 'Pick a plan that fits your week and send a request. The host confirms, and contact details stay private until you meet.' },
-  { title: 'Meet in public', body: 'Meet at the place on the plan and check in together. The meetup leaves the board when its time slot ends.' },
+  { title: 'Post a plan', body: 'Pick a public spot, a day coming up, and how many seats are open.' },
+  { title: 'Ask for a seat', body: 'See something fun? Send a quick request. The host says yes, and contact details stay private until you meet.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once their time slot ends.' },
 ];
 
+/** Plain formats under "Two people, or a small group": quiet lines, no chips or icons. */
+const FORMATS = ['Lunch or coworking', 'Friday movie', 'Park walk'];
+
 export default async function Home() {
-  // Each city's board is rendered here and mounted at once, so the city tabs switch instantly. Trimmed to a short list.
+  // Each city's board is rendered here, so the city tabs switch at once. Trimmed to a short list.
   const [boards, counts] = await Promise.all([Promise.all(HERO_CITIES.map((c) => getBoard(c.key, 6))), getAllCounts()]);
   const emptyCities = HERO_CITIES.filter((_, i) => boards[i].length === 0).map((c) => c.key);
   const panels = Object.fromEntries(
     HERO_CITIES.map((c, i) => {
       const list = boards[i].slice(0, balancedCount(boards[i].length));
+      const market = MARKETS.find((m) => m.slug === c.key)!;
       return [
         c.key,
         list.length === 0 ? (
-          <EmptyBoardPanel cityName={c.label} tight />
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <EmptyBoardPanel cityName={c.label} tight />
+            </div>
+            <div className="lg:col-span-6">
+              <CitySnapshot market={market} />
+            </div>
+          </div>
         ) : (
           <ul className={MEETUP_LIST}>
             {list.map((t) => (
@@ -54,110 +67,121 @@ export default async function Home() {
     <div className="overflow-x-clip">
       {previewFixturesOn() && <PreviewNotice />}
 
-      {/* 1. Hero: Camille in the denim jacket, uncropped, plain headline bottom-left over one scrim. */}
+      {/* 1. Hero (white): Camille in the denim jacket, uncropped in a wide 10px frame. Never animated in. */}
       <HomeHero />
 
-      {/* Flat bands alternate below the hero, with no rules between them: sand, white, sand, white, sand, ink. */}
-      {/* 2. How it works (sand): Camille on the grass, uncropped and compact, beside three plain columns. */}
-      <section className={`band-wash mt-12 lg:mt-16 ${BAND}`}>
-        <div className={`${WRAP} grid items-center gap-10 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-16`}>
-          <Image
-            src="/images/hero/park-solo.webp"
-            alt="Camille, our editorial host, sitting cross-legged on the grass in a city park"
-            width={1200}
-            height={1600}
-            sizes="(min-width: 1024px) 320px, 280px"
-            className="order-2 block h-auto w-full max-w-[280px] rounded-[8px] lg:order-none lg:max-w-[320px]"
-          />
-          <div className="min-w-0">
+      {/* Flat bands alternate below the hero, with no rules between them: cream, white, cream, white, cream, ink. */}
+      {/* 2. How it works (cream): Camille on the grass under one soft top arch, three steps stacked beside her. */}
+      <section className={`band-wash mt-9 lg:mt-11 ${BAND}`}>
+        <div className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,270px)_minmax(0,1fr)] md:gap-12 lg:gap-16`}>
+          <Reveal className="order-2 md:order-none">
+            <Image
+              src="/images/hero/park-solo.webp"
+              alt="Camille, our editorial host, sitting cross-legged on the grass in a city park"
+              width={1200}
+              height={1600}
+              sizes="(min-width: 1024px) 270px, 240px"
+              className="block h-auto w-full max-w-[240px] rounded-t-[135px] rounded-b-[8px] lg:max-w-[270px]"
+            />
+          </Reveal>
+          <Reveal className="min-w-0 max-w-[560px]">
             <h2 className={H2}>How it works</h2>
-            <div className="mt-8 grid gap-8 md:grid-cols-3">
-              {STEPS.map((s) => (
-                <div key={s.title} className="space-y-2">
+            <div className="mt-6 space-y-4">
+              {STEPS.map((s, i) => (
+                <div key={s.title} className={`space-y-1.5 ${i > 0 ? 'border-t border-[#0D1B1E]/10 pt-4' : ''}`}>
                   <h3 className="text-[19px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink">{s.title}</h3>
                   <p className="text-[15px] font-normal leading-[1.6] text-muted">{s.body}</p>
                 </div>
               ))}
             </div>
-          </div>
+            <p className="mt-6 text-[14px] font-medium text-ink">Free to join. Public places only. No payments between members. Just casual meetups and new friends.</p>
+          </Reveal>
         </div>
       </section>
 
-      {/* 3. This week's board (white): the city tabs drive the board heading and its meetups. */}
+      {/* 3. This week's board (white): the city tabs drive the heading and a crossfading panel. */}
       <HomeCityProvider>
-        <section className="band-ground py-12 lg:py-14">
+        <section className={`band-ground ${BAND}`}>
           <div className={WRAP}>
             <CityPills />
-            <div className="mt-8 md:mt-10">
+            <div className="mt-6 md:mt-8">
               <HomeCityBoard panels={panels} emptyCities={emptyCities} />
             </div>
           </div>
         </section>
       </HomeCityProvider>
 
-      {/* 4. Meet up for a movie (sand): the cinema photo, uncropped at 4:3, beside the copy. */}
+      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 10px frame, beside the copy. */}
       <section className={`band-wash ${BAND}`}>
-        <div className={`${WRAP} grid items-center gap-8 lg:grid-cols-12 lg:gap-12`}>
+        <Reveal className={`${WRAP} grid items-center gap-8 lg:grid-cols-12`}>
           <Image
             src="/images/camille/cinema.webp"
             alt="Two friends smiling together in a movie theater before a screening"
             width={1440}
             height={1080}
-            sizes="(min-width: 1120px) 610px, (min-width: 1024px) 55vw, 540px"
-            className="block h-auto w-full max-w-[540px] rounded-[8px] lg:col-span-7 lg:max-w-none"
+            sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
+            className="block h-auto w-full max-w-[520px] rounded-[10px] lg:col-span-6"
           />
-          <div className="min-w-0 max-w-[44ch] space-y-4 lg:col-span-5">
+          <div className="min-w-0 max-w-[44ch] space-y-4 lg:col-span-6">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
               A Friday screening, a weekend matinee, or dinner after the credits. Pick a theater and showtime, open a couple of
-              seats, and share the row with people from your city.
+              seats, and turn a solo movie night into a good hang.
             </p>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* 5. Two people, or a small group (white): the park selfie, uncropped and width-capped so the band stays short. */}
+      {/* 5. Two people, or a small group (white): copy and three plain formats beside the park selfie. */}
       <section className={`band-ground ${BAND}`}>
-        <div className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:gap-16`}>
-          <div className="order-2 min-w-0 space-y-4 md:order-none">
+        <Reveal className={`${WRAP} grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)] md:gap-16`}>
+          <div className="order-2 min-w-0 md:order-none">
             <h2 className={H2}>Two people, or a small group</h2>
-            <p className={`max-w-[46ch] ${BODY}`}>
-              Plans stay small, from a walk for two up to six people, so everyone actually talks. New in town, a local
-              who wants a wider circle, or here for a few months: everyone starts with one plan.
+            <p className={`mt-4 max-w-[46ch] ${BODY}`}>
+              Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
+              new friends who enjoy the same things. Pull up a chair for two, or make it four. Everyone starts with one simple
+              plan.
             </p>
+            <ul className="mt-5 space-y-1.5 text-[15px] font-medium text-ink">
+              {FORMATS.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
           </div>
           <Image
             src="/images/hero/park-walk.webp"
             alt="Camille and a new friend taking a selfie on a park path after a walk"
             width={1200}
             height={1600}
-            sizes="(min-width: 1024px) 340px, 300px"
-            className="block h-auto w-full max-w-[300px] rounded-[8px] md:justify-self-end lg:max-w-[340px]"
+            sizes="(min-width: 1024px) 280px, 250px"
+            className="block h-auto w-full max-w-[250px] rounded-[8px] md:justify-self-end lg:max-w-[280px]"
           />
-        </div>
+        </Reveal>
       </section>
 
-      {/* 6. City boards (sand): the three cities in a fixed order, uncropped, plain type underneath. */}
+      {/* 6. City boards (cream): three open columns in a fixed order, each rising in 55ms after the last. */}
       <section className={`band-wash ${BAND}`}>
         <div className={WRAP}>
-          <SectionHeading title="Pick a city board" />
-          <div className="mt-4 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {MARKETS.map((m) => (
-              <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} />
+          <SectionHeading title="Pick a city board" lead={"Three cities for now. Pick yours and see what's coming up."} />
+          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {MARKETS.map((m, i) => (
+              <Reveal key={m.slug} delay={i * 0.055}>
+                <CityLoungeCard market={m} counts={counts[m.slug]} />
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. Closing band: #0D1B1E ink, plain type, one squared light-outlined button. */}
-      <section className="band-ink py-14 lg:py-16">
+      {/* 7. Closing band: #0D1B1E ink, plain type, one pearl aqua button with ink text. */}
+      <section className="band-ink py-10 lg:py-12">
         <div className={WRAP}>
-          <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[48px]">See who is free this week</h2>
-          <p className="mt-4 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
-            Manila, Cebu City and Phnom Penh. One board each, with meetups up to two weeks ahead.
+          <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[44px]">See who is free</h2>
+          <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
+            Manila, Cebu City, and Phnom Penh. One board each, free to join.
           </p>
-          <div className="mt-8">
-            <Link href="/meetups" className="btn-on-ink">Browse open meetups</Link>
+          <div className="mt-6">
+            <Link href="/meetups" className="btn-on-ink">Browse open plans</Link>
           </div>
         </div>
       </section>

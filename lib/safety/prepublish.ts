@@ -35,7 +35,7 @@ export const MASK = '[hidden]';
 const REASONS: Record<PrepublishCategory, string> = {
   contact: 'Keep contact details off the board. Links, emails, phone numbers and handles are not allowed.',
   payment: 'Money talk is not allowed. Meet in Asia never involves payments, loads, allowances or transfers between members.',
-  off_platform: 'Keep plans on Meet in Asia until you have met in person. No moving the chat to other apps.',
+  off_platform: 'Keep plans on Meet in Asia until you meet. No moving the chat to other apps.',
   harassment: 'Comments about bodies or sexual remarks are not allowed.',
   adult: 'Adult content and solicitation are not allowed.',
   empty: 'Write a few words first.',

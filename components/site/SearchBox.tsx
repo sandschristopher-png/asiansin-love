@@ -14,8 +14,8 @@ interface Item {
 const CITY_ITEMS: Item[] = MARKETS.map((m) => ({ label: m.name, sub: `${m.country} | city board`, href: `/cities/${m.slug}` }));
 
 /**
- * City search. The three launch cities are built in; Enter opens the top result. Squared field with the cyan focus
- * ring.
+ * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted 8px bar (hover
+ * deepens the tint, focus adds a soft pine ring), 44px tall to sit on the Join button's midline.
  */
 export function SearchBox({
   id,
@@ -59,7 +59,7 @@ export function SearchBox({
     router.push(item.href);
   };
 
-  const h = size === 'lg' ? 'h-12 text-base' : 'h-10 text-sm';
+  const h = size === 'lg' ? 'h-12 text-base' : 'h-11 text-sm';
 
   return (
     <div ref={box} className="relative w-full">

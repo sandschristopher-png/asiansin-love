@@ -1,0 +1,122 @@
+// Exports the favicon and app icons: a lowercase "m." on a pearl aqua squircle tile.
+//   node scripts/export-favicon.mjs
+//
+// The "m" and "." are read straight from scripts/fonts/PlusJakartaSans-ExtraBold.ttf (Tokotype, SIL OFL, see
+// scripts/fonts/PlusJakartaSans-OFL.txt) with opentype.js and written as SVG path data, so no browser or OS has to
+// resolve a font. Both glyphs keep their real advance and sidebearing, so the pair reads like the wordmark's last
+// letters.
+//
+//   tile    #A6D8D4 pearl aqua, rx 24 on a 100 x 100 viewBox
+//   "m"     #0D1B1E ink
+//   "."     #355E54 deep pine
+//
+// The pair is centred on its own ink box (the "m" x-height box; the period sits on the same baseline), at about 62% of
+// the tile width (68% in the 16 px favicon), which leaves generous padding so it still reads on a dark browser tab.
+//
+// This replaces the icon outputs of export-icons.mjs (the older "M" tile); google-oauth-logo.png and badge-72.png are
+// not written here and keep their current files.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import sharp from 'sharp';
+import opentype from 'opentype.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = (rel) => path.join(ROOT, rel);
+
+const TILE = '#A6D8D4';
+const INK = '#0D1B1E';
+const PINE = '#355E54';
+
+const fontBuf = readFileSync(out('scripts/fonts/PlusJakartaSans-ExtraBold.ttf'));
+const font = opentype.parse(fontBuf.buffer.slice(fontBuf.byteOffset, fontBuf.byteOffset + fontBuf.byteLength));
+
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/** SVG path data for "m" and "." laid out at `size` px with the baseline at y = 0, plus the pair's ink box. */
+function layout(size) {
+  const m = font.charToGlyph('m');
+  const dot = font.charToGlyph('.');
+  const k = size / font.unitsPerEm;
+  const mPath = m.getPath(0, 0, size);
+  const kern = font.getKerningValue(m, dot) * k;
+  const dotPath = dot.getPath(m.advanceWidth * k + kern, 0, size);
+  const a = mPath.getBoundingBox();
+  const b = dotPath.getBoundingBox();
+  return { mPath, dotPath, box: { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2) } };
+}
+
+/**
+ * The mark in a 100 x 100 box. `width` is the pair's ink width as a share of the box; `tile` draws the rounded tile
+ * (false leaves a full-bleed square for Apple and maskable icons, whose platforms cut their own shape).
+ */
+function svg({ width = 0.62, tile = true } = {}) {
+  const probe = layout(100);
+  const s = (100 * width) / (probe.box.x2 - probe.box.x1) * 100;
+  const { mPath, dotPath, box } = layout(s);
+  const dx = 50 - (box.x1 + box.x2) / 2;
+  const dy = 50 - (box.y1 + box.y2) / 2;
+  const move = (p) => {
+    for (const c of p.commands) {
+      for (const [x, y] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2']]) {
+        if (c[x] !== undefined) { c[x] = r2(c[x] + dx); c[y] = r2(c[y] + dy); }
+      }
+    }
+    return p.toPathData(2);
+  };
+  const bg = tile
+    ? `<rect width="100" height="100" rx="24" fill="${TILE}"/>`
+    : `<rect width="100" height="100" fill="${TILE}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  ${bg}
+  <path d="${move(mPath)}" fill="${INK}"/>
+  <path d="${move(dotPath)}" fill="${PINE}"/>
+</svg>
+`;
+}
+
+const png = (markup, size) => sharp(Buffer.from(markup), { density: Math.max(72, (size / 100) * 72 * 4) }).resize(size, size).png().toBuffer();
+
+/** .ico container holding PNG images (read by every browser that requests favicon.ico). */
+function ico(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  let offset = 6 + 16 * images.length;
+  const entries = images.map(({ size, data }) => {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size >= 256 ? 0 : size, 0);
+    e.writeUInt8(size >= 256 ? 0 : size, 1);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
+    e.writeUInt32LE(data.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += data.length;
+    return e;
+  });
+  return Buffer.concat([header, ...entries, ...images.map((i) => i.data)]);
+}
+
+const tile = svg();
+const tileSmall = svg({ width: 0.68 }); // 16 px only: a slightly larger pair so the three stems of the "m" stay open
+const fullBleed = svg({ tile: false });
+const maskable = svg({ tile: false, width: 0.5 }); // inside Android's 80% safe zone
+
+const OUTPUTS = [
+  ['app/icon.svg', tile],
+  ['public/favicon.svg', tile],
+  ['public/icon.svg', tile],
+  ['app/favicon.ico', ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(size === 16 ? tileSmall : tile, size) }))))],
+  ['app/apple-icon.png', await png(fullBleed, 180)],
+  ['public/apple-touch-icon.png', await png(fullBleed, 180)],
+  ['public/icon-192.png', await png(tile, 192)],
+  ['public/icon-512.png', await png(tile, 512)],
+  ['public/icon-192-maskable.png', await png(maskable, 192)],
+  ['public/icon-512-maskable.png', await png(maskable, 512)],
+];
+
+for (const [rel, data] of OUTPUTS) {
+  writeFileSync(out(rel), data);
+  console.log(`wrote ${rel}`);
+}

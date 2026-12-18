@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Cities',
-  description: 'City boards for coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh.',
+  description: 'City boards for coffee meetups and small-group hangouts in Manila, Cebu City, and Phnom Penh.',
   alternates: { canonical: 'https://meetin.asia/cities' },
 };
 
@@ -18,21 +18,27 @@ export default async function CitiesPage() {
   return (
     <>
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <section className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
         <SectionHeading
           title="Pick a city board"
-          lead="We are starting small on purpose: three cities, public places only, meetups up to two weeks ahead. More cities open when these boards are busy."
+          lead="We are starting small on purpose: three cities, public places only, and plans up to two weeks ahead. More cities open as these boards fill up."
         />
-        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <CityLoungeCard key={m.slug} market={m} counts={counts[m.slug]} priority={i === 0} />
           ))}
         </div>
-        <div className="band-wash mt-12 rounded-[8px] px-6 py-6 text-sm leading-relaxed text-ink-soft">
-          <span className="block font-semibold text-ink">How a week works</span>
-          Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon or evening). They leave the
-          board when the slot ends. Your Intro Card is the short profile other members see (your name, district, languages and a
-          line about you). It stays up for seven days, and tapping Still around on My board keeps it up for seven more.
+        {/* Open on the page: a heading and two plain paragraphs, no box. Mirrors lib/board/expiry.ts. */}
+        <div className="mt-12 max-w-[680px] space-y-3">
+          <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
+          <p className="text-[15px] leading-[1.6] text-ink-soft">
+            Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon, or evening). Each one
+            leaves the board when its time slot ends.
+          </p>
+          <p className="text-[15px] leading-[1.6] text-ink-soft">
+            Your Intro Card is the short profile other members see: your name, district, languages, and a line about you. It
+            stays up for seven days. Tap Still around on My board to keep it up for seven more.
+          </p>
         </div>
         {MARKETS.some((m) => m.imageCredit) && (
           <p className="mt-6 text-xs leading-relaxed text-muted">
