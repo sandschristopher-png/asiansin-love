@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,20 +9,13 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// Plus Jakarta Sans for headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Hanken Grotesk Bold
-// for the "Meet in Asia" wordmark only. Headings stay upright: no italic serif accent words. JetBrains Mono strictly for
-// short codes such as CB-4K.
+// Plus Jakarta Sans for the wordmark, headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums).
+// Headings stay upright: no italic serif accent words. JetBrains Mono strictly for short codes such as CB-4K.
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-plus-jakarta-sans',
   display: 'swap',
-});
-const wordmark = Hanken_Grotesk({
-  subsets: ['latin'],
-  weight: ['700'],
-  display: 'swap',
-  variable: '--font-hanken-grotesk',
 });
 const mono = JetBrains_Mono({
   subsets: ['latin'],
@@ -67,7 +60,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${sans.variable} ${wordmark.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content

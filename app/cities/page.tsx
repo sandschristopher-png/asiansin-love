@@ -21,7 +21,7 @@ export default async function CitiesPage() {
       <section className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <SectionHeading
           title="Pick a city board"
-          lead="We are starting small on purpose: three cities, public places only, boards that reset every week. More cities open when these boards are busy."
+          lead="We are starting small on purpose: three cities, public places only, meetups up to two weeks ahead. More cities open when these boards are busy."
         />
         <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
@@ -29,9 +29,10 @@ export default async function CitiesPage() {
           ))}
         </div>
         <div className="band-wash mt-12 rounded-[8px] px-6 py-6 text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">How a week works.</span> Meetups are posted for a day in the next two weeks and a
-          time slot (morning, afternoon or evening). They leave the board when the slot ends. Intro Cards stay up for seven days
-          from when you post or tap Still around.
+          <span className="block font-semibold text-ink">How a week works</span>
+          Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon or evening). They leave the
+          board when the slot ends. Your Intro Card is the short profile other members see (your name, district, languages and a
+          line about you). It stays up for seven days, and tapping Still around on My board keeps it up for seven more.
         </div>
         {MARKETS.some((m) => m.imageCredit) && (
           <p className="mt-6 text-xs leading-relaxed text-muted">

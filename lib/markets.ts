@@ -43,7 +43,7 @@ export const MARKETS: readonly Market[] = [
     utcOffsetHours: 8,
     districts: ['Makati', 'BGC', 'Pasay', 'Other'],
     center: [14.5547, 121.0244],
-    blurb: 'Park benches in Makati, walkable blocks in BGC, sunsets in Pasay.',
+    blurb: 'Park walks in Makati, walkable blocks in BGC, sunsets in Pasay.',
     image: '/cities/manila.webp',
     imageSize: [1200, 900],
     imageAlt: 'The lawns and trees of Ayala Triangle Gardens in Makati',
