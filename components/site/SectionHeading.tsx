@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+/** A plain upright section heading, an optional lead line and an optional action. No eyebrow, no accent word. */
 export function SectionHeading({
-  eyebrow,
   title,
   lead,
   action,
 }: {
-  eyebrow?: string;
   title: ReactNode;
   lead?: string;
   /** `primary` makes it the page's one solid button; use it on at most one heading per page. */
@@ -16,8 +15,7 @@ export function SectionHeading({
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className="display text-[26px] font-semibold md:text-[32px]">{title}</h2>
+        <h2 className="display text-[24px] font-semibold text-ink md:text-[30px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (
@@ -29,30 +27,19 @@ export function SectionHeading({
   );
 }
 
+/**
+ * Preview-data notice (local and preview builds with BOARD_PREVIEW_FIXTURES=1 only). Kept out of the page flow: a small
+ * collapsed tab pinned to the bottom-left corner, so the navbar meets the hero directly.
+ */
 export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string }) {
   return (
-    <div className="border-b border-hairline bg-accent-tint">
-      <p className="mx-auto max-w-[1200px] px-4 py-2 text-xs text-accent-strong md:px-6">
-        Preview data: {what} shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
+    <details className="fixed bottom-3 left-3 z-50 max-w-[calc(100vw-1.5rem)] rounded-[6px] border border-hairline bg-white text-xs text-muted sm:max-w-[360px]">
+      <summary className="flex min-h-[36px] cursor-pointer list-none items-center px-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        Preview data
+      </summary>
+      <p className="border-t border-hairline px-3 py-2 leading-relaxed">
+        Showing {what} because no database is connected (BOARD_PREVIEW_FIXTURES=1).
       </p>
-    </div>
-  );
-}
-
-/** One accent word per major heading: Newsreader italic in #326273 (a lighter teal on the night band for contrast). */
-export function Accent({ children, onNight = false }: { children: ReactNode; onNight?: boolean }) {
-  return (
-    <span className={`font-accent text-[1.08em] font-normal italic tracking-[-0.01em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'}`}>
-      {children}
-    </span>
-  );
-}
-
-/** 11px uppercase eyebrow, tracked 0.14em, tabular figures. */
-export function Eyebrow({ children, onNight = false, className = '' }: { children: ReactNode; onNight?: boolean; className?: string }) {
-  return (
-    <p className={`num text-[11px] font-semibold uppercase tracking-[0.14em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'} ${className}`}>
-      {children}
-    </p>
+    </details>
   );
 }

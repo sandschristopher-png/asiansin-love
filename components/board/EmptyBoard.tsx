@@ -1,54 +1,27 @@
 import Link from 'next/link';
 
 /**
- * A few meetup cards (or none) should read like an intimate club board, not an empty feed: the open seats on the board
- * are framed by a "your meetup here" slot that invites the first move.
- */
-export function OpenSlotCard({ cityName, first }: { cityName: string; first: boolean }) {
-  return (
-    <div className="surface flex h-full min-h-[260px] flex-col justify-between p-5">
-      <div className="space-y-3">
-        <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Open slot</p>
-        <h3 className="text-[17px] font-semibold text-ink">{first ? `Be the first meetup in ${cityName} this week` : 'Room for one more meetup'}</h3>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          Name a public cafe, park, mall or restaurant, pick a day in the next two weeks and a time slot. Small boards fill fast:
-          one good meetup card is how a city board starts.
-        </p>
-      </div>
-      <Link href="/meetups/new" className="btn-secondary mt-5 self-start">
-        + Post a meetup
-      </Link>
-    </div>
-  );
-}
-
-/**
- * Full-width empty state for a board with no meetup cards to show. It spans the whole container instead of sitting alone in the
- * first column of a three-column grid. `clearHref` turns it into the "nothing matches this filter" version.
+ * The one empty state for a board: open on the section surface, a title, one line and one button. No box, hairline,
+ * counters or filler rows. `clearHref` turns it into the "nothing matches this filter" version.
  */
 export function EmptyBoardPanel({ cityName, clearHref }: { cityName: string; clearHref?: string | null }) {
   const filtered = Boolean(clearHref);
   return (
-    <div className="card motion-rise px-6 py-12 text-center md:px-10 md:py-16">
-      <div className="mx-auto flex max-w-[520px] flex-col items-center gap-3">
-        <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">This week</p>
-        <h2 className="text-[20px] font-semibold leading-snug text-ink md:text-[22px]">
-          {filtered ? 'No meetups match this filter yet' : `Be the first meetup in ${cityName} this week`}
-        </h2>
-        <p className="text-[15px] leading-relaxed text-ink-soft">
-          Name a public cafe, park, mall or restaurant, pick a day in the next two weeks and a time slot. Small boards fill fast:
-          one good meetup card is how a city board starts.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/meetups/new" className="btn-secondary">
-            + Post a meetup
-          </Link>
-          {filtered && clearHref && (
-            <Link href={clearHref} className="btn-quiet">
-              Show all meetups
-            </Link>
-          )}
-        </div>
+    <div className="py-10 md:py-12">
+      <h3 className="text-[20px] font-semibold text-ink">
+        {filtered ? 'No meetups match this filter.' : `No meetups posted in ${cityName} yet.`}
+      </h3>
+      <p className="mt-2 max-w-[460px] text-[15px] leading-relaxed text-muted">
+        {filtered
+          ? 'Try another plan type, or see everything on this board.'
+          : 'Grab a coffee, a walk, or a coworking table and open the first seat.'}
+      </p>
+      <div className="mt-6">
+        {filtered ? (
+          <Link href={clearHref!} className="btn-secondary">Show all meetups</Link>
+        ) : (
+          <Link href="/meetups/new" className="btn-primary">+ Post the first meetup</Link>
+        )}
       </div>
     </div>
   );

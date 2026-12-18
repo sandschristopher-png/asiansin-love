@@ -58,7 +58,7 @@ export default async function NewMeetupPage() {
         <>
           <p className="mb-6 text-sm text-ink-soft">
             Posting in <span className="font-semibold text-ink">{cities.length > 1 ? 'any of the three cities' : cityName(card.city)}</span>. Your meetup
-            card shows your first name ({card.display_name.split(/\s+/)[0]}) and your Met IRL count.
+            card shows your first name ({card.display_name.split(/\s+/)[0]}) and the public place.
           </p>
           <PostMeetupForm cities={cities} homeCity={card.city} dates={dates} />
         </>

@@ -19,6 +19,11 @@ export interface BoardTable {
   place: string;
   host_first_name: string;
   host_met_irl: number;
+  /**
+   * The host's portrait, if one is ever exposed. public_board() does not return host photos today (privacy by design),
+   * so cards fall back to a soft initial avatar. Never an editorial photo.
+   */
+  host_photo?: string | null;
 }
 
 export interface BoardCounts {

@@ -25,7 +25,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     font('ibm-plex-sans-latin-400-normal.woff'),
     font('ibm-plex-sans-latin-600-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
-    font('space-grotesk-latin-700-normal.woff'),
+    font('hanken-grotesk-latin-700-normal.woff'),
   ]);
 
   const rows = tables.slice(0, 5);
@@ -35,15 +35,15 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F7F8F7', color: '#192325', fontFamily: 'Body', padding: 72 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -1.4, color: '#326273' }}>
-            <div style={{ width: 20, height: 20, background: '#326273' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -0.8, color: '#0D1B1E' }}>
+            <div style={{ width: 18, height: 18, background: '#355E54' }} />
             Meet in Asia
           </div>
-          <div style={{ display: 'flex', fontSize: 22, fontWeight: 600, letterSpacing: 2, color: '#566669' }}>WEEK OF {fmtDate(today).toUpperCase()}</div>
+          <div style={{ display: 'flex', fontSize: 24, fontWeight: 600, color: '#566669' }}>Week of {fmtDate(today)}</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 72 }}>
-          <div style={{ display: 'flex', fontSize: 24, fontWeight: 600, color: '#326273', letterSpacing: 3 }}>{market.country.toUpperCase()} | CITY BOARD</div>
+          <div style={{ display: 'flex', fontSize: 28, fontWeight: 600, color: '#355E54' }}>This week&apos;s board</div>
           <div style={{ display: 'flex', fontSize: 96, fontWeight: 600, letterSpacing: -2.5, marginTop: 12 }}>{market.name}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, marginTop: 18 }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: '#65B891' }} />

@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Meet in Asia',
     short_name: 'Meet in Asia',
-    description: 'A weekly city board for public coffee meetups and small-group hangouts in Cebu City, Manila and Phnom Penh.',
+    description: 'A weekly city board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

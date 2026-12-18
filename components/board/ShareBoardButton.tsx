@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Share2 } from 'lucide-react';
 
 /**
  * "Share this week's board": fetches the public PNG card (/board/[city]/image) and hands it to the native share sheet
@@ -43,7 +42,6 @@ export function ShareBoardButton({ city, cityName }: { city: string; cityName: s
   return (
     <span className="inline-flex flex-col gap-1">
       <button type="button" onClick={share} disabled={busy} className="btn-secondary">
-        <Share2 aria-hidden className="h-4 w-4 text-accent" />
         {busy ? 'Making card' : "Share this week's board"}
       </button>
       {note && (

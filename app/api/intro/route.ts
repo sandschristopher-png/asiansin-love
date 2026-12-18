@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (!bot.ok) return fail(bot.error, 400);
 
   if (b.is_adult_confirmed !== true) return fail('Confirm you are 18 or older.');
-  if (!isCitySlug(b.city)) return fail('Pick Cebu City, Manila or Phnom Penh.');
+  if (!isCitySlug(b.city)) return fail('Pick Manila, Cebu City or Phnom Penh.');
   if (!isDistrictOf(b.city, b.district)) return fail('Pick a district in your city.');
   if (b.status !== 'living_here' && b.status !== 'visiting') return fail('Are you living here or visiting?');
   let visitingMonth: string | null = null;

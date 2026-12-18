@@ -14,7 +14,8 @@ const LINKS = [
 ];
 
 /**
- * The one sticky header: wordmark left, centred city search (the same on every page), sentence-case links, one CTA.
+ * The one sticky header, clean and flat: wordmark left, a plain city search, bare text links with a 1px mint-slate
+ * underline on the active route, and one squared CTA.
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname() || '/';
@@ -31,8 +32,8 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-white">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-4 md:px-6">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-5 sm:px-6 lg:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
         </div>
@@ -43,26 +44,26 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </div>
         </div>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-6 lg:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`rounded-[6px] px-3 py-2 text-sm font-medium ${active(l.href) ? 'text-accent-strong' : 'text-ink hover:bg-mist'}`}
+              className={`border-b py-1.5 text-sm font-medium ${active(l.href) ? 'border-accent-strong text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
             >
               {l.label}
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" className={`rounded-[6px] px-3 py-2 text-sm font-medium ${active('/me') ? 'text-accent-strong' : 'text-ink hover:bg-mist'}`}>
+            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`border-b py-1.5 text-sm font-medium ${active('/me') ? 'border-accent-strong text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}>
               My board
             </Link>
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-2">
-          <Link href={cta.href} className="btn-secondary">
+        <div className="ml-auto flex items-center gap-2 lg:ml-4">
+          <Link href={cta.href} className="btn-primary">
             {cta.label}
           </Link>
           <button
@@ -79,18 +80,18 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       </div>
 
       {menuOpen && (
-        <div id="mobile-menu" className="motion-drop border-t border-hairline bg-white lg:hidden">
-          <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-4 md:px-6">
+        <div id="mobile-menu" className="motion-drop border-t border-hairline bg-canvas lg:hidden">
+          <div className="mx-auto max-w-[1120px] space-y-3 px-4 py-4 md:px-6">
             <div className="md:hidden">
               <SearchBox onNavigate={() => setMenuOpen(false)} />
             </div>
-            <nav aria-label="Mobile" className="grid gap-1">
+            <nav aria-label="Mobile" className="grid">
               {[...LINKS, ...(signedIn ? [{ href: '/me', label: 'My board' }] : [{ href: '/join', label: 'Sign in' }])].map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
                   aria-current={active(l.href) ? 'page' : undefined}
-                  className={`rounded-[6px] px-3 py-2.5 text-[15px] font-medium ${active(l.href) ? 'bg-accent-tint text-accent-strong' : 'text-ink hover:bg-mist'}`}
+                  className={`ledger-row py-3 text-[15px] font-medium ${active(l.href) ? 'text-ink underline decoration-accent-strong decoration-1 underline-offset-4' : 'text-ink-soft hover:text-ink'}`}
                 >
                   {l.label}
                 </Link>

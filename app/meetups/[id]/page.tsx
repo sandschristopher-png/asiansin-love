@@ -54,7 +54,7 @@ export default async function MeetupPage({ params }: Props) {
   const today = isToday(t, t.city, now);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
+    <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href={`/cities/${t.city}`} className="link">{cityName(t.city)} board</Link>
         <span aria-hidden> / </span>
@@ -63,9 +63,10 @@ export default async function MeetupPage({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <article className="card overflow-hidden">
           <div className="space-y-4 p-5 md:p-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="tag tag-accent">{label.chip(t.intent_tag)}</span>
-              <span className="tag">{GROUP[t.group_size] ?? t.group_size}</span>
+            <div className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
+              <span>{label.chip(t.intent_tag)}</span>
+              <span aria-hidden>·</span>
+              <span>{GROUP[t.group_size] ?? t.group_size}</span>
               {today && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <span className="live-dot" aria-hidden />

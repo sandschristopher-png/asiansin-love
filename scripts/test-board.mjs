@@ -116,7 +116,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('no duplicates', !markets.validChipList(['coffee_hangouts', 'coffee_hangouts'], 2));
   check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
   check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
-  check('launch cities only', markets.CITY_SLUGS.join(',') === 'cebu-city,manila,phnom-penh');
+  check('launch cities only', markets.CITY_SLUGS.join(',') === 'manila,cebu-city,phnom-penh');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
   check('no coworking wording in chips', !/cowork/i.test(keys + labels));
 }
@@ -164,9 +164,9 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
     check(`city card ${m.slug} has a real photo with alt text and a license credit`, Array.isArray(m.imageSize) && fs.existsSync(`public${m.image}`) && m.imageAlt.length > 10 && Boolean(m.imageCredit?.author && /^CC (BY|BY-SA) [\d.]+$/.test(m.imageCredit.license) && m.imageCredit.source.startsWith('https://commons.wikimedia.org/wiki/File:')));
   }
   const home = fs.readFileSync('app/page.tsx', 'utf8');
-  const captions = [...home.matchAll(/caption="([^"]+)"/g)].map((m) => m[1]);
-  check('every homepage photo has a caption saying no one pictured is a member', captions.length === 3 && captions.every((c) => /not a member|no one pictured is a member/.test(c)));
-  check('real meetup cards never show a photo', !fs.readFileSync('components/board/MeetupCard.tsx', 'utf8').includes('<Image'));
+  check('Camille is named in the footer as our editorial host, not a member; no photo carries a repeated caption', fs.readFileSync('components/site/SiteFooter.tsx', 'utf8').includes('Camille is our editorial host, not a member.') && !/caption=|<figcaption/.test(home));
+  const cardSrc = fs.readFileSync('components/board/MeetupCard.tsx', 'utf8');
+  check('meetup cards only ever show the host\'s own photo, never an editorial one', !/\/images\/|camille/i.test(cardSrc) && [...cardSrc.matchAll(/src=\{([^}]+)\}/g)].every((m) => m[1] === 'meetup.host_photo'));
 }
 
 // --- Photo upload guard: WebP only, no EXIF / XMP chunk ---------------------------------------------------------------------

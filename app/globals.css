@@ -4,55 +4,58 @@
 @source not "../legacy";
 
 /* =====================================================================================================================
-   Meet in Asia: calm editorial system.
-   Canvas #F7F8F7 (soft off-white), cards and header #FFFFFF, 1px #DDE4E4 hairlines, ink #192325, muted #566669.
-   Brand and primary buttons #326273 (Blue Slate, white text at 7:1). #4E878C Dark Cyan is the secondary accent (icons,
-   hover borders, map pins). #EEF5F5 tint for quiet active states. #65B891 mint only for tiny live dots (Today, Checked
-   in, Met IRL), never under text. #B9382C only for destructive actions (Ban, Auto-hidden).
-   Corners 6px (controls) and 8px (cards) only. No drop shadows: depth comes from hairlines, the band colours and the
-   canvas versus card contrast. The only gradients are the low-opacity radial ambient glows (.ambient-glow, 6 to 10%
-   amber or teal) behind the hero and inside the night band, and the only box-shadow is the teal hover glow on .btn-primary.
-   Editorial bands: #F7F8F7 canvas, #F1ECE3 sand, #FFFFFF white and one #172326 night band. Muted tag accents: terracotta
-   #C46D52, sage #3F6A58, amber #C98A3A. Focus is a 2px outline. One solid primary button per view; everything else is outlined or text.
+   Meet in Asia: editorial tea-green and mint.
+   Ground #F8FAF8 (soft tea-paper white). Alternating bands are flat #F2EDE0 sand (.band-wash), full-bleed, no border
+   boxes. Ink #0D1B1E for text and the closing band (with #F8FAF8 text on it). #C3DBC5 tea green for 1px hairlines,
+   subtle tints; never white text on it. #355E54 mint-slate for solid
+   primary buttons (white text), underlined links, the active nav underline and :focus-visible outlines. #7798AB steel
+   blue for quiet secondary labels only.
+   Corners 6px (controls) and 8px (photo frames) only: no pills. No drop shadows, no glow blobs. The only gradients are
+   the dark photo scrims on the homepage hero and the /join photo. 4-sided boxes only on buttons and form inputs: lists
+   and steps sit on the surface, divided by one bottom hairline.
    ===================================================================================================================== */
 
 @theme {
-  --color-canvas: #F7F8F7;
+  --color-canvas: #F8FAF8;
   --color-card: #FFFFFF;
-  --color-mist: #F7F8F7;
-  --color-ink: #192325;
-  --color-ink-soft: #3B4A4D;
-  --color-muted: #566669;
-  --color-hairline: #DDE4E4;
-  --color-hairline-strong: #C9D4D5;
-  --color-accent: #4E878C;
-  --color-accent-strong: #326273;
-  --color-accent-live: #65B891;
-  --color-accent-tint: #EEF5F5;
+  --color-mist: #F8FAF8;
+  --color-ink: #0D1B1E;
+  --color-ink-soft: #374345;
+  --color-muted: #4F595B;
+  --color-hairline: #C3DBC5;
+  --color-hairline-strong: #A9C9AC;
+  --color-accent: #355E54;
+  --color-accent-strong: #355E54;
+  --color-accent-live: #355E54;
+  --color-accent-tint: #E8F1E9;
   --color-danger: #B9382C;
-  --color-sand: #F1ECE3;
-  --color-night: #172326;
+  --color-tea: #C3DBC5;
+  --color-wash: #E8DCB9;
+  --color-steel: #7798AB;
+  --color-sand: #E8DCB9;
+  --color-night: #0D1B1E;
   --color-terracotta: #C46D52;
   --color-sage: #3F6A58;
   --color-amber: #C98A3A;
+  --color-mint: #355E54;
+  --color-mint-deep: #355E54;
 
   /* Kept so the staff console and older shared components adopt the palette without edits. */
-  --color-brand-canvas: #F7F8F7;
-  --color-brand-50: #F7F8F7;
-  --color-brand-100: #DDE4E4;
-  --color-brand-200: #C9D4D5;
-  --color-brand-500: #4E878C;
-  --color-brand-700: #326273;
-  --color-brand-900: #192325;
-  --color-periwinkle: #4E878C;
+  --color-brand-canvas: #F8FAF8;
+  --color-brand-50: #F8FAF8;
+  --color-brand-100: #E8F1E9;
+  --color-brand-200: #C3DBC5;
+  --color-brand-500: #355E54;
+  --color-brand-700: #355E54;
+  --color-brand-900: #0D1B1E;
+  --color-periwinkle: #355E54;
   --shadow-brand-sm: none;
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
 
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-brand: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-hanken-grotesk), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-glow: none;
@@ -61,25 +64,28 @@
 }
 
 :root {
-  --canvas: #F7F8F7;
+  --canvas: #F8FAF8;
   --card: #FFFFFF;
-  --surface: #F7F8F7;
-  --ink: #192325;
-  --ink-soft: #3B4A4D;
-  --muted: #566669;
-  --hairline: #DDE4E4;
-  --hairline-strong: #C9D4D5;
-  --accent: #4E878C;
-  --accent-strong: #326273;
-  --accent-strong-hover: #284F5D;
-  --accent-live: #65B891;
-  --accent-tint: #EEF5F5;
+  --surface: #FFFFFF;
+  --ink: #0D1B1E;
+  --ink-soft: #374345;
+  --muted: #4F595B;
+  --hairline: #C3DBC5;
+  --hairline-strong: #A9C9AC;
+  --tea: #C3DBC5;
+  --wash: #E8DCB9;
+  --steel: #7798AB;
+  --accent: #355E54;
+  --accent-strong: #355E54;
+  --accent-strong-hover: #284840;
+  --accent-tint: #E8F1E9;
+  --accent-live: #355E54;
   --danger: #B9382C;
+  /* Two corner radii only: 6px for controls, 8px for photo frames. */
   --radius-control: 6px;
   --radius-card: 8px;
-  /* Motion: short, decelerating, transform and opacity only. Nothing bounces or overshoots. */
+  /* Motion: short colour changes only. Nothing lifts, bounces or slides in. */
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
-  --dur-press: 120ms;
   --dur-quick: 160ms;
   --dur-enter: 220ms;
   color-scheme: light;
@@ -101,23 +107,30 @@
 
   h1, h2, h3, h4 {
     color: var(--ink);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
+  h1, h2 { line-height: 1.08; }
+
+  p, li, dd, figcaption { text-wrap: pretty; }
 
   strong, b { font-weight: 600; }
 
-  ::selection { background: var(--accent-tint); color: var(--ink); }
+  ::selection { background: var(--tea); color: var(--ink); }
 }
 
 /* Component classes live in the components layer so Tailwind utilities on the same element (pl-9, w-full, justify-center)
    override them, as utilities should. */
 @layer components {
-/* Numbers, codes, times and counts. */
+/* Numbers, dates, times and counts. */
 .num { font-variant-numeric: tabular-nums; }
 /* Monospace is only for short codes (CB-4K, check-in codes). Dates, times and counts use the body font with .num. */
 .code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 /* Legacy screens (Moments, old navbar) still use .mono; the board UI does not. */
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* Plain metadata: 13px sentence case (no uppercase micro-labels), tabular figures, middle dots in the markup. */
+.meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
 .btn-primary,
@@ -127,45 +140,45 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0 1rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
   border-radius: var(--radius-control);
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
-    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap), box-shadow var(--dur-quick) var(--ease-snap);
+    color var(--dur-quick) var(--ease-snap);
 }
 .btn-primary {
   background: var(--accent-strong);
   color: #FFFFFF;
   border: 1px solid var(--accent-strong);
 }
-.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); box-shadow: 0 0 0 4px rgba(50, 98, 115, 0.10), 0 8px 24px -10px rgba(50, 98, 115, 0.55); }
-.btn-primary:active:not(:disabled),
-.btn-secondary:active:not(:disabled),
-.btn-quiet:active:not(:disabled),
-.btn-danger:active:not(:disabled),
-.chip:active { transform: scale(0.98); }
-.btn-primary:disabled { background: #E8EDED; border-color: var(--hairline); color: var(--ink-soft); cursor: not-allowed; }
+.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+.btn-primary:disabled { background: #E6EBE7; border-color: var(--hairline); color: var(--ink-soft); cursor: not-allowed; }
 
+/* Outline secondary button. */
 .btn-secondary {
-  background: #FFFFFF;
+  background: transparent;
   color: var(--ink);
-  border: 1px solid var(--hairline);
+  border: 1px solid rgba(13, 27, 30, 0.28);
 }
-.btn-secondary:hover { border-color: var(--accent); color: var(--accent-strong); }
+.btn-secondary:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
 
+/* A bare underlined text action. */
 .btn-quiet {
   background: transparent;
   color: var(--accent-strong);
   border: 1px solid transparent;
-  padding: 0 0.5rem;
+  padding: 0 0.25rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
-.btn-quiet:hover { background: var(--accent-tint); }
+.btn-quiet:hover { color: var(--ink); }
 
-/* Destructive confirm step (admin Ban). Flat, no glow. */
+/* Destructive confirm step (admin Ban). Flat. */
 .btn-danger {
   display: inline-flex;
   align-items: center;
@@ -180,7 +193,7 @@
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+  transition: background-color var(--dur-quick) var(--ease-snap);
 }
 .btn-danger:hover { background: #A02F25; border-color: #A02F25; }
 .btn-danger:disabled,
@@ -191,29 +204,30 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid rgba(13, 27, 30, 0.22);
   border-radius: var(--radius-control);
   background: #FFFFFF;
   color: var(--ink);
   font-size: 1rem;
   transition: border-color var(--dur-quick) var(--ease-snap);
 }
-.field::placeholder { color: #6F7F82; }
+.field::placeholder { color: #5F6B6D; }
 .field:focus,
-.field:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.field:focus-visible { outline: 1px solid var(--accent-strong); outline-offset: 0; border-color: var(--accent-strong); }
 textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
-.field-surface { background: var(--surface); border-color: var(--hairline); }
+.field-surface { background: #FFFFFF; border-color: var(--hairline); }
 
 .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
 .hint { font-size: 0.75rem; color: var(--muted); }
 
+/* Toggle controls in forms (plan type, time slot). Squared, 6px. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   min-height: 2rem;
   padding: 0 0.625rem;
-  border: 1px solid var(--hairline);
+  border: 1px solid rgba(13, 27, 30, 0.2);
   border-radius: var(--radius-control);
   background: #FFFFFF;
   color: var(--ink);
@@ -221,54 +235,47 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   font-weight: 500;
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap),
-    color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap);
+    color var(--dur-quick) var(--ease-snap);
 }
-.chip:hover { border-color: var(--accent); }
+.chip:hover { border-color: var(--accent-strong); }
 .chip[aria-pressed="true"],
 .chip[aria-current="page"],
 .chip[data-active="true"] {
   background: var(--accent-tint);
-  border-color: var(--accent);
+  border-color: var(--accent-strong);
   color: var(--accent-strong);
   font-weight: 600;
 }
 
+/* Former badges: plain tracked uppercase text, no border, no fill. */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.125rem 0.4375rem;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--hairline);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 500;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
 }
-.tag-accent { background: var(--accent-tint); border-color: #D3E4E5; color: var(--accent-strong); }
-.tag-danger { background: #FFFFFF; border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.tag-accent { color: var(--accent-strong); }
+.tag-danger { color: var(--danger); }
 
 /* --- Surfaces ---------------------------------------------------------------------------------------------------------- */
+/* Kept for the signed-in and staff screens. The public pages sit on open surfaces instead. */
 .card {
+  background: #FFFFFF;
+  border: 1px solid rgba(13, 27, 30, 0.1);
+  border-radius: var(--radius-card);
+}
+.surface {
   background: #FFFFFF;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
 }
-/* Linked cards (Meetup Cards, city lounges): on hover the hairline shifts to Dark Cyan and the card lifts 2px. No shadow. */
-.card-lift {
-  transition: border-color var(--dur-quick) var(--ease-snap), transform var(--dur-enter) var(--ease-snap);
-}
-@media (hover: hover) {
-  .card-lift:hover { border-color: var(--accent); transform: translateY(-2px); }
-}
-.card-lift:active { transform: translateY(0); }
-.surface {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
-}
 
-/* Tiny live / Met IRL indicator (mint). Never carries text. */
+/* Tiny live / Met IRL indicator. Never carries text. */
 .live-dot {
   display: inline-block;
   width: 7px;
@@ -284,47 +291,35 @@ textarea.field { min-height: 6rem; resize: vertical; line-height: 1.5; }
   border-top: 1px dashed var(--hairline-strong);
 }
 
+/* Bare underlined links that darken on hover. */
 a.link {
   color: var(--accent-strong);
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+  transition: color var(--dur-quick) var(--ease-snap);
 }
 a.link:hover { color: var(--ink); }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .btn-danger:focus-visible { outline-color: var(--danger); }
 
 /* --- Motion ------------------------------------------------------------------------------------------------------------
-   Enter animations only (exits are instant so nothing lingers). Every keyframe moves 4 to 6px at most and fades in.
-   Fill mode is `backwards`, never `both`: a finished animation must leave no transform behind, or it would become the
-   containing block for fixed and sticky children and override the .card-lift hover.
+   Menus and in-place state changes only. Nothing on the public pages fades or slides in as you scroll.
    prefers-reduced-motion turns all of it off at the bottom of this file. */
 @keyframes mia-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes mia-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Route and view changes (app/template.tsx re-mounts on every navigation). */
-.route-enter { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+/* Route and view changes (app/template.tsx re-mounts on every navigation): a plain fade. */
+.route-enter { animation: mia-fade var(--dur-enter) ease-out backwards; }
 /* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
 .motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */
 .motion-fade { animation: mia-fade var(--dur-quick) ease-out backwards; }
 /* Menus, disclosure panels and drawers that open below their trigger. */
 .motion-drop { animation: mia-drop var(--dur-quick) var(--ease-snap) backwards; }
-/* Card grids: children rise in with a short stagger, capped so long lists never wait. */
-.motion-stagger > * { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
-.motion-stagger > :nth-child(2) { animation-delay: 30ms; }
-.motion-stagger > :nth-child(3) { animation-delay: 60ms; }
-.motion-stagger > :nth-child(4) { animation-delay: 90ms; }
-.motion-stagger > :nth-child(5) { animation-delay: 120ms; }
-.motion-stagger > :nth-child(n + 6) { animation-delay: 150ms; }
-
-/* Hero scrim over the photo: one flat ink layer (no gradient), the only overlay on the site, for headline legibility. */
-.hero-scrim {
-  background: rgba(25, 35, 37, 0.56);
-}
 }
 
 /* Spot Map controls follow the flat system: no shadows, squared, hairline borders. */
@@ -365,64 +360,37 @@ a.link:hover { color: var(--ink); }
   pointer-events: none;
 }
 
-/* --- Editorial homepage ------------------------------------------------------------------------------------------------ */
-.band-sand { background: var(--color-sand); }
+/* --- Editorial pages --------------------------------------------------------------------------------------------------- */
+/* Full-bleed section shifts: the ground, a sand wash (#E8DCB9 at 18% over white), open white and the ink closing band. */
+.band-ground { background: var(--canvas); }
+.band-wash { background: #F2EDE0; }
 .band-white { background: #FFFFFF; }
-.band-night { background: var(--color-night); color: #F7F8F7; }
+.band-ink { background: var(--ink); color: #F8FAF8; }
 /* Editorial headings: tight tracking and leading. */
 .display { letter-spacing: -0.03em; line-height: 1.08; }
-/* Low-opacity radial ambient glows: amber and teal, 6 to 10%, behind the hero and inside the night band. Decorative only. */
-.ambient-glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.ambient-glow-hero {
-  background:
-    radial-gradient(42rem 28rem at 82% 18%, rgba(201, 138, 58, 0.08), transparent 70%),
-    radial-gradient(36rem 26rem at 8% 90%, rgba(50, 98, 115, 0.07), transparent 70%);
+/* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
+.ledger-row { border-bottom: 1px solid color-mix(in srgb, var(--tea) 80%, transparent); }
+/* The one accent word in the hero, over the dark scrim. */
+/* Squared light-outlined button for the ink closing band. */
+.btn-on-ink {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem;
+  border: 1px solid rgba(248, 250, 248, 0.6); border-radius: var(--radius-control); color: #F8FAF8;
+  font-weight: 600; font-size: 0.875rem; white-space: nowrap;
+  transition: border-color var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap);
 }
-.ambient-glow-night {
-  background:
-    radial-gradient(40rem 26rem at 18% 12%, rgba(78, 135, 140, 0.10), transparent 70%),
-    radial-gradient(34rem 24rem at 88% 100%, rgba(201, 138, 58, 0.07), transparent 70%);
+.btn-on-ink:hover { border-color: #F8FAF8; background: rgba(248, 250, 248, 0.08); }
+/* Text tabs (home city tabs, board filters): a crisp 1px mint-slate underline on the active tab. */
+.ul-tab { color: var(--ink-soft); transition: color var(--dur-quick) ease; }
+.ul-tab:hover { color: var(--ink); }
+.ul-tab[data-active='true'] { color: var(--ink); }
+.city-bar {
+  position: absolute; left: 0; bottom: 0; height: 1px; background: var(--accent-strong);
+  transform-origin: left center; pointer-events: none;
 }
-/* Hairline-divided 01 / 02 / 03 index rows. The top hairline draws in from the left when the row reveals. */
-.index-row { position: relative; }
-.index-row::before, .index-row:last-child::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--hairline);
-  transform-origin: left center; transform: scaleX(0); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
-}
-.index-row::before { top: 0; }
-.index-row:last-child::after { bottom: 0; }
-.index-row[data-revealed='true']::before, .index-row[data-revealed='true']:last-child::after { transform: scaleX(1); }
-/* Light-outlined secondary button for the night band. */
-.btn-on-night {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: 0 1rem;
-  border: 1px solid rgba(247, 248, 247, 0.45); border-radius: var(--radius-control); color: #F7F8F7;
-  font-weight: 600; font-size: 0.875rem; transition: border-color var(--dur-quick) var(--ease-snap), background-color var(--dur-quick) var(--ease-snap);
-}
-.btn-on-night:hover { border-color: #F7F8F7; background: rgba(247, 248, 247, 0.06); }
-/* Photo frames zoom 1.03x on hover inside their clipped frame. */
-.photo-zoom img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-@media (hover: hover) { .photo-zoom:hover img { transform: scale(1.03); } }
-
-/* Scroll reveal (components/site/ScrollReveal.tsx): 650 ms ease-out-expo, transform and opacity only, once. */
-[data-reveal] { transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--reveal-delay, 0ms); }
-[data-reveal='up'] { opacity: 0; transform: translateY(24px); }
-[data-reveal='left'] { opacity: 0; transform: translateX(-28px); }
-[data-reveal='right'] { opacity: 0; transform: translateX(28px); }
-[data-reveal][data-revealed='true'] { opacity: 1; transform: none; }
-.reveal-mask { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
-.reveal-line { display: block; transform: translateY(105%); transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--line-delay, 0ms); }
-[data-reveal='mask'][data-revealed='true'] .reveal-line { transform: none; }
-
-/* Example meetup preview: each slide eases up one row. */
-.plan-ticker-track { margin: 0; padding: 0; list-style: none; }
-.plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* City photos: one uniform matte grade, slightly toned saturation and contrast. */
+.photo-matte { filter: saturate(0.86) contrast(0.94); }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal], .reveal-line, .index-row::before, .index-row:last-child::after { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .btn-primary:hover { box-shadow: none; }
-  .photo-zoom img { transition: none; }
-  .photo-zoom:hover img { transform: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
@@ -431,6 +399,4 @@ a.link:hover { color: var(--ink); }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  .card-lift:hover, .card-lift:active,
-  .btn-primary:active, .btn-secondary:active, .btn-quiet:active, .btn-danger:active, .chip:active { transform: none; }
 }
