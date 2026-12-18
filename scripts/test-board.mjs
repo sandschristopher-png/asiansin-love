@@ -161,6 +161,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   for (const m of markets.MARKETS) {
     check(`city card ${m.slug} has a photo slot in public/cities/`, m.image === `/cities/${m.slug === 'cebu-city' ? 'cebu' : m.slug}.webp` && (m.imageSize === null || fs.existsSync(`public${m.image}`)));
     check(`city card ${m.slug} is not a Camille photo`, !m.image.includes('camille'));
+    check(`city card ${m.slug} has a real photo with alt text and a license credit`, Array.isArray(m.imageSize) && fs.existsSync(`public${m.image}`) && m.imageAlt.length > 10 && Boolean(m.imageCredit?.author && /^CC (BY|BY-SA) [\d.]+$/.test(m.imageCredit.license) && m.imageCredit.source.startsWith('https://commons.wikimedia.org/wiki/File:')));
   }
   const home = fs.readFileSync('app/page.tsx', 'utf8');
   const captions = [...home.matchAll(/caption="([^"]+)"/g)].map((m) => m[1]);

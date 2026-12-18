@@ -12,7 +12,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
         <div className="photo-zoom overflow-hidden border-b border-hairline bg-mist">
           <Image
             src={market.image}
-            alt={`${market.name} street scene`}
+            alt={market.imageAlt}
             width={market.imageSize[0]}
             height={market.imageSize[1]}
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
@@ -32,6 +32,11 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
           <span className="text-xs text-muted">{market.country}</span>
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">{market.blurb}</p>
+        {market.imageCredit && (
+          <p className="text-[11px] leading-snug text-muted">
+            Photo: {market.imageCredit.author}, {market.imageCredit.license}
+          </p>
+        )}
         <p className="num mt-auto pt-2 text-[13px] text-ink">
           {plural(counts.tables_open, 'meetup', 'meetups')} | {plural(counts.people_around, 'person', 'people')} around
         </p>
