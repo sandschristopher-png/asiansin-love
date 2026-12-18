@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Hanken_Grotesk, IBM_Plex_Sans, JetBrains_Mono, Newsreader } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,7 +9,7 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// IBM Plex Sans for UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Plus Jakarta Sans Bold
+// IBM Plex Sans for UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Hanken Grotesk Bold
 // for the "Meet in Asia" wordmark only. Newsreader italic for one accent word per major heading. JetBrains Mono strictly
 // for short codes such as CB-4K.
 const sans = IBM_Plex_Sans({
@@ -25,11 +25,11 @@ const accent = Newsreader({
   display: 'swap',
   variable: '--font-accent-face',
 });
-const wordmark = Plus_Jakarta_Sans({
+const wordmark = Hanken_Grotesk({
   subsets: ['latin'],
   weight: ['700'],
   display: 'swap',
-  variable: '--font-wordmark-face',
+  variable: '--font-hanken-grotesk',
 });
 const mono = JetBrains_Mono({
   subsets: ['latin'],

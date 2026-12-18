@@ -61,12 +61,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   const wm = read('components/site/Wordmark.tsx');
   check('wordmark has no M badge', !/>\s*M\s*</.test(wm));
-  check('wordmark is type only: no dot or pill', !/rounded-full|bg-mint/.test(wm));
-  check('wordmark is Plus Jakarta Sans Bold at -0.02em, solid ink', wm.includes('font-wordmark') && wm.includes('font-bold') && wm.includes('tracking-[-0.02em]') && wm.includes('text-ink') && wm.includes('Meet in Asia\n'));
+  check('wordmark mark is one small square #355E54, no dot or pill', wm.includes('className="h-[9px] w-[9px] flex-none bg-[#355E54]"') && !/rounded-full|bg-mint/.test(wm));
+  check('wordmark is Hanken Grotesk Bold, 19px / 20px, -0.02em, leading-none, #0D1B1E', wm.includes('font-wordmark') && wm.includes('font-bold') && wm.includes("'text-[19px] sm:text-[20px]'") && wm.includes('tracking-[-0.02em]') && wm.includes('leading-none') && wm.includes('text-[#0D1B1E]') && wm.includes('Meet in Asia\n'));
   const layout = read('app/layout.tsx');
   const css = read('app/globals.css');
   const og = read('app/board/[city]/image/route.tsx');
-  check('wordmark font is Plus Jakarta Sans', /const wordmark = Plus_Jakarta_Sans\(/.test(layout) && layout.includes('--font-wordmark-face'));
+  check('wordmark font is Hanken Grotesk, on the wordmark only', /const wordmark = Hanken_Grotesk\(/.test(layout) && layout.includes("variable: '--font-hanken-grotesk'") && css.includes('--font-wordmark: var(--font-hanken-grotesk)') && !layout.includes('Plus_Jakarta_Sans'));
   check('body font is IBM Plex Sans', /const sans = IBM_Plex_Sans\(/.test(layout) && css.includes('--font-sans: var(--font-sans-face)'));
   check('Newsreader italic is loaded for the accent word only', /const accent = Newsreader\(/.test(layout) && layout.includes("style: ['italic']") && !/Fraunces|Space_Grotesk/.test(layout) && css.includes('--font-accent:'));
   const home = read('app/page.tsx');

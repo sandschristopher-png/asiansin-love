@@ -55,7 +55,7 @@
 
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-brand: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-hanken-grotesk), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
