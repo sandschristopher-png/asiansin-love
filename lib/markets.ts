@@ -22,8 +22,11 @@ export interface Market {
   center: readonly [number, number];
   /** One line for the City Lounge card. */
   blurb: string;
-  /** City card illustration (public/images/cities/). Camille never appears on the city cards. */
+  /** City card photo slot (public/cities/<slug>.webp). Camille never appears on the city cards. */
   image: string;
+  /** Pixel size of the photo, so it renders uncropped at its natural ratio. null until a real photo is in the slot: the
+   *  card then shows a clean neutral placeholder. To add one, drop the file in public/cities/ and set its size here. */
+  imageSize: readonly [number, number] | null;
 }
 
 export const MARKETS: readonly Market[] = [
@@ -36,7 +39,8 @@ export const MARKETS: readonly Market[] = [
     districts: ['IT Park', 'Ayala/Lahug', 'Banilad', 'Other'],
     center: [10.3157, 123.8854],
     blurb: 'Coffee rows in IT Park, slow lunches around Ayala and Banilad.',
-    image: '/images/cities/cebu.webp',
+    image: '/cities/cebu.webp',
+    imageSize: null,
   },
   {
     slug: 'manila',
@@ -47,7 +51,8 @@ export const MARKETS: readonly Market[] = [
     districts: ['Makati', 'BGC', 'Pasay', 'Other'],
     center: [14.5547, 121.0244],
     blurb: 'Park benches in Makati, walkable blocks in BGC, sunsets in Pasay.',
-    image: '/images/cities/manila.webp',
+    image: '/cities/manila.webp',
+    imageSize: null,
   },
   {
     slug: 'phnom-penh',
@@ -58,7 +63,8 @@ export const MARKETS: readonly Market[] = [
     districts: ['BKK1', 'Toul Tom Poung', 'Riverside', 'Other'],
     center: [11.5564, 104.9282],
     blurb: 'Cafe streets in BKK1, market lunches in Toul Tom Poung, river walks.',
-    image: '/images/cities/phnom-penh.webp',
+    image: '/cities/phnom-penh.webp',
+    imageSize: null,
   },
 ];
 

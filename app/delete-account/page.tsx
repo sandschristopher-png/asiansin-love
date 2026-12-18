@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LegalPage, type LegalSection } from '@/components/LegalPage';
 import { DeleteAccountActions } from '@/components/DeleteAccountActions';
 import { SUPPORT_EMAIL, SUPPORT_RESPONSE_EN } from '@/lib/support';
-import { SITE_URL } from '@/lib/seo/cityData';
+import { SITE_ORIGIN as SITE_URL } from '@/lib/siteUrl';
 
 const TITLE = 'Delete Your Account | Meet in Asia';
 const DESCRIPTION =

@@ -48,7 +48,7 @@ export default async function MePage() {
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">My board</p>
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">My board</p>
           <h1 className="text-[32px] font-semibold tracking-[-0.02em]">{card ? `Hi, ${card.display_name.split(/\s+/)[0]}` : 'Welcome to Meet in Asia'}</h1>
           <dl className="num flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <div className="flex items-center gap-1.5">

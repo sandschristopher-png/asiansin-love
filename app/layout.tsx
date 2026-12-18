@@ -76,6 +76,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${plex.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <noscript>
+          <style>{'[data-reveal],.reveal-line,.index-row::before,.index-row:last-child::after{opacity:1!important;transform:none!important}'}</style>
+        </noscript>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>

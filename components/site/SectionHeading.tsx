@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 export function SectionHeading({
   eyebrow,
@@ -7,7 +8,7 @@ export function SectionHeading({
   action,
 }: {
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   lead?: string;
   /** `primary` makes it the page's one solid button; use it on at most one heading per page. */
   action?: { href: string; label: string; primary?: boolean };
@@ -15,8 +16,8 @@ export function SectionHeading({
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        {eyebrow && <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>}
-        <h2 className="text-[26px] font-semibold leading-tight md:text-[30px]">{title}</h2>
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <h2 className="display text-[26px] font-semibold md:text-[32px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (
@@ -35,5 +36,23 @@ export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string 
         Preview data: {what} shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
       </p>
     </div>
+  );
+}
+
+/** One accent word per major heading: Newsreader italic in #326273 (a lighter teal on the night band for contrast). */
+export function Accent({ children, onNight = false }: { children: ReactNode; onNight?: boolean }) {
+  return (
+    <span className={`font-accent text-[1.08em] font-normal italic tracking-[-0.01em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'}`}>
+      {children}
+    </span>
+  );
+}
+
+/** 11px uppercase eyebrow, tracked 0.14em, tabular figures. */
+export function Eyebrow({ children, onNight = false, className = '' }: { children: ReactNode; onNight?: boolean; className?: string }) {
+  return (
+    <p className={`num text-[11px] font-semibold uppercase tracking-[0.14em] ${onNight ? 'text-[#9CC3C6]' : 'text-accent-strong'} ${className}`}>
+      {children}
+    </p>
   );
 }

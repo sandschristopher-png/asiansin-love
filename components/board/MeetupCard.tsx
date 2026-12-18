@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
 import type { BoardTable } from '@/lib/board/types';
 import { isToday } from '@/lib/board/expiry';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
@@ -7,8 +6,16 @@ import { cityName, label } from '@/lib/markets';
 
 /**
  * A meetup card on the board, styled as a flat boarding pass: white body (title, public place, intent, host first name and
- * Met IRL), a perforation, a monospace strip (date, time, code) and a #F7F8F7 stub with the seats line.
+ * Met IRL), a perforation, a metadata strip (date, time, code) and a #F7F8F7 stub with the seats line. Purely
+ * typographic: no icons. With `showCity` the city gets a squared tag in its muted accent (Cebu terracotta, Manila sage,
+ * Phnom Penh amber).
  */
+const CITY_TAG: Record<string, string> = {
+  'cebu-city': 'border-terracotta/30 bg-terracotta/10 text-terracotta',
+  manila: 'border-sage/30 bg-sage/10 text-sage',
+  'phnom-penh': 'border-amber/35 bg-amber/10 text-[#8A5A1C]',
+};
+
 export function MeetupCard({ meetup, now, showCity = false }: { meetup: BoardTable; now: Date; showCity?: boolean }) {
   const today = isToday(meetup, meetup.city, now);
   const open = seatsOpen(meetup);
@@ -25,15 +32,17 @@ export function MeetupCard({ meetup, now, showCity = false }: { meetup: BoardTab
                   Today
                 </span>
               )}
-              {showCity && <span className="text-xs text-muted">{cityName(meetup.city)}</span>}
+              {showCity && (
+                <span className={`rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] ${CITY_TAG[meetup.city] ?? 'border-hairline text-muted'}`}>
+                  {cityName(meetup.city)}
+                </span>
+              )}
             </span>
           </div>
           <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug text-ink">{meetup.title}</h3>
-          <p className="flex items-start gap-1.5 text-sm text-ink-soft">
-            <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
-            <span>
-              <span className="font-medium text-ink">{meetup.place}</span>
-            </span>
+          <p className="text-sm text-ink-soft">
+            <span className="text-muted">At </span>
+            <span className="font-medium text-ink">{meetup.place}</span>
           </p>
           <p className="flex items-center justify-between gap-2 text-sm text-ink-soft">
             <span>

@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Lock, MapPin } from 'lucide-react';
 import { BoardCounts } from '@/components/board/BoardCounts';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
 import { ShareBoardButton } from '@/components/board/ShareBoardButton';
-import { PreviewNotice } from '@/components/site/SectionHeading';
+import { Accent, PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { plural } from '@/lib/board/format';
@@ -63,8 +62,8 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       <section className="border-b border-hairline">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
           <div className="space-y-3">
-            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{market.country} | city board</p>
-            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">{market.name}</h1>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">{market.country} | city board</p>
+            <h1 className="display text-[34px] font-semibold md:text-[48px]">{market.name} <Accent>board</Accent></h1>
             <BoardCounts counts={counts} />
             <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">{market.blurb} Meetups leave the board when their slot ends; the board resets every week.</p>
           </div>
@@ -114,8 +113,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
       <section className="border-t border-hairline bg-mist">
         <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-10 md:grid-cols-2 md:px-6 md:py-12">
           <div className="card p-6">
-            <h2 className="flex items-center gap-2 text-xl font-semibold">
-              {!user && <Lock aria-hidden className="h-4 w-4 text-accent" />}
+            <h2 className="text-xl font-semibold">
               <span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -131,8 +129,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
             </div>
           </div>
           <div className="card p-6">
-            <h2 className="flex items-center gap-2 text-xl font-semibold">
-              <MapPin aria-hidden className="h-4 w-4 text-accent" />
+            <h2 className="text-xl font-semibold">
               Where meetups happen
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">

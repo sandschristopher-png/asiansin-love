@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { MARKETS } from '@/lib/markets';
 
 interface Item {
@@ -107,7 +107,6 @@ export function SearchBox({
                 onClick={() => go(r)}
                 className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left ${i === active ? 'bg-accent-tint' : ''}`}
               >
-                <MapPin aria-hidden className="h-4 w-4 flex-none text-accent" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>
                   <span className="block truncate text-xs text-muted">{r.sub}</span>

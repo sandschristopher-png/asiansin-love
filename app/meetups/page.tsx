@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel, OpenSlotCard } from '@/components/board/EmptyBoard';
-import { PreviewNotice } from '@/components/site/SectionHeading';
+import { Accent, PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { plural } from '@/lib/board/format';
@@ -40,8 +40,8 @@ export default async function MeetupsPage({ searchParams }: Props) {
       <section className="border-b border-hairline">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-end md:justify-between md:px-6 md:py-12">
           <div className="space-y-2">
-            <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Meetups | all cities</p>
-            <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">This week&apos;s board</h1>
+            <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Meetups | all cities</p>
+            <h1 className="display text-[34px] font-semibold md:text-[48px]">This week&apos;s <Accent>board</Accent></h1>
             <p className="max-w-[560px] text-[15px] leading-relaxed text-ink-soft">
               <span className="num font-semibold text-ink">{plural(all.length, 'meetup card', 'meetup cards')}</span> with seats{cityLabel ? ` in ${cityLabel}` : ''}. Every
               meetup happens at a public place and leaves the board when its slot ends.

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { MailCheck } from 'lucide-react';
 import { Turnstile } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
@@ -76,7 +75,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
     return (
       <div className="surface motion-rise space-y-4 p-6">
         <div className="space-y-2" role="status">
-          <MailCheck aria-hidden className="h-6 w-6 text-accent" />
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Link sent</p>
           <h2 className="text-lg font-semibold">Check your email</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
             We sent a 6-digit code to <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
