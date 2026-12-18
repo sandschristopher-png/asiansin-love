@@ -7,6 +7,7 @@ import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
 import { cityName, label } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
 import { ReportButton } from '@/components/safety/ReportButton';
+import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { SeatButton, type SeatState } from './SeatButton';
 
 export const dynamic = 'force-dynamic';
@@ -75,11 +76,7 @@ export default async function MeetupPage({ params }: Props) {
               )}
             </div>
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">{t.title}</h1>
-            <p className="text-[15px] text-ink-soft">
-              <span>
-                <span className="font-semibold text-ink">{t.place}</span> | {cityName(t.city)}
-              </span>
-            </p>
+            <VenueMapLinks place={t.place} city={t.city} showCity />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
               <span>
                 Hosted by <span className="font-semibold text-ink">{t.host_first_name}</span>

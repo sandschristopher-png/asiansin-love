@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
+import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { postJson } from '@/lib/client/api';
 import { LIMITS, TIME_SLOTS } from '@/lib/markets';
@@ -34,6 +35,7 @@ export interface PassViewProps {
   kind: 'table' | 'intro';
   title: string;
   code: string;
+  city?: string | null;
   /** The public place, free text written by the host (or set on an intro pass). */
   place: string | null;
   window: { day: string; times: string } | null;
@@ -61,10 +63,10 @@ export function PassView(p: PassViewProps) {
             <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Meetup Pass | participants only</p>
             <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
             {p.place ? (
-              <p className="flex items-start gap-2 text-[15px] text-ink-soft">
-                <MapPin aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
-                <span className="font-semibold text-ink">{p.place}</span>
-              </p>
+              <div className="flex items-start gap-2">
+                <MapPin aria-hidden className="mt-1 h-4 w-4 flex-none text-accent" />
+                <VenueMapLinks place={p.place} city={p.city} />
+              </div>
             ) : (
               <p className="text-sm text-ink-soft">No place yet. Pick a public place and a time below.</p>
             )}

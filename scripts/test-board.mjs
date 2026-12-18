@@ -9,6 +9,7 @@ const noShow = await loadLib('board/noShow');
 const markets = await loadLib('markets');
 const webp = await loadLib('board/webp');
 const place = await loadLib('board/place');
+const maps = await loadLib('board/maps');
 
 let passed = 0;
 const failures = [];
@@ -192,6 +193,15 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   check('JPEG rejected', !webp.cleanWebp(jpeg));
   check('tiny buffer rejected', !webp.cleanWebp(new Uint8Array(4)));
+}
+
+// --- Dynamic native map & GPS links (zero venue database) ------------------------------------------------------------------
+{
+  const u = maps.venueMapUrls("Denny's BGC", 'manila');
+  check('map query appends city and country cleanly', u.query === "Denny's BGC, Manila, Philippines", u.query);
+  check('map query avoids duplicating city name', maps.venueMapQuery('Ayala Triangle, Manila', 'manila') === 'Ayala Triangle, Manila, Philippines');
+  check('Google Maps search and directions URLs are encoded', u.googleSearch.startsWith('https://www.google.com/maps/search/?api=1&query=') && u.googleDirections.startsWith('https://www.google.com/maps/dir/?api=1&destination=') && u.googleDirections.includes('Denny'));
+  check('Apple Maps search and directions URLs are encoded', u.appleSearch.startsWith('https://maps.apple.com/?q=') && u.appleDirections.startsWith('https://maps.apple.com/?daddr='));
 }
 
 console.log(`board: ${passed} passed, ${failures.length} failed`);

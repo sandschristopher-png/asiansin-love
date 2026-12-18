@@ -74,6 +74,7 @@ export default async function PassPage({ params, searchParams }: Props) {
         kind={pass.kind}
         title={pass.table?.title ?? 'Coffee intro'}
         code={passCode(pass)}
+        city={city}
         place={pass.place}
         window={pass.starts_at && pass.ends_at ? { day: fmtDate(dateIn(tz, pass.starts_at)), times: `${timeIn(tz, pass.starts_at)} to ${timeIn(tz, pass.ends_at)}` } : null}
         phase={phase}
