@@ -123,7 +123,14 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('one grid helper, gap-6, used on every board', grid.includes("'grid grid-cols-1 gap-6'") && ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('meetupGridClass(')));
   check('homepage shows a balanced set (no orphan card)', home.includes('balancedCount(') && grid.includes('if (n === 5) return 4;') && grid.includes('if (count === 3) return `${base} lg:grid-cols-3`;'));
   check('one container and band rhythm', home.includes("WRAP = 'mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8'") && home.includes("BAND = 'py-14 md:py-20'"));
-  check('how it works: three soft cards', home.includes('soft-panel') && home.includes('step-dot') && home.includes('md:grid-cols-3') && (home.match(/title: '/g) || []).length === 3);
+  check('how it works: three soft step cards', home.includes('soft-panel') && home.includes('step-dot') && (home.match(/title: '/g) || []).length === 3);
+  const photoOrder = [...home.matchAll(/src="(\/images\/[^"]+)"/g)].map((m) => m[1]);
+  check('photo order locked: cafe hero, then Camille alone in the park, then the park duo', /<HomeHero \/>[\s\S]*<HomeCityProvider>/.test(home) && photoOrder.join(',') === '/images/hero/park-solo.webp,/images/hero/park-walk.webp' && photoOrder.every((p) => fs.existsSync(`public${p}`)), photoOrder.join(','));
+  const ep = read('components/site/EditorialPhoto.tsx');
+  check('one photo frame: 3:4, soft 24px corners, cover anchored to the top', ep.includes('aspect-[3/4]') && ep.includes('rounded-[24px]') && ep.includes('object-cover object-top') && !/rounded-\[(?:[0-8])px\]/.test(ep));
+  check('both photo sections share one split, column, size and spacing', (home.match(/className=\{SPLIT\}/g) || []).length === 2 && (home.match(/sizes=\{PHOTO_SIZES\}/g) || []).length === 2 && (home.match(/className=\{SECTION\}/g) || []).length === 3);
+  check('hero photo anchored to the top', heroUi.includes('object-cover object-[72%_0%]'));
+  check('nothing overlaps the hero photo but the tagline', !/<(?:button|Link|a)\b|seat-status|chip|badge/i.test(heroUi.replace(/\/\*[\s\S]*?\*\//g, '')));
   check('no chips on the homepage', !/\bchip\b/.test(home + pills + homeCity));
   check('Camille is credited in the footer band as editorial host, not a member', read('components/site/SiteFooter.tsx').includes("'Photos: Camille, our editorial host, not a member'"));
   check('preview notice is out of the page flow', read('components/site/SectionHeading.tsx').includes('<details className="fixed bottom-3 left-3 z-50'));

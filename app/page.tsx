@@ -17,8 +17,14 @@ export const dynamic = 'force-dynamic';
 /** One container and one band rhythm for every homepage section. */
 const WRAP = 'mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8';
 const BAND = 'py-14 md:py-20';
+/** Every section after the board: the same bottom gap, so the vertical rhythm matches on phones and desktop. */
+const SECTION = 'pb-14 md:pb-20';
+/** The two photo sections share one split, one photo column and one image size. */
+const SPLIT = `${WRAP} grid gap-10 md:grid-cols-2 md:items-center md:gap-16`;
+const PHOTO_COL = 'mx-auto w-full max-w-[440px] md:max-w-none';
+const PHOTO_SIZES = '(min-width: 1120px) 512px, (min-width: 768px) 45vw, 440px';
 
-/** How it works: three soft cards, one sentence each. */
+/** How it works: three soft step cards beside the park photo, one sentence each. */
 const STEPS = [
   { title: 'Post a plan', body: 'Pick a public cafe, park or coworking spot, a day this week and how many seats are open.' },
   { title: 'Grab a seat', body: 'Ask for a seat at a plan that suits you; the host confirms and details stay masked until you meet.' },
@@ -65,35 +71,45 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works: three soft cards. */}
-      <section className="pb-14 md:pb-20">
-        <div className={WRAP}>
-          <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-ink md:text-[32px]">How it works</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <ScrollReveal as="li" key={s.title} delay={i * 70} className="soft-panel space-y-3 p-6 md:p-7">
-                <span className="step-dot num">{i + 1}</span>
-                <h3 className="pt-2 text-[18px] font-semibold leading-snug text-ink">{s.title}</h3>
-                <p className="text-[15px] leading-relaxed text-muted">{s.body}</p>
-              </ScrollReveal>
-            ))}
-          </ol>
+      {/* 3. Second photo: Camille on her own in the park, beside How it works. */}
+      <section className={SECTION}>
+        <div className={SPLIT}>
+          <ScrollReveal as="figure" variant="left" className={PHOTO_COL}>
+            <EditorialPhoto
+              src="/images/hero/park-solo.webp"
+              alt="Camille, our editorial host, sitting cross-legged on the grass in a city park with a yoga mat and water bottle"
+              sizes={PHOTO_SIZES}
+            />
+          </ScrollReveal>
+          <div className="min-w-0">
+            <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-ink md:text-[32px]">How it works</h2>
+            <ol className="mt-8 space-y-4">
+              {STEPS.map((s, i) => (
+                <ScrollReveal as="li" key={s.title} delay={i * 70} className="soft-panel flex gap-4 p-6">
+                  <span className="step-dot num flex-none">{i + 1}</span>
+                  <span className="min-w-0 space-y-1.5">
+                    <h3 className="pt-1.5 text-[18px] font-semibold leading-snug text-ink">{s.title}</h3>
+                    <p className="text-[15px] leading-relaxed text-muted">{s.body}</p>
+                  </span>
+                </ScrollReveal>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      {/* 4. Real casual meetups: full uncropped photo and copy, side by side on desktop, stacked on phones. */}
-      <section className="pb-14 md:pb-20">
-        <div className={`${WRAP} grid gap-10 md:grid-cols-2 md:items-center md:gap-16`}>
-          <ScrollReveal as="figure" variant="left" className="mx-auto w-full max-w-md md:max-w-none">
+      {/* 4. Third photo: Camille and a new friend after a walk, in the editorial section. Photo first on phones, on the
+          right on desktop, so the two photo sections mirror each other at the same size and spacing. */}
+      <section className={SECTION}>
+        <div className={SPLIT}>
+          <ScrollReveal as="figure" variant="right" className={`${PHOTO_COL} md:order-2`}>
             <EditorialPhoto
               src="/images/hero/park-walk.webp"
               alt="Camille and a new friend taking a selfie on a park path after a walk"
-              width={1200}
-              height={1600}
-              sizes="(min-width: 1120px) 500px, (min-width: 768px) 45vw, 100vw"
+              sizes={PHOTO_SIZES}
             />
           </ScrollReveal>
-          <ScrollReveal variant="right" delay={90} className="min-w-0 space-y-4">
+          <ScrollReveal variant="left" delay={90} className="min-w-0 space-y-4">
             <Eyebrow>Real casual meetups</Eyebrow>
             <h2 className="text-[26px] font-semibold tracking-[-0.025em] text-ink md:text-[32px]">
               A walk, an iced <Accent>coffee</Accent>, an easy hello.
@@ -112,7 +128,7 @@ export default async function Home() {
       </section>
 
       {/* 5. Closing invitation: one soft mint panel, one button. */}
-      <section className="pb-16 md:pb-24">
+      <section className={SECTION}>
         <div className={WRAP}>
           <ScrollReveal className="invite-panel px-6 py-14 text-center md:px-12 md:py-16">
             <h2 className="mx-auto max-w-[640px] text-[28px] font-semibold tracking-[-0.025em] text-ink md:text-[40px]">
