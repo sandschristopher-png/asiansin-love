@@ -35,7 +35,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#0D1B1E]/[0.08] bg-canvas">
+    <header className="sticky top-0 z-40 border-b border-[#0D1B1E]/[0.08] bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
