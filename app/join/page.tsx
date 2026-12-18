@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/server/clients';
 import { safeReturnTo } from '@/lib/authRedirect';
@@ -26,41 +25,17 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="band-ground overflow-x-clip">
-      <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 py-12 md:py-16">
-        {/* Form first on every screen: phones can sign in right away, with no tall image above it. */}
-        <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
-          <div className="space-y-2">
-            <h1 className="display text-[34px] font-semibold md:text-[44px]">Join the board</h1>
-            <p className="text-[15px] leading-relaxed text-ink-soft">
-              Free, 18+. Post a meetup, ask for a seat, say hi to people around your district. Contact details stay masked until
-              you meet.
-            </p>
-          </div>
-          <JoinForm returnTo={returnTo} initialError={errorText(error)} />
+    <div className="bg-[#F8FAF8]">
+      {/* One centred column: heading, one line, then the form. No photo or overlay text on this page. */}
+      <div className="mx-auto max-w-[440px] space-y-6 px-6 py-20">
+        <div className="space-y-2">
+          <h1 className="display text-[34px] font-semibold md:text-[44px]">Join the board</h1>
+          <p className="text-[15px] leading-relaxed text-ink-soft">
+            Free, 18+. Post a meetup, ask for a seat, say hi to people around your district. Contact details stay private until
+            you meet.
+          </p>
         </div>
-
-        {/* Desktop only (phones get the form with no tall photo above it): the full, uncropped iced matcha photo with an
-            ink bottom scrim and one plain upright line. The editorial note lives in the footer only. */}
-        <figure className="relative hidden min-w-0 lg:block">
-          <div className="relative">
-            <Image
-              src="/images/camille/matcha.webp"
-              alt="Camille, our editorial host, holding an iced matcha at a cafe"
-              width={1400}
-              height={1400}
-              sizes="(min-width: 1152px) 540px, 45vw"
-              className="block h-auto w-full rounded-[8px]"
-              priority
-            />
-            <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[8px] bg-gradient-to-t from-[#0D1B1E]/80 via-[#0D1B1E]/30 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-8">
-              <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#F8FAF8] xl:text-[32px]">
-                Small-group plans in public places, every week.
-              </p>
-            </div>
-          </div>
-        </figure>
+        <JoinForm returnTo={returnTo} initialError={errorText(error)} />
       </div>
     </div>
   );
