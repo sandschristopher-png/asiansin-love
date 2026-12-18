@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk, IBM_Plex_Sans, JetBrains_Mono } from 'next/font/google';
+import { Hanken_Grotesk, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,14 +9,14 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// IBM Plex Sans for UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Hanken Grotesk Bold
+// Plus Jakarta Sans for headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums). Hanken Grotesk Bold
 // for the "Meet in Asia" wordmark only. Headings stay upright: no italic serif accent words. JetBrains Mono strictly for
 // short codes such as CB-4K.
-const sans = IBM_Plex_Sans({
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
+  variable: '--font-plus-jakarta-sans',
   display: 'swap',
-  variable: '--font-sans-face',
 });
 const wordmark = Hanken_Grotesk({
   subsets: ['latin'],
@@ -33,7 +33,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A weekly city board for public coffee meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
+  'A weekly city board for public meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
 const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Manila, Cebu City and Phnom Penh' };
 
 export const metadata: Metadata = {

@@ -35,7 +35,7 @@ const RULES: Rule[] = [
   },
   {
     id: 'off-platform',
-    title: 'Contacts stay masked',
+    title: 'Contacts stay private',
     short: 'Masked contacts',
     points: [
       'Phone numbers, emails, links and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
@@ -88,7 +88,7 @@ export default function SafetyPage() {
     <>
       <section className="band-wash">
         <div className="mx-auto max-w-[1120px] space-y-3 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-          <h1 className="display max-w-[760px] text-[34px] font-semibold md:text-[48px]">How the board stays safe</h1>
+          <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
             Manila, Cebu City and Phnom Penh.

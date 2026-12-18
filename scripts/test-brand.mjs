@@ -51,7 +51,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('corners: 6px controls, 8px frames, no pill radius', css.includes('--radius-control: 6px') && css.includes('--radius-card: 8px') && !/--radius-pill|9999px/.test(css) && /\.btn-primary,\s*\.btn-secondary,\s*\.btn-quiet \{[^}]*border-radius: var\(--radius-control\)/.test(css));
   check('focus-visible outline in mint-slate', css.includes(':focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }'));
   check('links underline at 4px and darken on hover', /a\.link \{[^}]*text-underline-offset: 4px;/.test(css) && css.includes('a.link:hover { color: var(--ink); }'));
-  check('headings balance, body copy pretty', /h1, h2, h3, h4 \{[^}]*letter-spacing: -0\.03em;[^}]*text-wrap: balance;/.test(css) && /p, li, dd, figcaption \{ text-wrap: pretty; \}/.test(css));
+  check('headings balance, body copy pretty', /h1, h2, h3, h4 \{[^}]*text-wrap: balance;/.test(css) && /p, li, dd, figcaption \{ text-wrap: pretty; \}/.test(css));
   check('tags are plain tracked text, no border or fill', /\.tag \{[^}]*letter-spacing: 0\.12em;[^}]*\}/.test(css) && !/\.tag \{[^}]*(border|background)/.test(css));
   check('reduced motion turns transitions and animations off', /prefers-reduced-motion: reduce\)[\s\S]*animation-duration: 0\.01ms !important;/.test(css));
   const all = ['app', 'components'].flatMap((d) => fs.readdirSync(d, { recursive: true }).filter((f) => /\.(tsx|ts|css)$/.test(f)).map((f) => `${d}/${f}`.replace(/\\/g, '/')));
@@ -68,8 +68,9 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const layout = read('app/layout.tsx');
   const css = read('app/globals.css');
   const og = read('app/board/[city]/image/route.tsx');
-  check('wordmark font is Hanken Grotesk, on the wordmark only', /const wordmark = Hanken_Grotesk\(/.test(layout) && layout.includes("variable: '--font-hanken-grotesk'") && css.includes('--font-wordmark: var(--font-hanken-grotesk)') && !layout.includes('Plus_Jakarta_Sans'));
-  check('body font is IBM Plex Sans', /const sans = IBM_Plex_Sans\(/.test(layout) && css.includes('--font-sans: var(--font-sans-face)'));
+  check('wordmark font is Hanken Grotesk, on the wordmark only', /const wordmark = Hanken_Grotesk\(/.test(layout) && layout.includes("variable: '--font-hanken-grotesk'") && css.includes('--font-wordmark: var(--font-hanken-grotesk)') && (css.match(/--font-hanken-grotesk/g) || []).length === 1);
+  check('site font is Plus Jakarta Sans 400-700, IBM Plex is gone', /const sans = Plus_Jakarta_Sans\(/.test(layout) && layout.includes("weight: ['400', '500', '600', '700']") && layout.includes("variable: '--font-plus-jakarta-sans'") && css.includes('--font-sans: var(--font-plus-jakarta-sans)') && !/IBM_Plex|font-sans-face/.test(layout + css));
+  check('heading scale: h1 700 -0.03em 1.08, h2 700 -0.025em 1.15, h3 600 -0.015em 1.25', css.includes('h1 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }') && css.includes('h2 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }') && css.includes('h3, h4 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }'));
   check('no italic serif accent font is loaded', !/Newsreader|Fraunces|Space_Grotesk/.test(layout) && !css.includes('--font-accent:'));
   const home = read('app/page.tsx');
   const heroUi = read('components/home/HomeHero.tsx');
@@ -80,12 +81,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 
   check('no font-accent anywhere in the live UI', accentUses.length === 0, accentUses.join(','));
   check('DM Sans is gone from the live site', !/DM_Sans/.test(layout) && !/--font-dm-sans/.test(css) && !/dm-sans/.test(og));
-  check('share image uses IBM Plex Sans', og.includes("font('ibm-plex-sans-latin-400-normal.woff')") && fs.existsSync('assets/fonts/ibm-plex-sans-latin-600-normal.woff') && fs.existsSync('assets/fonts/IBMPlexSans-LICENSE.txt'));
+  check('share image uses Plus Jakarta Sans', og.includes("font('plus-jakarta-sans-latin-400-normal.woff')") && og.includes("font('plus-jakarta-sans-latin-600-normal.woff')") && fs.existsSync('assets/fonts/plus-jakarta-sans-latin-600-normal.woff') && fs.existsSync('assets/fonts/PlusJakartaSans-LICENSE.txt') && !og.includes('ibm-plex'));
   check('share image keeps mono for the meetup code only', (og.match(/fontFamily: 'Mono'/g) || []).length === 1 && /fontFamily: 'Mono'[^>]*>\{t\.code\}/.test(og));
   check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   check('share image wordmark has no M badge', !/>\s*M\s*<\/div>/.test(og) && og.includes("fontFamily: 'Wordmark'"));
   check('share image wordmark is Hanken Grotesk Bold, Space Grotesk is gone', og.includes("font('hanken-grotesk-latin-700-normal.woff')") && fs.existsSync('assets/fonts/hanken-grotesk-latin-700-normal.woff') && fs.existsSync('assets/fonts/HankenGrotesk-LICENSE.txt') && !/space-grotesk/i.test(og) && !fs.existsSync('assets/fonts/space-grotesk-latin-700-normal.woff'));
-  check('no 700 weight left in board headings', !/font-bold/.test(home + read('app/meetups/page.tsx') + read('app/meetups/[id]/page.tsx') + read('app/safety/page.tsx')));
+  check('700 only on h1 and h2: h3 step and city titles stay 600', !/<h3[^>]*font-bold/.test(home + read('app/meetups/page.tsx') + read('app/meetups/[id]/page.tsx') + read('app/safety/page.tsx') + read('components/board/CityLoungeCard.tsx') + read('components/board/EmptyBoard.tsx')));
 }
 
 // --- Monospace only for short codes ----------------------------------------------------------------------------------------
@@ -126,11 +127,11 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
   check('sliding underline tabs remain for /meetups and city pages', tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
   check('one ledger list class used on every board', ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
-  const order = ['<HomeHero ', 'band-wash', '<CityPills />', 'src="/images/camille/matcha.webp"', 'src="/images/hero/park-walk.webp"', '<CityLoungeCard', 'band-ink'].map((t) => home.indexOf(t));
-  check('section order: hero, How it works, board, matcha and park, cities, closing band', order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), order.join(','));
+  const order = ['<HomeHero ', 'band-wash', '<CityPills />', 'src="/images/camille/cinema.webp"', 'src="/images/hero/park-walk.webp"', '<CityLoungeCard', 'band-ink'].map((t) => home.indexOf(t));
+  check('section order: hero, How it works, board, cinema, park, cities, closing band', order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), order.join(','));
   check('How it works: park photo beside three plain columns, no counters or hairlines', home.includes('src="/images/hero/park-solo.webp"') && home.includes('md:grid-cols-3') && !/padStart|ledger-row|<ol\b/.test(home) && STEP_TITLES(home) === 'Post a plan,Ask for a seat,Meet in public');
   const photos = [...home.matchAll(/src="(\/images\/[^"]+)"/g)].map((m) => m[1]);
-  check('homepage photos: park, matcha, park walk; all real files', photos.join(',') === '/images/hero/park-solo.webp,/images/camille/matcha.webp,/images/hero/park-walk.webp' && photos.every((p) => fs.existsSync(`public${p}`)), photos.join(','));
+  check('homepage photos: park, cinema, park walk; all real files', photos.join(',') === '/images/hero/park-solo.webp,/images/camille/cinema.webp,/images/hero/park-walk.webp' && photos.every((p) => fs.existsSync(`public${p}`)), photos.join(','));
   check('every homepage photo is uncropped: explicit size, w-full h-auto, 8px frame', (home.match(/<Image\b/g) || []).length === 3 && (home.match(/className="[^"]*block h-auto w-full[^"]*rounded-\[8px\]/g) || []).length === 3 && (home.match(/width=\{\d+\}/g) || []).length === 3 && heroUi.includes('className="block h-auto w-full rounded-[8px]"') && !/object-cover|aspect-\[/.test(home + heroUi));
   check('closing band: ink, plain line, one light-outlined button to the board', home.includes('band-ink') && home.includes('See who is free this week.') && home.includes(`className="btn-on-ink">See this week&apos;s board</Link>`) && /\.btn-on-ink \{[^}]*border-radius: var\(--radius-control\)/.test(css));
   check('nothing interactive on the photo below lg but the headline', !/<(?:button|Link|a)\b/.test(strip(heroUi).split('<div className="hidden space-y-6 lg:block">')[0]));
@@ -150,7 +151,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('row: plain sentence-case metadata with tabular figures', card.includes('className="meta block') && read('app/globals.css').includes('.meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }'));
   check('row: no tags, perforation, Met IRL, Today dot or code', !/perforation|host_met_irl|live-dot|tag-accent|CITY_TAG|meetup\.code|\bmono\b/.test(card));
   const empty = read('components/board/EmptyBoard.tsx');
-  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('No meetups posted in ${cityName} yet.') && empty.includes('Grab a coffee, a walk, or a coworking table and open the first seat.') && empty.includes('+ Post the first meetup'));
+  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('No meetups posted in ${cityName} yet.') && empty.includes('Open the first seat for a movie, a walk, dinner, or coworking.') && empty.includes('+ Post the first meetup'));
   const city = read('components/board/CityLoungeCard.tsx');
   check('city cards: uncropped photo, matte grade, plain type, no box', city.includes('width={market.imageSize[0]}') && city.includes('photo-matte block h-auto w-full rounded-[8px]') && !/\bcard\b|card-lift|photo-zoom|object-cover/.test(city.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.photo-matte { filter: saturate(0.86) contrast(0.94); }'));
   check('no zero counters on city cards', city.includes('counts.tables_open > 0 ?') && !fs.existsSync('components/board/BoardCounts.tsx'));
@@ -199,8 +200,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('city order everywhere: Manila, Cebu City, Phnom Penh', markets.MARKETS.map((m) => m.name).join(',') === 'Manila,Cebu City,Phnom Penh' && files.every((f) => !/Cebu City,\s+Manila/.test(read(f))));
   check('Cebu blurb leads with lunch and coworking around IT Park', markets.MARKETS.find((m) => m.slug === 'cebu-city').blurb.startsWith('Lunch and coworking around IT Park'));
   const home = read('app/page.tsx');
-  check('matcha block: 420px uncropped photo, upright heading, iced matcha', home.includes('src="/images/camille/matcha.webp"') && home.includes('max-w-[420px] rounded-[8px]') && home.includes('Casual plans, zero pressure.</h2>') && home.includes('an iced matcha'));
-  check('park selfie block: 360/400px uncropped photo, real heading, generous gap', home.includes('max-w-[360px] rounded-[8px] md:justify-self-end lg:max-w-[400px]') && home.includes('Two people, or a small group.</h2>') && home.includes('from a walk for two up to six people') && home.includes('py-20 lg:py-24'));
+  check('cinema block: 4:3 uncropped photo in a 7/5 split, movie copy, no matcha on the homepage', home.includes('src="/images/camille/cinema.webp"') && home.includes('width={1440}') && home.includes('height={1080}') && home.includes('max-w-[540px] rounded-[8px] lg:col-span-7 lg:max-w-none') && home.includes('lg:grid-cols-12') && home.includes('max-w-[44ch]') && home.includes('Meet up for a movie.</h2>') && home.includes('share the row with people from your city.') && home.includes('alt="Two friends smiling together in a movie theater before a screening"') && !/matcha/i.test(home) && fs.existsSync('public/images/camille/matcha.webp'));
+  check('park selfie block: 300/340px uncropped photo, real heading', home.includes('max-w-[300px] rounded-[8px] md:justify-self-end lg:max-w-[340px]') && home.includes('Two people, or a small group.</h2>') && home.includes('from a walk for two up to six people'));
+  const bands = [...home.matchAll(/<section className=\{?[`"]([^`"]*)[`"]/g)].map((m) => m[1].match(/band-\w+/)[0]);
+  check('bands alternate sand / white / sand / white / sand / ink, no rules between them', bands.join(',') === 'band-wash,band-ground,band-wash,band-ground,band-wash,band-ink' && !/border-[bt]\b/.test(home) && !read('components/site/SiteFooter.tsx').includes('border-t'), bands.join(','));
+  check('tight homepage rhythm: py-12 lg:py-16 bands, board py-12 lg:py-14, ink py-14 lg:py-16', home.includes("const BAND = 'py-12 lg:py-16';") && home.includes('band-ground py-12 lg:py-14') && home.includes('band-ink py-14 lg:py-16') && !/py-2\d|py-24|md:py-24/.test(home));
+  check('How it works: compact 280/320px park photo, contact details stay private', home.includes('max-w-[280px] rounded-[8px] lg:order-none lg:max-w-[320px]') && home.includes('contact details stay private') && !home.includes('stay masked'));
   const visible = (home + read('components/home/HomeHero.tsx') + read('components/site/SiteFooter.tsx') + read('components/board/EmptyBoard.tsx')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/alt="[^"]*"/g, '');
   check('"coffee" at most twice in the homepage copy', (visible.match(/coffee/gi) || []).length <= 2, String((visible.match(/coffee/gi) || []).length));
   const homeCity = read('components/home/HomeCity.tsx');

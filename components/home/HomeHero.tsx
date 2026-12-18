@@ -24,7 +24,7 @@ export function HomeHero() {
           <div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-[8px] bg-gradient-to-tr from-[#0D1B1E]/85 via-[#0D1B1E]/25 to-transparent sm:block" />
           <div className="pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:p-12">
             <div className="max-w-[560px] space-y-4 lg:space-y-6 xl:max-w-[620px]">
-              <h1 className="display text-[32px] font-semibold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[60px]">
+              <h1 className="display text-[32px] font-bold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[60px]">
                 Meet people in person this week.
               </h1>
               <div className="hidden space-y-6 lg:block">

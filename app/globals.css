@@ -53,9 +53,9 @@
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
 
-  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-brand: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-hanken-grotesk), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-hanken-grotesk), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-glow: none;
@@ -107,10 +107,12 @@
 
   h1, h2, h3, h4 {
     color: var(--ink);
-    letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  h1, h2 { line-height: 1.08; }
+  /* Plus Jakarta Sans, upright. h1 700 / -0.03em / 1.08; h2 700 / -0.025em / 1.15; h3 600 / -0.015em / 1.25. */
+  h1 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+  h2 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  h3, h4 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
 
   p, li, dd, figcaption { text-wrap: pretty; }
 
@@ -366,8 +368,9 @@ a.link:hover { color: var(--ink); }
 .band-wash { background: #F2EDE0; }
 .band-white { background: #FFFFFF; }
 .band-ink { background: var(--ink); color: #F8FAF8; }
-/* Editorial headings: tight tracking and leading. */
-.display { letter-spacing: -0.03em; line-height: 1.08; }
+/* Editorial headings: the h1 and h2 settings from the base layer, restated so they hold on any element. */
+h1.display { letter-spacing: -0.03em; line-height: 1.08; }
+h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 /* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
 .ledger-row { border-bottom: 1px solid color-mix(in srgb, var(--tea) 80%, transparent); }
 /* The one accent word in the hero, over the dark scrim. */

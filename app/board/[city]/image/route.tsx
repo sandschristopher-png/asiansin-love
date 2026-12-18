@@ -22,8 +22,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
   const [tables, counts, regular, semibold, mono, wordmark] = await Promise.all([
     getBoard(market.slug as CitySlug, 5),
     getCounts(market.slug as CitySlug),
-    font('ibm-plex-sans-latin-400-normal.woff'),
-    font('ibm-plex-sans-latin-600-normal.woff'),
+    font('plus-jakarta-sans-latin-400-normal.woff'),
+    font('plus-jakarta-sans-latin-600-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
     font('hanken-grotesk-latin-700-normal.woff'),
   ]);

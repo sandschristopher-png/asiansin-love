@@ -148,7 +148,7 @@ export default function PrivacyPolicyPage() {
       updated="December 2026"
       intro={
         <p>
-          Meet in Asia is a city social board for public coffee meetups and small-group hangouts. This policy explains what we
+          Meet in Asia is a city social board for public meetups and small-group hangouts. This policy explains what we
           collect, why, who sees it, and the control you have over it.
         </p>
       }
