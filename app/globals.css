@@ -17,13 +17,13 @@
    ===================================================================================================================== */
 
 @theme {
-  --color-canvas: #F7F8F7;
+  --color-canvas: #F7F9F8;
   --color-card: #FFFFFF;
   --color-mist: #F7F8F7;
-  --color-ink: #192325;
+  --color-ink: #111817;
   --color-ink-soft: #3B4A4D;
-  --color-muted: #566669;
-  --color-hairline: #DDE4E4;
+  --color-muted: #4B5855;
+  --color-hairline: #D7E0DD;
   --color-hairline-strong: #C9D4D5;
   --color-accent: #4E878C;
   --color-accent-strong: #326273;
@@ -35,6 +35,8 @@
   --color-terracotta: #C46D52;
   --color-sage: #3F6A58;
   --color-amber: #C98A3A;
+  --color-mint: #10B981;
+  --color-mint-deep: #059669;
 
   /* Kept so the staff console and older shared components adopt the palette without edits. */
   --color-brand-canvas: #F7F8F7;
@@ -49,9 +51,9 @@
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
 
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-brand: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-wordmark-face), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-wordmark-face), var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-accent-face), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -61,17 +63,26 @@
 }
 
 :root {
-  --canvas: #F7F8F7;
+  --canvas: #F7F9F8;
   --card: #FFFFFF;
   --surface: #F7F8F7;
-  --ink: #192325;
+  --ink: #111817;
   --ink-soft: #3B4A4D;
-  --muted: #566669;
-  --hairline: #DDE4E4;
+  --muted: #4B5855;
+  --hairline: #D7E0DD;
   --hairline-strong: #C9D4D5;
   --accent: #4E878C;
   --accent-strong: #326273;
   --accent-strong-hover: #284F5D;
+  /* Mint + charcoal: the primary action and the active-state glows. */
+  --bg: #F7F9F8;
+  --surface: #FFFFFF;
+  --ink-muted: #4B5855;
+  --border: #D7E0DD;
+  --mint: #10B981;
+  --mint-deep: #059669;
+  --mint-glow: rgba(16, 185, 129, 0.35);
+  --mint-glow-subtle: rgba(16, 185, 129, 0.14);
   --accent-live: #65B891;
   --accent-tint: #EEF5F5;
   --danger: #B9382C;
@@ -138,11 +149,11 @@
     color var(--dur-quick) var(--ease-snap), transform var(--dur-press) var(--ease-snap), box-shadow var(--dur-quick) var(--ease-snap);
 }
 .btn-primary {
-  background: var(--accent-strong);
+  background: var(--mint-deep);
   color: #FFFFFF;
-  border: 1px solid var(--accent-strong);
+  border: 1px solid var(--mint-deep);
 }
-.btn-primary:hover { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); box-shadow: 0 0 0 4px rgba(50, 98, 115, 0.10), 0 8px 24px -10px rgba(50, 98, 115, 0.55); }
+.btn-primary:hover { background: #047857; border-color: #047857; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 8px 24px -10px rgba(16, 185, 129, 0.5); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-quiet:active:not(:disabled),
@@ -404,6 +415,46 @@ a.link:hover { color: var(--ink); }
 .photo-zoom img { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
 @media (hover: hover) { .photo-zoom:hover img { transform: scale(1.03); } }
 
+/* --- City hero stage (components/home/CityHeroStage.tsx, CitySwitcher.tsx) --------------------------------------------- */
+/* Ambient mint ring framing the stage: the only glow around a photo. */
+.city-stage { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22), 0 12px 40px -12px rgba(16, 185, 129, 0.18); }
+/* Stacked photo layers. Idle layers wait at 1.07x, invisible; the active one settles to 1x; the outgoing one drifts to
+   1.04x while it fades. Overlapping, so there is never a blank frame. Opacity and transform only. */
+.city-layer { opacity: 0; transform: scale(1.07); z-index: 0; will-change: opacity, transform; }
+.city-layer[data-state='active'] {
+  opacity: 1; transform: scale(1); z-index: 2;
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.city-layer[data-state='leaving'] {
+  opacity: 0; transform: scale(1.04); z-index: 1;
+  transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1), transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Slow Ken Burns drift on the live photo; it keeps running while the photo leaves so nothing snaps. */
+@keyframes city-drift { from { transform: scale(1); } to { transform: scale(1.025); } }
+.city-drift { transform-origin: 50% 30%; }
+.city-layer[data-state='active'] .city-drift, .city-layer[data-state='leaving'] .city-drift { animation: city-drift 12s linear forwards; }
+@keyframes city-line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.city-line { animation: city-line-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* The oversized city names: inactive 45%, hover 80%, active 100% with a soft mint bloom. Mint focus ring. */
+.city-tab { opacity: 0.45; transition: opacity 200ms ease, text-shadow 300ms ease; }
+@media (hover: hover) { .city-tab:hover { opacity: 0.8; } }
+.city-tab[data-active='true'] { opacity: 1; text-shadow: 0 0 24px rgba(16, 185, 129, 0.4); }
+.city-tab:focus-visible, .ul-tab:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+/* The shared 2px mint bar (hero switcher and board filter tabs): sized and moved with transform only. */
+.city-bar {
+  position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--mint);
+  box-shadow: 0 0 12px var(--mint-glow); transform-origin: left center; pointer-events: none;
+}
+/* Board filter tabs: plain text tabs with the same sliding mint underline. */
+.ul-tab { color: var(--ink-muted); transition: color 150ms ease; }
+.ul-tab:hover { color: var(--ink); }
+.ul-tab[data-active='true'] { color: var(--ink); }
+/* Seat status on Meetup Cards. */
+.seat-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 2px 8px; background: #E6F7F1; color: #064E3B; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.seat-status::before { content: ''; width: 6px; height: 6px; border-radius: 6px; background: var(--mint); }
+.seat-status[data-full='true'] { background: var(--mist, #EEF1F0); color: var(--ink-muted); }
+.seat-status[data-full='true']::before { background: #9AA8A4; }
+
 /* Scroll reveal (components/site/ScrollReveal.tsx): 650 ms ease-out-expo, transform and opacity only, once. */
 [data-reveal] { transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--reveal-delay, 0ms); }
 [data-reveal='up'] { opacity: 0; transform: translateY(24px); }
@@ -414,13 +465,13 @@ a.link:hover { color: var(--ink); }
 .reveal-line { display: block; transform: translateY(105%); transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--line-delay, 0ms); }
 [data-reveal='mask'][data-revealed='true'] .reveal-line { transform: none; }
 
-/* Example meetup preview: each slide eases up one row. */
-.plan-ticker-track { margin: 0; padding: 0; list-style: none; }
-.plan-ticker-track[data-animate='true'] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], .reveal-line, .index-row::before, .index-row:last-child::after { opacity: 1 !important; transform: none !important; transition: none !important; }
   .btn-primary:hover { box-shadow: none; }
+  .city-layer, .city-layer[data-state='active'], .city-layer[data-state='leaving'] { transform: none !important; }
+  .city-drift { animation: none !important; }
+  .city-line { animation: none !important; }
   .photo-zoom img { transition: none; }
   .photo-zoom:hover img { transform: none; }
   *, *::before, *::after {

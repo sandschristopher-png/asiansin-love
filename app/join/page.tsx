@@ -28,7 +28,7 @@ export default async function JoinPage({ searchParams }: Props) {
   if (await currentUser()) redirect(returnTo || '/me');
   return (
     <div className="overflow-x-clip">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16 py-12 md:py-16">
         {/* Form first on every screen: phones can sign in right away, with no tall image above it. */}
         <div className="mx-auto w-full max-w-[460px] space-y-6 lg:mx-0">
           <div className="space-y-2">

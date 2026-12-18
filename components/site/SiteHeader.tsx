@@ -32,7 +32,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-white">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-4 md:px-6">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
         </div>
@@ -62,7 +62,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
-          <Link href={cta.href} className="btn-secondary">
+          <Link href={cta.href} className="btn-primary">
             {cta.label}
           </Link>
           <button
@@ -80,7 +80,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
       {menuOpen && (
         <div id="mobile-menu" className="motion-drop border-t border-hairline bg-white lg:hidden">
-          <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-4 md:px-6">
+          <div className="mx-auto max-w-[1120px] space-y-3 px-4 py-4 md:px-6">
             <div className="md:hidden">
               <SearchBox onNavigate={() => setMenuOpen(false)} />
             </div>

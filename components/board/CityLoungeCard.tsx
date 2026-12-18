@@ -26,7 +26,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
           <span className="font-accent text-[28px] italic leading-none text-ink/25">{market.name}</span>
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 p-5">
+      <div className="flex flex-1 flex-col gap-2 p-4 md:p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-lg font-semibold text-ink">{market.name}</h3>
           <span className="text-xs text-muted">{market.country}</span>
@@ -38,7 +38,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
           </p>
         )}
         <p className="num mt-auto pt-2 text-[13px] text-ink">
-          {plural(counts.tables_open, 'meetup', 'meetups')} | {plural(counts.people_around, 'person', 'people')} around
+          {counts.tables_open > 0 ? `${plural(counts.tables_open, 'meetup', 'meetups')} open this week` : 'Be the first to post this week'}
         </p>
       </div>
     </Link>

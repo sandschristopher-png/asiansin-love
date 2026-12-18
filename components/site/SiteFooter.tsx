@@ -27,8 +27,19 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 /** #F7F8F7 multi-column footer anchored by the wordmark lockup. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-hairline bg-mist">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-6">
+    <footer className="bg-mist">
+      {/* One slim trust strip: every site-wide disclaimer lives here, nowhere else. */}
+      <div className="border-y border-hairline bg-white">
+        <ul className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 text-[13px] text-muted sm:px-6 lg:px-8" aria-label="House rules">
+          {['Public places only', 'No payments between members', 'Host-moderated', 'Members 18+'].map((t, i) => (
+            <li key={t} className="flex items-center gap-x-3">
+              {i > 0 && <span aria-hidden className="text-hairline-strong">·</span>}
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] py-12 md:py-16">
         <div className="space-y-3">
           <Wordmark />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
@@ -54,9 +65,9 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-hairline">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-5 text-xs text-muted md:flex-row md:items-center md:justify-between md:px-6">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 sm:px-6 lg:px-8 py-5 text-xs text-muted md:flex-row md:items-center md:justify-between">
           <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
-          <span>Public places only. No payments between members. No solicitation.</span>
+          <span>No solicitation. Report anything off to the host or to us.</span>
         </div>
       </div>
     </footer>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans, JetBrains_Mono, Newsreader, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
@@ -9,14 +9,14 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
-// IBM Plex Sans for body copy, headings and UI, in 400, 500 and 600 only (dates, times and counts use tabular-nums).
-// Newsreader italic for the single accent word in the homepage headline. Space Grotesk only for the "Meet in Asia"
-// wordmark. JetBrains Mono strictly for short codes such as CB-4K.
-const plex = IBM_Plex_Sans({
+// Plus Jakarta Sans for body copy, headings and UI (dates, times and counts use tabular-nums). Space Grotesk for the
+// "Meet in Asia" wordmark and the oversized hero city switcher. Newsreader italic for the rare accent word. JetBrains
+// Mono strictly for short codes such as CB-4K.
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-plex',
+  variable: '--font-sans-face',
 });
 const accent = Newsreader({
   subsets: ['latin'],
@@ -74,7 +74,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${plex.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${accent.variable} ${wordmark.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <noscript>
           <style>{'[data-reveal],.reveal-line,.index-row::before,.index-row:last-child::after{opacity:1!important;transform:none!important}'}</style>

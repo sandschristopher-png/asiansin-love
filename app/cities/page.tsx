@@ -18,7 +18,7 @@ export default async function CitiesPage() {
   return (
     <>
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+      <section className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <SectionHeading
           eyebrow="Launch cities"
           title={<>Pick a city <Accent>board</Accent></>}

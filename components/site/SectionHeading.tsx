@@ -17,7 +17,7 @@ export function SectionHeading({
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className="display text-[26px] font-semibold md:text-[32px]">{title}</h2>
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink md:text-[26px]">{title}</h2>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (
@@ -32,7 +32,7 @@ export function SectionHeading({
 export function PreviewNotice({ what = 'sample meetup cards' }: { what?: string }) {
   return (
     <div className="border-b border-hairline bg-accent-tint">
-      <p className="mx-auto max-w-[1200px] px-4 py-2 text-xs text-accent-strong md:px-6">
+      <p className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-2 text-xs text-accent-strong">
         Preview data: {what} shown because no database is connected (BOARD_PREVIEW_FIXTURES=1).
       </p>
     </div>

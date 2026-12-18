@@ -88,7 +88,7 @@ export default function SafetyPage() {
   return (
     <>
       <section className="band-sand border-b border-hairline">
-        <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-10 md:px-6 md:py-14">
+        <div className="mx-auto max-w-[1120px] space-y-3 px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Safety</p>
           <h1 className="display max-w-[760px] text-[34px] font-semibold md:text-[48px]">How the board stays <Accent>clean</Accent></h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
@@ -98,14 +98,14 @@ export default function SafetyPage() {
         </div>
       </section>
       <div className="border-b border-hairline bg-mist">
-        <nav className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-4 py-3 md:px-6" aria-label="Safety topics">
+        <nav className="mx-auto flex max-w-[1120px] items-center gap-2 overflow-x-auto px-4 sm:px-6 lg:px-8 py-3" aria-label="Safety topics">
           <span className="num mr-1 hidden flex-none text-[11px] font-semibold uppercase tracking-[0.14em] text-muted lg:inline">Jump to</span>
           {RULES.map((r) => (
             <a key={r.id} href={`#${r.id}`} className="chip flex-none">{r.short}</a>
           ))}
         </nav>
       </div>
-      <div className="mx-auto grid max-w-[1200px] gap-5 px-4 py-10 md:grid-cols-2 md:px-6 md:py-12">
+      <div className="mx-auto grid max-w-[1120px] gap-5 px-4 sm:px-6 lg:px-8 md:grid-cols-2 py-12 md:py-16">
         {RULES.map((r, i) => {
           // An odd card out at the end spans both columns, with its points side by side, instead of sitting alone.
           const wide = RULES.length % 2 === 1 && i === RULES.length - 1;
@@ -123,7 +123,7 @@ export default function SafetyPage() {
         })}
       </div>
       <section className="border-t border-hairline bg-mist">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
           <div>
             <h2 className="text-xl font-semibold">In danger right now?</h2>
             <p className="mt-1 text-sm text-ink-soft">

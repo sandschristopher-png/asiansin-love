@@ -54,7 +54,7 @@ export default async function MeetupPage({ params }: Props) {
   const today = isToday(t, t.city, now);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
+    <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href={`/cities/${t.city}`} className="link">{cityName(t.city)} board</Link>
         <span aria-hidden> / </span>
