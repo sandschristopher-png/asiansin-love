@@ -82,6 +82,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('share image keeps mono for the meetup code only', (og.match(/fontFamily: 'Mono'/g) || []).length === 1 && /fontFamily: 'Mono'[^>]*>\{t\.code\}/.test(og));
   check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   check('share image wordmark has no M badge', !/>\s*M\s*<\/div>/.test(og) && og.includes("fontFamily: 'Wordmark'"));
+  check('share image wordmark is Hanken Grotesk Bold, Space Grotesk is gone', og.includes("font('hanken-grotesk-latin-700-normal.woff')") && fs.existsSync('assets/fonts/hanken-grotesk-latin-700-normal.woff') && fs.existsSync('assets/fonts/HankenGrotesk-LICENSE.txt') && !/space-grotesk/i.test(og) && !fs.existsSync('assets/fonts/space-grotesk-latin-700-normal.woff'));
   check('no 700 weight left in board headings', !/font-bold/.test(home + read('app/meetups/page.tsx') + read('app/meetups/[id]/page.tsx') + read('app/safety/page.tsx')));
 }
 

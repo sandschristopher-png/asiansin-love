@@ -25,7 +25,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     font('ibm-plex-sans-latin-400-normal.woff'),
     font('ibm-plex-sans-latin-600-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
-    font('space-grotesk-latin-700-normal.woff'),
+    font('hanken-grotesk-latin-700-normal.woff'),
   ]);
 
   const rows = tables.slice(0, 5);
