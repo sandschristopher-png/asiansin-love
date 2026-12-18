@@ -122,7 +122,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
           I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
         </span>
       </label>
-      <button type="button" className="btn-secondary w-full justify-center" disabled={busy !== null} onClick={google}>
+      <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={google}>
         <GoogleIcon />
         {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
       </button>

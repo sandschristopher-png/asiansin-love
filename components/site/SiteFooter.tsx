@@ -13,25 +13,25 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     ],
   },
   {
-    title: 'Trust',
+    title: 'More',
     links: [
       { href: '/safety', label: 'Safety' },
       { href: '/terms', label: 'Terms' },
       { href: '/privacy', label: 'Privacy' },
-      { href: '/delete-account', label: 'Delete account' },
       { href: '/contact', label: 'Contact' },
+      { href: '/delete-account', label: 'Delete account' },
     ],
   },
 ];
 
 /** The editorial disclaimer. It appears here, in the footer, and nowhere else on the site. */
 export const EDITORIAL_NOTE =
-  'Camille is our editorial host, not a member. Everyone you meet here is a real member with their own profile who agreed to meet in public places.';
+  'Camille is our editorial host, not a member. Her photos are just examples of the kinds of plans you can post. Real meetups are between members, in public places.';
 
-/** City photo credits, consolidated on one quiet line (Wikimedia Commons; the source pages are linked on /cities). */
+/** City photo credits, one format for every city on one quiet line (the source pages are linked on /cities). */
 const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
-  .map((m) => `${m.name}: ${m.imageCredit!.author}, ${m.imageCredit!.license}`)
-  .join('; ');
+  .map((m) => `${m.name} by ${m.imageCredit!.author} (${m.imageCredit!.license})`)
+  .join(' · ');
 
 /**
  * Open multi-column footer on the #F8FAF8 ground, anchored by the wordmark, with no rule above it. It opens with the house rules and the one editorial
@@ -40,15 +40,15 @@ const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
 export function SiteFooter() {
   return (
     <footer className="band-ground">
-      <div className="mx-auto max-w-[1120px] space-y-2 px-5 pt-12 sm:px-6 lg:px-8">
-        <p className="text-[14px] font-medium text-ink">18+, public places only, no payments between members.</p>
+      <div className="mx-auto max-w-[1160px] space-y-2 px-5 pt-12 sm:px-8">
+        <p className="text-[14px] font-medium text-ink">18+, public places only, and no payments between members.</p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
       </div>
-      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16 lg:px-8">
-        <div className="space-y-3">
-          <Wordmark />
+      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-6 gap-y-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
+        <div className="col-span-3 space-y-3 md:col-span-1">
+          <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            A weekly city board for public meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. 18+.
+            Small public meetups and easy group hangouts across Manila, Cebu City, and Phnom Penh.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -69,8 +69,8 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-[1120px] space-y-2 px-5 pb-8 text-xs leading-relaxed text-muted sm:px-6 lg:px-8">
-        <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}.</p>
+      <div className="mx-auto max-w-[1160px] space-y-2 px-5 pb-8 text-xs leading-relaxed text-muted sm:px-8">
+        <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
           <span>No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.</span>

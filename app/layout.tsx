@@ -6,6 +6,7 @@ import { NativeBackButton } from '@/components/NativeBackButton';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { RouteEnter } from '@/components/site/RouteEnter';
+import { MotionProvider } from '@/components/motion/MotionProvider';
 import { currentUser } from '@/lib/server/clients';
 import './globals.css';
 
@@ -13,7 +14,7 @@ import './globals.css';
 // Headings stay upright: no italic serif accent words. JetBrains Mono strictly for short codes such as CB-4K.
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-plus-jakarta-sans',
   display: 'swap',
 });
@@ -26,8 +27,8 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A weekly city board for public meetups and small-group hangouts in Manila, Cebu City and Phnom Penh. Post a meetup, grab a seat, meet in person. 18+.';
-const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: coffee meetups in Manila, Cebu City and Phnom Penh' };
+  'A free hangout board for newcomers, visitors, and locals in Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up in public. 18+.';
+const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: public meetups in Manila, Cebu City, and Phnom Penh' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meetin.asia'),
@@ -65,11 +66,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <SiteHeader signedIn={Boolean(user)} />
-        <main id="main" className="min-h-[60vh]">
-          <RouteEnter>{children}</RouteEnter>
-        </main>
-        <SiteFooter />
+        <MotionProvider>
+          <SiteHeader signedIn={Boolean(user)} />
+          <main id="main" className="min-h-[60vh]">
+            <RouteEnter>{children}</RouteEnter>
+          </main>
+          <SiteFooter />
+        </MotionProvider>
         <PwaRegister />
         {/* Android app shell only (each renders nothing in a browser): Google sign-in return and the back button. */}
         <NativeAuthBridge />

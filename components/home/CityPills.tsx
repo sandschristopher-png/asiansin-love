@@ -1,19 +1,20 @@
 'use client';
 
 import { useRef, type KeyboardEvent } from 'react';
+import { m } from 'framer-motion';
 import { useHomeCity } from '@/components/home/HomeCity';
-import { useSlidingBar } from '@/components/site/useSlidingBar';
+import { EASE } from '@/components/motion/MotionProvider';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
 /**
- * The homepage's one city control, above the board: bare text tabs on a hairline with a 1px mint-slate underline under
- * the active city. No pill track or fill. Selecting a city drives the board heading and listings below (HomeCity
- * context). Real tabs: arrow keys, Home and End; 48px targets.
+ * The homepage's one city control, above the board: bare text tabs on a hairline with a 2px #355E54 underline under the
+ * active city, which slides between tabs as one shared layout element (transform only, the editorial curve). No pill
+ * track, box or fill. Selecting a city drives the board heading and listings below (HomeCity context). Real tabs: arrow
+ * keys, Home and End; 48px targets.
  */
 export function CityPills() {
   const { city, setCity } = useHomeCity();
   const listRef = useRef<HTMLDivElement>(null);
-  const barStyle = useSlidingBar(listRef, city);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = HERO_CITIES.findIndex((c) => c.key === city);
@@ -42,13 +43,20 @@ export function CityPills() {
             data-active={on}
             onClick={() => setCity(c.key as HeroCityKey)}
             onKeyDown={onKeyDown}
-            className="ul-tab inline-flex min-h-[48px] flex-none items-center whitespace-nowrap rounded-[6px] text-[16px] font-semibold"
+            className="ul-tab relative inline-flex min-h-[48px] flex-none items-center whitespace-nowrap rounded-[8px] text-[16px] font-semibold"
           >
             <span data-tab-label>{c.label}</span>
+            {on && (
+              <m.span
+                aria-hidden
+                layoutId="home-city-underline"
+                transition={{ duration: 0.28, ease: EASE }}
+                className="absolute inset-x-0 -bottom-px h-[2px] bg-[#355E54]"
+              />
+            )}
           </button>
         );
       })}
-      <span aria-hidden className="city-bar" style={barStyle} />
     </div>
   );
 }

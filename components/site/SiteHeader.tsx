@@ -14,8 +14,8 @@ const LINKS = [
 ];
 
 /**
- * The one sticky header, clean and flat: wordmark left, a plain city search, bare text links with a 1px mint-slate
- * underline on the active route, and one squared CTA.
+ * The one sticky header, clean and flat: the lowercase wordmark left, a borderless tinted city search, bare text links
+ * (the active route in #355E54 with a 2px underline), and one squared teal CTA, all on one vertical midline.
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname() || '/';
@@ -33,7 +33,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
-      <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
         </div>
@@ -50,13 +50,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               key={l.href}
               href={l.href}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`border-b py-1.5 text-sm font-medium ${active(l.href) ? 'border-accent-strong text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
+              className={`border-b-2 py-1.5 text-sm font-medium ${active(l.href) ? 'border-accent-strong text-accent-strong' : 'border-transparent text-ink-soft hover:text-ink'}`}
             >
               {l.label}
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`border-b py-1.5 text-sm font-medium ${active('/me') ? 'border-accent-strong text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}>
+            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`border-b-2 py-1.5 text-sm font-medium ${active('/me') ? 'border-accent-strong text-accent-strong' : 'border-transparent text-ink-soft hover:text-ink'}`}>
               My board
             </Link>
           )}
@@ -68,7 +68,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </Link>
           <button
             type="button"
-            className="btn-secondary !min-h-10 !w-10 !px-0 lg:!hidden"
+            className="btn-tint !min-h-11 !w-11 !px-0 lg:!hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -81,7 +81,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
       {menuOpen && (
         <div id="mobile-menu" className="motion-drop border-t border-hairline bg-canvas lg:hidden">
-          <div className="mx-auto max-w-[1120px] space-y-3 px-4 py-4 md:px-6">
+          <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
             <div className="md:hidden">
               <SearchBox onNavigate={() => setMenuOpen(false)} />
             </div>
@@ -91,7 +91,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   key={l.href}
                   href={l.href}
                   aria-current={active(l.href) ? 'page' : undefined}
-                  className={`ledger-row py-3 text-[15px] font-medium ${active(l.href) ? 'text-ink underline decoration-accent-strong decoration-1 underline-offset-4' : 'text-ink-soft hover:text-ink'}`}
+                  className={`ledger-row py-3 text-[15px] font-medium ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
                 >
                   {l.label}
                 </Link>

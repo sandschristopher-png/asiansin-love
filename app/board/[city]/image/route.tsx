@@ -25,7 +25,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     font('plus-jakarta-sans-latin-400-normal.woff'),
     font('plus-jakarta-sans-latin-600-normal.woff'),
     font('jetbrains-mono-latin-600-normal.woff'),
-    font('hanken-grotesk-latin-700-normal.woff'),
+    font('plus-jakarta-sans-latin-800-normal.woff'),
   ]);
 
   const rows = tables.slice(0, 5);
@@ -35,9 +35,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F7F8F7', color: '#192325', fontFamily: 'Body', padding: 72 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'Wordmark', fontSize: 40, fontWeight: 700, letterSpacing: -0.8, color: '#0D1B1E' }}>
-            <div style={{ width: 18, height: 18, background: '#355E54' }} />
-            Meet in Asia
+          <div style={{ display: 'flex', alignItems: 'center', fontFamily: 'Wordmark', fontSize: 40, fontWeight: 800, letterSpacing: -1.4, color: '#0D1B1E' }}>
+            meet in asia<span style={{ color: '#355E54' }}>.</span>
           </div>
           <div style={{ display: 'flex', fontSize: 24, fontWeight: 600, color: '#566669' }}>Week of {fmtDate(today)}</div>
         </div>
@@ -92,7 +91,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
         { name: 'Body', data: regular, weight: 400, style: 'normal' },
         { name: 'Body', data: semibold, weight: 600, style: 'normal' },
         { name: 'Mono', data: mono, weight: 600, style: 'normal' },
-        { name: 'Wordmark', data: wordmark, weight: 700, style: 'normal' },
+        { name: 'Wordmark', data: wordmark, weight: 800, style: 'normal' },
       ],
       headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' },
     }

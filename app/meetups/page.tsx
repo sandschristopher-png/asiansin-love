@@ -9,28 +9,28 @@ import { getBoard } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MEETUP_LIST } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
-import { CHIPS, MARKETS, isChip, isCitySlug } from '@/lib/markets';
+import { MARKETS, TIME_SLOTS, isCitySlug, isTimeSlot } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "This week's meetups",
-  description: 'Coffee meetups and small-group hangouts open this week in Manila, Cebu City and Phnom Penh. Public places, daytime and early evening slots, 2 to 6 seats.',
+  description: 'Meetups and small-group hangouts with open seats in Manila, Cebu City, and Phnom Penh. Public places, morning, afternoon, or evening slots, 2 to 6 seats.',
   alternates: { canonical: 'https://meetin.asia/meetups' },
 };
 
-type Props = { searchParams: Promise<{ city?: string; intent?: string }> };
+type Props = { searchParams: Promise<{ city?: string; slot?: string }> };
 
 export default async function MeetupsPage({ searchParams }: Props) {
-  const { city: rawCity, intent: rawIntent } = await searchParams;
+  const { city: rawCity, slot: rawSlot } = await searchParams;
   const city = isCitySlug(rawCity) ? rawCity : null;
-  const intent = isChip(rawIntent) ? rawIntent : null;
+  const slot = isTimeSlot(rawSlot) ? rawSlot : null;
   const all = await getBoard(city, 120);
-  const meetups = intent ? all.filter((t) => t.intent_tag === intent) : all;
-  const href = (c: string | null, i: string | null) => {
+  const meetups = slot ? all.filter((t) => t.time_slot === slot) : all;
+  const href = (c: string | null, sl: string | null) => {
     const q = new URLSearchParams();
     if (c) q.set('city', c);
-    if (i) q.set('intent', i);
+    if (sl) q.set('slot', sl);
     const s = q.toString();
     return `/meetups${s ? `?${s}` : ''}`;
   };
@@ -39,7 +39,7 @@ export default async function MeetupsPage({ searchParams }: Props) {
   return (
     <>
       {previewFixturesOn() && <PreviewNotice />}
-      <section className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+      <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">
@@ -58,19 +58,20 @@ export default async function MeetupsPage({ searchParams }: Props) {
             className="min-w-0 flex-1 border-b-0"
             ariaLabel="City"
             active={city ?? 'all'}
-            items={[{ key: 'all', label: 'All cities', href: href(null, intent) }, ...MARKETS.map((m) => ({ key: m.slug, label: m.name, href: href(m.slug, intent) }))]}
+            items={[{ key: 'all', label: 'All cities', href: href(null, slot) }, ...MARKETS.map((m) => ({ key: m.slug, label: m.name, href: href(m.slug, slot) }))]}
           />
           <PlanSelect
-            value={intent ?? 'any'}
-            options={[{ value: 'any', label: 'Any plan', href: href(city, null) }, ...CHIPS.map((c) => ({ value: c.key, label: c.label, href: href(city, c.key) }))]}
+            label="Time"
+            value={slot ?? 'any'}
+            options={[{ value: 'any', label: 'Any time', href: href(city, null) }, ...TIME_SLOTS.map((t) => ({ value: t.key, label: t.label, href: href(city, t.key) }))]}
           />
         </div>
 
         <div className="pt-6">
           {meetups.length === 0 ? (
-            <EmptyBoardPanel key={`${city ?? 'all'}-${intent ?? 'any'}`} cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
+            <EmptyBoardPanel key={`${city ?? 'all'}-${slot ?? 'any'}`} cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
           ) : (
-            <ul key={`${city ?? 'all'}-${intent ?? 'any'}`} className={MEETUP_LIST}>
+            <ul key={`${city ?? 'all'}-${slot ?? 'any'}`} className={MEETUP_LIST}>
               {meetups.map((t) => (
                 <MeetupCard key={t.id} meetup={t} />
               ))}

@@ -29,7 +29,7 @@ export function ReputationBadge({
     md: 'text-xs px-2.5 py-1 gap-1',
   }[size];
   const icon = size === 'md' ? 'w-3.5 h-3.5' : 'w-3 h-3';
-  const cls = `inline-flex items-center rounded-full font-semibold tabular-nums whitespace-nowrap ${sizing} ${v.container} ${v.text} ${className}`;
+  const cls = `inline-flex items-center rounded-[8px] font-semibold tabular-nums whitespace-nowrap ${sizing} ${v.container} ${v.text} ${className}`;
   const body = (
     <>
       <Icon className={`${icon} shrink-0 ${v.icon}`} aria-hidden />

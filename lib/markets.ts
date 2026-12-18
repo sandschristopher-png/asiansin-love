@@ -18,6 +18,10 @@ export interface Market {
   /** Fixed UTC offset in hours (neither zone observes daylight saving). */
   utcOffsetHours: 8 | 7;
   districts: readonly string[];
+  /** Neighborhood hubs as they read in copy (display only; `districts` holds the stored values). */
+  hubs: readonly string[];
+  /** Easy plan ideas for the city's empty-board snapshot (display only). */
+  ideas: string;
   /** [latitude, longitude] of the city centre. */
   center: readonly [number, number];
   /** One line for the City Lounge card. */
@@ -42,8 +46,10 @@ export const MARKETS: readonly Market[] = [
     timeZone: 'Asia/Manila',
     utcOffsetHours: 8,
     districts: ['Makati', 'BGC', 'Pasay', 'Other'],
+    hubs: ['Makati', 'BGC', 'Pasay'],
+    ideas: 'Movies, park walks, lunch, and coworking',
     center: [14.5547, 121.0244],
-    blurb: 'Park walks in Makati, walkable blocks in BGC, sunsets in Pasay.',
+    blurb: 'Park walks in Makati, afternoons in BGC, and sunsets in Pasay.',
     image: '/cities/manila.webp',
     imageSize: [1200, 900],
     imageAlt: 'The lawns and trees of Ayala Triangle Gardens in Makati',
@@ -61,8 +67,10 @@ export const MARKETS: readonly Market[] = [
     timeZone: 'Asia/Manila',
     utcOffsetHours: 8,
     districts: ['IT Park', 'Ayala/Lahug', 'Banilad', 'Other'],
+    hubs: ['IT Park', 'Ayala', 'Banilad'],
+    ideas: 'Lunch, coworking, weekend movies, and casual walks',
     center: [10.3157, 123.8854],
-    blurb: 'Lunch and coworking around IT Park, slow afternoons around Ayala and Banilad.',
+    blurb: 'Lunch and coworking in IT Park, plus slow afternoons around Ayala and Banilad.',
     image: '/cities/cebu.webp',
     imageSize: [1200, 900],
     imageAlt: 'The Cebu Business Park and IT Park skyline on a clear day',
@@ -80,8 +88,10 @@ export const MARKETS: readonly Market[] = [
     timeZone: 'Asia/Phnom_Penh',
     utcOffsetHours: 7,
     districts: ['BKK1', 'Toul Tom Poung', 'Riverside', 'Other'],
+    hubs: ['BKK1', 'Tuol Tom Poung', 'Riverside'],
+    ideas: 'Market lunches, coworking, movies, and evening walks',
     center: [11.5564, 104.9282],
-    blurb: 'Cafe streets in BKK1, market lunches in Toul Tom Poung, river walks.',
+    blurb: 'Afternoon hangouts in BKK1, market lunches in Tuol Tom Poung, and walks by the river.',
     image: '/cities/phnom-penh.webp',
     imageSize: [1200, 900],
     imageAlt: 'Riverside Park in Phnom Penh at golden hour, with palms along the promenade',
@@ -127,7 +137,7 @@ export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
 
 /**
  * The one chip set for Intro Cards ("looking for", max 2) and Open Tables ("intent tag", one).
- * Strictly non-dating: Meet in Asia is a city social board for public coffee meetups and small-group hangouts.
+ * Strictly non-dating: Meet in Asia is a city social board for public meetups and small-group hangouts.
  */
 export const CHIPS = [
   { key: 'coffee_hangouts', label: 'Coffee & hangouts' },
