@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
@@ -31,18 +32,30 @@ export default async function CitiesPage() {
             </Reveal>
           ))}
         </div>
-        {/* Open on the page: a heading and two plain paragraphs, no box. Mirrors lib/board/expiry.ts. */}
-        <Reveal className="mt-12 max-w-[680px] space-y-3">
-          <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
-          <p className="text-[15px] leading-[1.6] text-ink-soft">
-            Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon, or evening). Each one
-            leaves the board when its time slot ends.
-          </p>
-          <p className="text-[15px] leading-[1.6] text-ink-soft">
-            Your Intro Card is the short profile other members see: your name, district, languages, and a line about you. It
-            stays up for seven days. Tap Still around on My board to keep it up for seven more.
-          </p>
-        </Reveal>
+        {/* Open on the page: a heading and two plain paragraphs beside Camille's candid matcha photo. Mirrors lib/board/expiry.ts. */}
+        <div className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-16">
+          <Reveal className="max-w-[600px] space-y-3">
+            <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
+            <p className="text-[15px] leading-[1.6] text-ink-soft">
+              Meetups are posted for a day in the next two weeks and a time slot (morning, afternoon, or evening). Each one
+              leaves the board when its time slot ends.
+            </p>
+            <p className="text-[15px] leading-[1.6] text-ink-soft">
+              Your Intro Card is the short profile other members see: your name, district, languages, and a line about you. It
+              stays up for seven days. Tap Still around on My board to keep it up for seven more.
+            </p>
+          </Reveal>
+          <Reveal variant="media" delay={0.08} className="photo-ring w-full max-w-[360px] overflow-hidden rounded-[12px] lg:justify-self-end">
+            <Image
+              src="/images/camille/matcha.webp"
+              alt="Camille, our editorial host, smiling at an open-air cafe table with an iced matcha"
+              width={1200}
+              height={1200}
+              sizes="(min-width: 1024px) 360px, 360px"
+              className="block h-auto w-full"
+            />
+          </Reveal>
+        </div>
         {MARKETS.some((m) => m.imageCredit) && (
           <p className="mt-6 text-xs leading-relaxed text-muted">
             City photos from Wikimedia Commons:{' '}
