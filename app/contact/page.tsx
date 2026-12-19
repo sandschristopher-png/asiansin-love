@@ -14,7 +14,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Questions about your account, a meetup or Local Pass: email{' '}
+          Questions about your account, a meetup, or billing: email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the email you signed up with so we can find your
           account.
         </p>

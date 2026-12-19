@@ -12,18 +12,24 @@ export function HomeHero() {
     <section className="band-ground pt-4 sm:pt-6">
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
         <div className="relative">
-          <Image
-            src="/images/camille/hero.webp"
-            alt="Camille, our editorial host, smiling at a sidewalk cafe table in a denim jacket"
-            width={2000}
-            height={1125}
-            priority
-            sizes="(min-width: 1160px) 1096px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-            className="block h-auto w-full rounded-[10px]"
-          />
-          <div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-[10px] bg-gradient-to-tr from-[#0D1B1E]/85 via-[#0D1B1E]/25 to-transparent sm:block" />
-          <div className="pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:p-8 lg:p-12">
-            <div className="max-w-[560px] space-y-3 lg:space-y-5 xl:max-w-[620px]">
+          <div className="relative">
+            <Image
+              src="/images/camille/hero.webp"
+              alt="Camille, our editorial host, smiling at a sidewalk cafe table in a denim jacket"
+              width={2000}
+              height={1125}
+              priority
+              sizes="(min-width: 1160px) 1096px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+              className="block h-auto w-full rounded-[10px]"
+              quality={95}
+              draggable={false}
+              data-protect-photo
+            />
+            <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 rounded-[10px] select-none" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 z-10 hidden rounded-[10px] bg-gradient-to-tr from-[#0D1B1E]/85 via-[#0D1B1E]/25 to-transparent sm:block" />
+          </div>
+          <div className="pointer-events-none pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:p-8 lg:p-12">
+            <div className="pointer-events-auto max-w-[560px] space-y-3 lg:space-y-5 xl:max-w-[620px]">
               <p className="text-[13px] font-medium tracking-[0.01em] text-accent-strong sm:text-white/80">
                 Manila · Cebu City · Phnom Penh
               </p>
@@ -49,7 +55,7 @@ export function HomeHero() {
 function HeroLine({ onDark = false }: { onDark?: boolean }) {
   return (
     <p className={`max-w-[480px] text-[16px] leading-relaxed lg:text-[18px] ${onDark ? 'text-white/90' : 'text-ink-soft'}`}>
-      Free public meetups for newcomers, visitors, and locals. Pick a cafe, park, or movie, open a few seats, and meet up in public.
+      Free public hangouts for anyone living here, new in town, or just visiting. Pick a cafe, park, or movie, and open a few seats.
     </p>
   );
 }

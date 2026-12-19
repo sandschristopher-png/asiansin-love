@@ -10,32 +10,65 @@
  * Each returns null when Supabase is not configured, so pages render their empty states instead of crashing (local
  * preview builds without keys).
  */
+import { cache } from 'react';
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+
+const SUPABASE_TIMEOUT_MS = 8000;
 
 const url = () => process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const anonKey = () => process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
+/** Bounded fetch so a stalled upstream socket degrades cleanly instead of hanging a serverless render until 504. */
+const timedFetch: typeof fetch = (input, init) => {
+  if (init?.signal) return fetch(input, init);
+  return fetch(input, { ...init, signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS) });
+};
+
 export function supabaseConfigured(): boolean {
   return Boolean(url() && anonKey());
 }
 
+let cachedPublic: { key: string; client: SupabaseClient } | null = null;
+let cachedService: { key: string; client: SupabaseClient } | null = null;
+
 export function publicDb(): SupabaseClient | null {
   if (!supabaseConfigured()) return null;
-  return createSupabaseClient(url(), anonKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+  const k = `${url()}|${anonKey()}`;
+  if (!cachedPublic || cachedPublic.key !== k) {
+    cachedPublic = {
+      key: k,
+      client: createSupabaseClient(url(), anonKey(), {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch: timedFetch },
+      }),
+    };
+  }
+  return cachedPublic.client;
 }
 
 export function serviceDb(): SupabaseClient | null {
   if (!url() || !serviceKey()) return null;
-  return createSupabaseClient(url(), serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+  const k = `${url()}|${serviceKey()}`;
+  if (!cachedService || cachedService.key !== k) {
+    cachedService = {
+      key: k,
+      client: createSupabaseClient(url(), serviceKey(), {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { fetch: timedFetch },
+      }),
+    };
+  }
+  return cachedService.client;
 }
 
 export async function sessionDb(): Promise<SupabaseClient | null> {
   if (!supabaseConfigured()) return null;
   const cookieStore = await cookies();
   return createServerClient(url(), anonKey(), {
+    global: { fetch: timedFetch },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -56,11 +89,21 @@ export interface SessionUser {
   email: string | null;
 }
 
-/** The signed-in member (verified with Supabase Auth), or null. */
-export async function currentUser(): Promise<SessionUser | null> {
+/**
+ * The signed-in member (verified with Supabase Auth), or null.
+ * Deduplicated per-request with React.cache(), and short-circuits in 0ms when no sb-* auth cookie is present.
+ */
+export const currentUser = cache(async (): Promise<SessionUser | null> => {
+  if (!supabaseConfigured()) return null;
+  const cookieStore = await cookies();
+  if (!cookieStore.getAll().some((c) => c.name.startsWith('sb-'))) return null;
   const db = await sessionDb();
   if (!db) return null;
-  const { data, error } = await db.auth.getUser();
-  if (error || !data.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
-}
+  try {
+    const { data, error } = await db.auth.getUser();
+    if (error || !data.user) return null;
+    return { id: data.user.id, email: data.user.email ?? null };
+  } catch {
+    return null;
+  }
+});

@@ -146,7 +146,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('too short is refused', !place.checkPlace('ab').ok);
   check('too long is refused', !place.checkPlace('x'.repeat(61)).ok && place.PLACE_MAX === 60);
   check('non-text is refused', !place.checkPlace(null).ok && !place.checkPlace(42).ok);
-  for (const bad of ['my place', 'Your condo in Lahug', 'at home', 'Hotel lobby, Mango Ave', 'Airbnb near IT Park', 'Unit 12B, Avida Towers', 'Room 304', 'Tower 2 #45', 'staycation in BGC', 'call 0917 123 4567']) {
+  for (const bad of ['my place', 'Your condo in Lahug', 'at home', 'Hotel lobby, Mango Ave', 'Airbnb near IT Park', 'Unit 12B, Avida Towers', 'Room 304', 'Tower 2 #45', 'staycation in BGC', 'Blk 4 Lot 12, Pasay', 'Borey Peng Huoth, Phnom Penh', 'Sogo Makati', 'House No. 42, St 310', 'call 0917 123 4567']) {
     check(`private or contact place refused: ${bad}`, !place.checkPlace(bad).ok);
   }
   check('placeholder names three public areas', place.PLACE_PLACEHOLDER === 'IT Park, Ayala Triangle, or BKK1');

@@ -1,0 +1,37 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect } from 'react';
+
+export default function GlobalRouteError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    console.error('[route-error]', error);
+  }, [error]);
+
+  return (
+    <div className="mx-auto flex max-w-[640px] flex-col items-start gap-4 px-5 py-20 sm:px-8 md:py-28">
+      <p className="num text-[13px] font-medium text-accent-strong">Temporary hiccup</p>
+      <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.025em] text-ink md:text-[40px]">
+        Could not load this page
+      </h1>
+      <p className="text-[15px] leading-[1.6] text-ink-soft">
+        Your connection may have dropped for a moment. Try reloading, or head back to the open plans across Manila, Cebu
+        City, and Phnom Penh.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" onClick={reset} className="btn-primary">
+          Try again
+        </button>
+        <Link href="/meetups" className="btn-secondary">
+          See open plans
+        </Link>
+      </div>
+    </div>
+  );
+}

@@ -41,6 +41,19 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // Fast path: visitors with no Supabase auth cookie (sb-*) never need a network round-trip to Supabase Auth.
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  if (!hasAuthCookie) {
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) return response;
+    if (isProtected(pathname)) {
+      const url = new URL('/join', request.url);
+      const back = safeReturnTo(pathname + request.nextUrl.search);
+      if (back) url.searchParams.set('returnTo', back);
+      return NextResponse.redirect(url);
+    }
+    return response;
+  }
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {

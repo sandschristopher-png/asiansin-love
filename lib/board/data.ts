@@ -4,6 +4,7 @@
  * count. Member reads use the member's session (RLS). Every read degrades to an empty result when Supabase is not
  * configured or a call fails, so a page never crashes on the board.
  */
+import { cache } from 'react';
 import { publicDb, sessionDb, serviceDb } from '@/lib/server/clients';
 import type { BoardCounts, BoardTable, IntroCardRow, MemberCard } from '@/lib/board/types';
 import { previewCounts, previewFixturesOn, previewTables } from '@/lib/board/previewFixtures';
@@ -12,38 +13,50 @@ import { CITY_SLUGS, type CitySlug } from '@/lib/markets';
 
 const EMPTY_COUNTS: BoardCounts = { tables_open: 0, people_around: 0, tables_wrapped: 0 };
 
-export async function getBoard(city: CitySlug | null, limit = 60): Promise<BoardTable[]> {
+export const getBoard = cache(async (city: CitySlug | null, limit = 60): Promise<BoardTable[]> => {
   if (previewFixturesOn()) return previewTables(city, new Date()).slice(0, limit);
   const db = publicDb();
   if (!db) return [];
-  const { data, error } = await db.rpc('public_board', { p_city: city, p_limit: limit });
-  if (error) {
-    console.error('[board] public_board failed:', error.message);
+  try {
+    const { data, error } = await db.rpc('public_board', { p_city: city, p_limit: limit });
+    if (error) {
+      console.error('[board] public_board failed:', error.message);
+      return [];
+    }
+    // The database already filters on ends_at; filtering again keeps a cached render from showing an ended table.
+    return liveTables((data ?? []) as BoardTable[], new Date());
+  } catch {
     return [];
   }
-  // The database already filters on ends_at; filtering again keeps a cached render from showing an ended table.
-  return liveTables((data ?? []) as BoardTable[], new Date());
-}
+});
 
-export async function getPublicTable(id: string): Promise<BoardTable | null> {
+export const getPublicTable = cache(async (id: string): Promise<BoardTable | null> => {
   if (previewFixturesOn()) return previewTables(null, new Date()).find((t) => t.id === id) ?? null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = publicDb();
   if (!db) return null;
-  const { data, error } = await db.rpc('public_table', { p_id: id });
-  if (error) return null;
-  return ((data ?? []) as BoardTable[])[0] ?? null;
-}
+  try {
+    const { data, error } = await db.rpc('public_table', { p_id: id });
+    if (error) return null;
+    return ((data ?? []) as BoardTable[])[0] ?? null;
+  } catch {
+    return null;
+  }
+});
 
-export async function getCounts(city: CitySlug): Promise<BoardCounts> {
+export const getCounts = cache(async (city: CitySlug): Promise<BoardCounts> => {
   if (previewFixturesOn()) return previewCounts(city, new Date());
   const db = publicDb();
   if (!db) return EMPTY_COUNTS;
-  const { data, error } = await db.rpc('board_counts', { p_city: city });
-  if (error || !data) return EMPTY_COUNTS;
-  const row = (Array.isArray(data) ? data[0] : data) as BoardCounts | undefined;
-  return row ?? EMPTY_COUNTS;
-}
+  try {
+    const { data, error } = await db.rpc('board_counts', { p_city: city });
+    if (error || !data) return EMPTY_COUNTS;
+    const row = (Array.isArray(data) ? data[0] : data) as BoardCounts | undefined;
+    return row ?? EMPTY_COUNTS;
+  } catch {
+    return EMPTY_COUNTS;
+  }
+});
 
 export async function getAllCounts(): Promise<Record<CitySlug, BoardCounts>> {
   const entries = await Promise.all(CITY_SLUGS.map(async (c) => [c, await getCounts(c)] as const));

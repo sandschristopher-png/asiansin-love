@@ -87,7 +87,7 @@ export default async function Home() {
       {/* 3. How it works (white): Camille on the grass in a square 12px frame, three staggered steps beside her. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`order-2 aspect-square w-full max-w-[440px] lg:order-none lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative order-2 aspect-square w-full max-w-[440px] lg:order-none lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-solo.webp"
               alt="Camille, our editorial host, sitting cross-legged on the grass in a city park"
@@ -95,7 +95,11 @@ export default async function Home() {
               height={1600}
               sizes="(min-width: 1024px) 440px, (min-width: 480px) 440px, calc(100vw - 40px)"
               className="block h-full w-full object-cover object-[50%_90%]"
+              quality={95}
+              draggable={false}
+              data-protect-photo
             />
+            <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
           <div className="min-w-0 max-w-[480px] lg:justify-self-start">
             <Reveal delay={0.05}>
@@ -119,7 +123,7 @@ export default async function Home() {
       {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 12px frame, beside the copy. */}
       <section className={`band-wash ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`w-full max-w-[520px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/camille/cinema.webp"
               alt="Two friends smiling together in a movie theater before a screening"
@@ -127,7 +131,11 @@ export default async function Home() {
               height={1080}
               sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
+              quality={95}
+              draggable={false}
+              data-protect-photo
             />
+            <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
           <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-start">
             <h2 className={H2}>Meet up for a movie</h2>
@@ -151,7 +159,7 @@ export default async function Home() {
             </p>
             <p className="mt-5 text-[15px] font-medium text-ink">{FORMAT_LINE}</p>
           </Reveal>
-          <Reveal variant="media" delay={0.08} className={`w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-start ${FEATURE}`}>
+          <Reveal variant="media" delay={0.08} className={`relative w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-start ${FEATURE}`}>
             <Image
               src="/images/hero/park-walk.webp"
               alt="Camille and a new friend taking a selfie on a park path after a walk"
@@ -159,7 +167,11 @@ export default async function Home() {
               height={1600}
               sizes="(min-width: 1024px) 380px, 360px"
               className="block h-auto w-full"
+              quality={95}
+              draggable={false}
+              data-protect-photo
             />
+            <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
         </div>
       </section>

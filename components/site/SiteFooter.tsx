@@ -45,7 +45,7 @@ export function SiteFooter() {
         <p className="text-[14px] font-medium text-ink">18+, public places only, and no payments between members.</p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
       </div>
-      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-6 gap-y-10 px-5 pt-8 pb-10 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-4 gap-y-10 px-5 pt-8 pb-10 sm:gap-x-6 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
@@ -61,7 +61,7 @@ export function SiteFooter() {
             <ul className="space-y-2">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-ink underline-offset-4 hover:text-accent-strong hover:underline">
+                  <Link href={l.href} className="inline-block py-1 text-sm text-ink underline-offset-4 hover:text-accent-strong hover:underline">
                     {l.label}
                   </Link>
                 </li>
@@ -70,7 +70,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-[1160px] px-5 pb-8 text-xs leading-relaxed text-muted sm:px-8">
+      <div className="mx-auto max-w-[1160px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-muted sm:px-8">
         <div className="space-y-2 border-t border-[#0D1B1E]/10 pt-6">
           <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">

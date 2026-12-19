@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { DEFAULT_HERO_CITY, HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 import { EASE } from '@/components/motion/MotionProvider';
 
@@ -11,7 +11,8 @@ const Ctx = createContext<{ city: HeroCityKey; setCity: (c: HeroCityKey) => void
 /** The homepage's one active city: the city tabs set it, the board heading and listings read it. */
 export function HomeCityProvider({ children }: { children: ReactNode }) {
   const [city, setCity] = useState<HeroCityKey>(DEFAULT_HERO_CITY);
-  return <Ctx.Provider value={{ city, setCity }}>{children}</Ctx.Provider>;
+  const value = useMemo(() => ({ city, setCity }), [city]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export const useHomeCity = () => useContext(Ctx);
@@ -44,7 +45,7 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
           className="pt-4"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 0 }}
+          exit={{ opacity: 0, y: 0, transition: { duration: 0.1, ease: EASE } }}
           transition={{ duration: 0.22, ease: EASE }}
         >
           {panels[city]}

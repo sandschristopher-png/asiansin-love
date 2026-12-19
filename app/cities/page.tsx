@@ -45,7 +45,7 @@ export default async function CitiesPage() {
               stays up for seven days. Tap Still around on My board to keep it up for seven more.
             </p>
           </Reveal>
-          <Reveal variant="media" delay={0.08} className="photo-ring w-full max-w-[360px] overflow-hidden rounded-[12px] lg:justify-self-end">
+          <Reveal variant="media" delay={0.08} className="photo-ring relative w-full max-w-[360px] overflow-hidden rounded-[12px] lg:justify-self-end">
             <Image
               src="/images/camille/matcha.webp"
               alt="Camille, our editorial host, smiling at an open-air cafe table with an iced matcha"
@@ -53,7 +53,11 @@ export default async function CitiesPage() {
               height={1200}
               sizes="(min-width: 1024px) 360px, 360px"
               className="block h-auto w-full"
+              quality={95}
+              draggable={false}
+              data-protect-photo
             />
+            <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
         </div>
         {MARKETS.some((m) => m.imageCredit) && (

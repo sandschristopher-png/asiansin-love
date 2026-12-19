@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
 import { PlanSelect } from '@/components/board/PlanSelect';
+import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard } from '@/lib/board/data';
@@ -49,8 +50,11 @@ export default async function MeetupsPage({ searchParams }: Props) {
               {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with open seats.` : 'Meetups can be posted up to two weeks ahead.'}
             </p>
           </div>
-          {/* An empty board shows its own "Post the first meetup", so this one steps aside: one Post button per view. */}
-          {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* An empty board shows its own "Post the first meetup", so this one steps aside: one Post button per view. */}
+            {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+            <ShareBoardButton city={city} cityName={cityLabel ?? null} label="Share board" />
+          </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">

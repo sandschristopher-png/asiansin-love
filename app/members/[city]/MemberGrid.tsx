@@ -29,9 +29,19 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
       <div className="flex gap-4 p-4">
         <div className="relative h-20 w-20 flex-none overflow-hidden rounded-[6px] bg-mist">
           {m.photo ? (
-            // Signed, short-lived URL to a private bucket: a plain img avoids caching it in the image optimizer.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={m.photo} alt={`${first}'s photo`} className="h-full w-full object-cover" loading="lazy" />
+            <>
+              {/* Signed, short-lived URL to a private bucket: a plain img avoids caching it in the image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={m.photo}
+                alt={`${first}'s photo`}
+                className="h-full w-full object-cover"
+                loading="lazy"
+                draggable={false}
+                data-protect-photo
+              />
+              <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
+            </>
           ) : (
             <span className="flex h-full w-full items-center justify-center text-2xl font-semibold text-accent" aria-hidden>
               {first.charAt(0).toUpperCase()}

@@ -8,6 +8,7 @@ import { cityName, label } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
+import { ShareMeetupPanel } from '@/components/board/ShareBoardButton';
 import { SeatButton, type SeatState } from './SeatButton';
 
 export const dynamic = 'force-dynamic';
@@ -20,10 +21,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const t = await getPublicTable(id);
   if (!t) return { title: 'Meetup not found', robots: { index: false } };
+  const cName = cityName(t.city);
+  const title = `${t.title} | ${t.code}`;
+  const description = `${label.chip(t.intent_tag)} at ${t.place}, ${cName}. ${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}.`;
+  const url = `https://meetin.asia/meetups/${t.id}`;
+  const cardImg = `/board/${t.city}/image`;
   return {
-    title: `${t.title} | ${t.code}`,
-    description: `${label.chip(t.intent_tag)} at ${t.place}, ${cityName(t.city)}. ${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}.`,
+    title,
+    description,
+    alternates: { canonical: url },
     robots: { index: false, follow: true },
+    openGraph: {
+      title,
+      description,
+      url,
+      images: [{ url: cardImg, width: 1080, height: 1350, alt: `${cName} board on Meet in Asia` }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [cardImg] },
   };
 }
 
@@ -111,10 +125,18 @@ export default async function MeetupPage({ params }: Props) {
           <div className="card space-y-4 p-5">
             <SeatButton tableId={t.id} initial={state} passId={passId} />
             <p className="text-xs leading-relaxed text-muted">
-              Contact details stay hidden. Approved guests get a Meetup Pass with the place, the time window and a rotating
+              Contact details stay hidden. Approved guests get a Meetup Pass with the place, the time window, and a 60-second
               check-in code.
             </p>
           </div>
+          <ShareMeetupPanel
+            meetupId={t.id}
+            title={t.title}
+            place={t.place}
+            city={t.city}
+            cityLabel={cityName(t.city)}
+            when={`${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}`}
+          />
           <div className="surface space-y-2 p-5 text-sm leading-relaxed text-ink-soft">
             <p className="font-semibold text-ink">
               Meet clean

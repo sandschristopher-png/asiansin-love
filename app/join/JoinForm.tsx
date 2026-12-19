@@ -75,7 +75,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
     return (
       <div className="motion-rise space-y-4">
         <div className="space-y-2" role="status">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Link sent</p>
+          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Code sent</p>
           <h2 className="text-lg font-semibold">Check your email</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
             We sent a 6-digit code to <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.

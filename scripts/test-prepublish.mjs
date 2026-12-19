@@ -58,6 +58,9 @@ for (const t of [
   'send me load',
   'can you send money for the taxi',
   'Western Union works',
+  'pay via KHQR or Bakong',
+  'send pamasahe for grab',
+  'transfer to my GoTyme',
 ]) {
   const r = pub(t);
   check(`blocks payment: ${t}`, !r.ok && r.category === 'payment', JSON.stringify(r));
@@ -72,7 +75,22 @@ for (const t of ['add me on telegram', 'WhatsApp me', 'message me on viber', 'hi
 }
 
 // --- Harassment / adult -----------------------------------------------------------------------------------------------------------------
-for (const t of ['you look sexy', 'nice body', 'send nudes', 'looking for a hookup', 'fwb only', 'horny tonight']) {
+for (const t of [
+  'you look sexy',
+  'nice body',
+  'what is your bra size',
+  'send nudes',
+  'looking for a hookup',
+  'fwb only',
+  'fubu around makati',
+  'open for walk tonight',
+  'spakol near lahug',
+  'iyot ta unya',
+  'happy ending massage',
+  'barfine included',
+  'horny tonight',
+  'ជួលស្រីនៅភ្នំពេញ',
+]) {
   const r = pub(t);
   check(`blocks harassment/adult: ${t}`, !r.ok && (r.category === 'harassment' || r.category === 'adult'), JSON.stringify(r));
   check(`blocks harassment in notes too: ${t}`, !note(t).ok);

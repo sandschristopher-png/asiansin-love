@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from '@/lib/support';
 export const metadata: Metadata = {
   title: 'Safety: how the board stays safe',
   description:
-    'How Meet in Asia keeps coffee meetups and small-group hangouts safe: public venues only, masked contacts, rotating check-in codes, no money requests, two-report auto-hide and permanent blocks.',
+    'How Meet in Asia keeps coffee meetups and small-group hangouts safe: public venues only, private contact details, 60-second check-in codes, no money requests, two-report auto-hide, and permanent blocks.',
   alternates: { canonical: 'https://meetin.asia/safety' },
 };
 

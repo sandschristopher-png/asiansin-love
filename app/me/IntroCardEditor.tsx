@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, X } from 'lucide-react';
+import { Camera, ChevronDown } from 'lucide-react';
 import { Turnstile } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, LANGUAGES, LIMITS, MARKETS, type CitySlug } from '@/lib/markets';
@@ -45,6 +45,25 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   const [intro, setIntro] = useState(card?.intro ?? '');
   const [photo, setPhoto] = useState<string | null>(card?.photo_url ?? null);
   const [preview, setPreview] = useState<string | null>(photoUrl);
+  const blobUrlRef = useRef<string | null>(null);
+
+  const updatePreviewBlob = (nextBlobUrl: string | null) => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = null;
+    }
+    blobUrlRef.current = nextBlobUrl;
+    setPreview(nextBlobUrl);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = null;
+      }
+    };
+  }, []);
   const [adult, setAdult] = useState(Boolean(card));
   const [token, setToken] = useState<string | null>(null);
   const [tsKey, setTsKey] = useState(0);
@@ -67,7 +86,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       const data = (await res.json().catch(() => ({}))) as { path?: string; error?: string };
       if (!res.ok || !data.path) throw new Error(data.error || 'upload');
       setPhoto(data.path);
-      setPreview(URL.createObjectURL(blob));
+      updatePreviewBlob(URL.createObjectURL(blob));
     } catch (e) {
       const m = e instanceof Error ? e.message : '';
       setError(m === 'webp' ? 'This browser cannot prepare the photo. Try another browser.' : m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.');
@@ -109,8 +128,17 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <div className="flex items-center gap-4">
         <div className="relative h-24 w-24 flex-none overflow-hidden rounded-[8px] border border-hairline bg-mist">
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Your Intro Card photo" className="h-full w-full object-cover" />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={preview}
+                alt="Your Intro Card photo"
+                className="h-full w-full object-cover"
+                draggable={false}
+                data-protect-photo
+              />
+              <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
+            </>
           ) : (
             <span className="flex h-full w-full items-center justify-center text-muted">
               <Camera aria-hidden className="h-6 w-6" />
@@ -118,22 +146,24 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
           )}
         </div>
         <div className="space-y-2">
-          <label className="btn-secondary cursor-pointer">
-            {busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} disabled={busy !== null} />
-          </label>
-          {preview && (
-            <button
-              type="button"
-              className="btn-quiet text-xs"
-              onClick={() => {
-                setPhoto(null);
-                setPreview(null);
-              }}
-            >
-              <X aria-hidden className="h-3.5 w-3.5" /> Remove photo
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="btn-secondary cursor-pointer">
+              {busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} disabled={busy !== null} />
+            </label>
+            {preview && (
+              <button
+                type="button"
+                className="btn-quiet text-xs"
+                onClick={() => {
+                  setPhoto(null);
+                  updatePreviewBlob(null);
+                }}
+              >
+                Remove photo
+              </button>
+            )}
+          </div>
           <p className="hint">One clear photo of you. Re-encoded in your browser; location and camera data are removed.</p>
         </div>
       </div>
@@ -146,27 +176,38 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="label">City</span>
-          <select
-            className="field"
-            value={city}
-            onChange={(e) => {
-              setCity(e.target.value as CitySlug);
-              setDistrict('');
-            }}
-          >
-            {MARKETS.map((m) => (
-              <option key={m.slug} value={m.slug}>{m.name}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              className="h-11 w-full cursor-pointer appearance-none rounded-[8px] border-0 bg-[#0D1B1E]/[0.045] pl-3 pr-9 text-[16px] text-ink transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 sm:text-[14px]"
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value as CitySlug);
+                setDistrict('');
+              }}
+            >
+              {MARKETS.map((m) => (
+                <option key={m.slug} value={m.slug}>{m.name}</option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          </div>
         </label>
         <label className="block">
           <span className="label">District</span>
-          <select className="field" value={district} onChange={(e) => setDistrict(e.target.value)} required>
-            <option value="">Pick a district</option>
-            {market.districts.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              className="h-11 w-full cursor-pointer appearance-none rounded-[8px] border-0 bg-[#0D1B1E]/[0.045] pl-3 pr-9 text-[16px] text-ink transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 sm:text-[14px]"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              required
+            >
+              <option value="">Pick a district</option>
+              {market.districts.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          </div>
         </label>
       </div>
 
@@ -219,7 +260,11 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       {saved && <p className="text-sm text-accent-strong" role="status">{card ? 'Saved.' : 'Posted. Your card is live for 7 days.'}</p>}
-      <button type="submit" className="btn-secondary" disabled={busy !== null}>
+      <button
+        type="submit"
+        className="inline-flex items-center justify-center whitespace-nowrap leading-none font-semibold text-[14px] tracking-[-0.01em] h-10 px-6 rounded-full bg-[#D5E8E0] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 transition-colors duration-150 active:scale-[0.98] antialiased disabled:opacity-60 disabled:cursor-not-allowed"
+        disabled={busy !== null}
+      >
         {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my Intro Card'}
       </button>
     </form>

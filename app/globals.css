@@ -105,8 +105,11 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
+    overscroll-behavior-x: none;
     scroll-behavior: smooth;
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
   }
 
   body {
@@ -114,6 +117,25 @@
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: clip;
+    overscroll-behavior-x: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  [role="tab"],
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  [class*="overflow-x-auto"],
+  [class*="overflow-y-auto"] {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
   }
 
   h1, h2, h3, h4 {
@@ -341,7 +363,7 @@ a.link:hover { color: var(--ink); }
 @keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Route and view changes (RouteEnter re-mounts on pathname change): a soft editorial settle. */
-.route-enter { animation: mia-route 260ms var(--ease-editorial) backwards; }
+.route-enter { animation: mia-route 220ms var(--ease-editorial) backwards; backface-visibility: hidden; }
 /* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
 .motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */
@@ -424,6 +446,14 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
   pointer-events: none;
   outline: 1px solid rgba(13, 27, 30, 0.06);
   outline-offset: -1px;
+}
+
+img,
+[data-protect-photo] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

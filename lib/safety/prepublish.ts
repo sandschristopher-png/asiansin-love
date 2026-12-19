@@ -51,10 +51,11 @@ const PAYMENT_RULES: RegExp[] = [
   /\b(?:crypto|bitcoin|btc|usdt|eth|binance|gcrypto)\b/i,
   /\ballowance\b/i,
   /\bwire\s*(?:me|transfer|money|the\s+money|funds?)\b/i,
-  /\b(?:western\s*union|remittance|remit\s+(?:me|money)|moneygram|palawan\s*express|cebuana\s*lhuillier|aba\s*bank|wing\s*money|pi\s*pay)\b/i,
+  /\b(?:western\s*union|remittance|remit\s+(?:me|money)|moneygram|palawan\s*express|cebuana\s*lhuillier|m\s*lhuillier|mlhuillier|aba\s*(?:bank|pay|qr|account|number)|wing\s*(?:money|bank|account)|pi\s*pay|khqr|bakong|acleda\s*(?:pay|toanchet|account|qr)|true\s*money|gotyme|grab\s*pay|shopee\s*pay|coins\.ph)\b/i,
   /\b(?:send|pa\s*-?\s*load|loadan|e\s*-?\s*load)\s+(?:me\s+)?load\b|\bpaload\b|\bpa\s*load\b/i,
+  /\b(?:send|need|bigay|padala)\s+(?:me\s+|ng\s+)?(?:pamasahe|pang\s*(?:taxi|grab|fare))\b/i,
   /\b(?:send|lend|borrow|need|owe)\s+(?:me\s+)?(?:money|cash|php|peso|pesos|usd|dollars?|riel)\b/i,
-  /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex)\b/i,
+  /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex|guaranteed\s+profit|crypto\s+signal)\b/i,
 ];
 
 /** Off-platform pushes (named apps). Contact-shaped text is handled by CONTACT_RULES. */
@@ -64,11 +65,17 @@ const OFF_PLATFORM_RULES: RegExp[] = [
   /\b(?:add|text|dm|message|chat|msg|hit)\s+me\s+(?:on|at|via)\b/i,
 ];
 
-/** Body comments and sexual remarks (English and Taglish), on top of the master dictionary. */
+/** Body comments, sexual remarks, and SE Asia solicitation slang (English, Tagalog/Taglish, Cebuano/Bisaya, and Khmer). */
 const HARASSMENT_RULES: RegExp[] = [
-  /\b(?:sexy|hot\s+body|nice\s+body|your\s+body|body\s+count|thicc|busty|boobs?|tits?|titties|booty|nice\s+ass|big\s+ass|your\s+ass)\b/i,
-  /\b(?:nudes?|naked|send\s+pics|horny|sexting|sex|hookups?|hook\s+up|one\s+night|fwb|netflix\s+and\s+chill|kantot|libog|jakol|chupa)\b/i,
-  /\b(?:dick|cock|pussy|blowjob|bj)\b/i,
+  /\b(?:sexy|hot\s+body|nice\s+body|your\s+body|body\s+count|bra\s+size|cup\s+size|thicc|busty|boobs?|tits?|titties|booty|nice\s+ass|big\s+ass|your\s+ass)\b/i,
+  /\b(?:nudes?|naked|send\s+pics|horny|sexting|sex|hookups?|hook\s+up|one\s+night|\bons\b|fwb|fubu|netflix\s+and\s+chill|car\s*fun|quickie)\b/i,
+  /\b(?:kantot|kantutan|libog|jakol|chupa|chupain|tsupa|tikiman|pokpok|bayaran|parausan|spakol|\bpsp\b|\bsop\b|\bvcs\b)\b/i,
+  /\b(?:iyot|mag\s*iyot|jerjer|bilat|bisong|oten|utin|burikat|uwagan|bigatla)\b/i,
+  /\b(?:open\s+for\s+walk|avail\s+walk|walk\s+rate|walker\s+ph|open\s+for\s+booking|short\s+time\s+rate)\b/i,
+  /\b(?:bar\s*fine|lady\s*drink|boom\s+boom|happy\s+ending|erotic\s+massage|sensual\s+massage|b2b\s+massage|nuru|hostess\s+bar|girly\s+bar|taxi\s+girl|ktv\s+girl)\b/i,
+  /\b(?:sugar\s*daddy|sugar\s*baby|mutually\s+beneficial|generous\s+gentleman|pay\s+per\s+meet|\bppm\b|incall|outcall|\bgfe\b|\bpse\b)\b/i,
+  /(?:ស្រីពេស្យា|ពេស្យា|រួមភេទ|លក់ខ្លួន|ម៉ាស្សាពិសេស|ជួលស្រី|ចុយ|កណ្តួយ)/,
+  /\b(?:dick|cock|pussy|blowjob|handjob|\bbj\b|\bhj\b)\b/i,
 ];
 
 /** Contact details: masked in pass notes, rejected in public text. Global flags for replace(). */

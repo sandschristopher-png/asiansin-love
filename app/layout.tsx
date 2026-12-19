@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
+import { ImageProtection } from '@/components/ImageProtection';
+import { SmoothScroll } from '@/components/SmoothScroll';
 import { NativeAuthBridge } from '@/components/NativeAuthBridge';
 import { NativeBackButton } from '@/components/NativeBackButton';
 import { SiteHeader } from '@/components/site/SiteHeader';
@@ -27,7 +29,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free hangout board for newcomers, visitors, and locals in Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up in public. 18+.';
+  'A free public hangout board for anyone living in, new to, or visiting Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up. 18+.';
 const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: public meetups in Manila, Cebu City, and Phnom Penh' };
 
 export const metadata: Metadata = {
@@ -61,7 +63,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
@@ -73,6 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <SiteFooter />
         </MotionProvider>
+        <SmoothScroll />
+        <ImageProtection />
         <PwaRegister />
         {/* Android app shell only (each renders nothing in a browser): Google sign-in return and the back button. */}
         <NativeAuthBridge />

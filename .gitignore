@@ -64,8 +64,10 @@ build-output*.txt
 patches/**/.applied
 asiansinlove_context.md
 
-# Local Claude Code config
+# Local AI / agent config
 .claude/
+/CLAUDE.md
+/AGENTS.md
 
 # Local reference material (kept on disk, not in the repo)
 /HANDOFF.md

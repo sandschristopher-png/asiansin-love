@@ -19,11 +19,14 @@ export const PUBLIC_PLACE_CONFIRMATION =
   'This is a public place, like a cafe, park, mall or restaurant. Private homes, condos and hotel rooms are not allowed.';
 
 const PRIVATE_PLACE: readonly RegExp[] = [
-  /\b(my|your|his|her|our|their|ur)\s+(place|home|house|condo|unit|room|apartment|apt|flat|crib|pad|bed)\b/i,
+  /\b(my|your|his|her|our|their|ur)\s+(place|home|house|condo|unit|room|apartment|apt|flat|crib|pad|bed|villa)\b/i,
   /\b(at|from)\s+home\b/i,
   /\bhome\s+address\b/i,
-  /\b(condo|condominium|apartment|apartelle|airbnb|air\s?bnb|hotel|motel|hostel|dorm|dormitory|guest\s?house|boarding\s+house|bedroom|staycation|transient)s?\b/i,
-  /\b(room|rm|unit|apt|suite)\s*#?\s*\d+[a-z]?\b/i,
+  /\b(condo|condominium|apartment|apartelle|airbnb|air\s?bnb|hotel|motel|hostel|dorm|dormitory|guest\s?house|boarding\s+house|pension\s+house|lodging\s+house|townhouse|penthouse|bedspace|bedroom|staycation|transient|borey)s?\b/i,
+  /\b(sogo|victoria\s+court|eurotel|red\s*doorz|\boyo\b|queensland\s+(?:motel|lodge|vrama|mactan))\b/i,
+  /\b(private\s+(?:room|villa|pool|house|unit))\b/i,
+  /\b(room|rm|unit|apt|suite|door|house|hse)\s*(?:no\.?|number|#)?\s*\d+[a-z]?\b/i,
+  /\b(?:blk|block)\s*\d+\s*(?:,?\s*lot)\s*\d+\b/i,
   /#\s*\d+/,
 ];
 

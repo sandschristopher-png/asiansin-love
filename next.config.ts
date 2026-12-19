@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  poweredByHeader: false,
   // The Weekly Board rebuild archived the dating-era routes (legacy/). Every old public URL answers with a permanent 308 to
   // its closest new page, so bookmarks, the Android shell and search results land somewhere useful instead of a 404.
   async redirects() {
@@ -70,9 +71,8 @@ const nextConfig: NextConfig = {
         source: '/:all*(svg|woff|woff2|ttf|otf|png|jpg|jpeg|webp|avif|ico)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-      // The Camille photos and the city card illustrations are replaced by overwriting the files
-      // (public/images/camille/README.md), so they get a short cache instead. Listed last: for the same header key, the
-      // last matching rule wins.
+      // Editorial and city photos are updated in place, so keep a short browser cache with stale-while-revalidate.
+      // Listed last: for the same header key, the last matching rule wins.
       {
         source: '/images/camille/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
@@ -91,7 +91,7 @@ const nextConfig: NextConfig = {
     // (matches the 1440px max edge from lib/utils/imageCompressor.ts). WebP only: fast to encode
     // and decoded in hardware on budget Android chipsets.
     formats: ['image/webp'],
-    deviceSizes: [360, 414, 480, 640, 750, 828, 1080, 1200, 1440],
+    deviceSizes: [360, 414, 480, 640, 750, 828, 1080, 1200, 1440, 1920, 2048],
     imageSizes: [32, 48, 64, 96, 128, 160, 240, 320],
     remotePatterns: [
       { protocol: 'https', hostname: '**.supabase.co' },

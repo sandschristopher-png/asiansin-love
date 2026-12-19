@@ -38,6 +38,7 @@ export function SearchBox({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  const prefetched = useRef(false);
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -82,7 +83,13 @@ export function SearchBox({
           className={`h-full w-full min-w-0 bg-transparent text-ink placeholder:text-[#5F6B6D] focus:outline-none focus-visible:outline-none ${textSize}`}
           placeholder={placeholder}
           value={q}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            if (!prefetched.current) {
+              prefetched.current = true;
+              CITY_ITEMS.forEach((item) => router.prefetch(item.href));
+            }
+          }}
           onChange={(e) => {
             setQ(e.target.value);
             setActive(0);
