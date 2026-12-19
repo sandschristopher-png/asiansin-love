@@ -110,7 +110,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   const keys = markets.CHIPS.map((c) => c.key).join(',');
   check('chip set is exactly the 4 non-dating chips', keys === 'coffee_hangouts,friends_locals,new_in_town,activities_walks', keys);
   const labels = markets.CHIPS.map((c) => c.label).join('|');
-  check('chip labels', labels === 'Coffee & hangouts|Friends & locals|New in town|Activities & walks', labels);
+  check('chip labels', labels === 'Hangouts|Group events|New in town|Activities', labels);
   check('open_to_dating is rejected', !markets.validChipList(['open_to_dating'], 2));
   check('dating label nowhere in chips', !/dating/i.test(labels));
   check('max 2 looking_for', !markets.validChipList(['coffee_hangouts', 'friends_locals', 'new_in_town'], 2));
@@ -198,7 +198,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
 // --- Dynamic native map & GPS links (zero venue database) ------------------------------------------------------------------
 {
   const u = maps.venueMapUrls("Denny's BGC", 'manila');
-  check('map query appends city and country cleanly', u.query === "Denny's BGC, Manila, Philippines", u.query);
+  check('map query appends city and country cleanly', u.query === "Denny's BGC, Metro Manila, Philippines", u.query);
   check('map query avoids duplicating city name', maps.venueMapQuery('Ayala Triangle, Manila', 'manila') === 'Ayala Triangle, Manila, Philippines');
   check('Google Maps search and directions URLs are encoded', u.googleSearch.startsWith('https://www.google.com/maps/search/?api=1&query=') && u.googleDirections.startsWith('https://www.google.com/maps/dir/?api=1&destination=') && u.googleDirections.includes('Denny'));
   check('Apple Maps search and directions URLs are encoded', u.appleSearch.startsWith('https://maps.apple.com/?q=') && u.appleDirections.startsWith('https://maps.apple.com/?daddr='));

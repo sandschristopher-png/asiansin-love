@@ -49,7 +49,7 @@ export function SiteFooter() {
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            Small public meetups and easy group hangouts across Manila, Cebu City, and Phnom Penh.
+            Small public meetups and easy group hangouts across Metro Manila, Cebu City, and Phnom Penh.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

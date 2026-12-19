@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { sessionDb } from '@/lib/server/clients';
 import { fail, json } from '@/lib/server/api';
 
@@ -10,5 +11,6 @@ export async function POST() {
   const { data, error } = await db.rpc('still_around');
   if (error) return fail('Could not update your card.', 500);
   if (!data) return fail('Post your Intro Card first.', 404);
+  revalidateTag('board', { expire: 0 });
   return json({ active_until: data });
 }

@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   // The Weekly Board rebuild archived the dating-era routes (legacy/). Every old public URL answers with a permanent 308 to
   // its closest new page, so bookmarks, the Android shell and search results land somewhere useful instead of a 404.
   async redirects() {
@@ -45,6 +51,8 @@ const nextConfig: NextConfig = {
       to('/cebu', '/cities/cebu-city'),
       to('/cebu-city', '/cities/cebu-city'),
       to('/manila', '/cities/manila'),
+      to('/metro-manila', '/cities/manila'),
+      to('/cities/metro-manila', '/cities/manila'),
       to('/phnom-penh', '/cities/phnom-penh'),
       to(`/:city(${OTHER_CITIES})`, '/cities'),
       to('/cities/cebu', '/cities/cebu-city'),

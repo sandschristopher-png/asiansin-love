@@ -31,7 +31,7 @@ export function HomeHero() {
           <div className="pointer-events-none pt-6 sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-20 sm:p-8 lg:p-12">
             <div className="pointer-events-auto max-w-[560px] space-y-3 lg:space-y-5 xl:max-w-[620px]">
               <p className="text-[13px] font-medium tracking-[0.01em] text-accent-strong sm:text-white/80">
-                Manila · Cebu City · Phnom Penh
+                Metro Manila · Cebu City · Phnom Penh
               </p>
               <h1 className="display text-[32px] font-bold text-ink sm:text-[40px] sm:text-white lg:text-[52px] xl:text-[58px]">
                 Post a plan. Grab a seat.

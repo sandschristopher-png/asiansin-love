@@ -5,6 +5,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { DEFAULT_HERO_CITY, HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 import { EASE } from '@/components/motion/MotionProvider';
+import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 
 const Ctx = createContext<{ city: HeroCityKey; setCity: (c: HeroCityKey) => void }>({ city: DEFAULT_HERO_CITY, setCity: () => {} });
 
@@ -27,14 +28,17 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
   const { city } = useHomeCity();
   // An empty city shows its own "Post the first meetup" button, so the header button steps aside: one Post per view.
   const empty = emptyCities.includes(city);
-  const label = HERO_CITIES.find((c) => c.key === city)?.label ?? 'Manila';
+  const label = HERO_CITIES.find((c) => c.key === city)?.label ?? 'Metro Manila';
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="display text-[28px] font-bold text-ink md:text-[36px]" aria-live="polite">
           Open meetups in {label}
         </h2>
-        {!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+        <div className="flex flex-wrap items-center gap-4">
+          {!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+          <ShareBoardButton city={city} cityName={label} label="Share board" />
+        </div>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <m.div

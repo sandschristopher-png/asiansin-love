@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+const CORE_ROUTES = ['/', '/meetups', '/cities', '/cities/manila', '/cities/cebu-city', '/cities/phnom-penh', '/safety'] as const;
 
 function canScrollAncestor(start: EventTarget | null, deltaY: number): boolean {
   let el = start instanceof Element ? start : null;
@@ -23,6 +26,34 @@ function canScrollAncestor(start: EventTarget | null, deltaY: number): boolean {
  * - Respects prefers-reduced-motion: reduce.
  */
 export function SmoothScroll() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      CORE_ROUTES.forEach((route, idx) => {
+        window.setTimeout(() => {
+          if (!cancelled) router.prefetch(route);
+        }, idx * 90);
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(warm, { timeout: 1800 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = setTimeout(warm, 900);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [router]);
+
   useEffect(() => {
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finePointerQuery = window.matchMedia('(pointer: fine)');

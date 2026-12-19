@@ -51,9 +51,16 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
       )}
       {state === 'pending' && (
         <>
-          <p className="surface p-3 text-sm text-ink" role="status">
-            Seat requested. The host sees your Intro Card and decides. Nothing else is shared until they approve.
-          </p>
+          <div className="post-confirm flex items-start gap-3 p-3.5 text-sm text-ink" role="status">
+            <span className="post-confirm-badge mt-0.5" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <p className="post-confirm-copy leading-relaxed">
+              Seat requested. The host sees your Intro Card and decides. Nothing else is shared until they approve.
+            </p>
+          </div>
           <button type="button" className="btn-secondary w-full justify-center" disabled={busy} onClick={withdraw}>
             Withdraw request
           </button>

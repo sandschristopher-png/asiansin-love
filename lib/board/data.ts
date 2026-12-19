@@ -1,10 +1,11 @@
 /**
  * Server-side reads for the Weekly Board. Public reads go through the anon client and the definer functions
- * (public_board, public_table, board_counts), so visitors only ever receive the meetup, its place, host first name and Met IRL
- * count. Member reads use the member's session (RLS). Every read degrades to an empty result when Supabase is not
- * configured or a call fails, so a page never crashes on the board.
+ * (public_board, public_table, board_counts) plus short-lived signed host portrait URLs so meetup cards display the
+ * creator's photo without exposing member IDs or private storage paths. Cached briefly under the 'board' tag and
+ * purged immediately whenever a meetup, seat, or Intro Card changes.
  */
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { publicDb, sessionDb, serviceDb } from '@/lib/server/clients';
 import type { BoardCounts, BoardTable, IntroCardRow, MemberCard } from '@/lib/board/types';
 import { previewCounts, previewFixturesOn, previewTables } from '@/lib/board/previewFixtures';
@@ -12,19 +13,92 @@ import { liveTables } from '@/lib/board/expiry';
 import { CITY_SLUGS, type CitySlug } from '@/lib/markets';
 
 const EMPTY_COUNTS: BoardCounts = { tables_open: 0, people_around: 0, tables_wrapped: 0 };
+const PHOTO_URL_SECONDS = 60 * 60;
 
-export const getBoard = cache(async (city: CitySlug | null, limit = 60): Promise<BoardTable[]> => {
-  if (previewFixturesOn()) return previewTables(city, new Date()).slice(0, limit);
-  const db = publicDb();
-  if (!db) return [];
+/** Short-lived signed URLs for private member photos (bucket intro-photos). */
+export async function signPhotos(paths: (string | null)[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const wanted = Array.from(new Set(paths.filter((p): p is string => !!p)));
+  const db = serviceDb();
+  if (!db || wanted.length === 0) return out;
+  const { data } = await db.storage.from('intro-photos').createSignedUrls(wanted, PHOTO_URL_SECONDS);
+  for (const row of data ?? []) if (row.path && row.signedUrl) out.set(row.path, row.signedUrl);
+  return out;
+}
+
+/** Attaches the creator's signed Intro Card portrait URL (if active and uploaded) to public board rows. */
+async function attachHostPhotos(rows: BoardTable[]): Promise<BoardTable[]> {
+  if (rows.length === 0) return rows;
+  const db = serviceDb();
+  if (!db) return rows;
   try {
+    const ids = rows.map((r) => r.id);
+    const { data: tableHosts } = await db.from('hangout_tables').select('id, host_id').in('id', ids);
+    if (!tableHosts || tableHosts.length === 0) return rows;
+    const hostByTable = new Map<string, string>();
+    const hostIds = new Set<string>();
+    for (const row of tableHosts as { id: string; host_id: string }[]) {
+      if (row.id && row.host_id) {
+        hostByTable.set(row.id, row.host_id);
+        hostIds.add(row.host_id);
+      }
+    }
+    if (hostIds.size === 0) return rows;
+    const { data: cards } = await db
+      .from('intro_cards')
+      .select('user_id, photo_url')
+      .in('user_id', Array.from(hostIds))
+      .eq('moderation_status', 'active');
+    const pathByHost = new Map<string, string>();
+    for (const c of (cards ?? []) as { user_id: string; photo_url: string | null }[]) {
+      if (c.user_id && c.photo_url) pathByHost.set(c.user_id, c.photo_url);
+    }
+    if (pathByHost.size === 0) return rows;
+    const signed = await signPhotos(Array.from(pathByHost.values()));
+    return rows.map((r) => {
+      const hostId = hostByTable.get(r.id);
+      const path = hostId ? pathByHost.get(hostId) : undefined;
+      return { ...r, host_photo: path ? signed.get(path) ?? null : null };
+    });
+  } catch {
+    return rows;
+  }
+}
+
+const fetchCachedBoard = unstable_cache(
+  async (cityKey: string, limit: number): Promise<BoardTable[]> => {
+    const db = publicDb();
+    if (!db) return [];
+    const city = cityKey === 'all' ? null : (cityKey as CitySlug);
     const { data, error } = await db.rpc('public_board', { p_city: city, p_limit: limit });
     if (error) {
       console.error('[board] public_board failed:', error.message);
       return [];
     }
-    // The database already filters on ends_at; filtering again keeps a cached render from showing an ended table.
-    return liveTables((data ?? []) as BoardTable[], new Date());
+    return attachHostPhotos((data ?? []) as BoardTable[]);
+  },
+  ['public-board-v2'],
+  { revalidate: 20, tags: ['board'] }
+);
+
+const fetchCachedCounts = unstable_cache(
+  async (city: CitySlug): Promise<BoardCounts> => {
+    const db = publicDb();
+    if (!db) return EMPTY_COUNTS;
+    const { data, error } = await db.rpc('board_counts', { p_city: city });
+    if (error || !data) return EMPTY_COUNTS;
+    const row = (Array.isArray(data) ? data[0] : data) as BoardCounts | undefined;
+    return row ?? EMPTY_COUNTS;
+  },
+  ['board-counts-v2'],
+  { revalidate: 20, tags: ['board'] }
+);
+
+export const getBoard = cache(async (city: CitySlug | null, limit = 60): Promise<BoardTable[]> => {
+  if (previewFixturesOn()) return previewTables(city, new Date()).slice(0, limit);
+  try {
+    const rows = await fetchCachedBoard(city ?? 'all', limit);
+    return liveTables(rows, new Date());
   } catch {
     return [];
   }
@@ -38,7 +112,10 @@ export const getPublicTable = cache(async (id: string): Promise<BoardTable | nul
   try {
     const { data, error } = await db.rpc('public_table', { p_id: id });
     if (error) return null;
-    return ((data ?? []) as BoardTable[])[0] ?? null;
+    const row = ((data ?? []) as BoardTable[])[0] ?? null;
+    if (!row) return null;
+    const [enriched] = await attachHostPhotos([row]);
+    return enriched ?? row;
   } catch {
     return null;
   }
@@ -46,13 +123,8 @@ export const getPublicTable = cache(async (id: string): Promise<BoardTable | nul
 
 export const getCounts = cache(async (city: CitySlug): Promise<BoardCounts> => {
   if (previewFixturesOn()) return previewCounts(city, new Date());
-  const db = publicDb();
-  if (!db) return EMPTY_COUNTS;
   try {
-    const { data, error } = await db.rpc('board_counts', { p_city: city });
-    if (error || !data) return EMPTY_COUNTS;
-    const row = (Array.isArray(data) ? data[0] : data) as BoardCounts | undefined;
-    return row ?? EMPTY_COUNTS;
+    return await fetchCachedCounts(city);
   } catch {
     return EMPTY_COUNTS;
   }
@@ -69,19 +141,6 @@ export async function getMyCard(userId: string): Promise<IntroCardRow | null> {
   if (!db) return null;
   const { data } = await db.from('intro_cards').select('*').eq('user_id', userId).maybeSingle();
   return (data as IntroCardRow | null) ?? null;
-}
-
-const PHOTO_URL_SECONDS = 60 * 60;
-
-/** Short-lived signed URLs for private member photos (bucket intro-photos). */
-export async function signPhotos(paths: (string | null)[]): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const wanted = Array.from(new Set(paths.filter((p): p is string => !!p)));
-  const db = serviceDb();
-  if (!db || wanted.length === 0) return out;
-  const { data } = await db.storage.from('intro-photos').createSignedUrls(wanted, PHOTO_URL_SECONDS);
-  for (const row of data ?? []) if (row.path && row.signedUrl) out.set(row.path, row.signedUrl);
-  return out;
 }
 
 /** Live Intro Cards in a city for a signed-in member (RLS hides blocked pairs and hidden or expired cards). */

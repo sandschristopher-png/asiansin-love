@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, ChevronDown } from 'lucide-react';
@@ -259,7 +260,23 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
 
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-      {saved && <p className="text-sm text-accent-strong" role="status">{card ? 'Saved.' : 'Posted. Your card is live for 7 days.'}</p>}
+      {saved && (
+        <div className="post-confirm flex flex-wrap items-center justify-between gap-3 p-3.5" role="status">
+          <div className="flex items-center gap-3">
+            <span className="post-confirm-badge" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="post-confirm-copy text-sm font-medium text-ink">
+              {card ? 'Intro Card saved.' : 'Posted. Your card is live for 7 days.'}
+            </span>
+          </div>
+          <Link href="/meetups/new" className="link text-sm">
+            Post a meetup
+          </Link>
+        </div>
+      )}
       <button
         type="submit"
         className="inline-flex items-center justify-center whitespace-nowrap leading-none font-semibold text-[14px] tracking-[-0.01em] h-10 px-6 rounded-full bg-[#D5E8E0] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 transition-colors duration-150 active:scale-[0.98] antialiased disabled:opacity-60 disabled:cursor-not-allowed"

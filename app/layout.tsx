@@ -10,6 +10,7 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { RouteEnter } from '@/components/site/RouteEnter';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { currentUser } from '@/lib/server/clients';
+import { siteJsonLd } from '@/lib/seo/boardSchema';
 import './globals.css';
 
 // Plus Jakarta Sans for the wordmark, headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums).
@@ -29,15 +30,30 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for anyone living in, new to, or visiting Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up. 18+.';
-const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: public meetups in Manila, Cebu City, and Phnom Penh' };
+  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up. 18+.';
+const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: public meetups in Metro Manila, Cebu City, and Phnom Penh' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://meetin.asia'),
   title: { default: SITE_TITLE, template: '%s | Meet in Asia' },
   description: SITE_DESCRIPTION,
   applicationName: 'Meet in Asia',
-  keywords: ['Cebu City meetups', 'Manila coffee meetups', 'Phnom Penh meetups', 'new in town', 'activities and walks', 'small group hangouts', 'make friends'],
+  keywords: [
+    'Metro Manila meetups',
+    'Manila social groups',
+    'Makati coffee and coworking meetups',
+    'BGC social hangouts',
+    'Cebu City meetups',
+    'IT Park Cebu hangouts',
+    'Phnom Penh meetups',
+    'BKK1 Phnom Penh social club',
+    'Riverside Phnom Penh hangouts',
+    'Tuol Tom Poung meetups',
+    'new in town',
+    'activities and walks',
+    'small group hangouts',
+    'make friends in Southeast Asia',
+  ],
   robots: { index: true, follow: true },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Meet in Asia', statusBarStyle: 'default' },
@@ -65,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>

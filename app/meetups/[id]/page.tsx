@@ -13,9 +13,9 @@ import { SeatButton, type SeatState } from './SeatButton';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ posted?: string }> };
 
-const GROUP: Record<string, string> = { one_on_one: '1-on-1 coffee', small_3_4: 'Small group, 3 to 4', small_5_6: 'Small group, 5 to 6' };
+const GROUP: Record<string, string> = { one_on_one: '1-on-1', small_3_4: '3 to 4 people', small_5_6: '5 to 6 people' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -59,22 +59,40 @@ async function viewerState(tableId: string, userId: string | null, full: boolean
   return { state: full ? 'full' : 'none', passId: null, hostId };
 }
 
-export default async function MeetupPage({ params }: Props) {
+export default async function MeetupPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { posted } = await searchParams;
   const t = await getPublicTable(id);
   if (!t) notFound();
   const user = await currentUser();
   const now = new Date();
   const { state, passId } = await viewerState(t.id, user?.id ?? null, seatsOpen(t) === 0);
   const today = isToday(t, t.city, now);
+  const cName = cityName(t.city);
+  const initial = (t.host_first_name.trim().slice(0, 1) || 'M').toUpperCase();
 
   return (
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href={`/cities/${t.city}`} className="link">{cityName(t.city)} board</Link>
+        <Link href={`/cities/${t.city}`} className="link">{cName} board</Link>
         <span aria-hidden> / </span>
         <span className="code">{t.code}</span>
       </nav>
+
+      {posted === '1' && state === 'host' && (
+        <div className="post-confirm mb-6 flex items-center gap-3.5 p-4" role="status">
+          <span className="post-confirm-badge" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <div className="post-confirm-copy text-sm">
+            <p className="font-semibold text-ink">Your meetup is live on the {cName} board.</p>
+            <p className="text-ink-soft">Share it below or check My board when seat requests come in.</p>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <article className="card overflow-hidden">
           <div className="space-y-4 p-5 md:p-7">
@@ -91,15 +109,35 @@ export default async function MeetupPage({ params }: Props) {
             </div>
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] md:text-[36px]">{t.title}</h1>
             <VenueMapLinks place={t.place} city={t.city} showCity />
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
-              <span>
-                Hosted by <span className="font-semibold text-ink">{t.host_first_name}</span>
-              </span>
-              <span className="num flex items-center gap-1.5 text-ink">
-                <span className="live-dot" aria-hidden />
-                Met IRL: {t.host_met_irl}
-              </span>
-            </p>
+            <div className="flex items-center gap-3 pt-1">
+              {t.host_photo ? (
+                <div className="relative flex-none overflow-hidden rounded-[8px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={t.host_photo}
+                    alt=""
+                    className="host-avatar"
+                    decoding="async"
+                    draggable={false}
+                    data-protect-photo
+                  />
+                  <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
+                </div>
+              ) : (
+                <span aria-hidden="true" className="host-avatar-fallback">
+                  {initial}
+                </span>
+              )}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+                <span>
+                  Hosted by <span className="font-semibold text-ink">{t.host_first_name}</span>
+                </span>
+                <span className="num flex items-center gap-1.5 text-ink">
+                  <span className="live-dot" aria-hidden />
+                  Met IRL: {t.host_met_irl}
+                </span>
+              </p>
+            </div>
           </div>
           <div className="perforation" aria-hidden />
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-7">
@@ -134,7 +172,7 @@ export default async function MeetupPage({ params }: Props) {
             title={t.title}
             place={t.place}
             city={t.city}
-            cityLabel={cityName(t.city)}
+            cityLabel={cName}
             when={`${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}`}
           />
           <div className="surface space-y-2 p-5 text-sm leading-relaxed text-ink-soft">

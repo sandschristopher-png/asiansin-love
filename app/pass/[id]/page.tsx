@@ -19,7 +19,9 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ code?: s
 const NO_SHOW_HOURS = 48;
 
 function timeIn(tz: string, iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true })
+    .format(new Date(iso))
+    .replace(':00 ', ' ');
 }
 function dateIn(tz: string, iso: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));

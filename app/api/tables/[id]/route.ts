@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { fail, isUuid, json, requireMember } from '@/lib/server/api';
 
@@ -18,5 +19,6 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     .maybeSingle();
   if (error) return fail('Could not cancel the table.', 500);
   if (!data) return fail('Only the host can cancel an open table.', 403);
+  revalidateTag('board', { expire: 0 });
   return json({ ok: true });
 }

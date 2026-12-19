@@ -11,7 +11,7 @@ export default function NotFound() {
         This page is not on the board
       </h1>
       <p className="text-[15px] leading-[1.6] text-ink-soft">
-        That plan may have already passed, or the link was mistyped. See open plans across Manila, Cebu City, and Phnom Penh.
+        That plan may have already passed, or the link was mistyped. See open plans across Metro Manila, Cebu City, and Phnom Penh.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link href="/meetups" className="btn-primary">See open plans</Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
+import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionHeading, PreviewNotice } from '@/components/site/SectionHeading';
 import { getAllCounts } from '@/lib/board/data';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Cities',
-  description: 'City boards for coffee meetups and small-group hangouts in Manila, Cebu City, and Phnom Penh.',
+  description: 'City boards for coffee meetups and small-group hangouts in Metro Manila, Cebu City, and Phnom Penh.',
   alternates: { canonical: 'https://meetin.asia/cities' },
 };
 
@@ -21,10 +22,15 @@ export default async function CitiesPage() {
     <>
       {previewFixturesOn() && <PreviewNotice />}
       <section className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
-        <SectionHeading
-          title="Pick a city board"
-          lead="We are starting small on purpose: three cities, public places only, and plans up to two weeks ahead. More cities open as these boards fill up."
-        />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            title="Pick a city board"
+            lead="We are starting small on purpose: three cities, public places only, and plans up to two weeks ahead. More cities open as these boards fill up."
+          />
+          <div className="mb-8 md:mb-10">
+            <ShareBoardButton city={null} cityName={null} pathOverride="/cities" label="Share cities" />
+          </div>
+        </div>
         <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {MARKETS.map((m, i) => (
             <Reveal key={m.slug} variant="media" delay={i * 0.07}>

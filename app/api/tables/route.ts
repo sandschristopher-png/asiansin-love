@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
 import { prepublish } from '@/lib/safety/prepublish';
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
 
-  if (!isCitySlug(b.city)) return fail('Pick Manila, Cebu City or Phnom Penh.');
+  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City or Phnom Penh.');
   const place = checkPlace(b.place);
   if (!place.ok) return fail(place.error);
   if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
@@ -66,5 +67,6 @@ export async function POST(req: Request) {
     return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
   }
   const row = data as { id: string; code: string };
+  revalidateTag('board', { expire: 0 });
   return json({ id: row.id, code: row.code });
 }

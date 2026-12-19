@@ -19,7 +19,8 @@ export function venueMapQuery(place: string, citySlug?: string | null): string {
   if (!market) return clean;
   const lower = clean.toLowerCase();
   const parts = [clean];
-  if (!lower.includes(market.name.toLowerCase())) parts.push(market.name);
+  const cityNeedles = market.slug === 'manila' ? ['metro manila', 'manila'] : [market.name.toLowerCase()];
+  if (!cityNeedles.some((n) => lower.includes(n))) parts.push(market.name);
   if (!lower.includes(market.country.toLowerCase())) parts.push(market.country);
   return parts.join(', ');
 }

@@ -11,9 +11,9 @@ export interface HeroCity {
   label: string;
 }
 
-/** Order on screen; the homepage always opens on Manila. */
+/** Order on screen; the homepage always opens on Metro Manila. */
 export const HERO_CITIES: readonly HeroCity[] = [
-  { key: 'manila', label: 'Manila' },
+  { key: 'manila', label: 'Metro Manila' },
   { key: 'cebu-city', label: 'Cebu City' },
   { key: 'phnom-penh', label: 'Phnom Penh' },
 ];

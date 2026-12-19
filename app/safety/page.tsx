@@ -20,7 +20,7 @@ const RULES: Rule[] = [
     short: 'Public places',
     points: [
       'Every meetup card names a public place: a cafe, park, mall or restaurant with other people around. Private homes, condos and hotel rooms are never allowed, and posts that name them are blocked.',
-      'Slots are morning (08:00 to 12:00), afternoon (12:00 to 17:00) and early evening (17:00 to 22:00), local time.',
+      'Slots are morning (8 AM to 12 PM), afternoon (12 PM to 5 PM) and early evening (5 PM to 10 PM), local time.',
       'Arrange your own ride (Grab, PassApp or a metered taxi) and leave whenever you like. You owe nobody your time.',
     ],
   },
@@ -92,7 +92,7 @@ export default function SafetyPage() {
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
-            Manila, Cebu City, and Phnom Penh.
+            Metro Manila, Cebu City, and Phnom Penh.
           </p>
         </div>
       </section>

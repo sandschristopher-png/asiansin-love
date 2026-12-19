@@ -7,7 +7,7 @@ import { JoinForm } from './JoinForm';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Join',
-  description: 'Join Meet in Asia to post meetups, ask for seats and say hi to people around Manila, Cebu City and Phnom Penh. Free, 18+.',
+  description: 'Join Meet in Asia to post meetups, ask for seats and say hi to people around Metro Manila, Cebu City and Phnom Penh. Free, 18+.',
   alternates: { canonical: 'https://meetin.asia/join' },
 };
 

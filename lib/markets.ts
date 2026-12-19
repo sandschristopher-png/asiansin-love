@@ -3,7 +3,7 @@
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
  * supabase/migrations/20261218_0[2-4]_*.sql list exactly the same keys (scripts/test-board.mjs checks the two agree).
  *
- * Launch scope: Philippines (Manila, Cebu City) and Cambodia (Phnom Penh). English only.
+ * Launch scope: Philippines (Metro Manila, Cebu City) and Cambodia (Phnom Penh). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
  */
 
@@ -37,11 +37,11 @@ export interface Market {
   imageAlt: string;
 }
 
-/** In display order everywhere: Manila, Cebu City, Phnom Penh. */
+/** In display order everywhere: Metro Manila, Cebu City, Phnom Penh. */
 export const MARKETS: readonly Market[] = [
   {
     slug: 'manila',
-    name: 'Manila',
+    name: 'Metro Manila',
     country: 'Philippines',
     timeZone: 'Asia/Manila',
     utcOffsetHours: 8,
@@ -129,9 +129,9 @@ export const TIME_SLOTS = [
 export type TimeSlot = (typeof TIME_SLOTS)[number]['key'];
 
 export const GROUP_SIZES = [
-  { key: 'one_on_one', label: '1-on-1 coffee', seats: 2 },
-  { key: 'small_3_4', label: 'Small group 3 to 4', seats: 4 },
-  { key: 'small_5_6', label: 'Small group 5 to 6', seats: 6 },
+  { key: 'one_on_one', label: '1-on-1', seats: 2 },
+  { key: 'small_3_4', label: '3 to 4 people', seats: 4 },
+  { key: 'small_5_6', label: '5 to 6 people', seats: 6 },
 ] as const;
 export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
 
@@ -140,10 +140,10 @@ export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
  * Strictly non-dating: Meet in Asia is a city social board for public meetups and small-group hangouts.
  */
 export const CHIPS = [
-  { key: 'coffee_hangouts', label: 'Coffee & hangouts' },
-  { key: 'friends_locals', label: 'Friends & locals' },
+  { key: 'coffee_hangouts', label: 'Hangouts' },
+  { key: 'friends_locals', label: 'Group events' },
   { key: 'new_in_town', label: 'New in town' },
-  { key: 'activities_walks', label: 'Activities & walks' },
+  { key: 'activities_walks', label: 'Activities' },
 ] as const;
 export type ChipKey = (typeof CHIPS)[number]['key'];
 
@@ -151,7 +151,7 @@ export const LANGUAGES = ['English', 'Tagalog', 'Cebuano', 'Khmer', 'Other'] as 
 export type Language = (typeof LANGUAGES)[number];
 
 export const OPENERS = [
-  { key: 'coffee_this_week', label: 'Up for a coffee this week?' },
+  { key: 'coffee_this_week', label: 'Free to hang out this week?' },
   { key: 'favorite_spots', label: 'Any favorite spots around here?' },
   { key: 'join_a_table', label: 'Want to post a meetup together?' },
 ] as const;

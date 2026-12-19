@@ -10,12 +10,16 @@ export function fmtDate(date: string): string {
   return `${WEEKDAY[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH[d.getUTCMonth()]}`;
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const fmtHour12 = (hour: number) => {
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  const period = hour >= 12 && hour < 24 ? 'PM' : 'AM';
+  return `${h} ${period}`;
+};
 
-/** "evening" -> "17:00 to 22:00" (local time). */
+/** "afternoon" -> "12 PM to 5 PM" (local time). */
 export function slotTimes(slot: TimeSlot | string): string {
   const s = TIME_SLOTS.find((t) => t.key === slot);
-  return s ? `${pad(s.startHour)}:00 to ${pad(s.endHour)}:00` : '';
+  return s ? `${fmtHour12(s.startHour)} to ${fmtHour12(s.endHour)}` : '';
 }
 
 export function seatsOpen(t: { seats_total: number; seats_taken: number }): number {

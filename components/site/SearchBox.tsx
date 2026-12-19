@@ -11,9 +11,15 @@ interface Item {
   label: string;
   sub: string;
   href: string;
+  keywords: string;
 }
 
-const CITY_ITEMS: Item[] = MARKETS.map((m) => ({ label: m.name, sub: `${m.country} | city board`, href: `/cities/${m.slug}` }));
+const CITY_ITEMS: Item[] = MARKETS.map((m) => ({
+  label: m.name,
+  sub: `${m.hubs.join(', ')} · ${m.country}`,
+  href: `/cities/${m.slug}`,
+  keywords: [m.name, m.slug, m.country, ...m.districts, ...m.hubs].join(' ').toLowerCase(),
+}));
 
 /**
  * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted rounded-full bar
@@ -43,7 +49,7 @@ export function SearchBox({
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return CITY_ITEMS;
-    return CITY_ITEMS.filter((i) => i.label.toLowerCase().includes(needle) || i.sub.toLowerCase().includes(needle));
+    return CITY_ITEMS.filter((i) => i.keywords.includes(needle));
   }, [q]);
 
   useEffect(() => {

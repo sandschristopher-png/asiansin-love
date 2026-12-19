@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { notifyBoard } from '@/lib/board/notify';
@@ -27,5 +28,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your Meetup Pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
       : { type: 'seat_declined', title: `The host could not fit you in at ${code}`, description: 'Other meetups are open this week.', link: '/meetups', actorId: user.id, ref: id });
   });
+  if (b.approve) revalidateTag('board', { expire: 0 });
   return json({ pass_id: passId ?? null });
 }

@@ -198,7 +198,7 @@ export default async function Home() {
           <div className="min-w-0">
             <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[44px]">See who is free</h2>
             <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
-              Manila, Cebu City, and Phnom Penh. One board each, free to join.
+              Metro Manila, Cebu City, and Phnom Penh. One board each, free to join.
             </p>
           </div>
           <Link href="/meetups" className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open plans</Link>

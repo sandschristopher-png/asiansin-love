@@ -12,6 +12,7 @@ import { MEETUP_LIST } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
 import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
+import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,11 +27,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = getMarket(slug);
   if (!m) return {};
   const url = `https://meetin.asia/cities/${m.slug}`;
-  const title = `${m.name} board: coffee meetups and small-group hangouts`;
-  const description = `This week's board in ${m.name}: meetups at public cafes, parks, and restaurants, small groups, and daytime plans. Meetups can be posted up to two weeks ahead.`;
+  const title = `${m.name} Meetups & Small-Group Hangouts (${m.hubs.join(', ')})`;
+  const description = `Free public meetups, cafe coworking, movies, and small-group hangouts in ${m.name} (${m.hubs.join(', ')}). Open to locals, residents, newcomers, and visitors. Post a plan up to two weeks ahead.`;
+  const keywords = [
+    `${m.name} meetups`,
+    `${m.name} hangouts`,
+    `make friends in ${m.name}`,
+    `things to do in ${m.name}`,
+    ...m.hubs.map((h) => `${h} ${m.name} meetups`),
+    ...(m.slug === 'manila' ? ['Manila meetups', 'Makati hangouts', 'BGC meetups', 'Pasay meetups'] : []),
+  ];
   return {
     title,
     description,
+    keywords,
     alternates: { canonical: url },
     openGraph: { title, description, url, images: [{ url: `/board/${m.slug}/image`, width: 1080, height: 1350, alt: `${m.name} board this week` }] },
     twitter: { card: 'summary_large_image', title, description, images: [`/board/${m.slug}/image`] },
@@ -57,6 +67,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: cityBoardJsonLd(market, tables) }} />
       {previewFixturesOn() && <PreviewNotice />}
       <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
