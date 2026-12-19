@@ -52,6 +52,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             <Link
               key={l.href}
               href={l.href}
+              prefetch={true}
               aria-current={active(l.href) ? 'page' : undefined}
               className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
             >
@@ -59,7 +60,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
+            <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
               My board
             </Link>
           )}

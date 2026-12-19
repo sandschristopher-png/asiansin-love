@@ -18,6 +18,7 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
     <li className="ledger-row">
       <Link
         href={`/meetups/${meetup.id}`}
+        prefetch={true}
         className="group grid gap-x-10 gap-y-3 rounded-[6px] py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:py-7"
       >
         <span className="flex min-w-0 items-start gap-4">

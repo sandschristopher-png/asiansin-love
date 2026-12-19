@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Turnstile } from '@/components/forms/Turnstile';
+import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
@@ -56,8 +56,12 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
     if (title.trim().length < 3) return setError('Give your plan a short title.');
     if (place.trim().length < 3) return setError('Name a public place or neighborhood.');
     if (!confirmed) return setError('Confirm the place is public: no private homes or hotel rooms.');
-    if (!token) return setError('Please complete the bot check.');
     setBusy(true);
+    const activeToken = await ensureBotToken(token);
+    if (!activeToken) {
+      setBusy(false);
+      return setError('Please complete the bot check.');
+    }
     const r = await postJson<{ id: string; code: string }>('/api/tables', {
       city,
       place,
@@ -68,7 +72,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
       group_size: group,
       intent_tag: intent,
       note,
-      turnstile: token,
+      turnstile: activeToken,
     });
     if (!r.ok) {
       setBusy(false);

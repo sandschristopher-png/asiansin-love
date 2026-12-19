@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Turnstile } from '@/components/forms/Turnstile';
+import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
 import { isNativeApp } from '@/lib/nativeApp';
@@ -45,10 +45,14 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adult) return setError('Confirm you are 18 or older first.');
-    if (!token) return setError('Please complete the bot check.');
     setBusy('email');
     setError(null);
-    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: token, adult });
+    const activeToken = await ensureBotToken(token);
+    if (!activeToken) {
+      setBusy(null);
+      return setError('Please complete the bot check.');
+    }
+    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult });
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);

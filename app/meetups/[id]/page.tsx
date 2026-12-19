@@ -60,11 +60,9 @@ async function viewerState(tableId: string, userId: string | null, full: boolean
 }
 
 export default async function MeetupPage({ params, searchParams }: Props) {
-  const { id } = await params;
-  const { posted } = await searchParams;
-  const t = await getPublicTable(id);
+  const [{ id }, { posted }] = await Promise.all([params, searchParams]);
+  const [t, user] = await Promise.all([getPublicTable(id), currentUser()]);
   if (!t) notFound();
-  const user = await currentUser();
   const now = new Date();
   const { state, passId } = await viewerState(t.id, user?.id ?? null, seatsOpen(t) === 0);
   const today = isToday(t, t.city, now);

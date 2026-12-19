@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, ChevronDown } from 'lucide-react';
-import { Turnstile } from '@/components/forms/Turnstile';
+import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, LANGUAGES, LIMITS, MARKETS, type CitySlug } from '@/lib/markets';
 import type { IntroCardRow } from '@/lib/board/types';
@@ -101,8 +101,12 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
     setError(null);
     setSaved(false);
     if (!adult) return setError('Confirm you are 18 or older.');
-    if (!token) return setError('Please complete the bot check.');
     setBusy('save');
+    const activeToken = await ensureBotToken(token);
+    if (!activeToken) {
+      setBusy(null);
+      return setError('Please complete the bot check.');
+    }
     const r = await postJson('/api/intro', {
       display_name: name,
       city,
@@ -114,7 +118,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       intro,
       photo_url: photo,
       is_adult_confirmed: adult,
-      turnstile: token,
+      turnstile: activeToken,
     });
     setBusy(null);
     setToken(null);

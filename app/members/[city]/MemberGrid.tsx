@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Turnstile } from '@/components/forms/Turnstile';
+import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { postJson } from '@/lib/client/api';
 import { LIMITS, OPENERS, label } from '@/lib/markets';
@@ -96,10 +96,14 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
   const [sent, setSent] = useState(false);
 
   const send = async () => {
-    if (!token) return setError('Please complete the bot check.');
     setBusy(true);
     setError(null);
-    const r = await postJson('/api/say-hi', { recipient: to, opener, note, turnstile: token });
+    const activeToken = await ensureBotToken(token);
+    if (!activeToken) {
+      setBusy(false);
+      return setError('Please complete the bot check.');
+    }
+    const r = await postJson('/api/say-hi', { recipient: to, opener, note, turnstile: activeToken });
     setBusy(false);
     if (!r.ok) {
       setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your Intro Card on My board first.' : r.error);

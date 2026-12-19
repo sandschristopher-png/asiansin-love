@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
  * Modes:
  * - 'enforced': Cloudflare Turnstile when both NEXT_PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set.
  * - 'misconfigured': Only one of the two Turnstile keys is set, or production has no server signing secret at all.
- * - 'builtin': Self-hosted HMAC + dwell-time + Web Crypto SHA-256 proof + single-use nonce check on Vercel/Supabase
+ * - 'builtin': Self-hosted HMAC + SHA-256 proof-of-work + single-use nonce check on Vercel/Supabase
  *   (uses BOT_CHECK_SECRET, ADMIN_ACTION_SECRET, or SUPABASE_SERVICE_ROLE_KEY automatically with zero external accounts).
  * - 'dev-skip': Local non-production development when neither Turnstile keys nor server secrets are set.
  */
@@ -15,9 +15,10 @@ export type TurnstileResult = { ok: true; skipped: boolean } | { ok: false; erro
 export type BotCheckMode = 'enforced' | 'builtin' | 'dev-skip' | 'misconfigured';
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-const DIFFICULTY_BITS = 10;
-const MIN_DWELL_MS = 300;
-const MAX_AGE_MS = 15 * 60 * 1000;
+const DIFFICULTY_BITS = 8;
+const ACCEPTED_BITS = [8, 10] as const;
+const CLOCK_SKEW_TOLERANCE_MS = 30 * 1000;
+const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 const MAX_USED_NONCES = 4096;
 
 const usedNonces = new Map<string, number>();
@@ -37,7 +38,7 @@ export function turnstileMode(env: Record<string, string | undefined> = process.
   return 'misconfigured';
 }
 
-function hashIp(ip: string | null, secret: string): string {
+function hashIpTag(ip: string | null, secret: string): string {
   return crypto
     .createHmac('sha256', secret)
     .update(`ip:${ip || 'none'}`)
@@ -45,10 +46,10 @@ function hashIp(ip: string | null, secret: string): string {
     .slice(0, 16);
 }
 
-function signChallenge(ts: number, nonce: string, ipHash: string, secret: string): string {
+function signChallenge(ts: number, nonce: string, ipHash: string, bits: number, secret: string): string {
   return crypto
     .createHmac('sha256', secret)
-    .update(`bot-v1:${ts}.${nonce}.${ipHash}.${DIFFICULTY_BITS}`)
+    .update(`bot-v1:${ts}.${nonce}.${ipHash}.${bits}`)
     .digest('hex')
     .slice(0, 32);
 }
@@ -77,8 +78,8 @@ export function issueBotChallenge(
   if (mode !== 'builtin') return { mode };
   const secret = signingSecret(env)!;
   const nonce = crypto.randomBytes(12).toString('hex');
-  const ipHash = hashIp(ip, secret);
-  const sig = signChallenge(now, nonce, ipHash, secret);
+  const ipHash = hashIpTag(ip, secret);
+  const sig = signChallenge(now, nonce, ipHash, DIFFICULTY_BITS, secret);
   return { mode: 'builtin', ts: now, nonce, ipHash, bits: DIFFICULTY_BITS, sig };
 }
 
@@ -95,48 +96,51 @@ function pruneNonces(now: number) {
 
 function verifyBuiltinToken(
   token: unknown,
-  ip: string | null,
   env: Record<string, string | undefined>,
   now = Date.now(),
 ): TurnstileResult {
   const secret = signingSecret(env);
   if (!secret) return { ok: false, error: 'Bot check is not configured.' };
   if (typeof token !== 'string' || !token.startsWith('v1.') || token.length > 256) {
-    return { ok: false, error: 'Please complete the bot check.' };
+    return { ok: false, error: 'Please try submitting again.' };
   }
   const parts = token.split('.');
-  if (parts.length !== 6) return { ok: false, error: 'Please complete the bot check.' };
+  if (parts.length !== 6) return { ok: false, error: 'Please try submitting again.' };
   const [, tsRaw, nonce, ipHash, counterRaw, sig] = parts;
   if (!/^\d{13}$/.test(tsRaw) || !/^[0-9a-f]{24}$/.test(nonce) || !/^[0-9a-f]{16}$/.test(ipHash) || !/^\d{1,8}$/.test(counterRaw) || !/^[0-9a-f]{32}$/.test(sig)) {
-    return { ok: false, error: 'Please complete the bot check.' };
+    return { ok: false, error: 'Please try submitting again.' };
   }
 
   const ts = Number(tsRaw);
   const age = now - ts;
-  if (!Number.isFinite(age) || age < MIN_DWELL_MS || age > MAX_AGE_MS) {
-    return { ok: false, error: 'Bot check expired. Please try again.' };
+  if (!Number.isFinite(age) || age < -CLOCK_SKEW_TOLERANCE_MS || age > MAX_AGE_MS) {
+    return { ok: false, error: 'Session refreshed. Please tap post once more.' };
   }
 
-  const expectedIpHash = hashIp(ip, secret);
-  if (ipHash !== expectedIpHash) {
-    return { ok: false, error: 'Bot check failed. Please try again.' };
-  }
-
-  const expectedSig = signChallenge(ts, nonce, ipHash, secret);
+  // Match the server HMAC across current (8-bit) and rollout (10-bit) challenges without breaking
+  // dual-stack IPv6/IPv4 or mobile CGNAT users whose egress IP changes between challenge GET and form POST.
   const sigBuf = Buffer.from(sig, 'utf8');
-  const expBuf = Buffer.from(expectedSig, 'utf8');
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return { ok: false, error: 'Bot check failed. Please try again.' };
+  let matchedBits: number | null = null;
+  for (const bits of ACCEPTED_BITS) {
+    const expectedSig = signChallenge(ts, nonce, ipHash, bits, secret);
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf)) {
+      matchedBits = bits;
+      break;
+    }
+  }
+  if (matchedBits === null) {
+    return { ok: false, error: 'Verification expired. Please tap post once more.' };
   }
 
   const digest = crypto.createHash('sha256').update(`${ts}.${nonce}.${ipHash}.${counterRaw}`).digest();
-  if (!hasLeadingZeroBits(digest, DIFFICULTY_BITS)) {
-    return { ok: false, error: 'Bot check failed. Please try again.' };
+  if (!hasLeadingZeroBits(digest, matchedBits)) {
+    return { ok: false, error: 'Verification failed. Please try again.' };
   }
 
   pruneNonces(now);
   if (usedNonces.has(nonce)) {
-    return { ok: false, error: 'Please submit again.' };
+    return { ok: false, error: 'Please tap post once more.' };
   }
   usedNonces.set(nonce, ts + MAX_AGE_MS);
 
@@ -151,7 +155,7 @@ export async function verifyTurnstile(
   const mode = turnstileMode(env);
   if (mode === 'dev-skip') return { ok: true, skipped: true };
   if (mode === 'misconfigured') return { ok: false, error: 'Bot check is not configured.' };
-  if (mode === 'builtin') return verifyBuiltinToken(token, ip, env);
+  if (mode === 'builtin') return verifyBuiltinToken(token, env);
 
   if (typeof token !== 'string' || token.length < 10 || token.length > 4096) {
     return { ok: false, error: 'Please complete the bot check.' };

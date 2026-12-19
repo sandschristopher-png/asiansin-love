@@ -104,18 +104,28 @@ export const getBoard = cache(async (city: CitySlug | null, limit = 60): Promise
   }
 });
 
-export const getPublicTable = cache(async (id: string): Promise<BoardTable | null> => {
-  if (previewFixturesOn()) return previewTables(null, new Date()).find((t) => t.id === id) ?? null;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const db = publicDb();
-  if (!db) return null;
-  try {
+const fetchCachedPublicTable = unstable_cache(
+  async (id: string): Promise<BoardTable | null> => {
+    const db = publicDb();
+    if (!db) return null;
     const { data, error } = await db.rpc('public_table', { p_id: id });
     if (error) return null;
     const row = ((data ?? []) as BoardTable[])[0] ?? null;
     if (!row) return null;
     const [enriched] = await attachHostPhotos([row]);
     return enriched ?? row;
+  },
+  ['public-table-v2'],
+  { revalidate: 20, tags: ['board'] }
+);
+
+export const getPublicTable = cache(async (id: string): Promise<BoardTable | null> => {
+  if (previewFixturesOn()) return previewTables(null, new Date()).find((t) => t.id === id) ?? null;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  try {
+    const row = await fetchCachedPublicTable(id);
+    if (!row) return null;
+    return liveTables([row], new Date())[0] ?? null;
   } catch {
     return null;
   }
