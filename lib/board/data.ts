@@ -65,40 +65,46 @@ async function attachHostPhotos(rows: BoardTable[]): Promise<BoardTable[]> {
   }
 }
 
-const fetchCachedBoard = unstable_cache(
-  async (cityKey: string, limit: number): Promise<BoardTable[]> => {
+const fetchCachedCityBoard = unstable_cache(
+  async (city: CitySlug): Promise<BoardTable[]> => {
     const db = publicDb();
-    if (!db) return [];
-    const city = cityKey === 'all' ? null : (cityKey as CitySlug);
-    const { data, error } = await db.rpc('public_board', { p_city: city, p_limit: limit });
+    if (!db) throw new Error('Supabase not configured');
+    const { data, error } = await db.rpc('public_board', { p_city: city, p_limit: 120 });
     if (error) {
       console.error('[board] public_board failed:', error.message);
-      return [];
+      throw new Error(error.message);
     }
     return attachHostPhotos((data ?? []) as BoardTable[]);
   },
-  ['public-board-v2'],
+  ['public-city-board-v3'],
   { revalidate: 20, tags: ['board'] }
 );
 
 const fetchCachedCounts = unstable_cache(
   async (city: CitySlug): Promise<BoardCounts> => {
     const db = publicDb();
-    if (!db) return EMPTY_COUNTS;
+    if (!db) throw new Error('Supabase not configured');
     const { data, error } = await db.rpc('board_counts', { p_city: city });
-    if (error || !data) return EMPTY_COUNTS;
+    if (error || !data) throw new Error(error?.message || 'board_counts empty');
     const row = (Array.isArray(data) ? data[0] : data) as BoardCounts | undefined;
     return row ?? EMPTY_COUNTS;
   },
-  ['board-counts-v2'],
+  ['board-counts-v3'],
   { revalidate: 20, tags: ['board'] }
 );
 
 export const getBoard = cache(async (city: CitySlug | null, limit = 60): Promise<BoardTable[]> => {
   if (previewFixturesOn()) return previewTables(city, new Date()).slice(0, limit);
   try {
-    const rows = await fetchCachedBoard(city ?? 'all', limit);
-    return liveTables(rows, new Date());
+    if (city) {
+      const rows = await fetchCachedCityBoard(city);
+      return liveTables(rows, new Date()).slice(0, limit);
+    }
+    const lists = await Promise.all(CITY_SLUGS.map((c) => fetchCachedCityBoard(c)));
+    const merged = lists
+      .flat()
+      .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.code.localeCompare(b.code));
+    return liveTables(merged, new Date()).slice(0, limit);
   } catch {
     return [];
   }

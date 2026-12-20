@@ -19,6 +19,7 @@ export function PlanSelect({
   const router = useRouter();
   const listId = useId();
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const selectedIdx = Math.max(0, options.findIndex((o) => o.value === value));
   const [focusIdx, setFocusIdx] = useState(selectedIdx);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -61,6 +62,10 @@ export function PlanSelect({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => {
+          if (!open && wrapRef.current && typeof window !== 'undefined') {
+            const rect = wrapRef.current.getBoundingClientRect();
+            setAlignRight(rect.left + 180 > window.innerWidth && rect.right >= 176);
+          }
           setFocusIdx(selectedIdx);
           setOpen((v) => !v);
         }}
@@ -106,7 +111,9 @@ export function PlanSelect({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="motion-drop card absolute right-0 top-[calc(100%+4px)] z-40 min-w-[164px] p-1"
+          className={`motion-drop card absolute top-[calc(100%+4px)] z-40 min-w-[164px] p-1 ${
+            alignRight ? 'right-0' : 'left-0'
+          }`}
         >
           {options.map((o, idx) => {
             const isSelected = o.value === value;

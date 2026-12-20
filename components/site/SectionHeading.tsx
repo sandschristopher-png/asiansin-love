@@ -6,16 +6,18 @@ export function SectionHeading({
   title,
   lead,
   action,
+  as: Tag = 'h2',
 }: {
   title: ReactNode;
   lead?: string;
   /** `primary` makes it the page's one solid button; use it on at most one heading per page. */
   action?: { href: string; label: string; primary?: boolean };
+  as?: 'h1' | 'h2';
 }) {
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        <h2 className="display text-[24px] font-bold text-ink md:text-[30px]">{title}</h2>
+        <Tag className="display text-[24px] font-bold text-ink md:text-[30px]">{title}</Tag>
         {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
       </div>
       {action && (

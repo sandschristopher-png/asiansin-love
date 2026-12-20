@@ -286,7 +286,7 @@ export function ShareBoardButton({
         onClick={() => {
           if (!open && wrapRef.current && typeof window !== 'undefined') {
             const rect = wrapRef.current.getBoundingClientRect();
-            setAlignRight(rect.left > window.innerWidth - 296);
+            setAlignRight(rect.left + 296 > window.innerWidth && rect.right >= 292);
           }
           setOpen((v) => !v);
           setNote(null);
@@ -299,7 +299,7 @@ export function ShareBoardButton({
       {open && (
         <div
           className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-hairline bg-white p-3 ${
-            alignRight ? 'right-0' : 'left-0 sm:left-auto sm:right-0'
+            alignRight ? 'right-0' : 'left-0'
           }`}
         >
           <p className="mb-2 text-xs font-semibold text-ink">

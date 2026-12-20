@@ -24,6 +24,7 @@ export default async function CitiesPage() {
       <section className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
+            as="h1"
             title="Pick a city board"
             lead="We are starting small on purpose: three cities, public places only, and plans up to two weeks ahead. More cities open as these boards fill up."
           />
