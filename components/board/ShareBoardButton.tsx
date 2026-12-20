@@ -12,78 +12,53 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   viber: 'Viber',
 };
 
-/** Official brand SVG icons (solid fills only, zero gradients) plus clipboard copy / check icons. */
+/** Official brand SVG glyphs styled in Meet in Asia deep pine (#355E54 -> #24423B on hover) with balanced editorial weight. */
 function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
+  const cls = 'h-4 w-4 flex-none text-[#355E54] transition-colors duration-150 group-hover:text-[#1F3A34]';
   if (kind === 'facebook') {
     return (
-      <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#1877F2" />
-        <path
-          fill="#FFFFFF"
-          d="M15.12 15.2l.44-2.88h-2.76v-1.87c0-.79.39-1.56 1.63-1.56h1.26V6.44s-1.14-.2-2.24-.2c-2.28 0-3.77 1.38-3.77 3.89v2.19H7.14v2.88h2.54v6.97a10.1 10.1 0 003.12 0V15.2h2.32z"
-        />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M14.2 13.5h2.45l.95-3.8H14.2V7.75c0-1.02.32-1.85 1.92-1.85h1.58V2.54c-.34-.05-1.38-.14-2.62-.14-2.77 0-4.58 1.66-4.58 4.74v2.56H7.6v3.8h2.9v8.1h3.7v-8.1z" />
       </svg>
     );
   }
   if (kind === 'messenger') {
     return (
-      <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="#0084FF"
-          d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.2 5.42 3.15 7.2.16.14.26.35.27.57l.05 1.78c.02.57.61.94 1.13.71l1.99-.88c.17-.08.36-.1.55-.05.9.25 1.86.38 2.86.38 5.64 0 10-4.13 10-9.71S17.64 2 12 2z"
-        />
-        <path
-          fill="#FFFFFF"
-          d="M6.3 14.54l2.94-4.66c.47-.74 1.47-.93 2.17-.4l2.33 1.75a.6.6 0 00.72 0l3.15-2.39c.42-.32.97.18.69.63l-2.94 4.66c-.47.74-1.47.93-2.17.4l-2.33-1.75a.6.6 0 00-.72 0l-3.15 2.39c-.42.32-.97-.18-.69-.63z"
-        />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.25c-5.48 0-9.75 4-9.75 9.38 0 2.81 1.17 5.25 3.07 6.97.16.14.25.34.26.55l.05 1.72c.02.55.59.91 1.09.69l1.93-.85c.16-.08.35-.1.53-.05.88.24 1.81.37 2.82.37 5.48 0 9.75-4 9.75-9.4S17.48 2.25 12 2.25zm0 17.06c-.85 0-1.69-.12-2.47-.34a1.55 1.55 0 00-1.09.1l-1.32.58-.03-1.08a1.55 1.55 0 00-.51-1.1c-1.6-1.45-2.53-3.51-2.53-5.84 0-4.47 3.48-7.65 7.95-7.65s7.95 3.18 7.95 7.65-3.48 7.68-7.95 7.68zm4.45-9.95l-2.85 3.01a.52.52 0 01-.71.03l-2.08-1.56a1.3 1.3 0 00-1.88.35L6.27 15.4c-.29.45.26.95.68.63l2.85-3.01a.52.52 0 01.71-.03l2.08 1.56c.6.45 1.46.3 1.88-.35l2.66-4.21c.29-.45-.26-.95-.68-.63z" />
       </svg>
     );
   }
   if (kind === 'telegram') {
     return (
-      <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="#26A5E4" />
-        <path
-          fill="#FFFFFF"
-          d="M16.95 7.62l-1.84 8.69c-.14.62-.5.77-1.02.48l-2.82-2.08-1.36 1.31c-.15.15-.28.28-.57.28l.2-2.87 5.23-4.72c.23-.2-.05-.31-.35-.11L7.97 12.66l-2.78-.87c-.6-.19-.62-.6.13-.89l10.86-4.19c.5-.18.94.12.77.91z"
-        />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.72 4.63L3.16 11.4c-1.15.46-1.14 1.11-.21 1.4l4.51 1.41 10.43-6.58c.49-.3.95-.14.57.2l-8.45 7.63-.31 4.58c.46 0 .66-.21.92-.46l2.2-2.14 4.58 3.38c.84.47 1.45.23 1.66-.78l3-14.12c.31-1.23-.47-1.79-1.34-1.29z" />
       </svg>
     );
   }
   if (kind === 'whatsapp') {
     return (
-      <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="#25D366"
-          d="M12.04 2C6.55 2 2.1 6.45 2.1 11.94c0 1.75.46 3.46 1.33 4.97L2 22l5.23-1.37a9.9 9.9 0 004.81 1.23h.01c5.49 0 9.95-4.45 9.95-9.94A9.94 9.94 0 0012.04 2z"
-        />
-        <path
-          fill="#FFFFFF"
-          d="M17.46 14.38c-.29-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.15-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.49.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.86 1.21 3.06c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.74-.71 1.99-1.4.24-.69.24-1.28.17-1.4-.07-.13-.27-.2-.57-.35z"
-        />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.3 14.32c-.28-.14-1.68-.83-1.94-.92-.26-.1-.45-.14-.64.14-.19.29-.73.92-.9 1.11-.16.19-.34.21-.62.07-.29-.14-1.21-.45-2.3-1.42-.85-.75-1.42-1.69-1.59-1.98-.17-.29-.02-.44.12-.58.13-.13.29-.34.43-.5.14-.17.19-.29.28-.48.1-.19.05-.36-.02-.5-.07-.14-.64-1.55-.88-2.12-.23-.56-.47-.48-.64-.49h-.55c-.19 0-.5.07-.76.36-.26.29-1 1-1 2.4s1.02 2.76 1.17 2.95c.14.19 2.02 3.08 4.89 4.32.68.3 1.21.47 1.63.61.69.21 1.31.18 1.8.11.55-.08 1.68-.68 1.92-1.35.23-.67.23-1.24.16-1.35-.07-.12-.26-.19-.55-.34zM12.04 2.25c-5.32 0-9.65 4.33-9.65 9.65 0 1.7.45 3.36 1.29 4.82L2.3 21.75l5.13-1.34a9.61 9.61 0 004.61 1.18c5.32 0 9.65-4.33 9.65-9.65 0-2.58-1-5-2.83-6.83a9.58 9.58 0 00-6.82-2.86zm0 17.68c-1.44 0-2.85-.39-4.09-1.12l-.29-.17-3.04.8.81-2.96-.19-.3a7.98 7.98 0 01-1.23-4.27c0-4.42 3.6-8.02 8.03-8.02 2.14 0 4.16.84 5.67 2.35a7.97 7.97 0 012.35 5.68c0 4.42-3.6 8.01-8.02 8.01z" />
       </svg>
     );
   }
   if (kind === 'viber') {
     return (
-      <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2" y="2" width="20" height="20" rx="6" fill="#7360F2" />
-        <path
-          fill="#FFFFFF"
-          d="M16.65 14.38c-.39-.32-1.46-.97-1.85-1.13-.4-.16-.69-.13-.95.21-.25.33-.64.81-.8.97-.17.16-.34.19-.64.05a7.7 7.7 0 01-2.29-1.41 8.47 8.47 0 01-1.57-1.95c-.16-.29-.02-.45.13-.6.13-.13.3-.34.44-.51.15-.17.2-.29.3-.49.1-.2.05-.37-.02-.52-.07-.15-.65-1.58-.89-2.16-.23-.56-.47-.48-.65-.49h-.55c-.2 0-.51.07-.78.37-.27.29-1.02 1-1.02 2.43s1.04 2.81 1.19 3c.15.2 2.05 3.13 4.97 4.39 1.84.8 2.57.87 3.49.73.57-.09 1.71-.7 1.95-1.38.24-.68.24-1.26.17-1.38-.07-.12-.27-.2-.63-.49zm-4.1-8.38a.55.55 0 000 1.1c2.42 0 4.39 1.97 4.39 4.39a.55.55 0 101.1 0A5.5 5.5 0 0012.55 6zm0 2.1a.55.55 0 000 1.1c1.26 0 2.29 1.03 2.29 2.29a.55.55 0 101.1 0 3.4 3.4 0 00-3.39-3.39z"
-        />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.35c-5.38 0-9.4 3.55-9.4 8.78 0 2.58 1.07 4.82 2.9 6.32v3.2c0 .48.55.75.93.45l2.7-2.12c.91.22 1.88.34 2.87.34 5.38 0 9.4-3.56 9.4-8.79 0-5.22-4.02-8.18-9.4-8.18zm0 15.27c-.93 0-1.84-.12-2.68-.36a1.1 1.1 0 00-.98.19l-1.56 1.22v-1.76c0-.37-.17-.71-.46-.94-1.5-1.18-2.32-2.89-2.32-4.84 0-4.27 3.27-7.08 7.7-7.08s7.7 2.41 7.7 6.48c0 4.28-3.27 7.09-7.4 7.09zm4.18-4.27c-.35-.29-1.3-.87-1.66-1.01-.36-.14-.62-.12-.85.19-.22.3-.57.73-.72.87-.15.14-.31.17-.57.05a6.9 6.9 0 01-2.05-1.27 7.6 7.6 0 01-1.41-1.75c-.14-.26-.02-.4.12-.54.12-.12.27-.3.4-.46.13-.15.18-.26.27-.44.09-.18.04-.33-.02-.47-.06-.13-.58-1.42-.8-1.94-.2-.5-.42-.43-.58-.44h-.5c-.18 0-.46.06-.7.33-.24.26-.91.9-.91 2.18s.93 2.52 1.07 2.7c.13.18 1.84 2.81 4.46 3.94 1.65.72 2.31.78 3.13.65.51-.08 1.54-.63 1.75-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.58-.41zm-3.68-7.48a.52.52 0 000 1.04c2.12 0 3.84 1.72 3.84 3.84a.52.52 0 101.04 0 4.89 4.89 0 00-4.88-4.88zm0 1.92a.52.52 0 000 1.04c1.06 0 1.92.86 1.92 1.92a.52.52 0 101.04 0 2.96 2.96 0 00-2.96-2.96z" />
       </svg>
     );
   }
   if (kind === 'copied') {
     return (
-      <svg className="h-4 w-4 flex-none text-[#355E54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>
     );
   }
   return (
-    <svg className="h-4 w-4 flex-none text-[#355E54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="9" y="9" width="11" height="11" rx="2" />
       <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
     </svg>
@@ -175,7 +150,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
 }
 
 const ITEM_BTN =
-  'inline-flex min-h-[40px] items-center gap-2 rounded-[6px] bg-[#0D1B1E]/[0.045] px-2.5 py-2 text-left text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-[#D5E8E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40';
+  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-[#E8F1E9]/70 px-3 py-2 text-left text-[13px] font-semibold text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/25 transition-colors duration-150 hover:bg-[#D5E8E0] hover:ring-[#7AA18E]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40';
 
 /**
  * Board share menu for /, /cities, /cities/[slug], and /meetups: official branded icons for the top apps in the
