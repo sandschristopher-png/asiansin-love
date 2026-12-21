@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 /**
  * Homepage hero: Camille in the denim jacket, full bleed (w-full, no padding, margins, or radius).
- * Clean architectural bottom edge (no mismatched gradient fade) with redundant city labels removed.
+ * Clean architectural bottom edge with zero CSS blur.
  * Overlaid headline, subtext, and single CTA on both mobile (bottom-left) and desktop (centered left).
  */
 export function HomeHero() {
