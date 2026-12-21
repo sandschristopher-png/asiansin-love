@@ -74,7 +74,7 @@ export default async function Home() {
       {/* Flat bands alternate below the hero, with no rules between them: cream, white, cream, white, cream, ink. */}
       {/* 2. This week's board (cream): cities and live meetups first, right under the hero. */}
       <HomeCityProvider>
-        <section className={`band-wash mt-9 lg:mt-11 ${BAND}`}>
+        <section className={`band-wash ${BAND}`}>
           <Reveal className={WRAP}>
             <CityPills />
             <div className="mt-6 md:mt-8">
