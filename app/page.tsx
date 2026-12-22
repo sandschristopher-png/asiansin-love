@@ -140,16 +140,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (paper): the uncropped park selfie (3:4) to the left of the copy. */}
+      {/* 5. Two people, or a small group (paper): the uncropped evening selfie (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[360px] lg:max-w-[315px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-walk.webp"
-              alt="Camille and a new friend with a backpack taking a selfie on a tree-lined path during a casual park walk"
-              width={1200}
-              height={1600}
-              sizes="(min-width: 1024px) 315px, 360px"
+              src="/images/camille/bgc-evening.webp"
+              alt="Camille taking a selfie with two friends under string lights on an evening walk in the city"
+              width={2000}
+              height={1500}
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
               draggable={false}
@@ -160,9 +160,8 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}>Two people, or a small group</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
-              new friends who enjoy the same things. Grab a table, take a park walk, or catch a movie. Start with one simple
-              meetup for two or four.
+              New in town, just passing through, or local for years and looking for easy company? Grab a table, take a walk, or
+              catch a movie. Start with one simple meetup for three or four.
             </p>
           </Reveal>
         </div>
