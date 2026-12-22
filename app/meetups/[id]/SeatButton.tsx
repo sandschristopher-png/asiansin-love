@@ -22,7 +22,7 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
     setBusy(false);
     if (!r.ok) {
       setState(prev);
-      if (r.code === 'INTRO_CARD_REQUIRED') setMsg('Post your Intro Card on My board first, then come back for a seat.');
+      if (r.code === 'INTRO_CARD_REQUIRED') setMsg('Post your intro card on My board first, then come back for a seat.');
       else setMsg(r.error);
     }
   };
@@ -67,7 +67,7 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
               </svg>
             </span>
             <p className="post-confirm-copy leading-relaxed">
-              Seat requested. The host sees your Intro Card and decides. Nothing else is shared until they approve.
+              Seat requested. The host sees your intro card and decides. Nothing else is shared until they approve.
             </p>
           </div>
           <button type="button" className="btn-secondary w-full justify-center" disabled={busy} onClick={withdraw}>
@@ -77,7 +77,7 @@ export function SeatButton({ tableId, initial, passId }: { tableId: string; init
       )}
       {state === 'approved' && (
         <Link href={passId ? `/pass/${passId}` : '/me'} prefetch={true} className="btn-primary w-full justify-center">
-          Open your Meetup Pass
+          Open your meetup pass
         </Link>
       )}
       {state === 'declined' && <p className="surface p-3 text-sm text-ink-soft">The host could not fit you in this time. Other meetups are open this week.</p>}

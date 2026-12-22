@@ -8,7 +8,7 @@ export function EmptyBoardPanel({ cityName, clearHref, tight = false }: { cityNa
   // The homepage (tight) invites the first post; the full boards keep the plain line.
   const line = tight
     ? 'Be the first to put something on the board. A movie, a walk, dinner, or coworking all count.'
-    : 'Start the first plan for a movie, a walk, dinner, or coworking.';
+    : 'Start the first meetup for a movie, a walk, dinner, or coworking.';
   const filtered = Boolean(clearHref);
   return (
     <div className={tight ? 'pt-2' : 'py-10 md:py-12'}>

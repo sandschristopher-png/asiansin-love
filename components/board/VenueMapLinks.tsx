@@ -18,7 +18,7 @@ function detectAppleDevice(): boolean {
 }
 
 /**
- * Tappable venue name plus quiet native map and GPS directions links. Detects Apple devices on the client so iPhone,
+ * Venue name plus quiet native map and GPS directions links. Detects Apple devices on the client so iPhone,
  * iPad, and Mac visitors get native Apple Maps alongside Google Maps; Android and desktop open Google Maps directly.
  */
 export function VenueMapLinks({
@@ -38,15 +38,7 @@ export function VenueMapLinks({
   return (
     <div className="space-y-1">
       <p className="text-[15px] text-ink-soft">
-        <a
-          href={primaryMap}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-ink underline-offset-4 transition-colors duration-150 hover:text-accent-strong hover:underline"
-          title={`Open ${urls.query} in Maps`}
-        >
-          {place}
-        </a>
+        <span className="font-semibold text-ink">{place}</span>
         {showCity && city ? <span> | {cityName(city)}</span> : null}
       </p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">

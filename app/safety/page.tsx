@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Phone } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
@@ -38,7 +39,7 @@ const RULES: Rule[] = [
     title: 'Contacts stay private',
     short: 'Masked contacts',
     points: [
-      'Phone numbers, emails, links, and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
+      'Phone numbers, emails, links, and app handles are blocked on intro cards and meetup cards, and masked in meetup pass notes.',
       'Pushing someone to Telegram, WhatsApp, or another app before you meet is a common scam pattern and is not allowed.',
       'We never share contact details. Swap them once you meet, if you both want to.',
     ],
@@ -67,9 +68,9 @@ const RULES: Rule[] = [
     title: 'Report and block',
     short: 'Report and block',
     points: [
-      'Report any Intro Card, meetup card, note, or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
+      'Report any intro card, meetup card, note, or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
       'Never show again is a permanent, two-way block: neither of you will see the other anywhere on the board.',
-      'Members removed for fraud are banned for good, and everyone who shared a Meetup Pass with them gets a safety notice.',
+      'Members removed for fraud are banned for good, and everyone who shared a meetup pass with them gets a safety notice.',
     ],
   },
   {
@@ -83,11 +84,17 @@ const RULES: Rule[] = [
   },
 ];
 
+/** Local emergency lines for the launch cities. 117 is the Cambodian police. */
+const EMERGENCY = [
+  { number: '911', where: 'Philippines' },
+  { number: '117', where: 'Cambodia police' },
+];
+
 export default function SafetyPage() {
   return (
     <>
-      <section className="band-wash">
-        <div className="mx-auto max-w-[1160px] space-y-3 px-5 sm:px-8 py-12 md:py-16">
+      <section className="band-soft">
+        <div className="mx-auto max-w-[1160px] space-y-3 px-5 pt-12 pb-6 sm:px-8 md:pt-16 md:pb-8">
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
@@ -95,7 +102,7 @@ export default function SafetyPage() {
           </p>
         </div>
       </section>
-      <div className="band-wash">
+      <div className="band-soft">
         <nav className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-5 pb-4 sm:px-8" aria-label="Safety topics">
           <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
@@ -118,16 +125,24 @@ export default function SafetyPage() {
           </Reveal>
         ))}
       </div>
-      <section className="band-wash">
-        <Reveal className="mx-auto flex max-w-[1160px] flex-col gap-4 px-5 sm:px-8 md:flex-row md:items-center md:justify-between py-12 md:py-16">
-          <div>
-            <h2 className="text-xl font-semibold">In danger right now?</h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              Call local emergency services first: 911 in the Philippines, 117 (police) in Cambodia. Then tell us at{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
-            </p>
+      {/* The buttons call the emergency numbers; email is the follow-up, as a plain link in the sentence. */}
+      <section id="emergency" className="mx-auto max-w-[1160px] scroll-mt-24 px-5 pb-12 sm:px-8 md:pb-16">
+        <Reveal className="card flex flex-col gap-6 p-6 md:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <div className="flex items-start gap-4">
+            <span className="icon-circle" aria-hidden="true"><Phone className="h-4 w-4" /></span>
+            <div className="min-w-0 max-w-[52ch] space-y-1.5">
+              <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">In danger right now?</h2>
+              <p className="text-[15px] leading-relaxed text-muted">
+                Call local emergency services first. Once you are safe, tell us at{' '}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
+              </p>
+            </div>
           </div>
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="btn-primary self-start md:self-auto">Email support</a>
+          <div className="grid flex-none gap-3 sm:grid-cols-2">
+            {EMERGENCY.map((e) => (
+              <a key={e.number} href={`tel:${e.number}`} className="btn-urgent num">Call {e.number} ({e.where})</a>
+            ))}
+          </div>
         </Reveal>
       </section>
     </>

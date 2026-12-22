@@ -1,4 +1,4 @@
-// Exports the favicon and app icons: a lowercase "m." on a pearl aqua squircle tile.
+// Exports the favicon and app icons: a lowercase "m." on a soft mint squircle tile.
 //   node scripts/export-favicon.mjs
 //
 // The "m" and "." are read straight from scripts/fonts/PlusJakartaSans-ExtraBold.ttf (Tokotype, SIL OFL, see
@@ -6,9 +6,9 @@
 // resolve a font. Both glyphs keep their real advance and sidebearing, so the pair reads like the wordmark's last
 // letters.
 //
-//   tile    #A6D8D4 pearl aqua, rx 24 on a 100 x 100 viewBox
-//   "m"     #0D1B1E ink
-//   "."     #355E54 deep pine
+//   tile    #D0E4D2 soft mint, rx 24 on a 100 x 100 viewBox
+//   "m"     #383D3B ink
+//   "."     #446B50 accent green
 //
 // The pair is centred on its own ink box (the "m" x-height box; the period sits on the same baseline) and fills about
 // 84% of the tile width (90% in the 16 px favicon), so the mark reads large and clear in a browser tab.
@@ -24,9 +24,9 @@ import opentype from 'opentype.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = (rel) => path.join(ROOT, rel);
 
-const TILE = '#A6D8D4';
-const INK = '#0D1B1E';
-const PINE = '#355E54';
+const TILE = '#D0E4D2';
+const INK = '#383D3B';
+const PINE = '#446B50';
 
 const fontBuf = readFileSync(out('scripts/fonts/PlusJakartaSans-ExtraBold.ttf'));
 const font = opentype.parse(fontBuf.buffer.slice(fontBuf.byteOffset, fontBuf.byteOffset + fontBuf.byteLength));
@@ -77,7 +77,7 @@ function svg({ width = 0.84, tile = true, bgFill = TILE, mFill = INK, dotFill = 
 `;
 }
 
-/** 1024 x 240 transparent wordmark lockup: lowercase "meet in asia" in ink + "." in deep pine (-0.035em tracking). */
+/** 1024 x 240 transparent wordmark lockup: lowercase "meet in asia" in ink + "." in accent green (-0.035em tracking). */
 function wordmarkSvg() {
   const W = 1024;
   const H = 240;

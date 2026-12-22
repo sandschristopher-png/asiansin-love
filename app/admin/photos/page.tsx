@@ -55,18 +55,18 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
     });
 
   return (
-    <article className="p-4 rounded-[8px] border border-[#DDE4E4] bg-white mb-3">
+    <article className="p-4 rounded-[8px] border border-hairline bg-white mb-3">
       <div className="flex items-center gap-3">
         <AdminAvatar url={member.avatarUrl} name={member.name} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-[#192325] flex items-center gap-1 min-w-0">
+          <p className="font-semibold text-ink flex items-center gap-1 min-w-0">
             <span className="truncate">
               {member.name}
-              {member.age !== null && <span className="font-normal text-[#192325]/75">, {member.age}</span>}
+              {member.age !== null && <span className="font-normal text-muted">, {member.age}</span>}
             </span>
-            {verified && <BadgeCheck className="w-4 h-4 shrink-0 text-[#566669]" aria-label="Verified" />}
+            {verified && <BadgeCheck className="w-4 h-4 shrink-0 text-accent" aria-label="Verified" />}
           </p>
-          <p className="text-xs text-[#192325]/75 flex items-center gap-1 min-w-0">
+          <p className="text-xs text-muted flex items-center gap-1 min-w-0">
             {member.location && <MapPin className="w-3 h-3 shrink-0" aria-hidden />}
             <span className="truncate">
               {[member.location, `Uploaded ${timeAgo(member.uploadedAt)}`].filter(Boolean).join(' · ')}
@@ -77,7 +77,7 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
       </div>
 
       {member.photos.length === 0 ? (
-        <p className="mt-3 text-sm text-[#192325]/75">No photos on file.</p>
+        <p className="mt-3 text-sm text-muted">No photos on file.</p>
       ) : (
         <div className="mt-3 grid grid-cols-3 gap-2">
           {member.photos.map((url) => {
@@ -91,13 +91,13 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
                 aria-label={rejecting ? `Flag photo` : `Expand photo`}
                 aria-pressed={rejecting ? flagged : undefined}
                 className={`relative aspect-[3/4] overflow-hidden rounded-[8px] border ${
- flagged ? 'border-danger ring-2 ring-danger' : 'border-[#DDE4E4]'
+ flagged ? 'border-danger ring-2 ring-danger' : 'border-hairline'
  } cursor-pointer`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt={`${member.name} photo`} className={`w-full h-full object-cover ${flagged ? 'opacity-50' : ''}`} />
                 {isMain && (
-                  <span className="absolute top-1 left-1 rounded-[6px] bg-[#192325]/80 px-1.5 py-0.5 text-[9px] font-semibold text-white">Main</span>
+                  <span className="absolute top-1 left-1 rounded-[6px] bg-ink/80 px-1.5 py-0.5 text-[9px] font-semibold text-white">Main</span>
                 )}
                 {flagged && <XCircle className="absolute inset-0 m-auto w-7 h-7 text-danger" aria-hidden />}
               </button>
@@ -120,10 +120,10 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
             onChange={(e) => setReason(e.target.value)}
             maxLength={200}
             placeholder="Reason shown to the member (optional)"
-            className="w-full h-10 rounded-[8px] border border-[#DDE4E4] bg-white px-3 text-sm outline-none focus:border-[#566669]"
+            className="w-full h-10 rounded-[8px] border border-control bg-white px-3 text-sm outline-none focus:border-accent"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-[#192325]/75" htmlFor={`pen-${member.id}`}>
+            <label className="text-xs text-muted" htmlFor={`pen-${member.id}`}>
               Penalty
             </label>
             <ThemedSelect<number>
@@ -136,7 +136,7 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
                 { value: 10, label: '-10%' },
                 { value: 20, label: '-20%' },
               ]}
-              className="h-9 inline-flex items-center gap-2 rounded-lg border border-[#DDE4E4] bg-white px-2 text-sm"
+              className="h-9 inline-flex items-center gap-2 rounded-lg border border-control bg-white px-2 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -178,7 +178,7 @@ function PhotoCard({ member, onDone }: { member: PendingMember; onDone: (id: str
       )}
 
       {expanded && (
-        <div className="fixed inset-0 z-50 bg-[#192325]/90 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Photo" onClick={() => setExpanded(null)}>
+        <div className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Photo" onClick={() => setExpanded(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={expanded} alt={`${member.name} photo`} className="w-full max-w-[398px] max-h-full rounded-[8px] object-contain" />
           <button type="button" className="absolute top-4 right-4 p-2 rounded-[6px] bg-white/15 text-white" aria-label="Close">

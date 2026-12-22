@@ -60,7 +60,6 @@ export function PassView(p: PassViewProps) {
       <div className="space-y-6">
         <article className="card overflow-hidden">
           <div className="space-y-3 p-5 md:p-6">
-            <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Meetup Pass | participants only</p>
             <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
             {p.place ? (
               <div className="flex items-start gap-2">
@@ -74,20 +73,20 @@ export function PassView(p: PassViewProps) {
           <div className="perforation" aria-hidden />
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-6">
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
+              <dt className="text-[13px] font-medium text-muted">Date</dt>
               <dd className="num text-[15px] font-semibold">{p.window?.day ?? 'Not set'}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Window</dt>
+              <dt className="text-[13px] font-medium text-muted">Window</dt>
               <dd className="num text-[15px] font-semibold">{p.window?.times ?? 'Not set'}</dd>
             </div>
             <div className="text-right">
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Code</dt>
+              <dt className="text-[13px] font-medium text-muted">Code</dt>
               <dd className="code text-[15px] font-semibold text-accent-strong">{p.code}</dd>
             </div>
           </dl>
-          <div className="border-t border-hairline bg-mist px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
-            Phone numbers, emails, handles and links are masked in notes. Keep plans here until you meet.
+          <div className="border-t border-hairline/50 px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
+            Phone numbers, emails, handles and links are masked in notes. Keep meetup details here until you meet.
           </div>
         </article>
 
@@ -214,7 +213,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
       {phase === 'after' && <p className="motion-fade text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
       {mine && (
         <div className="motion-rise flex items-center gap-4">
-          <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} color="#192325" label="Your check-in QR code" />
+          <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} label="Your check-in QR code" />
           <div>
             <p className="text-xs text-muted">Your code</p>
             <p key={mine.code} className="motion-fade code text-[28px] font-semibold tracking-[0.12em] text-ink" aria-live="polite">
@@ -287,8 +286,8 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
           <span className="label">Public place or neighborhood</span>
           <input className="field" value={place} maxLength={PLACE_MAX} onChange={(e) => setPlace(e.target.value)} placeholder={PLACE_PLACEHOLDER} autoComplete="off" />
         </label>
-        <label className="flex items-start gap-3 rounded-[8px] border border-hairline bg-white p-3 text-sm leading-relaxed text-ink sm:col-span-3">
-          <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-[#326273]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+        <label className="flex items-start gap-3 rounded-[8px] border border-control bg-white p-3 text-sm leading-relaxed text-ink sm:col-span-3">
+          <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-accent" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
           <span>{PUBLIC_PLACE_CONFIRMATION}</span>
         </label>
         <label className="block">
@@ -322,7 +321,7 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
           router.refresh();
         }}
       >
-        {busy ? 'Saving' : 'Set plan'}
+        {busy ? 'Saving' : 'Set meetup'}
       </button>
     </section>
   );

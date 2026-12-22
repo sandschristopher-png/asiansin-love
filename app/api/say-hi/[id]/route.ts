@@ -26,7 +26,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       await notifyBoard(db, intro.sender_id as string, {
         type: 'say_hi_accepted',
         title: `${name} accepted your hello`,
-        description: 'Pick a public place and time on your Meetup Pass.',
+        description: 'Pick a public place and time on your meetup pass.',
         link: `/pass/${passId}`,
         actorId: user.id,
         ref: String(passId),

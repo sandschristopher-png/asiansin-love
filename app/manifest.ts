@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PALETTE } from '@/lib/palette';
 
 /**
  * Web app manifest, served at /manifest.webmanifest (linked from app/layout.tsx). It makes
@@ -15,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#F8FAF8',
-    theme_color: '#F8FAF8',
+    background_color: PALETTE.canvas,
+    theme_color: PALETTE.canvas,
     categories: ['social', 'lifestyle'],
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -36,14 +37,14 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Post a meetup',
         short_name: 'Post',
-        description: 'Post a new public meetup plan',
+        description: 'Post a new public meetup',
         url: '/meetups/new',
         icons: [{ src: '/icon-192-maskable.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }],
       },
       {
         name: 'My board',
         short_name: 'My board',
-        description: 'Your meetups, hellos, and Meetup Passes',
+        description: 'Your meetups, hellos, and meetup passes',
         url: '/me',
         icons: [{ src: '/icon-192-maskable.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }],
       },

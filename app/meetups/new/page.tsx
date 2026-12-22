@@ -20,11 +20,11 @@ export default async function NewMeetupPage() {
     return (
       <Shell>
         <div className="surface space-y-3 p-6">
-          <h2 className="text-lg font-semibold">Post your Intro Card first</h2>
+          <h2 className="text-lg font-semibold">Post your intro card first</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
             Guests see the host&apos;s first name, district and a short intro before asking for a seat. It takes a minute.
           </p>
-          <Link href="/me#card" className="btn-primary">Write my Intro Card</Link>
+          <Link href="/me#card" className="btn-primary">Write my intro card</Link>
         </div>
       </Shell>
     );
@@ -70,8 +70,7 @@ export default async function NewMeetupPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-10 md:px-6 md:py-14">
-      <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Host</p>
-      <h1 className="mb-6 mt-2 text-[32px] font-semibold tracking-[-0.02em]">Post a meetup</h1>
+      <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.02em]">Post a meetup</h1>
       {children}
     </div>
   );

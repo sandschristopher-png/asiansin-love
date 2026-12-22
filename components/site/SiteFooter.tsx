@@ -34,13 +34,13 @@ const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
   .join(' · ');
 
 /**
- * Open multi-column footer on the #F8FAF8 ground, anchored by the wordmark, with no rule above it and one quiet rule
+ * Open multi-column footer on the soft band, anchored by the wordmark, with no rule above it and one quiet rule
  * above the credits strip. It opens with the house rules and the one editorial
  * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with the photo credits line.
  */
 export function SiteFooter() {
   return (
-    <footer className="band-ground">
+    <footer className="band-soft">
       <div className="mx-auto max-w-[1160px] space-y-2 px-5 pt-10 sm:px-8">
         <p className="text-[14px] font-medium text-ink">18+, public places only, and no payments between members.</p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
@@ -71,7 +71,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto max-w-[1160px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-muted sm:px-8">
-        <div className="space-y-2 border-t border-ink/[0.08] pt-6">
+        <div className="space-y-2 border-t border-hairline/50 pt-6">
           <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>

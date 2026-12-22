@@ -22,7 +22,6 @@ export default async function PlusPage() {
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-10 md:px-6 md:py-16">
       <header className="max-w-[680px] space-y-3">
-        <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Optional | same price for everyone</p>
         <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">{LOCAL_PASS_NAME}</h1>
         <p className="text-[16px] leading-relaxed text-ink-soft">
           The board is free, and the parts that keep it honest always will be. Local Pass is for regular hosts who want more
@@ -42,13 +41,13 @@ export default async function PlusPage() {
             ))}
           </ul>
         </section>
-        <section className="card border-accent p-6">
+        <section className="card p-6">
           <h2 className="text-lg font-semibold">Local Pass</h2>
           <p className="num mt-2 text-[22px] font-semibold text-ink">
             <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.monthly.label}</span> <span className="text-sm font-normal text-muted">or</span>{' '}
             <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.annual.label}</span>
           </p>
-          <h3 className="num mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Included today</h3>
+          <h3 className="mt-5 text-[14px] font-semibold text-ink">Included today</h3>
           <ul className="mt-2 space-y-2.5">
             {livePerks().map((p) => (
               <li key={p.key} className="flex gap-2 text-sm">
@@ -60,7 +59,7 @@ export default async function PlusPage() {
               </li>
             ))}
           </ul>
-          <h3 className="num mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Planned, not included yet</h3>
+          <h3 className="mt-5 text-[14px] font-semibold text-ink">Planned, not included yet</h3>
           <ul className="mt-2 space-y-1.5">
             {plannedPerks().map((p) => (
               <li key={p.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">

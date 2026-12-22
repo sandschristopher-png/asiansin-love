@@ -15,7 +15,7 @@ export function CountChip({ count, className = '', label }: { count: number; cla
   return (
     <span
       aria-label={label ?? `${count} pending`}
-      className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[6px] bg-[#566669] text-white text-[10px] font-semibold leading-none ${className}`}
+      className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[6px] bg-accent text-white text-[10px] font-semibold leading-none ${className}`}
     >
       {count > 99 ? '99+' : count}
     </span>
@@ -63,15 +63,15 @@ export function AdminConsoleSettingsRow({ label, sub }: { label: string; sub: st
   const count = useAdminPendingCount(staff);
   if (!staff) return null;
   return (
-    <div className="rounded-[8px] bg-white border border-[#DDE4E4] p-2">
-      <Link href="/admin/notifications" className="flex items-center justify-between p-3 rounded-[8px] hover:bg-[#EEF5F5]/40 transition cursor-pointer">
+    <div className="rounded-[8px] bg-white border border-hairline p-2">
+      <Link href="/admin/notifications" className="flex items-center justify-between p-3 rounded-[8px] hover:bg-accent-tint transition cursor-pointer">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-[8px] bg-white text-[#192325]/85 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-[8px] bg-white text-muted flex items-center justify-center shrink-0">
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#192325]">{label}</p>
-            <p className="text-[11px] text-[#192325]/75 truncate">{sub}</p>
+            <p className="text-xs font-semibold text-ink">{label}</p>
+            <p className="text-[11px] text-muted truncate">{sub}</p>
           </div>
         </div>
         <span className="flex items-center gap-2 shrink-0">

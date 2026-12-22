@@ -41,14 +41,14 @@ export function IpRiskFlags() {
   if (flags === null || flags.length === 0) return null;
 
   return (
-    <section aria-label="Network flags" className="mt-6 rounded-[8px] border border-[#DDE4E4] bg-white p-4">
-      <h2 className="text-sm font-semibold text-[#192325]">Network flags ({flags.length})</h2>
+    <section aria-label="Network flags" className="mt-6 rounded-[8px] border border-hairline bg-white p-4">
+      <h2 className="text-sm font-semibold text-ink">Network flags ({flags.length})</h2>
       <ul className="mt-3 space-y-2">
         {flags.map((f) => (
-          <li key={f.user_id} className="rounded-[8px] border border-[#DDE4E4]/70 p-3 text-xs">
-            <p className="font-semibold text-[#192325]">
+          <li key={f.user_id} className="rounded-[8px] border border-hairline/70 p-3 text-xs">
+            <p className="font-semibold text-ink">
               @{f.member?.username || 'member'}{' '}
-              <span className={`ml-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${f.tier === 'high' ? 'bg-white text-danger' : 'bg-[#566669]/15 text-[#566669]'}`}>
+              <span className={`ml-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${f.tier === 'high' ? 'bg-white text-danger' : 'bg-accent/15 text-accent'}`}>
                 {f.tier === 'high' ? 'High risk' : f.tier === 'vpn' ? 'VPN' : 'Country mismatch'}
               </span>
               {f.member?.is_verified ? <span className="ml-1 font-normal text-muted">verified</span> : <span className="ml-1 font-normal text-muted">not verified</span>}

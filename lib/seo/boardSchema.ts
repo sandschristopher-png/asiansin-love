@@ -82,7 +82,7 @@ export function cityBoardJsonLd(market: Market, tables: readonly BoardTable[]): 
         '@id': `${url}#webpage`,
         url,
         name: `${market.name} Meetups & Small-Group Hangouts | Meet in Asia`,
-        description: `Free public meetups, coworking, movie plans, and small-group hangouts across ${market.hubs.join(', ')} in ${market.name}.`,
+        description: `Free public meetups, coworking, movie meetups, and small-group hangouts across ${market.hubs.join(', ')} in ${market.name}.`,
         inLanguage: 'en',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: {

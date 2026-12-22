@@ -12,7 +12,7 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   viber: 'Viber',
 };
 
-/** Official brand SVG glyphs styled in Meet in Asia deep pine (ink on hover) with balanced editorial weight. */
+/** Official brand SVG glyphs in the site accent (ink on hover) with balanced editorial weight. */
 function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
   const cls = 'h-4 w-4 flex-none text-accent transition-colors duration-150 group-hover:text-ink';
   if (kind === 'facebook') {
@@ -150,7 +150,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
 }
 
 const ITEM_BTN =
-  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint/70 px-3 py-2 text-left text-[13px] font-semibold text-ink ring-1 ring-inset ring-sage-line/25 transition-colors duration-150 hover:bg-button-mint hover:ring-sage-line-strong/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint px-3 py-2 text-left text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
 /**
  * Board share menu for /, /cities, /cities/[slug], and /meetups: official branded icons for the top apps in the
@@ -281,7 +281,7 @@ export function ShareBoardButton({
       </button>
       {open && (
         <div
-          className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-ink/[0.08] bg-white p-3 ${
+          className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
             alignRight ? 'right-0' : 'left-0'
           }`}
         >
@@ -309,7 +309,7 @@ export function ShareBoardButton({
             </button>
           </div>
           {(city || hasNativeShare) && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-ink/[0.08] pt-2">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2">
               {city && cityName && (
                 <button type="button" onClick={shareCardImage} disabled={busy} className="btn-quiet text-xs">
                   {busy ? 'Making card' : 'Save board image'}

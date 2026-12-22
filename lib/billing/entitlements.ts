@@ -16,10 +16,10 @@ export type LocalPassPlan = keyof typeof LOCAL_PASS_PRICES;
 /** Free for every member, forever. */
 export const FREE_FOREVER = [
   'Browse every city board and meetup card',
-  'Your Intro Card on your city board',
+  'Your intro card on your city board',
   '1 active meetup at a time',
   '"Say hi" intros (3 a day)',
-  'Meetup Pass check-ins and your Met IRL count',
+  'Meetup pass check-ins and your Met IRL count',
   'Reporting, blocking and every safety tool',
 ] as const;
 

@@ -21,12 +21,12 @@ const sections: LegalSection[] = [
             never show your Google name; you choose your own display name.
           </li>
           <li>
-            <strong>Intro Card:</strong> display name, city and district, living here or visiting (and an optional month), what you
+            <strong>Intro card:</strong> display name, city and district, living here or visiting (and an optional month), what you
             are looking for, languages, a short intro and one optional photo. Photos are re-encoded in your browser before upload,
             which removes camera and location metadata.
           </li>
           <li>
-            <strong>Board activity:</strong> meetups you host and the public place you name, seat requests, hellos, Meetup Pass notes, check-ins, no-show marks and
+            <strong>Board activity:</strong> meetups you host and the public place you name, seat requests, hellos, meetup pass notes, check-ins, no-show marks and
             reports. We never ask for or store your device location.
           </li>
           <li>
@@ -45,7 +45,7 @@ const sections: LegalSection[] = [
     title: 'How we use it',
     body: (
       <ul>
-        <li>To run the board: show meetup cards, Intro Cards to signed-in members, seat requests and Meetup Passes.</li>
+        <li>To run the board: show meetup cards, intro cards to signed-in members, seat requests and meetup passes.</li>
         <li>To keep it safe: screen posts and notes for scams and contact details, act on reports, and stop banned accounts returning.</li>
         <li>To send you notifications about your meetups, hellos and passes.</li>
         <li>To bill Local Pass if you choose it.</li>
@@ -62,11 +62,11 @@ const sections: LegalSection[] = [
           count) and the weekly board share card, which never includes photos or member names.
         </p>
         <p>
-          <strong>Signed-in members:</strong> live Intro Cards in a city, including your photo. Cards hide after 7 days until you
+          <strong>Signed-in members:</strong> live intro cards in a city, including your photo. Cards hide after 7 days until you
           tap Still around, and members you block never see you.
         </p>
         <p>
-          <strong>People on the same Meetup Pass:</strong> the public place, the time window, your first name, your check-in status and
+          <strong>People on the same meetup pass:</strong> the public place, the time window, your first name, your check-in status and
           the notes you post (with contact details masked).
         </p>
       </>
@@ -94,7 +94,7 @@ const sections: LegalSection[] = [
     title: 'How long we keep it',
     body: (
       <p>
-        Ended meetups stay in our records as an archive and leave the public board when their slot ends. Your Intro Card stays
+        Ended meetups stay in our records as an archive and leave the public board when their slot ends. Your intro card stays
         until you edit or delete it. Data from earlier versions of Meet in Asia stays private and is removed when you delete your
         account. We keep limited moderation and payment records where the law requires it or to keep banned accounts out.
       </p>
@@ -107,7 +107,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Delete your account on our <Link href="/delete-account">account deletion page</Link>, linked in the footer of every page.
-          This removes your Intro Card, photo, meetups, notes and sign-in.
+          This removes your intro card, photo, meetups, notes and sign-in.
         </p>
         <p>
           Deleting your account does not cancel a subscription by itself. Cancel Local Pass from My board (Manage billing) first,
@@ -143,7 +143,6 @@ const sections: LegalSection[] = [
 export default function PrivacyPolicyPage() {
   return (
     <LegalPage
-      eyebrow="Privacy"
       title="Privacy Policy"
       updated="December 2026"
       intro={

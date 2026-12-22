@@ -18,13 +18,11 @@ const LEGAL_LINKS = [
 
 /** Terms, Privacy and other policy pages: a flat editorial column with a numbered section list. */
 export function LegalPage({
-  eyebrow,
   title,
   intro,
   updated,
   sections,
 }: {
-  eyebrow: string;
   title: string;
   intro: React.ReactNode;
   updated: string;
@@ -42,8 +40,7 @@ export function LegalPage({
         </nav>
       </aside>
       <article className="min-w-0 max-w-[720px]">
-        <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">{eyebrow}</p>
-        <h1 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
         <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">{intro}</div>
         <p className="num mt-3 text-xs text-muted">Last updated {updated}</p>
         <div className="mt-8 divide-y divide-hairline border-t border-hairline">

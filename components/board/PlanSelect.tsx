@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 export function PlanSelect({
   options,
   value,
-  label = 'Plan',
+  label = 'Time',
 }: {
   options: { value: string; label: string; href: string }[];
   value: string;
@@ -99,7 +99,7 @@ export function PlanSelect({
           }
         }}
         className={`inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 text-[14px] font-semibold text-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-          open || filtered ? 'border-sage-line bg-accent-tint' : 'border-ink/[0.12] bg-white hover:border-sage-line'
+          open || filtered ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
         }`}
       >
         <span>{current?.label}</span>
@@ -120,7 +120,7 @@ export function PlanSelect({
           aria-label={label}
           aria-activedescendant={optionId(focusIdx)}
           onKeyDown={onListKey}
-          className={`motion-drop absolute top-[calc(100%+4px)] z-30 min-w-[172px] rounded-[8px] border border-ink/[0.08] bg-white p-1 focus:outline-none focus-visible:outline-none ${
+          className={`motion-drop absolute top-[calc(100%+4px)] z-30 min-w-[172px] rounded-[8px] border border-sage-line bg-white p-1 focus:outline-none focus-visible:outline-none ${
             alignRight ? 'right-0' : 'left-0 sm:left-auto sm:right-0'
           }`}
         >
@@ -136,7 +136,7 @@ export function PlanSelect({
                 onClick={() => choose(i)}
                 className={`flex min-h-[40px] cursor-pointer select-none items-center justify-between gap-3 rounded-[6px] px-3 text-[14px] text-ink transition-colors duration-150 ${
                   selected ? 'bg-accent-tint font-semibold' : 'font-medium'
-                } ${i === focusIdx ? (selected ? 'ring-1 ring-inset ring-sage-line' : 'bg-ink/[0.045]') : ''}`}
+                } ${i === focusIdx ? (selected ? 'ring-1 ring-inset ring-sage-line' : 'bg-canvas') : ''}`}
               >
                 <span>{o.label}</span>
                 {selected && (

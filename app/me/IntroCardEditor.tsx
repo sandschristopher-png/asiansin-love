@@ -131,7 +131,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   return (
     <form onSubmit={save} className="space-y-5" noValidate>
       <div className="flex items-center gap-4">
-        <div className="relative h-24 w-24 flex-none overflow-hidden rounded-full border border-ink/[0.08] bg-accent-tint">
+        <div className="relative h-24 w-24 flex-none overflow-hidden rounded-full bg-accent-tint">
           {preview ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -183,7 +183,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
           <span className="label">City</span>
           <div className="relative">
             <select
-              className="h-11 w-full cursor-pointer appearance-none rounded-[8px] border-0 bg-[#0D1B1E]/[0.045] pl-3 pr-9 text-[16px] text-ink transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 sm:text-[14px]"
+              className="field field-select"
               value={city}
               onChange={(e) => {
                 setCity(e.target.value as CitySlug);
@@ -201,7 +201,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
           <span className="label">District</span>
           <div className="relative">
             <select
-              className="h-11 w-full cursor-pointer appearance-none rounded-[8px] border-0 bg-[#0D1B1E]/[0.045] pl-3 pr-9 text-[16px] text-ink transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 sm:text-[14px]"
+              className="field field-select"
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               required
@@ -258,7 +258,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       </label>
 
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#326273]" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
         I am 18 or older and I will meet only at public venues.
       </label>
 
@@ -283,7 +283,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       )}
       <button
         type="submit"
-        className="inline-flex items-center justify-center whitespace-nowrap leading-none font-semibold text-[14px] tracking-[-0.01em] h-10 px-6 rounded-full bg-[#D5E8E0] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 transition-colors duration-150 active:scale-[0.98] antialiased disabled:opacity-60 disabled:cursor-not-allowed"
+        className="btn-primary"
         disabled={busy !== null}
       >
         {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my intro card'}

@@ -7,7 +7,7 @@ import { EASE } from '@/components/motion/MotionProvider';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
 /**
- * The homepage's one city control, above the board: bare text tabs (no rule under the row) with a 2px #355E54 underline under the
+ * The homepage's one city control, above the board: bare text tabs (no rule under the row) with a 2px accent underline under the
  * active city, which slides between tabs as one shared layout element (transform only, the editorial curve). No pill
  * track, box or fill. Selecting a city drives the board heading and listings below (HomeCity context). Real tabs: arrow
  * keys, Home and End; 48px targets.

@@ -1,11 +1,12 @@
 import React from 'react';
 import { encodeQr, qrSvgPath } from '@/lib/qr';
+import { PALETTE } from '@/lib/palette';
 
 /** Inline QR code (lib/qr.ts, no dependency). Dark modules in brand ink on white with a quiet zone. */
 export function QrCode({
   value,
   size = 96,
-  color = '#413B5E',
+  color = PALETTE.ink,
   label,
   className = '',
 }: {

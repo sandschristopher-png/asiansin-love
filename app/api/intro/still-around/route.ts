@@ -10,7 +10,7 @@ export async function POST() {
   if (!auth.user) return fail('Please sign in.', 401);
   const { data, error } = await db.rpc('still_around');
   if (error) return fail('Could not update your card.', 500);
-  if (!data) return fail('Post your Intro Card first.', 404);
+  if (!data) return fail('Post your intro card first.', 404);
   revalidateTag('board', { expire: 0 });
   return json({ active_until: data });
 }

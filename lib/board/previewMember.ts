@@ -135,7 +135,7 @@ export function previewMyBoard(now: Date): MyBoard {
     ],
     notifications: [
       { id: uid(701), title: 'Sofia asked for a seat at IT-4K', description: 'Approve or decline from Meetups you host.', link_url: '/me#requests', is_read: false, created_at: iso(t - 25 * MIN) },
-      { id: uid(702), title: 'Leo accepted your hello', description: 'Pick a public place and a time on your Meetup Pass.', link_url: `/pass/${PREVIEW_INTRO_PASS}`, is_read: true, created_at: iso(t - DAY) },
+      { id: uid(702), title: 'Leo accepted your hello', description: 'Pick a public place and a time on your meetup pass.', link_url: `/pass/${PREVIEW_INTRO_PASS}`, is_read: true, created_at: iso(t - DAY) },
     ],
     subscription: null,
   };

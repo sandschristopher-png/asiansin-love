@@ -32,7 +32,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!pass) return;
     for (const p of pass.participants) {
       if (p.user_id === user.id) continue;
-      await notifyBoard(db, p.user_id, { type: 'pass_note', title: `New note on ${passCode(pass)}`, description: 'Open your Meetup Pass to read it.', link: `/pass/${id}#notes`, actorId: user.id, ref: id });
+      await notifyBoard(db, p.user_id, { type: 'pass_note', title: `New note on ${passCode(pass)}`, description: 'Open your meetup pass to read it.', link: `/pass/${id}#notes`, actorId: user.id, ref: id });
     }
   });
   return json({ id: noteId, body: screened.text, masked: screened.text.includes(MASK) });

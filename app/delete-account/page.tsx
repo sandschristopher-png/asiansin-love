@@ -53,8 +53,8 @@ const sections: LegalSection[] = [
     title: 'What is deleted',
     body: (
       <ul>
-        <li>Your Intro Card and its photo, removed from storage.</li>
-        <li>Your meetups (open ones are cancelled at once), seat requests, hellos and Meetup Pass notes.</li>
+        <li>Your intro card and its photo, removed from storage.</li>
+        <li>Your meetups (open ones are cancelled at once), seat requests, hellos and meetup pass notes.</li>
         <li>Anything left from earlier versions of Meet in Asia: profile, messages, photos, voice notes and verification selfies.</li>
         <li>Your sign-in. You are signed out at once and the account cannot be reopened.</li>
       </ul>
@@ -93,7 +93,7 @@ const sections: LegalSection[] = [
     title: 'Want to remove only some data?',
     body: (
       <p>
-        You can edit your Intro Card or remove its photo at any time from My board, and a card you do not renew hides itself
+        You can edit your intro card or remove its photo at any time from My board, and a card you do not renew hides itself
         after 7 days. More in our{' '}
         <Link href="/privacy">Privacy Policy</Link>.
       </p>
@@ -104,7 +104,6 @@ const sections: LegalSection[] = [
 export default function DeleteAccountPage() {
   return (
     <LegalPage
-      eyebrow="Privacy"
       title="Delete your account"
       updated="December 2026"
       intro={

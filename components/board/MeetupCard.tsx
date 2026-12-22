@@ -48,7 +48,7 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
         </span>
         <span className="flex items-center gap-6 pl-[60px] md:justify-end md:pl-0">
           <span className="meta num text-ink-soft">{open === 0 ? 'Full' : `${open} ${open === 1 ? 'seat' : 'seats'} open`}</span>
-          <span className="btn-secondary group-hover:border-sage-line group-hover:bg-accent-tint">
+          <span className="btn-secondary group-hover:border-accent group-hover:bg-accent-tint">
             {open === 0 ? 'View details' : 'Request a seat'}
           </span>
         </span>

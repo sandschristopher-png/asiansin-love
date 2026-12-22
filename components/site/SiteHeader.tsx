@@ -16,8 +16,8 @@ const LINKS = [
 ];
 
 /**
- * The one sticky header, clean and flat: the lowercase wordmark left, a borderless rounded-full city search (h-9),
- * bare text links (the active route in #355E54 with a 2px underline), and one quiet outline CTA (h-9), all on one exact
+ * The one sticky header, clean and flat: the lowercase wordmark left, a white rounded-full city search (h-9),
+ * bare text links (the active route in the accent with a 2px underline), and one quiet outline CTA (h-9), all on one exact
  * horizontal midline.
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
@@ -32,12 +32,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
     });
 
   const cta = signedIn ? { href: '/meetups/new', label: 'Post a meetup' } : { href: '/join', label: 'Join' };
-  // These pages carry their own solid Post a meetup button, so the header does not repeat it.
-  const showCta = !(signedIn && (pathname === '/meetups' || pathname === '/me'));
+  // Pages with their own solid Post a meetup button (or the form itself), so the header does not repeat it.
+  const ownPost = pathname === '/' || pathname === '/me' || pathname === '/meetups' || pathname === '/meetups/new' || pathname.startsWith('/cities/');
+  const showCta = !(signedIn && ownPost);
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.08] bg-canvas pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 border-b border-hairline/50 bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
@@ -106,7 +107,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: EASE }}
-            className="overflow-hidden border-t border-ink/[0.08] bg-canvas lg:hidden"
+            className="overflow-hidden border-t border-hairline/50 bg-canvas lg:hidden"
           >
             <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
               <div className="md:hidden">
@@ -118,19 +119,12 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                     key={l.href}
                     href={l.href}
                     aria-current={active(l.href) ? 'page' : undefined}
-                    className={`border-b border-ink/[0.08] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
+                    className={`border-b border-hairline/50 py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
                   >
                     {l.label}
                   </Link>
                 ))}
               </nav>
-              {showCta && (
-                <div className="pt-1">
-                  <Link href={cta.href} onClick={() => setMenuOpen(false)} className="btn-header w-full">
-                    {cta.label}
-                  </Link>
-                </div>
-              )}
             </div>
           </m.div>
         )}

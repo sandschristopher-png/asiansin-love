@@ -79,7 +79,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
     return (
       <div className="motion-rise space-y-4">
         <div className="space-y-2" role="status">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">Code sent</p>
+          <p className="text-[15px] font-semibold text-ink">Code sent</p>
           <h2 className="text-lg font-semibold">Check your email</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
             We sent a 6-digit code to <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
@@ -121,7 +121,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   return (
     <div className="space-y-5">
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-[#355E54]" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
         <span>
           I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
         </span>
@@ -131,7 +131,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
         {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
       </button>
       <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
-        <span className="h-px flex-1 bg-[#0D1B1E]/10" /> or <span className="h-px flex-1 bg-[#0D1B1E]/10" />
+        <span className="h-px flex-1 bg-sage-line/60" /> or <span className="h-px flex-1 bg-sage-line/60" />
       </div>
       <form onSubmit={sendCode} className="space-y-3" noValidate>
         <label className="block">

@@ -29,9 +29,9 @@ export function timeAgo(iso: string | null | undefined): string {
 export function AdminAvatar({ url, name, size = 40 }: { url: string | null; name: string; size?: number }) {
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={name} width={size} height={size} className="rounded-[6px] object-cover shrink-0 bg-[#EEF5F5]/60" style={{ width: size, height: size }} />
+    <img src={url} alt={name} width={size} height={size} className="rounded-full object-cover shrink-0 bg-accent-tint" style={{ width: size, height: size }} />
   ) : (
-    <span className="rounded-[6px] shrink-0 bg-[#EEF5F5]/60 flex items-center justify-center text-[#566669]" style={{ width: size, height: size }}>
+    <span className="rounded-full shrink-0 bg-accent-tint flex items-center justify-center text-accent" style={{ width: size, height: size }}>
       <UserRound className="w-1/2 h-1/2" aria-hidden />
     </span>
   );
@@ -41,8 +41,8 @@ export function PageTitle({ title, subtitle, right }: { title: string; subtitle?
   return (
     <div className="flex items-center justify-between gap-3 mb-4">
       <div>
-        <h1 className="text-lg font-semibold text-[#192325]">{title}</h1>
-        {subtitle && <p className="text-xs text-[#192325]/75 mt-0.5">{subtitle}</p>}
+        <h1 className="text-lg font-semibold text-ink">{title}</h1>
+        {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
       </div>
       {right}
     </div>
@@ -64,17 +64,17 @@ export function Notice({ kind, children }: { kind: 'error' | 'success'; children
 
 export function EmptyState({ icon: Icon, title, body }: { icon: React.ComponentType<{ className?: string }>; title: string; body: string }) {
   return (
-    <div className="rounded-[8px] border border-dashed border-[#DDE4E4] bg-white py-14 px-6 text-center">
-      <Icon className="w-8 h-8 mx-auto text-[#566669]" />
-      <p className="mt-3 font-semibold text-[#192325]">{title}</p>
-      <p className="mt-1 text-sm text-[#192325]/75">{body}</p>
+    <div className="rounded-[8px] border border-dashed border-hairline bg-white py-14 px-6 text-center">
+      <Icon className="w-8 h-8 mx-auto text-accent" />
+      <p className="mt-3 font-semibold text-ink">{title}</p>
+      <p className="mt-1 text-sm text-muted">{body}</p>
     </div>
   );
 }
 
 export function Loading() {
   return (
-    <div className="py-16 flex justify-center text-[#566669]">
+    <div className="py-16 flex justify-center text-accent">
       <Loader2 className="w-6 h-6 animate-spin" aria-label="Loading" />
     </div>
   );
@@ -106,15 +106,15 @@ export function BottomSheet({
       <button type="button" className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-label="Close" onClick={onClose} />
       <div className="relative w-full max-w-[480px] mx-auto max-h-[85dvh] rounded-t-[8px] bg-white flex flex-col">
         <div className="pt-2.5 pb-1 flex justify-center" aria-hidden>
-          <span className="w-10 h-1 rounded-[6px] bg-[#EEF5F5]/60" />
+          <span className="w-10 h-1 rounded-[6px] bg-accent-tint" />
         </div>
-        <header className="flex items-start justify-between gap-3 px-4 pb-3 border-b border-[#DDE4E4]">
+        <header className="flex items-start justify-between gap-3 px-4 pb-3 border-b border-hairline">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#192325]">{title}</p>
-            {subtitle && <p className="text-[11px] text-[#192325]/75 truncate">{subtitle}</p>}
+            <p className="text-sm font-semibold text-ink">{title}</p>
+            {subtitle && <p className="text-[11px] text-muted truncate">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 -mr-1.5 rounded-lg hover:bg-[#EEF5F5]/40" aria-label="Close">
-            <X className="w-4 h-4 text-[#192325]/75" />
+          <button type="button" onClick={onClose} className="p-1.5 -mr-1.5 rounded-lg hover:bg-accent-tint" aria-label="Close">
+            <X className="w-4 h-4 text-muted" />
           </button>
         </header>
         <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
@@ -126,9 +126,9 @@ export function BottomSheet({
 
 type BtnTone = 'primary' | 'neutral' | 'danger' | 'warn';
 const TONES: Record<BtnTone, string> = {
-  primary: 'bg-[#566669] hover:bg-[#326273] text-white border-transparent',
-  neutral: 'bg-white text-[#192325] border-[#DDE4E4] hover:bg-[#EEF5F5]/40',
-  danger: 'bg-danger text-white border-transparent hover:bg-[#A02F25]',
+  primary: 'bg-accent hover:bg-ink text-white border-transparent',
+  neutral: 'bg-white text-ink border-hairline hover:bg-accent-tint',
+  danger: 'bg-danger text-white border-transparent hover:bg-danger-deep',
   warn: 'bg-mist text-ink border-hairline-strong hover:bg-accent-tint',
 };
 

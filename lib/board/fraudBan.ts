@@ -18,7 +18,7 @@ export async function notifyFraudBanContacts(db: SupabaseClient, bannedId: strin
       notifyBoard(db, id, {
         type: 'fraud_ban',
         title: 'Safety notice about a recent contact',
-        description: 'A member you met through a Meetup Pass was removed for fraud. Never send money to anyone you meet here. If you did, contact support.',
+        description: 'A member you met through a meetup pass was removed for fraud. Never send money to anyone you meet here. If you did, contact support.',
         link: '/safety#money',
         ref: bannedId,
       })

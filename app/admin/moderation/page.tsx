@@ -132,7 +132,7 @@ export default function AdminModerationPage() {
   const getReputationBadge = (score?: number) => <ReputationBadge score={score ?? 100} />;
 
   return (
-    <div className="text-[#192325]">
+    <div className="text-ink">
       {/* Inside the Admin Console's mobile frame (app/admin/layout.tsx) */}
       <div className="space-y-4">
         <header className="space-y-3">
@@ -142,15 +142,15 @@ export default function AdminModerationPage() {
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-[#192325]">Messages</h1>
-                <p className="text-xs text-[#192325]/75">Review quarantined safety incidents</p>
+                <h1 className="text-lg font-semibold text-ink">Messages</h1>
+                <p className="text-xs text-muted">Review quarantined safety incidents</p>
               </div>
             </div>
 
             <button
               onClick={() => fetchQuarantinedMessages()}
               disabled={loading}
-              className="p-2.5 rounded-[8px] bg-white border border-[#DDE4E4] hover:bg-[#EEF5F5]/70 text-[#192325] transition disabled:opacity-50"
+              className="p-2.5 rounded-[8px] bg-white border border-hairline hover:bg-accent-tint text-ink transition disabled:opacity-50"
               aria-label="Refresh queue"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -166,7 +166,7 @@ export default function AdminModerationPage() {
               placeholder="Filter by keyword or username..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-4 bg-white border border-[#DDE4E4] rounded-[8px] text-sm placeholder:text-[#192325]/55 focus:outline-none focus:border-[#566669] text-[#192325]"
+              className="w-full h-10 pl-9 pr-4 bg-white border border-control rounded-[8px] text-sm placeholder:text-muted focus:outline-none focus:border-accent text-ink"
             />
           </div>
         </header>
@@ -190,7 +190,7 @@ export default function AdminModerationPage() {
             </div>
             <button
               onClick={() => setActionFeedback(null)}
-              className="underline text-[#192325]/75 hover:text-[#192325] ml-3"
+              className="underline text-muted hover:text-ink ml-3"
             >
               Dismiss
             </button>
@@ -199,8 +199,8 @@ export default function AdminModerationPage() {
 
         {/* Status / Message List */}
         {loading ? (
-          <div className="p-12 text-center text-[#192325]/75 flex flex-col items-center gap-3 bg-white rounded-[8px] border border-[#DDE4E4]">
-            <Loader2 className="w-7 h-7 animate-spin text-[#566669]" />
+          <div className="p-12 text-center text-muted flex flex-col items-center gap-3 bg-white rounded-[8px] border border-hairline">
+            <Loader2 className="w-7 h-7 animate-spin text-accent" />
             <p className="text-xs">Loading pending items...</p>
           </div>
         ) : error ? (
@@ -215,9 +215,9 @@ export default function AdminModerationPage() {
             </button>
           </div>
         ) : filteredMessages.length === 0 ? (
-          <div className="p-12 text-center text-[#192325]/75 bg-white rounded-[8px] border border-[#DDE4E4] space-y-2">
+          <div className="p-12 text-center text-muted bg-white rounded-[8px] border border-hairline space-y-2">
             <CheckCircle2 className="w-9 h-9 text-accent-live mx-auto" />
-            <p className="text-sm font-semibold text-[#192325]">All Clean</p>
+            <p className="text-sm font-semibold text-ink">All Clean</p>
             <p className="text-xs text-muted">No quarantined messages need review right now.</p>
           </div>
         ) : (
@@ -234,12 +234,12 @@ export default function AdminModerationPage() {
                   }}
                   role="button"
                   tabIndex={0}
-                  className="w-full text-left p-4 rounded-[8px] border bg-white border-[#DDE4E4] active:scale-[0.99] hover:border-[#DDE4E4] transition cursor-pointer space-y-2.5"
+                  className="w-full text-left p-4 rounded-[8px] border bg-white border-hairline active:scale-[0.99] hover:border-hairline transition cursor-pointer space-y-2.5"
                 >
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-[#192325]/75" />
-                      <span className="font-medium text-[#192325] truncate max-w-[140px]">
+                      <User className="w-3.5 h-3.5 text-muted" />
+                      <span className="font-medium text-ink truncate max-w-[140px]">
                         {senderLabel}
                       </span>
                       {getReputationBadge(msg.sender?.reputation_score)}
@@ -251,7 +251,7 @@ export default function AdminModerationPage() {
                   </div>
 
                   {/* Flagged Content Preview */}
-                  <p className="text-sm text-[#192325] bg-white p-3 rounded-[8px] border border-[#DDE4E4] break-words line-clamp-3">
+                  <p className="text-sm text-ink bg-white p-3 rounded-[8px] border border-hairline break-words line-clamp-3">
                     &ldquo;{msg.content}&rdquo;
                   </p>
 
@@ -259,7 +259,7 @@ export default function AdminModerationPage() {
                     <span className="text-danger text-[11px] font-medium flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" /> Quarantined
                     </span>
-                    <span className="text-[#192325]/75 font-medium flex items-center gap-1 text-[11px]">
+                    <span className="text-muted font-medium flex items-center gap-1 text-[11px]">
                       Review & Actions <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -275,50 +275,50 @@ export default function AdminModerationPage() {
         <div className="fixed inset-0 z-[70] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Review message">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-[#192325]/40 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-ink/40 backdrop-blur-sm transition-opacity"
             onClick={() => setActiveMessage(null)}
           />
 
           {/* Drawer Body */}
-          <div className="relative w-full max-w-[480px] mx-auto bg-white border-t border-[#DDE4E4] rounded-t-[8px] max-h-[85dvh] overflow-y-auto p-5 space-y-5 z-10 animate-in slide-in-from-bottom duration-200">
+          <div className="relative w-full max-w-[480px] mx-auto bg-white border-t border-hairline rounded-t-[8px] max-h-[85dvh] overflow-y-auto p-5 space-y-5 z-10 animate-in slide-in-from-bottom duration-200">
             {/* Sheet Grab Handle on Mobile */}
-            <div className="w-10 h-1 bg-[#EEF5F5]/60 rounded-[6px] mx-auto" />
+            <div className="w-10 h-1 bg-accent-tint rounded-[6px] mx-auto" />
 
-            <div className="flex items-center justify-between pb-2 border-b border-[#DDE4E4]">
+            <div className="flex items-center justify-between pb-2 border-b border-hairline">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-danger" />
-                <h3 className="text-base font-semibold text-[#192325]">Review Message</h3>
+                <h3 className="text-base font-semibold text-ink">Review Message</h3>
               </div>
               <button
                 onClick={() => setActiveMessage(null)}
                 aria-label="Close"
-                className="p-1.5 rounded-[6px] text-[#192325]/75 hover:text-[#192325] hover:bg-[#EEF5F5]/70 transition"
+                className="p-1.5 rounded-[6px] text-muted hover:text-ink hover:bg-accent-tint transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Sender Metadata Bar */}
-            <div className="bg-white p-3.5 rounded-[8px] border border-[#DDE4E4] text-xs space-y-2">
+            <div className="bg-white p-3.5 rounded-[8px] border border-hairline text-xs space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-[#192325]/75">Sender:</span>
-                <span className="font-semibold text-[#192325]">
+                <span className="text-muted">Sender:</span>
+                <span className="font-semibold text-ink">
                   {activeMessage.sender?.username || activeMessage.sender_id.slice(0, 12)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#192325]/75">Reputation:</span>
+                <span className="text-muted">Reputation:</span>
                 <div>{getReputationBadge(activeMessage.sender?.reputation_score)}</div>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#192325]/75">Timestamp:</span>
-                <span className="text-[#192325]">{new Date(activeMessage.created_at).toLocaleString()}</span>
+                <span className="text-muted">Timestamp:</span>
+                <span className="text-ink">{new Date(activeMessage.created_at).toLocaleString()}</span>
               </div>
             </div>
 
             {/* Flagged Message Box */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-[#192325]/75 uppercase tracking-wider">
+              <label className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                 Quarantined Content
               </label>
               <div className="p-3.5 bg-white border border-danger rounded-[8px] text-danger text-sm break-words select-all">
@@ -327,9 +327,9 @@ export default function AdminModerationPage() {
             </div>
 
             {/* Penalty Setting */}
-            <div className="space-y-3 pt-2 border-t border-[#DDE4E4]">
+            <div className="space-y-3 pt-2 border-t border-hairline">
               <div>
-                <label className="text-xs font-semibold text-[#192325] block mb-1">
+                <label className="text-xs font-semibold text-ink block mb-1">
                   Penalty Points (if confirming violation)
                 </label>
                 <ThemedSelect<number>
@@ -344,12 +344,12 @@ export default function AdminModerationPage() {
                     { value: 100, label: '-100 pts (Immediate account freeze)' },
                   ]}
                   menuClassName="w-full"
-                  className="bg-white border border-[#DDE4E4] rounded-[8px] px-3 py-2.5 text-xs text-[#192325] focus:outline-none focus-visible:border-[#566669]"
+                  className="bg-white border border-control rounded-[8px] px-3 py-2.5 text-xs text-ink focus:outline-none focus-visible:border-accent"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-[#192325] block mb-1">
+                <label className="text-xs font-semibold text-ink block mb-1">
                   Review Notes (Optional)
                 </label>
                 <textarea
@@ -357,7 +357,7 @@ export default function AdminModerationPage() {
                   onChange={(e) => setReviewNotes(e.target.value)}
                   placeholder="Reason for releasing or confirming..."
                   rows={2}
-                  className="w-full bg-white border border-[#DDE4E4] rounded-[8px] p-2.5 text-xs text-[#192325] placeholder:text-[#192325]/55 focus:outline-none focus:border-[#566669] resize-none"
+                  className="w-full bg-white border border-control rounded-[8px] p-2.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-accent resize-none"
                 />
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function AdminModerationPage() {
               <button
                 onClick={() => handleAction('release')}
                 disabled={actionLoading}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-[8px] bg-accent-strong hover:bg-[#284F5D] text-white text-xs font-medium transition disabled:opacity-50 min-h-[46px]"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-[8px] bg-accent-strong hover:bg-ink text-white text-xs font-medium transition disabled:opacity-50 min-h-[46px]"
               >
                 {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 Release
@@ -376,7 +376,7 @@ export default function AdminModerationPage() {
               <button
                 onClick={() => handleAction('confirm')}
                 disabled={actionLoading}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-[8px] bg-danger hover:bg-[#A02F25] text-white text-xs font-medium transition disabled:opacity-50 min-h-[46px]"
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-[8px] bg-danger hover:bg-danger-deep text-white text-xs font-medium transition disabled:opacity-50 min-h-[46px]"
               >
                 {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
                 Confirm

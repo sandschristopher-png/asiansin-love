@@ -12,7 +12,7 @@ import { PREVIEW_VIEWER, previewPass, type PreviewPass } from '@/lib/board/previ
 import { PreviewNotice } from '@/components/site/SectionHeading';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Meetup Pass', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Meetup pass', robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ code?: string }> };
 
@@ -63,7 +63,7 @@ export default async function PassPage({ params, searchParams }: Props) {
 
   return (
     <>
-    {preview && <PreviewNotice what="a sample Meetup Pass" />}
+    {preview && <PreviewNotice what="a sample meetup pass" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
         <Link href="/me#passes" className="link-quiet">My board</Link>

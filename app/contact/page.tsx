@@ -45,7 +45,6 @@ const sections: LegalSection[] = [
 export default function ContactPage() {
   return (
     <LegalPage
-      eyebrow="Contact"
       title="Contact Us"
       updated="December 2026"
       intro={<p>We read every message. Here is the quickest way to reach us for each kind of request.</p>}

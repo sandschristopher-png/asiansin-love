@@ -152,7 +152,7 @@ export type Language = (typeof LANGUAGES)[number];
 
 export const OPENERS = [
   { key: 'coffee_this_week', label: 'Free to hang out this week?' },
-  { key: 'favorite_spots', label: 'Any favorite spots around here?' },
+  { key: 'favorite_spots', label: 'Any favorite places around here?' },
   { key: 'join_a_table', label: 'Want to post a meetup together?' },
 ] as const;
 export type OpenerKey = (typeof OPENERS)[number]['key'];

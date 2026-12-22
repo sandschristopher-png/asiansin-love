@@ -1,4 +1,4 @@
-// Brand and design guardrails: tea-green and mint palette, type system, no shadows / glows / pills / cropping, UI copy rules,
+// Brand and design guardrails: warm paper and soft mint palette, type system, no shadows / glows / pills / cropping, UI copy rules,
 // and the 6-digit email code helpers. Run: npm run brand:test
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,34 +26,51 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   const css = read('app/globals.css');
   const tokens = {
-    '--color-canvas': '#F8FAF8',
+    '--color-canvas': '#F7F4EA',
     '--color-card': '#FFFFFF',
-    '--color-hairline': '#C3DBC5',
-    '--color-ink': '#0D1B1E',
-    '--color-accent-strong': '#355E54',
-    '--color-tea': '#C3DBC5',
-    '--color-wash': '#E8DCB9',
-    '--color-steel': '#7798AB',
-    '--color-night': '#0D1B1E',
+    '--color-band': '#EAEFE7',
+    '--color-ink': '#383D3B',
+    '--color-muted': '#5D645F',
+    '--color-button-mint': '#D0E4D2',
+    '--color-accent': '#446B50',
+    '--color-sage-line': '#A7BEA9',
+    '--color-control': '#788D78',
     '--color-danger': '#B9382C',
   };
   for (const [k, v] of Object.entries(tokens)) check(`token ${k} is ${v}`, css.includes(`${k}: ${v};`));
+  const palette = read('lib/palette.ts');
+  const mirror = { canvas: 'canvas', card: 'card', band: 'band', ink: 'ink', muted: 'muted', mint: 'button-mint', accent: 'accent', line: 'sage-line', control: 'control' };
+  check('lib/palette.ts matches the @theme tokens', Object.entries(mirror).every(([k, t]) => palette.includes(`${k}: '${css.match(new RegExp(`--color-${t}: (#[0-9A-F]{6});`))?.[1]}'`)));
+  // WCAG AA for the text pairs the site uses. Change a token above and this says whether it still reads.
+  const hex = (t) => css.match(new RegExp(`--color-${t}: (#[0-9A-F]{6});`))?.[1] ?? '#000000';
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => { const [hi, lo] = [lum(hex(a)), lum(hex(b))].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  for (const [fg, bg] of [...['canvas', 'card', 'band'].flatMap((b) => [['ink', b], ['muted', b], ['accent', b]]), ['ink', 'button-mint'], ['danger', 'card'], ['danger', 'canvas']]) {
+    check(`AA contrast: ${fg} on ${bg} (${contrast(fg, bg).toFixed(2)})`, contrast(fg, bg) >= 4.5);
+  }
+  check(`AA contrast: canvas text on the ink emergency buttons (${contrast('canvas', 'ink').toFixed(2)})`, contrast('canvas', 'ink') >= 4.5 && /\.btn-urgent \{[^}]*bg-ink[^}]*text-canvas/.test(css) && read('app/safety/page.tsx').includes('className="btn-urgent num"'));
+  for (const bg of ['card', 'canvas', 'band']) check(`3:1 control edge on ${bg} (${contrast('control', bg).toFixed(2)})`, contrast('control', bg) >= 3);
+  const actions = read('app/me/MeActions.tsx');
+  check('My board: Approve and Accept are mint, Decline is outlined', (actions.match(/btn-primary/g) || []).length === 2 && (actions.match(/className="btn-secondary"[^\n]*>Decline</g) || []).length === 2);
+  // The old blue-green palette and Tailwind's cool hues. Archived, unrouted components are not scanned.
+  const COOL = /#(?:A6D8D4|0D1B1E|F8FAF8|F7F8F7|C7E4DA|3E7166|D5E8E0|C1E3D8|355E54|7798AB)\b|\b(?:blue|teal|cyan|sky|indigo)-\d{2,3}\b/i;
+  const cool = [...LIVE.filter((f) => !/^app\/(?:\(marketing\)|\[locale\]|meet)\/|^app\/opengraph-image|ReportedMoments/.test(f)), ...walk('components/home'), 'app/globals.css', 'app/icon.svg', 'public/offline.html'].filter((f) => COOL.test(read(f)));
+  check(`no leftover cool colours${cool.length ? `: ${cool.join(', ')}` : ''}`, cool.length === 0);
   check('light mode only (color-scheme: light)', css.includes('color-scheme: light;'));
   check('no dark mode media query', !/prefers-color-scheme:\s*dark/.test(css));
   check('no gradients in globals.css', !/(linear|radial|conic)-gradient\(/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
   check('no glow blobs left', !/ambient-glow/.test(css));
   const shadows = [...css.matchAll(/box-shadow:\s*([^;]+);/g)].map((m) => m[1].trim());
   check('no box-shadow other than none', shadows.every((v) => v.startsWith('none')), shadows.join(' | '));
-  check('buttons: Option 4 split hierarchy (quiet pine outline header, warm pale mint #D5E8E0 -> #C1E3D8 primary CTAs)', /\.btn-primary \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*ring-1 ring-inset ring-\[#8EAF9D\]\/45[^}]*hover:bg-\[#C1E3D8\][^}]*hover:ring-\[#7AA18E\]\/60/.test(css) && /\.btn-on-ink \{[^}]*rounded-full[^}]*bg-\[#D5E8E0\][^}]*text-\[#0D1B1E\][^}]*hover:bg-\[#C1E3D8\]/.test(css) && !/\.btn-on-ink \{[^}]*ring-inset/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full[^}]*border-\[1\.5px\] border-\[#355E54\][^}]*text-\[#24423B\][^}]*hover:bg-\[#DCECE6\] hover:text-\[#0D1B1E\]/.test(css) && /\.btn-tint \{[^}]*h-10[^}]*rounded-full[^}]*bg-\[#0D1B1E\]\/\[0\.05\][^}]*hover:bg-\[#0D1B1E\]\/\[0\.08\]/.test(css) && css.includes('active:scale-[0.97]'));
-  check('wash band is flat #F2EDE0 sand', css.includes('.band-wash { background: #F2EDE0; }'));
-  check('ink closing band with #F8FAF8 text', css.includes('.band-ink { background: var(--ink); color: #F8FAF8; }'));
+  check('buttons: solid mint primary with ink text; header, secondary and tint are white capsules with a sage line', /\.btn-primary \{[^}]*h-10[^}]*rounded-full bg-button-mint[^}]*text-ink[^}]*hover:bg-button-mint-hover/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full border border-sage-line bg-card[^}]*text-ink/.test(css) && /\.btn-secondary,\s*\.btn-tint \{[^}]*h-10[^}]*rounded-full border border-sage-line bg-card/.test(css) && !css.includes('btn-on-ink') && css.includes('active:scale-[0.97]'));
+  check('one soft band token for alternating sections, the closing section and the footer', css.includes('.band-soft { background: var(--color-band); }') && !/band-(?:wash|ink)/.test(css) && read('components/site/SiteFooter.tsx').includes('<footer className="band-soft">'));
   check('canvas is the body background', read('app/layout.tsx').includes('bg-canvas'));
   check('corners: 8px inputs/textareas/frames, circles for people, rounded-full otherwise only on action buttons and search bar', css.includes('--radius-control: 8px') && css.includes('--radius-card: 8px') && /textarea\.field \{[^}]*border-radius: var\(--radius-control\);/.test(css) && /\.host-avatar \{[^}]*border-radius: 9999px;/.test(css) && /\.host-avatar-fallback \{[^}]*border-radius: 9999px;/.test(css) && !/\.chip \{[^}]*rounded-full|\.tag \{[^}]*rounded-full|\.field \{[^}]*rounded-full/.test(css));
-  check('fields and search: borderless tint with pine focus ring; SearchBox is h-9 rounded-full with iOS-safe font size', /\.field \{[^}]*border: 0;[^}]*background: var\(--tint\);/.test(css) && css.includes('--tint: rgba(13, 27, 30, 0.045);') && css.includes('outline: 2px solid var(--ring)') && read('components/site/SearchBox.tsx').includes('rounded-full border-0 bg-ink/[0.045]') && read('components/site/SearchBox.tsx').includes('focus-within:ring-2 focus-within:ring-accent') && read('components/site/SearchBox.tsx').includes("'h-9'") && read('components/site/SearchBox.tsx').includes("'text-[16px] sm:text-[14px]'"));
-  check('focus-visible outline in mint-slate', css.includes(':focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }'));
-  check('links underline at 4px and darken on hover', /a\.link \{[^}]*text-underline-offset: 4px;/.test(css) && css.includes('a.link:hover { color: var(--ink); }'));
+  check('fields and search: white with a 3:1 control edge and an accent focus ring; SearchBox is h-9 rounded-full with iOS-safe font size', /\.field \{[^}]*border: 1px solid var\(--color-control\);[^}]*background: var\(--card\);/.test(css) && css.includes('outline: 2px solid var(--ring)') && read('components/site/SearchBox.tsx').includes('rounded-full border border-control bg-card') && read('components/site/SearchBox.tsx').includes('focus-within:ring-2 focus-within:ring-accent') && read('components/site/SearchBox.tsx').includes("'h-9'") && read('components/site/SearchBox.tsx').includes("'text-[16px] sm:text-[14px]'"));
+  check('focus-visible outline in the accent', css.includes(':focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }'));
+  check('links: no resting underline, underlined on hover and keyboard focus', /a\.link \{[^}]*text-underline-offset: 4px;/.test(css) && !/a\.link \{[^}]*text-decoration(?:-line)?: underline/.test(css) && /a\.link:hover,\s*a\.link:focus-visible \{ text-decoration: underline; \}/.test(css) && css.includes('a.link:hover { color: var(--ink); }'));
   check('headings balance, body copy pretty', /h1, h2, h3, h4 \{[^}]*text-wrap: balance;/.test(css) && /p, li, dd, figcaption \{ text-wrap: pretty; \}/.test(css));
-  check('tags are plain tracked text, no border or fill', /\.tag \{[^}]*letter-spacing: 0\.12em;[^}]*\}/.test(css) && !/\.tag \{[^}]*(border|background)/.test(css));
+  check('tags are plain sentence-case text, no border, fill, tracking or uppercase', /\.tag \{[^}]*font-size: 13px;/.test(css) && !/\.tag \{[^}]*(border|background|letter-spacing|uppercase)/.test(css));
   check('smooth scrolling enabled with reduced-motion override', /html \{[^}]*scroll-behavior: smooth;/.test(css) && /prefers-reduced-motion: reduce\)[\s\S]*scroll-behavior: auto !important;/.test(css));
   check('reduced motion turns transitions and animations off', /prefers-reduced-motion: reduce\)[\s\S]*animation-duration: 0\.01ms !important;/.test(css));
   const all = ['app', 'components'].flatMap((d) => fs.readdirSync(d, { recursive: true }).filter((f) => /\.(tsx|ts|css)$/.test(f)).map((f) => `${d}/${f}`.replace(/\\/g, '/')));
@@ -66,7 +83,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const wm = read('components/site/Wordmark.tsx');
   check('wordmark has no M badge', !/>\s*M\s*</.test(wm));
   check('wordmark has no square mark, dot or pill', !/h-\[9px\]|bg-\[#355E54\]|rounded-full|bg-mint/.test(wm));
-  check('wordmark is lowercase "meet in asia." in Plus Jakarta Sans ExtraBold, 21/24 header, 21/22 footer, -0.035em, period in #355E54', wm.includes('font-sans') && wm.includes('font-extrabold') && wm.includes("'text-[21px] sm:text-[24px]'") && wm.includes("'text-[21px] sm:text-[22px]'") && wm.includes('tracking-[-0.035em]') && wm.includes('leading-none') && wm.includes('whitespace-nowrap') && wm.includes('text-[#0D1B1E]') && wm.includes('meet in asia<span className="text-[#355E54]">.</span>') && wm.includes('aria-label="Meet in Asia"') && read('components/site/SiteFooter.tsx').includes('<Wordmark size="footer" />'));
+  check('wordmark is lowercase "meet in asia." in Plus Jakarta Sans ExtraBold, 21/24 header, 21/22 footer, -0.035em, period in the accent', wm.includes('font-sans') && wm.includes('font-extrabold') && wm.includes("'text-[21px] sm:text-[24px]'") && wm.includes("'text-[21px] sm:text-[22px]'") && wm.includes('tracking-[-0.035em]') && wm.includes('leading-none') && wm.includes('whitespace-nowrap') && wm.includes('text-ink') && wm.includes('meet in asia<span className="text-accent">.</span>') && wm.includes('aria-label="Meet in Asia"') && read('components/site/SiteFooter.tsx').includes('<Wordmark size="footer" />'));
   const layout = read('app/layout.tsx');
   const css = read('app/globals.css');
   const og = read('app/board/[city]/image/route.tsx');
@@ -87,9 +104,9 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('share image keeps mono for the meetup code only', (og.match(/fontFamily: 'Mono'/g) || []).length === 1 && /fontFamily: 'Mono'[^>]*>\{t\.code\}/.test(og));
   check('not the NoRoosters pairing (no Bricolage Grotesque)', !layout.includes('Bricolage'));
   check('share image wordmark has no M badge', !/>\s*M\s*<\/div>/.test(og) && og.includes("fontFamily: 'Wordmark'"));
-  check('share image wordmark is lowercase "meet in asia." in Plus Jakarta Sans ExtraBold, Hanken is gone', og.includes("font('plus-jakarta-sans-latin-800-normal.woff')") && og.includes("meet in asia<span style={{ color: '#355E54' }}>.</span>") && og.includes("weight: 800") && fs.existsSync('assets/fonts/plus-jakarta-sans-latin-800-normal.woff') && !/hanken|space-grotesk/i.test(og) && !fs.existsSync('assets/fonts/hanken-grotesk-latin-700-normal.woff'));
+  check('share image wordmark is lowercase "meet in asia." in Plus Jakarta Sans ExtraBold, Hanken is gone', og.includes("font('plus-jakarta-sans-latin-800-normal.woff')") && og.includes('meet in asia<span style={{ color: PALETTE.accent }}>.</span>') && og.includes("weight: 800") && fs.existsSync('assets/fonts/plus-jakarta-sans-latin-800-normal.woff') && !/hanken|space-grotesk/i.test(og) && !fs.existsSync('assets/fonts/hanken-grotesk-latin-700-normal.woff'));
   const icon = read('app/icon.svg');
-  check('favicon: #A6D8D4 squircle (rx 24 of 100), ink "m" and pine "." as paths, real ico and PNGs', icon.includes('viewBox="0 0 100 100"') && icon.includes('rx="24" fill="#A6D8D4"') && icon.includes('fill="#0D1B1E"') && icon.includes('fill="#355E54"') && !/<text/.test(icon) && read('public/favicon.svg') === icon && ['app/favicon.ico', 'app/apple-icon.png', 'public/apple-touch-icon.png', 'public/icon-192.png', 'public/icon-512.png'].every((f) => fs.existsSync(f)) && fs.existsSync('scripts/export-favicon.mjs'));
+  check('favicon: soft mint squircle (rx 24 of 100), ink "m" and accent "." as paths, real ico and PNGs', icon.includes('viewBox="0 0 100 100"') && icon.includes('rx="24" fill="#D0E4D2"') && icon.includes('fill="#383D3B"') && icon.includes('fill="#446B50"') && !/<text/.test(icon) && read('public/favicon.svg') === icon && ['app/favicon.ico', 'app/apple-icon.png', 'public/apple-touch-icon.png', 'public/icon-192.png', 'public/icon-512.png'].every((f) => fs.existsSync(f)) && fs.existsSync('scripts/export-favicon.mjs'));
   check('700 only on h1 and h2: h3 step and city titles stay 600', !/<h3[^>]*font-bold/.test(home + read('app/meetups/page.tsx') + read('app/meetups/[id]/page.tsx') + read('app/safety/page.tsx') + read('components/board/CityLoungeCard.tsx') + read('components/board/EmptyBoard.tsx')));
 }
 
@@ -117,13 +134,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const homeCity = read('components/home/HomeCity.tsx');
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   check('old city stage and editorial frame are gone', !fs.existsSync('components/home/CityHeroStage.tsx') && !fs.existsSync('components/home/CitySwitcher.tsx') && !fs.existsSync('components/site/EditorialPhoto.tsx'));
-  check('hero: the denim-jacket cafe photo, uncropped with explicit size, 10px frame in the 1160px grid', heroUi.includes('src="/images/camille/hero.webp"') && heroUi.includes('width={2000}') && heroUi.includes('height={1125}') && heroUi.includes('className="block h-auto w-full rounded-[10px]"') && heroUi.includes('max-w-[1160px] px-5 sm:px-8') && !/\bfill\b|object-cover/.test(strip(heroUi)) && fs.existsSync('public/images/camille/hero.webp'));
-  check('hero subhead welcomes anyone living here, new in town, or just visiting, with no dash or expat label', heroUi.includes('Free public hangouts for anyone living here, new in town, or just visiting. Pick a cafe, park, or movie, and open a few seats.') && !/[\u2013\u2014]|\bexpat/i.test(heroUi));
-  check('hero: one bottom-left #0D1B1E scrim', (heroUi.match(/bg-gradient-to-/g) || []).length === 1 && heroUi.includes('bg-gradient-to-tr from-[#0D1B1E]/85'));
-  check('hero: plain upright headline with canonical city line above the fold', heroUi.includes('Post a plan. Grab a seat.') && heroUi.includes('Metro Manila · Cebu City · Phnom Penh') && !/Accent|Eyebrow|font-accent|italic|Cebu City · (?:Metro )?Manila · Phnom Penh/.test(heroUi));
+  check('hero: the denim-jacket cafe photo in a 16:9 card (4:3 from lg, anchored top right so she stays whole)', heroUi.includes('src="/images/camille/hero.webp"') && heroUi.includes('photo-ring photo-feature relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]') && heroUi.includes('object-cover object-right-top') && heroUi.includes('max-w-[1160px]') && fs.existsSync('public/images/camille/hero.webp'));
+  check('hero subhead welcomes locals and travelers, with no dash or expat label', heroUi.includes('Public hangouts for locals and travelers. Pick&nbsp;a&nbsp;cafe, park, or movie, and open a few seats.') && !/[\u2013\u2014]|\bexpat/i.test(heroUi));
+  check('hero: a light split on the canvas, no scrim or gradient', heroUi.includes('<section className="bg-canvas">') && heroUi.includes('lg:grid-cols-12') && !/gradient|onDark/.test(heroUi));
+  check('hero: plain upright headline', heroUi.includes('Post a meetup. Pull up a chair.') && !/Accent|Eyebrow|font-accent|italic/.test(heroUi));
   check('hero: no THIS WEEK ticker and no Be the first line', !/HeroTicker|This week<|Be the first to post this week/.test(heroUi + home));
-  check('hero: line and two actions over the photo on lg, below it on phones', /className="hidden space-y-6 lg:block">\s*<HeroLine onDark \/>\s*<HeroActions onDark \/>/.test(heroUi) && /className="[^"]*lg:hidden">\s*<HeroLine \/>\s*<HeroActions \/>/.test(heroUi) && heroUi.includes('See open plans') && heroUi.includes('Post a meetup') && !heroUi.includes('+ Post'));
-  check("hero CTAs: pale mint pill board button and an underlined post link", heroUi.includes(`className={onDark ? 'btn-on-ink' : 'btn-primary'}>See open plans</Link>`) && heroUi.includes('Post a meetup') && !heroUi.includes('+ Post') && heroUi.includes('underline decoration-[1.5px] underline-offset-[5px]'));
+  check('hero: headline, line and one mint button beside the photo; the board below has the Post button', /<HeroLine \/>\s*<HeroActions \/>/.test(heroUi) && heroUi.includes('<Link href="/meetups" className="btn-primary">') && (heroUi.match(/<Link\b/g) || []).length === 1);
   check('homepage opens on Manila', hero.includes("DEFAULT_HERO_CITY: HeroCityKey = 'manila'") && homeCity.includes('useState<HeroCityKey>(DEFAULT_HERO_CITY)'));
   check('three cities in order: Metro Manila, Cebu City, Phnom Penh', [...hero.matchAll(/label: '([^']+)'/g)].map((m) => m[1]).join(',') === 'Metro Manila,Cebu City,Phnom Penh');
   check('city tabs: real tabs, 48px targets, arrow keys, linked panels', pills.includes('role="tablist"') && pills.includes('role="tab"') && pills.includes('aria-selected={on}') && pills.includes('min-h-[48px]') && pills.includes("'ArrowRight'") && pills.includes('aria-controls={`city-panel-${c.key}`}') && homeCity.includes('id={`city-panel-${city}`}'));
@@ -132,16 +148,16 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
   check('sliding underline tabs remain for /meetups and city pages', tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
   check('one ledger list class used on every board', ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
-  const order = ['<HomeHero ', '<CityPills />', 'src="/images/hero/park-solo.webp"', 'src="/images/camille/cinema.webp"', 'src="/images/hero/park-walk.webp"', '<CityLoungeCard', 'band-ink'].map((t) => home.indexOf(t));
+  const order = ['<HomeHero ', '<CityPills />', 'src="/images/hero/park-solo.webp"', 'src="/images/camille/cinema.webp"', 'src="/images/hero/park-walk.webp"', '<CityLoungeCard', '>See who is free</h2>'].map((t) => home.indexOf(t));
   check('section order: hero, board, How it works, cinema, park, cities, closing band', order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), order.join(','));
-  check('How it works: square park photo beside three stacked steps, open space between them, no rules or counters', home.includes('src="/images/hero/park-solo.webp"') && home.includes('className="mt-6 space-y-6"') && home.includes('className="space-y-1.5"') && !/padStart|ledger-row|<ol\b|md:grid-cols-3/.test(home) && STEP_TITLES(home) === 'Post a plan,Ask for a seat,Meet in public' && !home.includes('no payments between members'));
+  check('How it works: square park photo beside three stacked steps, open space between them, no rules or counters', home.includes('src="/images/hero/park-solo.webp"') && home.includes('className="mt-6 space-y-6"') && home.includes('className="space-y-1.5"') && !/padStart|ledger-row|<ol\b|md:grid-cols-3/.test(home) && STEP_TITLES(home) === 'Post a meetup,Ask for a seat,Meet in public' && !home.includes('no payments between members'));
   const photos = [...home.matchAll(/src="(\/images\/[^"]+)"/g)].map((m) => m[1]);
   check('homepage photos: park, cinema, park walk; all real files', photos.join(',') === '/images/hero/park-solo.webp,/images/camille/cinema.webp,/images/hero/park-walk.webp' && photos.every((p) => fs.existsSync(`public${p}`)), photos.join(','));
-  check('homepage feature photos: three 12px frames with the hairline ring and ink lift, no arch, explicit sizes', (home.match(/<Image\b/g) || []).length === 3 && (home.match(/width=\{\d+\}/g) || []).length === 3 && home.includes("const FEATURE = 'photo-ring overflow-hidden rounded-[12px] shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]';") && (home.match(/\$\{FEATURE\}/g) || []).length === 3 && !/rounded-t-\[|rounded-b-\[/.test(home) && /\.photo-ring::after \{[^}]*outline: 1px solid rgba\(13, 27, 30, 0\.06\)/.test(css) && !/object-cover|aspect-\[/.test(heroUi));
-  check('park photo square crop focused low (head and mat inside); park walk selfie uncropped at 3:4', home.includes('aspect-square w-full max-w-[440px] lg:justify-self-end') && home.includes('object-cover object-[50%_90%]') && home.includes('w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-end') && /src="\/images\/hero\/park-walk\.webp"[\s\S]{0,260}className="block h-auto w-full"/.test(home) && !home.includes('object-top'));
+  check('homepage feature photos: three 12px frames with the hairline ring and one faint lift, no arch, explicit sizes', (home.match(/<Image\b/g) || []).length === 3 && (home.match(/width=\{\d+\}/g) || []).length === 3 && home.includes("const FEATURE = 'photo-ring photo-feature overflow-hidden';") && (home.match(/\$\{FEATURE\}/g) || []).length === 3 && !/rounded-t-\[|rounded-b-\[/.test(home) && /\.photo-ring::after \{[^}]*outline: 1px solid color-mix\(in srgb, var\(--ink\) 6%, transparent\)/.test(css));
+  check('park photo square crop focused low (head and mat inside); park walk selfie uncropped at 3:4', home.includes('aspect-square w-full max-w-[440px] lg:max-w-[400px] lg:justify-self-end') && home.includes('object-cover object-[50%_90%]') && home.includes('w-full max-w-[360px] lg:max-w-[315px] lg:justify-self-end') && /src="\/images\/hero\/park-walk\.webp"[\s\S]{0,260}className="block h-auto w-full"/.test(home) && !home.includes('object-top'));
   check('one 2-column split with a 64px gutter for How it works, the empty board, the movie and the two-people bands', home.includes("const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';") && (home.match(/\$\{SPLIT\}|className=\{SPLIT\}/g) || []).length === 4 && !/lg:grid-cols-12|col-span-6/.test(home));
-  check('closing band: ink, headline left and one pale mint pill button right from sm', home.includes('band-ink') && home.includes('>See who is free</h2>') && home.includes('One board each, free to join.') && home.includes(`className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open meetups</Link>`) && home.includes('flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between') && /\.btn-on-ink \{[^}]*rounded-full/.test(css));
-  check('nothing interactive on the photo below lg but the headline', !/<(?:button|Link|a)\b/.test(strip(heroUi).split('<div className="hidden space-y-6 lg:block">')[0]));
+  check('closing section: the soft band, headline left and one mint button right from sm', home.includes('className="band-soft pt-12 pb-6 lg:pt-16 lg:pb-8"') && home.includes('>See who is free</h2>') && home.includes('One board each, free to join.') && home.includes(`className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>`) && home.includes('flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between'));
+  check('nothing on the hero photo but the save guard', !/<(?:button|Link|a|h1|p)\b/.test(strip(heroUi).split('photo-feature')[1].split('</section>')[0]));
   check('no chips on the homepage', !/\bchip\b/.test(home + pills + homeCity));
   check('preview notice is out of the page flow', read('components/site/SectionHeading.tsx').includes('<details className="fixed bottom-3 left-3 z-50'));
   check('no icons or SVGs on the homepage, rows or empty states', ['app/page.tsx', 'components/board/MeetupCard.tsx', 'components/board/EmptyBoard.tsx', 'components/board/CityLoungeCard.tsx', 'components/home/HomeHero.tsx', 'components/home/CityPills.tsx', 'components/home/HomeCity.tsx'].every((f) => !/lucide-react|<svg/.test(read(f))));
@@ -157,13 +173,13 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   const card = read('components/board/MeetupCard.tsx');
   check('row: metadata, then the plan, the host and place, open seats and one action', /meta\.join\(' · '\)[\s\S]*\{meetup\.title\}[\s\S]*host_first_name[\s\S]*meetup\.place[\s\S]*'seats'\} open[\s\S]*'Request a seat'/.test(card));
-  check('row: an <li> with one bottom hairline, no card box', card.includes('<li className="ledger-row">') && !/\bcard\b|card-lift|border-\[|rounded-full|object-cover/.test(card.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.ledger-row { border-bottom: 1px solid rgba(13, 27, 30, 0.08); }'));
+  check('row: an <li> with one bottom hairline, no card box', card.includes('<li className="ledger-row">') && !/\bcard\b|card-lift|border-\[|rounded-full|object-cover/.test(card.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.ledger-row { border-bottom: 1px solid var(--rule); }'));
   check('row: plain sentence-case metadata with tabular figures', card.includes('className="meta block') && read('app/globals.css').includes('.meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }'));
   check('row: no tags, perforation, Met IRL, Today dot or code', !/perforation|host_met_irl|live-dot|tag-accent|CITY_TAG|meetup\.code|\bmono\b/.test(card));
   const empty = read('components/board/EmptyBoard.tsx');
-  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('Nothing posted in ${cityName} just yet.') && empty.includes("'Nothing posted just yet.'") && empty.includes('Start the first plan for a movie, a walk, dinner, or coworking.') && empty.includes('Be the first to put something on the board. A movie, a walk, dinner, or coworking all count.') && empty.includes('Post the first meetup') && !empty.includes('+ Post'));
+  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('Nothing posted in ${cityName} just yet.') && empty.includes("'Nothing posted just yet.'") && empty.includes('Start the first meetup for a movie, a walk, dinner, or coworking.') && empty.includes('Be the first to put something on the board. A movie, a walk, dinner, or coworking all count.') && empty.includes('Post the first meetup') && !empty.includes('+ Post'));
   const snap = read('components/home/CitySnapshot.tsx');
-  check('empty homepage board: 2 columns, open snapshot with a 2px teal rule, real hubs and window, no orphan link', read('app/page.tsx').includes('<CitySnapshot market={market} />') && read('app/page.tsx').includes('<div className={SPLIT}>') && snap.includes('border-l-2 border-[#8EAF9D] pl-6') && !/rounded-|bg-|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')) && snap.includes('market.hubs') && snap.includes('LIMITS.bookingDays') && read('components/home/HomeCity.tsx').includes('{!empty && ('));
+  check('empty homepage board: 2 columns, open snapshot with a 2px sage rule, real hubs and window, no orphan link', read('app/page.tsx').includes('<CitySnapshot market={market} />') && read('app/page.tsx').includes('<div className={SPLIT}>') && snap.includes('border-l-2 border-sage-line pl-6') && !/rounded-|bg-|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')) && snap.includes('market.hubs') && snap.includes('LIMITS.bookingDays') && read('components/home/HomeCity.tsx').includes('{!empty && ('));
   const city = read('components/board/CityLoungeCard.tsx');
   check('city cards: uncropped photo, crisp natural grade, 2% zoom inside an 8px frame, plain type, no box', city.includes('width={market.imageSize[0]}') && city.includes('<div className="photo-ring overflow-hidden rounded-[8px]">') && city.includes('photo-matte block h-auto w-full') && city.includes('group-hover:scale-[1.02]') && city.includes('duration-300') && !/\bcard\b|card-lift|photo-zoom|object-cover|border /.test(city.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.photo-matte { filter: saturate(1.04) contrast(1.03); }'));
   check('no zero counters on city cards', city.includes('counts.tables_open > 0 && (') && !fs.existsSync('components/board/BoardCounts.tsx'));
@@ -176,8 +192,8 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('footer: More column ends with Delete account; blurb has no trailing 18+', /title: 'More',[\s\S]*'\/contact', label: 'Contact' \},\s*\{ href: '\/delete-account', label: 'Delete account' \},\s*\]/.test(footer) && !footer.includes("title: 'Trust'") && footer.includes('Metro Manila, Cebu City, and Phnom Penh.') && !footer.includes('Phnom Penh. 18+.'));
   check('/meetups filters: city tabs and one plan select, no chips', read('app/meetups/page.tsx').includes('<UnderlineTabs') && read('app/meetups/page.tsx').includes('<PlanSelect') && !read('app/meetups/page.tsx').includes('className="chip"'));
   const join = read('app/join/page.tsx');
-  check('/join: one centred form column on #F8FAF8, no photo or overlay', join.includes('<div className="bg-[#F8FAF8]">') && join.includes('className="mx-auto max-w-[440px] space-y-6 px-6 py-20"') && !/<Image|<figure|matcha|bg-gradient-/.test(join) && join.includes('stay private') && !join.includes('stay masked'));
-  check('/safety: open rule rows, bare jump links, no counters or eyebrow', !/ledger-row|padStart|uppercase|<Accent/.test(read('app/safety/page.tsx')) && !/className="(card|chip)\b/.test(read('app/safety/page.tsx')));
+  check('/join: one centred form column on the canvas, no photo or overlay', join.includes('<div className="bg-canvas">') && join.includes('className="mx-auto max-w-[440px] space-y-6 px-6 py-20"') && !/<Image|<figure|matcha|bg-gradient-/.test(join) && join.includes('stay private') && !join.includes('stay masked'));
+  check('/safety: open rule rows, bare jump links, no counters or eyebrow; one emergency card whose buttons call 911 and 117', (() => { const s = read('app/safety/page.tsx'); return !/ledger-row|padStart|uppercase|<Accent/.test(s) && (s.match(/className="(?:card|chip)\b/g) || []).length === 1 && s.includes("{ number: '911', where: 'Philippines' }") && s.includes("{ number: '117', where: 'Cambodia police' }") && s.includes('href={`tel:${e.number}`}'); })());
 }
 
 // --- Public pages: no pills, cropping, hover lifts or decorative icons ---------------------------------------------------
@@ -187,14 +203,14 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const list = (a) => (a.length ? `: ${a.join(', ')}` : '');
   const pills = bad(/rounded-full|rounded-\[(?:11|1[3-9]|[2-9][0-9])px\]|rounded-(?:lg|xl|2xl|3xl)\b|rounded-t-\[|rounded-b-\[/).filter((f) => !['components/site/SearchBox.tsx', 'components/site/SiteHeader.tsx', 'components/board/PlanSelect.tsx'].includes(f));
   check(`no pills or soft radii on public pages outside SearchBox, mobile menu circle, PlanSelect, and action buttons${list(pills)}`, pills.length === 0);
-  // The one homepage square crop is deliberate and checked by eye (the park photo, focused low).
-  const SQUARE_CROPS = ['object-cover object-[50%_90%]'];
+  // The one homepage square crop is deliberate and checked by eye (the park photo, focused low). The hero trims only the empty bench, on desktop.
+  const SQUARE_CROPS = ['object-cover object-[50%_90%]', 'object-cover object-right-top', 'lg:aspect-[4/3]', 'aspect-[16/9]'];
   const crop = PUBLIC.filter((f) => /object-cover|object-\[|aspect-\[(?!4\/3\] w-full items-end)/.test(SQUARE_CROPS.reduce((t, c) => t.split(c).join(''), read(f).replace(/\/\*[\s\S]*?\*\//g, ''))));
   check(`no cropped photos on public pages${list(crop)}`, crop.length === 0);
   const lift = bad(/hover:-?translate-y-|(?<!group-)hover:scale|card-lift/);
   check(`no hover lifts on public pages${list(lift)}`, lift.length === 0);
-  const icons = bad(/lucide-react/).filter((f) => !['components/site/SiteHeader.tsx', 'components/site/SearchBox.tsx'].includes(f));
-  check(`icons only for search and the menu${list(icons)}`, icons.length === 0);
+  const icons = bad(/lucide-react/).filter((f) => !['components/site/SiteHeader.tsx', 'components/site/SearchBox.tsx', 'app/safety/page.tsx'].includes(f));
+  check(`icons only for search, the menu and the emergency card${list(icons)}`, icons.length === 0);
   check('no SCROLL indicators', !PUBLIC.some((f) => /SCROLL/.test(read(f))));
 }
 
@@ -215,18 +231,18 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('city order everywhere: Metro Manila, Cebu City, Phnom Penh', markets.MARKETS.map((m) => m.name).join(',') === 'Metro Manila,Cebu City,Phnom Penh' && files.every((f) => !/Cebu City,\s+(?:Metro\s+)?Manila/.test(read(f))));
   check('city blurbs: Oxford commas, Tuol Tom Poung', markets.MARKETS.map((m) => m.blurb).join(' | ') === 'Park walks in Makati, afternoons in BGC, and sunsets in Pasay. | Lunch and coworking in IT Park, plus slow afternoons around Ayala and Banilad. | Afternoon hangouts in BKK1, market lunches in Tuol Tom Poung, and walks by the river.');
   const home = read('app/page.tsx');
-  check('cinema block: 4:3 uncropped photo in the shared split, movie copy, no matcha on the homepage', home.includes('src="/images/camille/cinema.webp"') && home.includes('width={1440}') && home.includes('height={1080}') && home.includes('w-full max-w-[520px] lg:order-last lg:justify-self-start ${FEATURE}') && home.includes('className="block h-auto w-full"') && home.includes('max-w-[44ch] space-y-4 lg:justify-self-end') && home.includes('Meet up for a movie</h2>') && home.includes('turn a solo movie night into a relaxed hangout.') && home.includes('alt="Two friends smiling together in a movie theater before a screening"') && !/matcha/i.test(home) && fs.existsSync('public/images/camille/matcha.webp'));
-  check('park selfie block: 430px square photo, real heading, no formats line, all three audiences', home.includes('max-w-[460px] lg:justify-self-start') && home.includes('Two people, or a small group</h2>') && !home.includes('FORMAT') && !/<li key=\{f\}/.test(home) && home.includes('Grab a table, take a park walk, or catch a movie.') && /Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few\s+new friends who enjoy the same things\..*Start with one simple\s+plan for two or four\./s.test(home));
+  check('cinema block: 4:3 uncropped photo in the shared split, movie copy, no matcha on the homepage', home.includes('src="/images/camille/cinema.webp"') && home.includes('width={1440}') && home.includes('height={1080}') && home.includes('w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start ${FEATURE}') && home.includes('className="block h-auto w-full"') && home.includes('max-w-[44ch] space-y-4 lg:justify-self-end') && home.includes('Meet up for a movie</h2>') && home.includes('turn a solo movie night into a relaxed hangout.') && home.includes('alt="Two friends smiling together in a movie theater before a screening"') && !/matcha/i.test(home) && fs.existsSync('public/images/camille/matcha.webp'));
+  check('park selfie block: uncropped photo, real heading, no formats line, all three audiences', home.includes('max-w-[460px] lg:justify-self-start') && home.includes('Two people, or a small group</h2>') && !home.includes('FORMAT') && !/<li key=\{f\}/.test(home) && home.includes('Grab a table, take a park walk, or catch a movie.') && /Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few\s+new friends who enjoy the same things\..*Start with one simple\s+meetup for two or four\./s.test(home));
   check('homepage h2 headings carry no trailing period', [...home.matchAll(/<h2[^>]*>([^<{]+)<\/h2>/g)].every((m) => !m[1].trim().endsWith('.')) && !/See who is free this week\.|Meet up for a movie\.|small group\./.test(home));
   const card = read('components/board/CityLoungeCard.tsx');
   check('city cards: count when live, a Browse {city} cue when empty (no repeated empty line)', card.includes('Browse {market.name}') && !card.includes('No meetups posted yet this week'));
   check('copy nits: park walks, no back-to-back Ask, footer support email', markets.MARKETS[0].blurb.startsWith('Park walks in Makati') && home.includes("'See something fun? Send a quick request.") && read('components/site/SiteFooter.tsx').includes('Report anything off to the host or email {SUPPORT_EMAIL}.'));
   check('booking window copy matches the code: 14 days to post, slot end to leave, no weekly reset', markets.LIMITS.bookingDays === 14 && ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/page.tsx'].every((f) => !/resets? (next|every) week/.test(read(f))) && read('app/cities/page.tsx').includes('next two weeks'));
-  check('/cities explains Intro Card and Still around in plain words', read('app/cities/page.tsx').includes('Your Intro Card is the short profile other members see') && read('app/cities/page.tsx').includes('Tap Still around on My board to keep it up for seven more.') && read('app/cities/page.tsx').includes('>How a week works</h2>') && read('app/cities/page.tsx').includes('(morning, afternoon, or evening)') && read('app/cities/page.tsx').includes('More cities open as these boards fill up.') && !read('app/cities/page.tsx').includes('band-wash mt-12 rounded'));
+  check('/cities explains the intro card and Still around in plain words', read('app/cities/page.tsx').includes('Your intro card is the short profile other members see') && read('app/cities/page.tsx').includes('Tap Still around on My board to keep it up for seven more.') && read('app/cities/page.tsx').includes('>How a week works</h2>') && read('app/cities/page.tsx').includes('(morning, afternoon, or evening)') && read('app/cities/page.tsx').includes('More cities open as these boards fill up.') && !read('app/cities/page.tsx').includes('band-wash mt-12 rounded'));
   const bands = [...home.matchAll(/<section className=\{?[`"]([^`"]*)[`"]/g)].map((m) => m[1].match(/band-\w+/)[0]);
-  check('bands alternate sand / white / sand / white / sand / ink, no rules between them, no tab rail, one footer rule above the credits', bands.join(',') === 'band-wash,band-ground,band-wash,band-ground,band-wash,band-ink' && !/border-b\b/.test(home) && !/border-t\b/.test(home) && (read('components/site/SiteFooter.tsx').match(/border-t\b/g) || []).length === 1 && read('components/site/SiteFooter.tsx').includes('space-y-2 border-t border-ink/[0.08] pt-6') && !/border-b\b|border-hairline/.test(read('components/home/CityPills.tsx')) && read('components/home/CityPills.tsx').includes('relative flex w-fit max-w-full gap-8'), bands.join(','));
-  check('short homepage rhythm: 1160px container, py-9 lg:py-11 bands, ink py-10 lg:py-12', home.includes("const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';") && home.includes("const BAND = 'py-9 lg:py-11';") && home.includes('band-ink py-10 lg:py-12') && !/(?<!lg:)py-1[2-9]|py-2\d|md:py-24/.test(home));
-  check('How it works: 440px photo with no arch, contact details never shared, honest window', home.includes('max-w-[480px] lg:justify-self-start') && home.includes('We never share contact details. Swap them once you meet, if you both want to.') && read('app/safety/page.tsx').includes('We never share contact details. Swap them once you meet, if you both want to.') && !home.includes('stay masked') && home.includes('Old plans clear out on their own once they pass.'));
+  check('bands: board soft, How paper, movie soft, two people and cities paper, closing soft into the footer; no rules between them, one footer rule above the credits', bands.join(',') === 'band-soft,band-ground,band-soft,band-ground,band-ground,band-soft' && !/border-b\b/.test(home) && !/border-t\b/.test(home) && (read('components/site/SiteFooter.tsx').match(/border-t\b/g) || []).length === 1 && read('components/site/SiteFooter.tsx').includes('space-y-2 border-t border-hairline/50 pt-6') && !/border-b\b|border-hairline/.test(read('components/home/CityPills.tsx')) && read('components/home/CityPills.tsx').includes('relative flex w-fit max-w-full gap-8'), bands.join(','));
+  check('short homepage rhythm: 1160px container, py-9 lg:py-11 bands', home.includes("const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';") && home.includes("const BAND = 'py-9 lg:py-11';") && !/(?<!lg:)py-1[2-9]|py-2\d|md:py-24/.test(home));
+  check('How it works: 440px photo with no arch, contact details never shared, honest window', home.includes('max-w-[480px] lg:justify-self-start') && home.includes('We never share contact details. Swap them once you meet, if you both want to.') && read('app/safety/page.tsx').includes('We never share contact details. Swap them once you meet, if you both want to.') && !home.includes('stay masked') && home.includes('Old meetups clear out on their own once they pass.'));
   const meetupsPage = read('app/meetups/page.tsx');
   check('/meetups: a real Time filter (Any time, morning, afternoon, evening)', meetupsPage.includes('label="Time"') && meetupsPage.includes("label: 'Any time'") && meetupsPage.includes('TIME_SLOTS.map') && read('components/board/PlanSelect.tsx').includes('{label}:') && !/Any plan|Part:/.test(meetupsPage));
   const visible = (home + read('components/home/HomeHero.tsx') + read('components/site/SiteFooter.tsx') + read('components/board/EmptyBoard.tsx')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/alt="[^"]*"/g, '');
@@ -243,13 +259,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   const offenders = (re) => LIVE.filter((f) => re.test(read(f)));
   const list = (a) => (a.length ? `: ${a.join(', ')}` : '');
-  const FEATURE_LIFT = 'shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]';
+  const FEATURE_LIFT = 'shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]';
   const shadow = LIVE.filter((f) => /(?<![\w-])shadow-(?:2xs|xs|sm|md|lg|xl|2xl|inner|\[)/.test(read(f).split(FEATURE_LIFT).join('')));
-  check('the ink lift appears only on the homepage feature photos', LIVE.filter((f) => /\bphoto-feature\b/.test(read(f))).join(',') === 'app/page.tsx' && read('app/globals.css').split(FEATURE_LIFT).length === 2 && !LIVE.some((f) => read(f).includes(FEATURE_LIFT)));
+  check('the faint photo lift appears only on the homepage feature photos', LIVE.filter((f) => /\bphoto-feature\b/.test(read(f))).join(',') === 'app/page.tsx' && read('app/globals.css').split(FEATURE_LIFT).length === 2 && !LIVE.some((f) => read(f).includes(FEATURE_LIFT)));
   check(`no shadow utilities${list(shadow)}`, shadow.length === 0);
-  // The only gradient in markup: the ink photo scrim on the homepage hero (components/home, outside LIVE).
   const grad = offenders(/bg-gradient-|(?:linear|radial|conic)-gradient\(/);
-  check(`no gradients outside the hero scrim${list(grad)}`, grad.length === 0 && (read('components/home/HomeHero.tsx').match(/bg-gradient-/g) || []).length === 1);
+  check(`no gradients${list(grad)}`, grad.length === 0 && !/bg-gradient-/.test(read('components/home/HomeHero.tsx')));
   const dark = offenders(/(?<![\w-])dark:/);
   check(`no dark: variants${list(dark)}`, dark.length === 0);
   // Soft shapes now: no square 2px to 4px corners left on cards or controls.
@@ -277,7 +292,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('Report buttons always name someone', !rb.includes("buttonLabel = 'Report'") && rb.includes('`Report ${memberLabel}`'));
   check('header search is a plain city search', read('components/site/SearchBox.tsx').includes("placeholder = 'Search a city'"));
   const header = read('components/site/SiteHeader.tsx');
-  check('header CTA is the quiet outline pill (desktop + mobile drawer)', header.includes('<Link href={cta.href} className="btn-header">') && header.includes('className="btn-header w-full"') && !header.includes('+ Post'));
+  check('header CTA is the quiet white capsule, once (not repeated in the drawer or beside a page\'s own Post button)', (header.match(/btn-header/g) || []).length === 1 && header.includes('<Link href={cta.href} className="btn-header">') && header.includes('const showCta = !(signedIn && ownPost);') && !header.includes('+ Post'));
 }
 
 // --- 6-digit email code helpers -----------------------------------------------------------------------------------------------
@@ -315,13 +330,13 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   // Friendly copy pass: the open snapshot, the cities intro and phrases that must not come back.
   const snap = read('components/home/CitySnapshot.tsx');
-  check('city snapshot: usual spots, easy ideas, board updates on the real window', ["'Usual spots'", "'Easy ideas'", "'Board updates'", 'clear off once they pass', 'LIMITS.bookingDays'].every((t) => snap.includes(t)) && snap.includes('border-l-2 border-[#8EAF9D] pl-6') && !/bg-|rounded|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')));
+  check('city snapshot: usual neighborhoods, easy ideas, board updates on the real window', ["'Usual neighborhoods'", "'Easy ideas'", "'Board updates'", 'clear off once they pass', 'LIMITS.bookingDays'].every((t) => snap.includes(t)) && snap.includes('border-l-2 border-sage-line pl-6') && !/bg-|rounded|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')));
   check('city ideas per market', markets.MARKETS.map((m) => m.ideas).join(' | ') === 'Movies, park walks, lunch, and coworking | Lunch, coworking, weekend movies, and casual walks | Market lunches, coworking, movies, and evening walks');
   check('footer Board column links to Open meetups', read('components/site/SiteFooter.tsx').includes("{ href: '/meetups', label: 'Open meetups' }") && !read('components/site/SiteFooter.tsx').includes("This week's board"));
   check('city board intro line', read('app/page.tsx').includes("Three cities for now. Pick yours and see what's coming up."));
-  check('hero headline is clear and action-forward', read('components/home/HomeHero.tsx').includes('Post a plan. Grab a seat.'));
+  check('hero headline is clear and action-forward', read('components/home/HomeHero.tsx').includes('Post a meetup. Pull up a chair.'));
   const src = ['app', 'components'].flatMap((d) => fs.readdirSync(d, { recursive: true }).filter((f) => /\.(tsx|ts)$/.test(f)).map((f) => `${d}/${f}`.replace(/\\/g, '/')));
-  const banned = ['Meet people in person', 'Park benches', 'or trust', 'Part:', 'public coffee meetups', 'No meetups posted in your city yet', 'stay masked', 'in person', 'like-minded'];
+  const banned = ['Meet people in person', 'Park benches', 'or trust', 'Part:', 'public coffee meetups', 'No meetups posted in your city yet', 'stay masked', 'in person', 'like-minded', 'share open plans', 'spots left', 'open spots', 'open plans'];
   const hits = src.flatMap((f) => banned.filter((b) => read(f).toLowerCase().includes(b.toLowerCase())).map((b) => `${f}: ${b}`));
   check(`no leftover stiff phrases (${hits.join(', ') || 'none'})`, hits.length === 0);
 }

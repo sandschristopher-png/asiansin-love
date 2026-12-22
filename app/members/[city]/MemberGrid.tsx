@@ -27,7 +27,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
   return (
     <article className="card flex flex-col overflow-hidden">
       <div className="flex gap-4 p-4">
-        <div className="relative h-20 w-20 flex-none overflow-hidden rounded-full border border-ink/[0.08] bg-accent-tint">
+        <div className="relative h-20 w-20 flex-none overflow-hidden rounded-full bg-accent-tint">
           {m.photo ? (
             <>
               {/* Signed, short-lived URL to a private bucket: a plain img avoids caching it in the image optimizer. */}
@@ -70,7 +70,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
           ))}
         </div>
       </div>
-      <div className="space-y-3 border-t border-hairline bg-mist px-4 py-3">
+      <div className="space-y-3 border-t border-hairline/50 px-4 py-3">
         {self ? (
           <p className="text-xs text-muted">This is your card.</p>
         ) : open ? (
@@ -106,7 +106,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     const r = await postJson('/api/say-hi', { recipient: to, opener, note, turnstile: activeToken });
     setBusy(false);
     if (!r.ok) {
-      setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your Intro Card on My board first.' : r.error);
+      setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your intro card on My board first.' : r.error);
       setToken(null);
       setTsKey((k) => k + 1);
       return;
@@ -114,7 +114,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     setSent(true);
   };
 
-  if (sent) return <p className="text-sm text-ink" role="status">Hello sent. If {name} accepts, you both get a Meetup Pass to pick a public place.</p>;
+  if (sent) return <p className="text-sm text-ink" role="status">Hello sent. If {name} accepts, you both get a meetup pass to pick a public place.</p>;
 
   return (
     <div className="space-y-3">
@@ -122,7 +122,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
         <legend className="label">Say hi to {name}</legend>
         {OPENERS.map((o) => (
           <label key={o.key} className="flex items-center gap-2 text-sm text-ink">
-            <input type="radio" name={`opener-${to}`} checked={opener === o.key} onChange={() => setOpener(o.key)} className="accent-[#326273]" />
+            <input type="radio" name={`opener-${to}`} checked={opener === o.key} onChange={() => setOpener(o.key)} className="accent-accent" />
             {o.label}
           </label>
         ))}

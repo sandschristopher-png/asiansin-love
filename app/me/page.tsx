@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Bell, Ticket } from 'lucide-react';
+import { Bell, CalendarDays, MessageCircle, Ticket } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
 import { getMyCard, getTrust, signPhotos } from '@/lib/board/data';
 import { getMyBoard, type HostedTable } from '@/lib/board/me';
@@ -21,9 +21,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My board', robots: { index: false, follow: false } };
 
 const fmtWhen = (iso: string | null) => {
-  if (!iso) return 'Plan not set';
-  const d = new Date(iso);
-  return `${d.toISOString().slice(0, 10)}`;
+  if (!iso) return 'Time not set';
+  return fmtDate(new Date(iso).toISOString().slice(0, 10));
 };
 
 const HOSTED_STATUS: Record<string, string> = { open: 'Open', full: 'Full', cancelled: 'Cancelled', hidden: 'Under review' };
@@ -45,7 +44,7 @@ function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
     </span>
   );
   return (
-    <li className="border-b border-ink/[0.08] py-4 last:border-b-0 last:pb-0">
+    <li className="border-b border-hairline/50 py-4 last:border-b-0 last:pb-0">
       {live ? (
         <Link href={`/meetups/${t.id}`} className="group flex items-start justify-between gap-4 rounded-[8px]">
           {body}
@@ -64,7 +63,7 @@ function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
         </div>
       )}
       {requests.length > 0 && (
-        <ul className="mt-4 divide-y divide-ink/[0.06] border-t border-ink/[0.06]">
+        <ul className="mt-4 divide-y divide-hairline/50 border-t border-hairline/50">
           {requests.map((r) => (
             <li key={r.id} className="flex flex-col gap-3 py-3 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -126,7 +125,7 @@ export default async function MePage() {
             </dl>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>
           {card && <Link href={`/members/${card.city}`} className="btn-secondary">Who is around</Link>}
         </div>
@@ -139,8 +138,10 @@ export default async function MePage() {
         </p>
       )}
 
-      {/* Two even columns of flat white sheets: your card on the left, everything that needs you on the right. */}
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      {/* Two even columns of flat white sheets: your card, updates and account on the left, everything that needs you on the
+          right. On phones the left column dissolves, so updates and account follow the meetups instead of the card. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
         <section id="card" className="card min-w-0 scroll-mt-24 p-5 md:p-6">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -160,9 +161,37 @@ export default async function MePage() {
           <IntroCardEditor card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
         </section>
 
+          <section id="updates" className="card order-1 scroll-mt-24 p-5 md:p-6 lg:order-none">
+            <h2 className="flex items-center gap-3 text-lg font-semibold">
+              <span className="icon-circle" aria-hidden="true"><Bell className="h-4 w-4" /></span> Updates
+            </h2>
+            {board.notifications.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-soft">Nothing new.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {board.notifications.map((n) => (
+                  <li key={n.id} className="text-sm">
+                    <Link href={n.link_url || '/me'} className={n.is_read ? 'text-ink-soft hover:text-accent-strong' : 'font-semibold text-ink hover:text-accent-strong'}>
+                      {n.title}
+                    </Link>
+                    {n.description && <p className="text-xs text-muted">{n.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="order-2 flex flex-wrap items-center justify-between gap-x-4 px-5 text-sm md:px-6 lg:order-none">
+            <p className="text-muted">Signed in as {user.email ?? 'member'}</p>
+            <SignOutButton />
+          </section>
+        </div>
+
         <div className="min-w-0 space-y-6">
           <section id="meetups" className="card scroll-mt-24 p-5 md:p-6">
-            <h2 id="requests" className="scroll-mt-24 text-lg font-semibold">Meetups you host</h2>
+            <h2 id="requests" className="flex scroll-mt-24 items-center gap-3 text-lg font-semibold">
+              <span className="icon-circle" aria-hidden="true"><CalendarDays className="h-4 w-4" /></span> Meetups you host
+            </h2>
             {upcoming.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">
                 {past.length > 0 ? 'Nothing coming up.' : 'No meetup cards yet.'} One open meetup at a time is free, forever.
@@ -175,7 +204,7 @@ export default async function MePage() {
               </ul>
             )}
             {past.length > 0 && (
-              <details className="mt-4 border-t border-ink/[0.08] pt-3">
+              <details className="mt-4 border-t border-hairline/50 pt-3">
                 <summary className="num w-fit cursor-pointer rounded-[6px] py-1.5 text-sm font-medium text-muted hover:text-ink">Past meetups ({past.length})</summary>
                 <ul>
                   {past.map((t) => (
@@ -187,13 +216,15 @@ export default async function MePage() {
           </section>
 
           <section id="intros" className="card scroll-mt-24 p-5 md:p-6">
-            <h2 className="text-lg font-semibold">Hellos for you</h2>
+            <h2 className="flex items-center gap-3 text-lg font-semibold">
+              <span className="icon-circle" aria-hidden="true"><MessageCircle className="h-4 w-4" /></span> Hellos for you
+            </h2>
             {board.intros.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">No hellos waiting. Declining is silent; the sender is never told.</p>
             ) : (
               <ul className="mt-1">
                 {board.intros.map((i) => (
-                  <li key={i.id} className="border-b border-ink/[0.08] flex flex-col gap-3 py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                  <li key={i.id} className="border-b border-hairline/50 flex flex-col gap-3 py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink">
                         {i.name} <span className="font-normal text-muted">| {i.district}</span>
@@ -209,19 +240,19 @@ export default async function MePage() {
           </section>
 
           <section id="passes" className="card scroll-mt-24 p-5 md:p-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Ticket aria-hidden className="h-4 w-4 text-accent" /> Meetup passes
+            <h2 className="flex items-center gap-3 text-lg font-semibold">
+              <span className="icon-circle" aria-hidden="true"><Ticket className="h-4 w-4" /></span> Meetup passes
             </h2>
             {board.passes.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">Approved seats and accepted hellos show up here.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-ink/[0.08]">
+              <ul className="mt-3 divide-y divide-hairline/50">
                 {board.passes.map((p) => (
                   <li key={p.id}>
                     <Link href={`/pass/${p.id}`} className="block py-3 hover:text-accent-strong">
                       <span className="block text-sm font-semibold">{p.title}</span>
                       <span className="num block text-xs text-ink-soft">
-                        {p.code ? <span className="code">{p.code}</span> : 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Plan not set'} | with {p.with_names.join(', ') || 'your host'}
+                        {p.code ? <span className="code">{p.code}</span> : 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Time not set'} | with {p.with_names.join(', ') || 'your host'}
                       </span>
                     </Link>
                   </li>
@@ -229,7 +260,7 @@ export default async function MePage() {
               </ul>
             )}
             {board.requests.filter((r) => r.status === 'pending').length > 0 && (
-              <div className="mt-4 border-t border-ink/[0.08] pt-3">
+              <div className="mt-4 border-t border-hairline/50 pt-3">
                 <h3 className="text-sm font-semibold">Seats you asked for</h3>
                 <ul className="mt-2 space-y-1.5">
                   {board.requests
@@ -242,26 +273,6 @@ export default async function MePage() {
                     ))}
                 </ul>
               </div>
-            )}
-          </section>
-
-          <section className="card p-5 md:p-6">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Bell aria-hidden className="h-4 w-4 text-accent" /> Updates
-            </h2>
-            {board.notifications.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">Nothing new.</p>
-            ) : (
-              <ul className="mt-3 space-y-3">
-                {board.notifications.map((n) => (
-                  <li key={n.id} className="text-sm">
-                    <Link href={n.link_url || '/me'} className={n.is_read ? 'text-ink-soft hover:text-accent-strong' : 'font-semibold text-ink hover:text-accent-strong'}>
-                      {n.title}
-                    </Link>
-                    {n.description && <p className="text-xs text-muted">{n.description}</p>}
-                  </li>
-                ))}
-              </ul>
             )}
           </section>
 
@@ -284,11 +295,6 @@ export default async function MePage() {
               )}
             </section>
           )}
-
-          <section className="px-5 text-sm md:px-6">
-            <p className="text-muted">Signed in as {user.email ?? 'member'}</p>
-            <SignOutButton />
-          </section>
         </div>
       </div>
     </div>

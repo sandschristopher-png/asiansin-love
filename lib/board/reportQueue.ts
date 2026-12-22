@@ -25,7 +25,7 @@ export const REASON_LABEL: Record<string, string> = {
 };
 
 export const KIND_LABEL: Record<ReportKind, string> = {
-  intro_card: 'Intro Card',
+  intro_card: 'Intro card',
   table: 'Meetup card',
   pass_note: 'Pass note',
   member: 'Member',
@@ -109,7 +109,7 @@ export function groupReports(rows: ReportRow[], cards: CardRow[], tables: TableR
       hidden = c?.moderation_status === 'hidden';
       preview = c
         ? { title: c.display_name, body: c.intro, meta: `${cityName(c.city)} | ${c.district}` }
-        : { title: name, body: null, meta: 'No Intro Card on file' };
+        : { title: name, body: null, meta: 'No intro card on file' };
     } else if (head.target_kind === 'table') {
       const t = tableOf.get(head.target_id);
       hidden = t?.status === 'hidden';
@@ -119,7 +119,7 @@ export function groupReports(rows: ReportRow[], cards: CardRow[], tables: TableR
     } else {
       const n = noteOf.get(head.target_id);
       hidden = n?.status === 'hidden';
-      preview = { title: `Note from ${name}`, body: n?.body ?? null, meta: 'Meetup Pass thread' };
+      preview = { title: `Note from ${name}`, body: n?.body ?? null, meta: 'Meetup pass thread' };
     }
     items.push({
       key,

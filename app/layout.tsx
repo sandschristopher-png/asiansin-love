@@ -11,6 +11,7 @@ import { RouteEnter } from '@/components/site/RouteEnter';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { currentUser } from '@/lib/server/clients';
 import { siteJsonLd } from '@/lib/seo/boardSchema';
+import { PALETTE } from '@/lib/palette';
 import './globals.css';
 
 // Plus Jakarta Sans for the wordmark, headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums).
@@ -30,7 +31,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, and Phnom Penh. Post a plan, grab a seat, and meet up. 18+.';
+  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, and Phnom Penh. Post a meetup, grab a seat, and say hi. 18+.';
 const SHARE_IMAGE = { url: '/images/camille/hero.webp', width: 2000, height: 1125, alt: 'Meet in Asia: public meetups in Metro Manila, Cebu City, and Phnom Penh' };
 
 export const metadata: Metadata = {
@@ -73,7 +74,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#F8FAF8',
+  themeColor: PALETTE.canvas,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

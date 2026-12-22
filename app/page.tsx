@@ -22,15 +22,16 @@ const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';
 const BAND = 'py-9 lg:py-11';
 const H2 = 'text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[38px]';
 const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
+/** On desktop the photos below the hero stop at about 420px tall, so the hero stays the largest photo on the page. */
 /** One two-column split for every editorial band and the empty board: equal columns, a 64px desktop gutter. */
 const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';
 const FEATURE = 'photo-ring photo-feature overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
-  { title: 'Post a plan', body: 'Pick a public spot, a day coming up, and how many seats are open.' },
+  { title: 'Post a meetup', body: 'Pick a public place, a day coming up, and how many seats are open.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once they pass.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old meetups clear out on their own once they pass.' },
 ];
 
 export default async function Home() {
@@ -65,10 +66,10 @@ export default async function Home() {
 
       <HomeHero />
 
-      {/* Flat bands alternate below the hero, with no rules between them: cream, white, cream, white, cream, ink. */}
-      {/* 2. This week's board (cream): cities and live meetups first, right under the hero. */}
+      {/* Paper and soft green bands alternate below the hero with no rules between them; the closing section and footer share the band. */}
+      {/* 2. This week's board (soft band): cities and live meetups first, right under the hero. */}
       <HomeCityProvider>
-        <section className={`band-wash ${BAND}`}>
+        <section className={`band-soft ${BAND}`}>
           <Reveal className={WRAP}>
             <CityPills />
             <div className="mt-6 md:mt-8">
@@ -78,17 +79,17 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works (white): Camille on the grass in a square 12px frame, three staggered steps beside her.
+      {/* 3. How it works (paper): Camille on the grass in a square 12px frame, three staggered steps beside her.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative aspect-square w-full max-w-[440px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative aspect-square w-full max-w-[440px] lg:max-w-[400px] lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-solo.webp"
               alt="Camille sitting on the grass with a rolled exercise mat and water bottle after a casual park workout"
               width={1200}
               height={1600}
-              sizes="(min-width: 1024px) 440px, (min-width: 480px) 440px, calc(100vw - 40px)"
+              sizes="(min-width: 1024px) 400px, (min-width: 480px) 440px, calc(100vw - 40px)"
               className="block h-full w-full object-cover object-[50%_90%]"
               quality={95}
               draggable={false}
@@ -112,16 +113,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 12px frame, to the right of the copy. */}
-      <section className={`band-wash ${BAND}`}>
+      {/* 4. Meet up for a movie (soft band): the cinema photo, uncropped at 4:3 in a 12px frame, to the right of the copy. */}
+      <section className={`band-soft ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:order-last lg:justify-self-start ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start ${FEATURE}`}>
             <Image
               src="/images/camille/cinema.webp"
               alt="Two friends smiling together in a movie theater before a screening"
               width={1440}
               height={1080}
-              sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
               draggable={false}
@@ -139,16 +140,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (white): the uncropped park selfie (3:4) to the left of the copy. */}
+      {/* 5. Two people, or a small group (paper): the uncropped park selfie (3:4) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[360px] lg:max-w-[315px] lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-walk.webp"
               alt="Camille and a new friend with a backpack taking a selfie on a tree-lined path during a casual park walk"
               width={1200}
               height={1600}
-              sizes="(min-width: 1024px) 380px, 360px"
+              sizes="(min-width: 1024px) 315px, 360px"
               className="block h-auto w-full"
               quality={95}
               draggable={false}
@@ -161,14 +162,14 @@ export default async function Home() {
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
               Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
               new friends who enjoy the same things. Grab a table, take a park walk, or catch a movie. Start with one simple
-              plan for two or four.
+              meetup for two or four.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* 6. City boards (cream): three open columns in a fixed order, each settling in 70ms after the last. */}
-      <section className={`band-wash ${BAND}`}>
+      {/* 6. City boards (paper): three open columns in a fixed order, each settling in 70ms after the last. */}
+      <section className={`band-ground ${BAND}`}>
         <div className={WRAP}>
           <Reveal>
             <div className="mb-6 max-w-[640px] space-y-2">
@@ -186,16 +187,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 7. Closing band: #0D1B1E ink, headline and line on the left, one pale mint pill button on the right from sm. */}
-      <section className="band-ink py-10 lg:py-12">
+      {/* 7. Closing section: the soft band, headline and line on the left, one mint button on the right from sm. The footer continues it. */}
+      <section className="band-soft pt-12 pb-6 lg:pt-16 lg:pb-8">
         <Reveal className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="min-w-0">
-            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-canvas md:text-[44px]">See who is free</h2>
-            <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-canvas/80">
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">See who is free</h2>
+            <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-muted">
               Metro Manila, Cebu City, and Phnom Penh. One board each, free to join.
             </p>
           </div>
-          <Link href="/meetups" className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open meetups</Link>
+          <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>
         </Reveal>
       </section>
     </div>

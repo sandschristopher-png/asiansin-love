@@ -26,7 +26,7 @@ export default async function CitiesPage() {
           <SectionHeading
             as="h1"
             title="Pick a city board"
-            lead="We are starting small on purpose: three cities, public places only, and plans up to two weeks ahead. More cities open as these boards fill up."
+            lead="We are starting small on purpose: three cities, public places only, and meetups up to two weeks ahead. More cities open as these boards fill up."
           />
           <div className="mb-8 md:mb-10">
             <ShareBoardButton city={null} cityName={null} pathOverride="/cities" label="Share cities" />
@@ -48,7 +48,7 @@ export default async function CitiesPage() {
               leaves the board when its time slot ends.
             </p>
             <p className="text-[15px] leading-[1.6] text-ink-soft">
-              Your Intro Card is the short profile other members see: your name, district, languages, and a line about you. It
+              Your intro card is the short profile other members see: your name, district, languages, and a line about you. It
               stays up for seven days. Tap Still around on My board to keep it up for seven more.
             </p>
           </Reveal>

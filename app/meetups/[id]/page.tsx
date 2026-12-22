@@ -140,19 +140,19 @@ export default async function MeetupPage({ params, searchParams }: Props) {
           <div className="perforation" aria-hidden />
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-7">
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Date</dt>
+              <dt className="text-[13px] font-medium text-muted">Date</dt>
               <dd className="num text-[15px] font-semibold">{fmtDate(t.event_date)}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">{label.slot(t.time_slot)}</dt>
+              <dt className="text-[13px] font-medium text-muted">{label.slot(t.time_slot)}</dt>
               <dd className="num text-[15px] font-semibold">{slotTimes(t.time_slot)}</dd>
             </div>
             <div className="text-right">
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Code</dt>
+              <dt className="text-[13px] font-medium text-muted">Code</dt>
               <dd className="code text-[15px] font-semibold text-accent-strong">{t.code}</dd>
             </div>
           </dl>
-          <div className="border-t border-hairline bg-mist px-5 py-3 text-sm font-semibold md:px-7">
+          <div className="border-t border-hairline/50 px-5 py-3 text-sm font-semibold md:px-7">
             <span className="num">{seatsLine(t)}</span>
           </div>
         </article>
@@ -161,7 +161,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
           <div className="card space-y-4 p-5">
             <SeatButton tableId={t.id} initial={state} passId={passId} />
             <p className="text-xs leading-relaxed text-muted">
-              Contact details stay hidden. Approved guests get a Meetup Pass with the place, the time window, and a 60-second
+              Contact details stay hidden. Approved guests get a meetup pass with the place, the time window, and a 60-second
               check-in code.
             </p>
           </div>

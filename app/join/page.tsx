@@ -25,7 +25,7 @@ export default async function JoinPage({ searchParams }: Props) {
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
-    <div className="bg-[#F8FAF8]">
+    <div className="bg-canvas">
       {/* One centred column: heading, one line, then the form. No photo or overlay text on this page. */}
       <div className="mx-auto max-w-[440px] space-y-6 px-6 py-20">
         <div className="space-y-2">

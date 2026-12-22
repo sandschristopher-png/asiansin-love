@@ -53,7 +53,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (title.trim().length < 3) return setError('Give your plan a short title.');
+    if (title.trim().length < 3) return setError('Give your meetup a short title.');
     if (place.trim().length < 3) return setError('Name a public place or neighborhood.');
     if (!confirmed) return setError('Confirm the place is public: no private homes or hotel rooms.');
     setBusy(true);
@@ -134,7 +134,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
 
       <label className="block">
         <span className="flex items-baseline justify-between">
-          <span className="label">Plan title</span>
+          <span className="label">Meetup title</span>
           <span className="hint num">{title.length}/{LIMITS.tableTitle}</span>
         </span>
         <input
@@ -163,12 +163,12 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
         </label>
         <label
           className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
-            confirmed ? 'border-[#8EAF9D] bg-[#E8F1E9]/70' : 'border-hairline bg-white hover:bg-[#F8FAF8]'
+            confirmed ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
           }`}
         >
           <input
             type="checkbox"
-            className="mt-1 h-4 w-4 flex-none accent-[#355E54]"
+            className="mt-1 h-4 w-4 flex-none accent-accent"
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
             required
@@ -182,7 +182,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
           <span className="label">Day</span>
           <div className="relative">
             <select
-              className="num h-11 w-full cursor-pointer appearance-none rounded-[8px] border-0 bg-[#0D1B1E]/[0.045] pl-3 pr-9 text-[16px] text-ink transition-colors duration-150 hover:bg-[#0D1B1E]/[0.07] focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 sm:text-[14px]"
+              className="field field-select num"
               value={date}
               onChange={(e) => handleDateChange(e.target.value)}
             >

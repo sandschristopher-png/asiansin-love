@@ -28,19 +28,18 @@ export default async function MembersPage({ params }: Props) {
 
   return (
     <>
-      {preview && <PreviewNotice what="sample Intro Cards" />}
+      {preview && <PreviewNotice what="sample intro cards" />}
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-[1200px] space-y-3 px-4 py-10 md:px-6 md:py-12">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-strong">Members only | Intro Cards</p>
           <h1 className="text-[32px] font-semibold tracking-[-0.02em] md:text-[40px]">Around {market.name}</h1>
           <p className="max-w-[620px] text-[15px] leading-relaxed text-ink-soft">
             <span className="num font-semibold text-ink">{plural(members.length, 'card', 'cards')}</span> live this week. Cards stay up for seven days, then
-            hide until their owner taps Still around. Say hi with an opener; if they accept, you both get a Meetup Pass to pick a
+            hide until their owner taps Still around. Say hi with an opener; if they accept, you both get a meetup pass to pick a
             public place.
           </p>
           {!mine && (
             <p className="surface p-3 text-sm text-ink">
-              Your Intro Card is not posted yet. <Link href="/me#card" className="link">Write it on My board</Link> so people can say hi back.
+              Your intro card is not posted yet. <Link href="/me#card" className="link">Write it on My board</Link> so people can say hi back.
             </p>
           )}
         </div>

@@ -21,7 +21,7 @@ export function DeleteAccountActions() {
   if (signedIn === null) return null;
   if (!signedIn) {
     return (
-      <Link href="/join?returnTo=%2Fdelete-account%23in-app" className="btn-primary mt-1 !text-[#0D1B1E] !no-underline">
+      <Link href="/join?returnTo=%2Fdelete-account%23in-app" className="btn-primary mt-1 !text-ink !no-underline">
         Sign in to delete my account
       </Link>
     );
@@ -47,7 +47,7 @@ export function DeleteAccountActions() {
         <span className="label">Type DELETE to confirm</span>
         <input className="field num" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" />
       </label>
-      <button type="button" className="btn-primary !text-[#0D1B1E] !no-underline" disabled={busy || word.trim() !== 'DELETE'} onClick={remove}>
+      <button type="button" className="btn-primary !text-ink !no-underline" disabled={busy || word.trim() !== 'DELETE'} onClick={remove}>
         {busy ? 'Deleting' : 'Delete my account'}
       </button>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}

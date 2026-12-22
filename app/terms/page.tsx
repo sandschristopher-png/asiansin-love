@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          You keep ownership of your Intro Card, photo, meetup cards and notes. You give Meet in Asia a worldwide, non-exclusive,
+          You keep ownership of your intro card, photo, meetup cards and notes. You give Meet in Asia a worldwide, non-exclusive,
           royalty-free license to host, display and process that content only to run, secure and improve the service. This
           license ends when you delete the content or your account, except where we must keep records for legal or safety
           reasons.
@@ -86,7 +86,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Browsing, your Intro Card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
+          Browsing, your intro card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
           subscription that adds more active meetups and posting in all three cities. It costs the same for everyone:
         </p>
         <ul>
@@ -187,7 +187,6 @@ const sections: LegalSection[] = [
 export default function TermsPage() {
   return (
     <LegalPage
-      eyebrow="Legal"
       title="Terms of Service"
       updated="December 2026"
       intro={

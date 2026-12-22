@@ -22,8 +22,8 @@ const CITY_ITEMS: Item[] = MARKETS.map((m) => ({
 }));
 
 /**
- * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted rounded-full bar
- * (hover deepens the tint, focus-within adds a pine ring), 36px (h-9) tall to sit on the Join button's midline.
+ * City search. The three launch cities are built in; Enter opens the top result. A white rounded-full bar with a
+ * control-green edge (focus-within adds an accent ring), 36px (h-9) tall to sit on the Join button's midline.
  */
 export function SearchBox({
   id,
@@ -74,7 +74,7 @@ export function SearchBox({
   return (
     <div ref={box} className="relative w-full">
       <div
-        className={`flex w-full items-center gap-2 rounded-full border-0 bg-ink/[0.045] px-3.5 transition-[background-color,box-shadow] duration-200 hover:bg-ink/[0.07] focus-within:ring-2 focus-within:ring-accent ${h}`}
+        className={`flex w-full items-center gap-2 rounded-full border border-control bg-card px-3.5 transition-[border-color,box-shadow] duration-200 hover:border-accent focus-within:ring-2 focus-within:ring-accent ${h}`}
       >
         <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
         <input
@@ -126,7 +126,7 @@ export function SearchBox({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.99 }}
             transition={{ duration: 0.18, ease: EASE }}
-            className="card absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1"
+            className="card border border-sage-line absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1"
           >
             {results.map((r, i) => (
               <li key={r.href} role="option" aria-selected={i === active}>

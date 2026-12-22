@@ -68,7 +68,7 @@ export function ReportButton({
             <legend className="label">What happened?</legend>
             {REASONS.map((r) => (
               <label key={r.key} className="flex items-center gap-2 text-sm text-ink">
-                <input type="radio" name={`${id}-reason`} value={r.key} checked={reason === r.key} onChange={() => setReason(r.key)} className="accent-[#326273]" />
+                <input type="radio" name={`${id}-reason`} value={r.key} checked={reason === r.key} onChange={() => setReason(r.key)} className="accent-accent" />
                 {r.label}
               </label>
             ))}
@@ -78,7 +78,7 @@ export function ReportButton({
             <textarea className="field mt-1 min-h-[72px]" maxLength={300} value={details} onChange={(e) => setDetails(e.target.value)} />
           </label>
           <label className="flex items-center gap-2 text-sm text-ink">
-            <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} className="accent-[#326273]" />
+            <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} className="accent-accent" />
             Never show me {memberLabel} again
           </label>
           {msg && <p className="text-sm text-danger" role="alert">{msg}</p>}

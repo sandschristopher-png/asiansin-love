@@ -4,55 +4,44 @@
 @source not "../legacy";
 
 /* =====================================================================================================================
-   Meet in Asia: muted sage-mint (Option 4 split button hierarchy).
-   Ground #F8FAF8 off-white. Alternating bands are flat #F2EDE0 warm cream (.band-wash), full-bleed, with no rules between
-   them. Ink #0D1B1E for text and the closing band (#F8FAF8 text on it). Buttons: quiet #355E54 outline in the header
-   (.btn-header, hover #DCECE6); warm pale mint wash #D5E8E0 (hover #C1E3D8) with #0D1B1E text for primary CTAs (.btn-primary
-   with an inset #8EAF9D/45 ring on light bands, .btn-on-ink without ring on dark surfaces). #355E54 deep pine for small text
-   links, active nav and city-tab underlines, the wordmark's final period and the favicon period.
-   Corners: rounded-full strictly on people (avatars), real action buttons and the single-line Search a city bar; 8px
-   (inputs, menus, sheets, city photos) and 12px (homepage photo cards). Underlines belong to inline prose links (a.link). No 4-sided card boxes, no glow blobs, no gradients, and no
-   drop shadows except one soft ink lift on the homepage photo cards (.photo-feature; every photo frame carries a hairline
-   .photo-ring). Fields and the search bar are borderless tints with a pine focus ring.
+   Meet in Asia: warm paper + soft mint. Every colour on the site comes from the hex values at the top of @theme, so a
+   tweak (say, a warmer accent) is one line here. lib/palette.ts mirrors them for code that cannot read CSS variables (the
+   share image, web manifest and browser theme colour); keep the two in step.
+   Paper canvas, white cards, inputs and popovers, and one soft green band for alternating sections, the closing section and
+   the footer. Mint fill with ink text is for primary actions only (.btn-primary); everything secondary is a white capsule
+   with a sage hairline (.btn-header, .btn-secondary, .btn-tint). The accent is for text links, active states and focus.
+   Corners: rounded-full on people (avatars), icon circles, buttons and the city search; 8px on inputs, menus, sheets and
+   city photos; 12px on homepage photo cards. No resting underlines outside the policy pages, no gradients, and no drop
+   shadow except the faint lift on the homepage photo cards (.photo-feature).
    ===================================================================================================================== */
 
 @theme {
-  --color-canvas: #F8FAF8;
+  /* The palette. */
+  --color-canvas: #F7F4EA;
   --color-card: #FFFFFF;
-  --color-mist: #F8FAF8;
-  --color-ink: #0D1B1E;
-  --color-ink-soft: #374345;
-  --color-muted: #4F595B;
-  --color-hairline: #C3DBC5;
-  --color-hairline-strong: #A9C9AC;
-  --color-accent: #355E54;
-  --color-accent-strong: #355E54;
-  --color-accent-live: #355E54;
-  --color-accent-tint: #E8F1E9;
+  --color-band: #EAEFE7;
+  --color-ink: #383D3B;
+  --color-muted: #5D645F;
+  --color-button-mint: #D0E4D2;
+  --color-accent: #446B50;
+  --color-sage-line: #A7BEA9;
+  /* Edges of inputs, selects, toggles and the search bar: 3:1 or better on white, paper and the soft band. */
+  --color-control: #788D78;
+  /* Status only: errors, reports and destructive actions. */
   --color-danger: #B9382C;
-  --color-tea: #C3DBC5;
-  --color-wash: #E8DCB9;
-  --color-steel: #7798AB;
-  --color-sand: #E8DCB9;
-  --color-night: #0D1B1E;
-  --color-terracotta: #C46D52;
-  --color-sage: #3F6A58;
-  --color-amber: #C98A3A;
-  --color-mint: #355E54;
-  --color-mint-deep: #355E54;
-  --color-button-mint: #D5E8E0;
-  --color-sage-line: #8EAF9D;
-  --color-sage-line-strong: #7AA18E;
+  --color-danger-deep: #A02F25;
 
-  /* Kept so the staff console and older shared components adopt the palette without edits. */
-  --color-brand-canvas: #F8FAF8;
-  --color-brand-50: #F8FAF8;
-  --color-brand-100: #E8F1E9;
-  --color-brand-200: #C3DBC5;
-  --color-brand-500: #355E54;
-  --color-brand-700: #355E54;
-  --color-brand-900: #0D1B1E;
-  --color-periwinkle: #355E54;
+  /* Derived from the palette above. */
+  --color-button-mint-hover: color-mix(in srgb, var(--color-button-mint) 88%, var(--color-accent));
+  --color-ink-hover: color-mix(in srgb, var(--color-ink) 85%, black);
+  --color-accent-tint: color-mix(in srgb, var(--color-button-mint) 45%, var(--color-card));
+  --color-accent-strong: var(--color-accent);
+  --color-accent-live: var(--color-accent);
+  --color-ink-soft: var(--color-muted);
+  --color-mist: var(--color-canvas);
+  --color-hairline: var(--color-sage-line);
+  --color-hairline-strong: var(--color-sage-line);
+
   --shadow-brand-sm: none;
   --shadow-brand-md: none;
   --shadow-brand-glow: none;
@@ -67,34 +56,25 @@
 }
 
 :root {
-  --canvas: #F8FAF8;
-  --card: #FFFFFF;
-  --surface: #FFFFFF;
-  --ink: #0D1B1E;
-  --ink-soft: #374345;
-  --muted: #4F595B;
-  --hairline: #C3DBC5;
-  --hairline-strong: #A9C9AC;
-  --tea: #C3DBC5;
-  --wash: #E8DCB9;
-  --steel: #7798AB;
-  --accent: #355E54;
-  --accent-strong: #355E54;
-  --accent-strong-hover: #284840;
-  --accent-tint: #E8F1E9;
-  --accent-live: #355E54;
-  --danger: #B9382C;
+  --canvas: var(--color-canvas);
+  --card: var(--color-card);
+  --surface: var(--color-card);
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-soft);
+  --muted: var(--color-muted);
+  --hairline: var(--color-hairline);
+  --hairline-strong: var(--color-hairline-strong);
+  --accent: var(--color-accent);
+  --accent-strong: var(--color-accent-strong);
+  --accent-tint: var(--color-accent-tint);
+  --accent-live: var(--color-accent-live);
+  --danger: var(--color-danger);
+  /* A quiet rule between rows: the sage line at half strength. */
+  --rule: color-mix(in srgb, var(--color-sage-line) 50%, transparent);
   /* Corners: 8px for controls and city photos. */
   --radius-control: 8px;
   --radius-card: 8px;
-  /* Buttons: warm pale mint wash on light bands and dark surfaces, ink text on both. */
-  --btn-fill: #D5E8E0;
-  --btn-fill-hover: #C1E3D8;
-  --btn-ink-fill: #D5E8E0;
-  --btn-ink-fill-hover: #C1E3D8;
-  --tint: rgba(13, 27, 30, 0.045);
-  --tint-hover: rgba(13, 27, 30, 0.07);
-  --ring: rgba(53, 94, 84, 0.4);
+  --ring: var(--color-accent);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   /* Motion: short colour changes only. Nothing lifts, bounces or slides in. */
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
@@ -153,7 +133,7 @@
 
   strong, b { font-weight: 600; }
 
-  ::selection { background: var(--tea); color: var(--ink); }
+  ::selection { background: var(--color-button-mint); color: var(--ink); }
 }
 
 /* Component classes live in the components layer so Tailwind utilities on the same element (pl-9, w-full, justify-center)
@@ -170,27 +150,33 @@
 .meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
-/* Option 4 split button hierarchy: rounded-full ONLY on real action buttons (h-9 px-5 in header, h-10 px-6 elsewhere). */
+/* Primary: a solid mint capsule with ink text, one per view where possible. */
 .btn-primary {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#D5E8E0]/55 disabled:text-[#0D1B1E]/45 disabled:ring-[#8EAF9D]/25 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-button-mint px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-button-mint-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
-/* Header CTA (Join / Post a meetup): quiet outline pill on the exact h-9 header midline. */
+/* Header CTA (Join / Post a meetup): the quiet white capsule on the exact h-9 header midline. */
 .btn-header {
-  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-[#355E54] bg-transparent px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#24423B] transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#DCECE6] hover:text-[#0D1B1E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
-/* Borderless light tint pill (Continue with Google on /join). */
+/* Secondary (and Continue with Google on /join): the same white capsule at the height of .btn-primary. */
+.btn-secondary,
 .btn-tint {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0D1B1E]/[0.05] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:active:scale-100;
 }
 
-/* Secondary: a quiet hairline capsule, the same height, shape and focus ring as .btn-primary. */
-.btn-secondary {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/[0.12] bg-transparent px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-sage-line hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:active:scale-100;
+/* Urgent only (the emergency calls on /safety): charcoal with paper text, set apart from the everyday mint. */
+.btn-urgent {
+  @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-canvas transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.97];
 }
 
-/* A plain pine text action. Underlined on hover only. */
+/* A soft circle behind a small icon (section headings, the emergency note). */
+.icon-circle {
+  @apply inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-button-mint text-accent;
+}
+
+/* A plain accent text action. Underlined on hover only. */
 .btn-quiet {
   display: inline-flex;
   align-items: center;
@@ -224,59 +210,59 @@
   border-radius: var(--radius-control);
   border: 0;
   background: var(--danger);
-  color: #FFFFFF;
+  color: var(--color-card);
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap);
 }
-.btn-danger:hover { background: #A02F25; }
+.btn-danger:hover { background: var(--color-danger-deep); }
 .btn-danger:disabled,
 .btn-secondary:disabled,
 .btn-quiet:disabled,
 .btn-tint:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Fields: borderless flat tint, 8px corners, a soft pine ring on focus. No resting outline. */
+/* Fields: white paper, a control-green edge, 8px corners and an accent ring on focus. .field-select drops the native arrow. */
 .field {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.625rem 0.75rem;
-  border: 0;
+  border: 1px solid var(--color-control);
   border-radius: var(--radius-control);
-  background: var(--tint);
+  background: var(--card);
   color: var(--ink);
   font-size: 1rem;
-  transition: background-color var(--dur-quick) var(--ease-snap);
+  transition: border-color var(--dur-quick) var(--ease-snap);
 }
-.field:hover { background: var(--tint-hover); }
-.field::placeholder { color: #5F6B6D; }
+.field:hover { border-color: var(--accent); }
+.field::placeholder { color: var(--muted); }
+.field-select { @apply cursor-pointer appearance-none pr-9 text-[16px] sm:text-[14px]; }
 .field:focus,
 .field:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
 textarea.field { min-height: 6rem; border-radius: var(--radius-control); resize: vertical; line-height: 1.5; }
-.field-surface { background: var(--tint); }
 
 .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
 .hint { font-size: 0.75rem; color: var(--muted); }
 
-/* Toggle controls in forms (plan type, time slot): white paper with a hairline, 8px corners; the chosen one is tinted with a
-   full pine border and ink text. */
+/* Toggle controls in forms (plan type, time slot): white paper with a control-green edge, 8px corners; the chosen one is tinted with a
+   full accent border and ink text. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   min-height: 2rem;
   padding: 0 0.75rem;
-  border: 1px solid rgba(13, 27, 30, 0.12);
+  border: 1px solid var(--color-control);
   border-radius: var(--radius-control);
-  background: #FFFFFF;
+  background: var(--card);
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap);
 }
-.chip:hover { border-color: var(--color-sage-line); color: var(--ink); }
+.chip:hover { border-color: var(--accent); color: var(--ink); }
 .chip[aria-pressed="true"],
 .chip[aria-current="page"],
 .chip[data-active="true"] {
@@ -285,31 +271,24 @@ textarea.field { min-height: 6rem; border-radius: var(--radius-control); resize:
   color: var(--ink);
 }
 
-/* Former badges: plain tracked uppercase text, no border, no fill. */
+/* Former badges: plain sentence-case text, no border, no fill. */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .tag-accent { color: var(--accent-strong); }
 .tag-danger { color: var(--danger); }
 
 /* --- Surfaces ---------------------------------------------------------------------------------------------------------- */
-/* Kept for the signed-in and staff screens. The public pages sit on open surfaces instead. */
-.card {
-  background: #FFFFFF;
-  border: 1px solid rgba(13, 27, 30, 0.08);
-  border-radius: var(--radius-card);
-}
+/* A white sheet on the paper canvas: the fill does the work, so no border and no shadow. */
+.card,
 .surface {
-  background: #FFFFFF;
-  border: 1px solid rgba(13, 27, 30, 0.08);
+  background: var(--card);
   border-radius: var(--radius-card);
 }
 
@@ -329,18 +308,17 @@ textarea.field { min-height: 6rem; border-radius: var(--radius-control); resize:
   border-top: 1px dashed var(--hairline-strong);
 }
 
-/* Links inside sentences: the only resting underline on the site, kept faint until hover. */
+/* Links inside sentences: accent colour and weight at rest, underlined on hover and keyboard focus. */
 a.link {
   color: var(--accent-strong);
   font-weight: 600;
-  text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(13, 27, 30, 0.25);
-  transition: color var(--dur-quick) var(--ease-snap), text-decoration-color var(--dur-quick) var(--ease-snap);
+  transition: color var(--dur-quick) var(--ease-snap);
 }
 a.link:hover { color: var(--ink); }
-a.link:hover { text-decoration-color: var(--ink); }
+a.link:hover,
+a.link:focus-visible { text-decoration: underline; }
 /* Standalone links (breadcrumbs, map links, "All meetups in ..."): no resting underline. */
 .link-quiet { color: var(--accent-strong); font-weight: 500; text-underline-offset: 4px; transition: color var(--dur-quick) var(--ease-snap); }
 .link-quiet:hover { color: var(--ink); text-decoration: underline; }
@@ -374,7 +352,6 @@ a.link:hover { text-decoration-color: var(--ink); }
   object-fit: cover;
   flex: none;
   background: var(--accent-tint);
-  border: 1px solid rgba(13, 27, 30, 0.08);
 }
 .host-avatar-fallback {
   display: inline-flex;
@@ -383,8 +360,7 @@ a.link:hover { text-decoration-color: var(--ink); }
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 9999px;
-  background: #D5E8E0;
-  border: 1px solid rgba(53, 94, 84, 0.2);
+  background: var(--color-button-mint);
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -394,8 +370,7 @@ a.link:hover { text-decoration-color: var(--ink); }
 
 /* Crisp post & request confirmation surface with a staggered check-badge pop. */
 .post-confirm {
-  background: #E8F1E9;
-  border: 1px solid #A9C9AC;
+  background: var(--accent-tint);
   border-radius: var(--radius-card);
   animation: mia-rise 240ms var(--ease-editorial) backwards;
 }
@@ -406,8 +381,8 @@ a.link:hover { text-decoration-color: var(--ink); }
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 9999px;
-  background: #355E54;
-  color: #F8FAF8;
+  background: var(--color-button-mint);
+  color: var(--accent);
   flex: none;
   animation: mia-pop 320ms var(--ease-editorial) 40ms backwards;
 }
@@ -430,7 +405,7 @@ a.link:hover { text-decoration-color: var(--ink); }
   height: 22px;
   border-radius: var(--radius-control);
   background: var(--accent);
-  border: 2px solid #FFFFFF;
+  border: 2px solid var(--card);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -447,7 +422,7 @@ a.link:hover { text-decoration-color: var(--ink); }
   line-height: 1;
   padding: 3px 4px;
   color: var(--ink);
-  background: #FFFFFF;
+  background: var(--card);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-control);
   white-space: nowrap;
@@ -455,21 +430,15 @@ a.link:hover { text-decoration-color: var(--ink); }
 }
 
 /* --- Editorial pages --------------------------------------------------------------------------------------------------- */
-/* Full-bleed section shifts: the ground, a sand wash (#E8DCB9 at 18% over white), open white and the ink closing band. */
+/* Full-bleed section shifts: the paper canvas and the soft green band (also the closing section and the footer). */
 .band-ground { background: var(--canvas); }
-.band-wash { background: #F2EDE0; }
-.band-white { background: #FFFFFF; }
-.band-ink { background: var(--ink); color: #F8FAF8; }
+.band-soft { background: var(--color-band); }
 /* Editorial headings: the h1 and h2 settings from the base layer, restated so they hold on any element. */
 h1.display { letter-spacing: -0.03em; line-height: 1.08; }
 h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 /* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
-.ledger-row { border-bottom: 1px solid rgba(13, 27, 30, 0.08); }
-/* Primary on dark surfaces (the #0D1B1E closing band): warm pale mint wash, ink text, no inset ring. */
-.btn-on-ink {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#C1E3D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-canvas focus-visible:ring-offset-2 focus-visible:ring-offset-ink active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
-}
-/* Text tabs (home city tabs, board filters): a crisp 2px pine underline on the active tab. */
+.ledger-row { border-bottom: 1px solid var(--rule); }
+/* Text tabs (home city tabs, board filters): a crisp 2px accent underline on the active tab. */
 .ul-tab { color: var(--ink-soft); transition: color var(--dur-quick) ease; }
 .ul-tab:hover { color: var(--ink); }
 .ul-tab[data-active='true'] { color: var(--ink); }
@@ -487,11 +456,11 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  outline: 1px solid rgba(13, 27, 30, 0.06);
+  outline: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
   outline-offset: -1px;
 }
-/* Homepage photo cards (hero and the three feature photos): 12px corners and one soft two-layer ink lift. */
-.photo-feature { @apply rounded-[12px] shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]; }
+/* Homepage photo cards (hero and the three feature photos): 12px corners and one faint warm lift. */
+.photo-feature { @apply rounded-[12px] shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]; }
 
 img,
 [data-protect-photo] {

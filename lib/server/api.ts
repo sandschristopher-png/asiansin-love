@@ -10,14 +10,14 @@ export const json = (body: unknown, status = 200) => NextResponse.json(body, { s
 export const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => json({ error, ...extra }, status);
 
 const MESSAGES: Record<string, string> = {
-  INTRO_CARD_REQUIRED: 'Post your Intro Card first.',
+  INTRO_CARD_REQUIRED: 'Post your intro card first.',
   TABLE_BAD_CITY: 'Pick Metro Manila, Cebu City or Phnom Penh.',
   TABLE_BAD_PLACE: 'Name a public place or neighborhood, like IT Park or BKK1.',
   TABLE_PLACE_NOT_CONFIRMED: 'Confirm the place is public: no private homes or hotel rooms.',
   TABLE_BAD_DATE: 'Pick a day within the next two weeks.',
   TABLE_SLOT_PASSED: 'That time slot has already ended.',
   TABLE_BAD_SLOT: 'Pick morning, afternoon or evening.',
-  TABLE_HOME_CITY_ONLY: 'Meetups go in your Intro Card city. Local Pass lets you post in all three cities.',
+  TABLE_HOME_CITY_ONLY: 'Meetups go in your intro card city. Local Pass lets you post in all three cities.',
   ONE_ACTIVE_TABLE: 'You already host the maximum number of open meetups.',
   TABLE_NOT_OPEN: 'This meetup is no longer taking requests.',
   TABLE_FULL: 'This meetup is full.',
@@ -32,7 +32,7 @@ const MESSAGES: Record<string, string> = {
   INTRO_ALREADY_OPEN: 'You two already have an open intro.',
   INTRO_GONE: 'That intro was already answered.',
   PASS_NOT_FOUND: 'Pass not found.',
-  PASS_LOCKED: 'The plan is locked after the first check-in.',
+  PASS_LOCKED: 'The meetup is locked after the first check-in.',
   CHECKIN_SAME_MEMBER: 'Scan the other person\u2019s code, not your own.',
   CHECKIN_NOT_PARTICIPANT: 'That code is not from this meetup.',
   CHECKIN_OUTSIDE_WINDOW: 'Check-in opens during the meetup\u2019s time slot.',

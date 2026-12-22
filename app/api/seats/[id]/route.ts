@@ -25,7 +25,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const { data: t } = await db.from('hangout_tables').select('code').eq('id', r.table_id).maybeSingle();
     const code = (t?.code as string) ?? 'your meetup';
     await notifyBoard(db, r.requester_id as string, b.approve
-      ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your Meetup Pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
+      ? { type: 'seat_approved', title: `You have a seat at ${code}`, description: 'Your meetup pass is ready.', link: passId ? `/pass/${passId}` : '/me', actorId: user.id, ref: id }
       : { type: 'seat_declined', title: `The host could not fit you in at ${code}`, description: 'Other meetups are open this week.', link: '/meetups', actorId: user.id, ref: id });
   });
   if (b.approve) revalidateTag('board', { expire: 0 });
