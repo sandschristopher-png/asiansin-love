@@ -26,7 +26,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 
 /** The editorial disclaimer. It appears here, in the footer, and nowhere else on the site. */
 export const EDITORIAL_NOTE =
-  'Camille is our editorial host, not a member. Her photos are just examples of the kinds of plans you can post. Real meetups are between members, in public places.';
+  'Camille is our editorial host, not a member. Her photos show example plans.';
 
 /** City photo credits, one format for every city on one quiet line (the source pages are linked on /cities). */
 const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
@@ -71,7 +71,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto max-w-[1160px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-muted sm:px-8">
-        <div className="space-y-2 border-t border-[#0D1B1E]/10 pt-6">
+        <div className="space-y-2 border-t border-ink/[0.08] pt-6">
           <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>

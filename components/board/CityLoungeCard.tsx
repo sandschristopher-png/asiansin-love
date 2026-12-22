@@ -30,7 +30,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
         </div>
       ) : (
         // Neutral placeholder until a real city photo is in public/cities/ (see lib/markets.ts). Typographic, no illustration.
-        <div className="flex aspect-[4/3] w-full items-end rounded-[8px] bg-[#0D1B1E]/[0.045] p-5" data-city-placeholder>
+        <div className="flex aspect-[4/3] w-full items-end rounded-[8px] bg-ink/[0.045] p-5" data-city-placeholder>
           <span className="text-[28px] font-semibold leading-none text-ink/30">{market.name}</span>
         </div>
       )}

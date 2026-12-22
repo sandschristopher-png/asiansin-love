@@ -23,7 +23,7 @@ const CITY_ITEMS: Item[] = MARKETS.map((m) => ({
 
 /**
  * City search. The three launch cities are built in; Enter opens the top result. A borderless tinted rounded-full bar
- * (hover deepens the tint, focus-within adds a soft pine ring), 36px (h-9) tall to sit on the Join button's midline.
+ * (hover deepens the tint, focus-within adds a pine ring), 36px (h-9) tall to sit on the Join button's midline.
  */
 export function SearchBox({
   id,
@@ -74,7 +74,7 @@ export function SearchBox({
   return (
     <div ref={box} className="relative w-full">
       <div
-        className={`flex w-full items-center gap-2 rounded-full border-0 bg-[#0D1B1E]/[0.045] px-3.5 transition-[background-color,box-shadow] duration-200 hover:bg-[#0D1B1E]/[0.07] focus-within:ring-2 focus-within:ring-[#355E54]/40 ${h}`}
+        className={`flex w-full items-center gap-2 rounded-full border-0 bg-ink/[0.045] px-3.5 transition-[background-color,box-shadow] duration-200 hover:bg-ink/[0.07] focus-within:ring-2 focus-within:ring-accent ${h}`}
       >
         <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
         <input
@@ -86,7 +86,7 @@ export function SearchBox({
           aria-autocomplete="list"
           aria-label="Search a city"
           autoFocus={autoFocus}
-          className={`h-full w-full min-w-0 bg-transparent text-ink placeholder:text-[#5F6B6D] focus:outline-none focus-visible:outline-none ${textSize}`}
+          className={`h-full w-full min-w-0 bg-transparent text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none ${textSize}`}
           placeholder={placeholder}
           value={q}
           onFocus={() => {
@@ -134,7 +134,7 @@ export function SearchBox({
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r)}
-                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors duration-150 ${i === active ? 'bg-accent-tint' : 'hover:bg-[#0D1B1E]/[0.03]'}`}
+                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors duration-150 ${i === active ? 'bg-accent-tint' : 'hover:bg-ink/[0.03]'}`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>

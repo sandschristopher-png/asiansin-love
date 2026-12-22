@@ -35,7 +35,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#0D1B1E]/[0.08] bg-canvas pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.08] bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
         <div className="flex flex-none items-center lg:w-[220px]">
           <Wordmark />
@@ -72,7 +72,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0D1B1E]/[0.05] text-[#0D1B1E] transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 active:scale-[0.95] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.95] lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -102,7 +102,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: EASE }}
-            className="overflow-hidden border-t border-[#0D1B1E]/[0.08] bg-canvas lg:hidden"
+            className="overflow-hidden border-t border-ink/[0.08] bg-canvas lg:hidden"
           >
             <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
               <div className="md:hidden">
@@ -114,7 +114,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                     key={l.href}
                     href={l.href}
                     aria-current={active(l.href) ? 'page' : undefined}
-                    className={`border-b border-[#0D1B1E]/[0.06] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
+                    className={`border-b border-ink/[0.08] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
                   >
                     {l.label}
                   </Link>

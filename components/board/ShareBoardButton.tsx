@@ -12,9 +12,9 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   viber: 'Viber',
 };
 
-/** Official brand SVG glyphs styled in Meet in Asia deep pine (#355E54 -> #24423B on hover) with balanced editorial weight. */
+/** Official brand SVG glyphs styled in Meet in Asia deep pine (ink on hover) with balanced editorial weight. */
 function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
-  const cls = 'h-4 w-4 flex-none text-[#355E54] transition-colors duration-150 group-hover:text-[#1F3A34]';
+  const cls = 'h-4 w-4 flex-none text-accent transition-colors duration-150 group-hover:text-ink';
   if (kind === 'facebook') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -150,7 +150,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
 }
 
 const ITEM_BTN =
-  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-[#E8F1E9]/70 px-3 py-2 text-left text-[13px] font-semibold text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/25 transition-colors duration-150 hover:bg-[#D5E8E0] hover:ring-[#7AA18E]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40';
+  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint/70 px-3 py-2 text-left text-[13px] font-semibold text-ink ring-1 ring-inset ring-sage-line/25 transition-colors duration-150 hover:bg-button-mint hover:ring-sage-line-strong/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
 /**
  * Board share menu for /, /cities, /cities/[slug], and /meetups: official branded icons for the top apps in the
@@ -301,7 +301,7 @@ export function ShareBoardButton({
             </button>
           </div>
           {(city || hasNativeShare) && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#0D1B1E]/[0.08] pt-2">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-ink/[0.08] pt-2">
               {city && cityName && (
                 <button type="button" onClick={shareCardImage} disabled={busy} className="btn-quiet text-xs">
                   {busy ? 'Making card' : 'Save board image'}

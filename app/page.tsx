@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { PreviewNotice, SectionHeading } from '@/components/site/SectionHeading';
+import { PreviewNotice } from '@/components/site/SectionHeading';
 import { HomeHero } from '@/components/home/HomeHero';
 import { CityPills } from '@/components/home/CityPills';
 import { HomeCityBoard, HomeCityProvider } from '@/components/home/HomeCity';
@@ -24,8 +24,7 @@ const H2 = 'text-[30px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md
 const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
 /** One two-column split for every editorial band and the empty board: equal columns, a 64px desktop gutter. */
 const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';
-/** Feature photos: 12px corners, a hairline inner ring and a soft two-layer ink lift (the hero and city photos stay flat). */
-const FEATURE = 'photo-ring overflow-hidden rounded-[12px] shadow-[0_2px_6px_rgba(13,27,30,0.06),0_18px_36px_-12px_rgba(13,27,30,0.20)]';
+const FEATURE = 'photo-ring photo-feature overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
@@ -33,10 +32,6 @@ const STEPS = [
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. The host says yes, and contact details stay private until you meet.' },
   { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once they pass.' },
 ];
-
-/** Plain formats under "Two people, or a small group": one quiet line split by middle dots, no chips or icons. */
-const FORMATS = ['Lunch or coworking', 'Friday movie', 'Park walk'];
-const FORMAT_LINE = FORMATS.join(' · ');
 
 export default async function Home() {
   // Each city's board is rendered here, so the city tabs switch at once. Trimmed to a short list.
@@ -68,7 +63,6 @@ export default async function Home() {
     <div className="overflow-x-clip">
       {previewFixturesOn() && <PreviewNotice />}
 
-      {/* 1. Hero (white): Camille in the denim jacket, uncropped in a wide 10px frame. Never animated in. */}
       <HomeHero />
 
       {/* Flat bands alternate below the hero, with no rules between them: cream, white, cream, white, cream, ink. */}
@@ -90,7 +84,7 @@ export default async function Home() {
           <Reveal variant="media" className={`relative order-2 aspect-square w-full max-w-[440px] lg:order-none lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-solo.webp"
-              alt="Camille, our editorial host, sitting cross-legged on the grass in a city park"
+              alt="Camille sitting cross-legged on the grass in a city park"
               width={1200}
               height={1600}
               sizes="(min-width: 1024px) 440px, (min-width: 480px) 440px, calc(100vw - 40px)"
@@ -113,9 +107,6 @@ export default async function Home() {
                 </Reveal>
               ))}
             </div>
-            <Reveal delay={0.24}>
-              <p className="mt-6 text-[14px] font-medium text-ink">Free to join, public places only, and no payments between members.</p>
-            </Reveal>
           </div>
         </div>
       </section>
@@ -140,14 +131,14 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-start">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
-              A Friday screening, a weekend matinee, or dinner after the credits. Pick a theater and showtime, open a couple of
-              seats, and turn a solo movie night into a relaxed night out.
+              A Friday screening or a weekend matinee. Pick a theater and showtime, open a couple of seats, and
+              turn a solo movie night into a relaxed night out.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (white): copy and the formats line beside the uncropped park selfie (3:4). */}
+      {/* 5. Two people, or a small group (white): copy beside the uncropped park selfie (3:4). */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal className="order-2 min-w-0 max-w-[460px] lg:order-none lg:justify-self-end">
@@ -157,7 +148,6 @@ export default async function Home() {
               new friends who enjoy the same things. Pull up a chair for two, or make it four. Everyone starts with one simple
               plan.
             </p>
-            <p className="mt-5 text-[15px] font-medium text-ink">{FORMAT_LINE}</p>
           </Reveal>
           <Reveal variant="media" delay={0.08} className={`relative w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-start ${FEATURE}`}>
             <Image
@@ -180,7 +170,10 @@ export default async function Home() {
       <section className={`band-wash ${BAND}`}>
         <div className={WRAP}>
           <Reveal>
-            <SectionHeading title="Pick a city board" lead={"Three cities for now. Pick yours and see what's coming up."} />
+            <div className="mb-6 max-w-[640px] space-y-2">
+              <h2 className={H2}>Pick a city board</h2>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{"Three cities for now. Pick yours and see what's coming up."}</p>
+            </div>
           </Reveal>
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {MARKETS.map((m, i) => (
@@ -196,8 +189,8 @@ export default async function Home() {
       <section className="band-ink py-10 lg:py-12">
         <Reveal className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="min-w-0">
-            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[#F8FAF8] md:text-[44px]">See who is free</h2>
-            <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-[#F8FAF8]/80">
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-canvas md:text-[44px]">See who is free</h2>
+            <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-canvas/80">
               Metro Manila, Cebu City, and Phnom Penh. One board each, free to join.
             </p>
           </div>

@@ -51,7 +51,7 @@ export function CityPills() {
                 aria-hidden
                 layoutId="home-city-underline"
                 transition={{ duration: 0.28, ease: EASE }}
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#355E54]"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
               />
             )}
           </button>
