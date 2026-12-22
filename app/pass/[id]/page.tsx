@@ -66,7 +66,7 @@ export default async function PassPage({ params, searchParams }: Props) {
     {preview && <PreviewNotice what="a sample Meetup Pass" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href="/me#passes" className="link">My board</Link>
+        <Link href="/me#passes" className="link-quiet">My board</Link>
         <span aria-hidden> / </span>
         <span className="code">{passCode(pass)}</span>
       </nav>

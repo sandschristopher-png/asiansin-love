@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
 /**
- * Custom styled filter select at the end of /meetups ("Time: Any time / Morning / Afternoon / Evening").
- * Replaces native OS <select> chrome so the 8px trigger and 8px menu flow together in the Meet in Asia mint palette.
+ * The Time filter on /meetups ("Time: Any time / Morning / Afternoon / Evening"): a custom listbox, never a native <select>.
+ * White paper, one ink hairline and 8px corners, the same sheet as the Share board menu. Opening moves focus into the list
+ * (arrows, Home, End, Enter, Space, Escape); an outside click or focus moving elsewhere closes it, so it is never open
+ * together with Share board. Choosing an option navigates to its URL.
  */
 export function PlanSelect({
   options,
@@ -23,84 +25,87 @@ export function PlanSelect({
   const selectedIdx = Math.max(0, options.findIndex((o) => o.value === value));
   const [focusIdx, setFocusIdx] = useState(selectedIdx);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const current = options[selectedIdx] ?? options[0];
   const filtered = value !== 'any' && value !== '';
+  const optionId = (i: number) => `${listId}-${i}`;
 
   useEffect(() => {
     if (!open) return;
+    listRef.current?.focus({ preventScroll: true });
     const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const choose = (opt: { value: string; label: string; href: string } | undefined) => {
-    if (!opt) return;
+  const show = () => {
+    if (wrapRef.current) {
+      const rect = wrapRef.current.getBoundingClientRect();
+      setAlignRight(rect.left + 188 > window.innerWidth && rect.right >= 184);
+    }
+    setFocusIdx(selectedIdx);
+    setOpen(true);
+  };
+  const close = () => {
     setOpen(false);
-    if (opt.value !== value) {
-      router.push(opt.href, { scroll: false });
+    buttonRef.current?.focus({ preventScroll: true });
+  };
+  const choose = (i: number) => {
+    const opt = options[i];
+    close();
+    if (opt && opt.value !== value) router.push(opt.href, { scroll: false });
+  };
+
+  const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
+    const last = options.length - 1;
+    const move: Record<string, number> = { ArrowDown: Math.min(last, focusIdx + 1), ArrowUp: Math.max(0, focusIdx - 1), Home: 0, End: last };
+    if (e.key in move) {
+      e.preventDefault();
+      setFocusIdx(move[e.key]);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(focusIdx);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
     }
   };
 
   return (
-    <div ref={wrapRef} className="relative flex min-h-[44px] flex-none items-center gap-2 text-[13px] font-medium text-muted">
-      <span className="sr-only sm:not-sr-only">{label}:</span>
+    <div
+      ref={wrapRef}
+      className="relative flex min-h-[44px] flex-none items-center gap-2 text-[13px] font-medium text-muted"
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <span className="sr-only sm:not-sr-only" aria-hidden="true">{label}:</span>
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => {
-          if (!open && wrapRef.current && typeof window !== 'undefined') {
-            const rect = wrapRef.current.getBoundingClientRect();
-            setAlignRight(rect.left + 180 > window.innerWidth && rect.right >= 176);
-          }
-          setFocusIdx(selectedIdx);
-          setOpen((v) => !v);
-        }}
+        aria-controls={open ? listId : undefined}
+        aria-label={`${label}: ${current?.label ?? ''}`}
+        onClick={() => (open ? close() : show())}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') {
+          if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
             e.preventDefault();
-            if (!open) {
-              setFocusIdx(selectedIdx);
-              setOpen(true);
-            } else {
-              setFocusIdx((i) => Math.min(options.length - 1, i + 1));
-            }
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            if (!open) {
-              setFocusIdx(selectedIdx);
-              setOpen(true);
-            } else {
-              setFocusIdx((i) => Math.max(0, i - 1));
-            }
-          } else if (e.key === 'Enter' && open) {
-            e.preventDefault();
-            choose(options[focusIdx]);
+            show();
           }
         }}
-        className={`inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-3.5 text-[14px] font-semibold text-[#0D1B1E] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 ${
-          open || filtered
-            ? 'bg-[#D5E8E0] ring-1 ring-inset ring-[#8EAF9D]/50 hover:bg-[#C1E3D8]'
-            : 'bg-[#0D1B1E]/[0.045] hover:bg-[#0D1B1E]/[0.07]'
+        className={`inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 text-[14px] font-semibold text-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          open || filtered ? 'border-sage-line bg-accent-tint' : 'border-ink/[0.12] bg-white hover:border-sage-line'
         }`}
       >
         <span>{current?.label}</span>
         <span
           aria-hidden="true"
-          className={`inline-block h-[6px] w-[6px] border-b-[1.5px] border-r-[1.5px] border-[#355E54] transition-transform duration-150 ${
+          className={`inline-block h-[6px] w-[6px] border-b-[1.5px] border-r-[1.5px] border-accent transition-transform duration-150 ${
             open ? 'translate-y-[1px] -rotate-135' : '-translate-y-[1px] rotate-45'
           }`}
         />
@@ -108,33 +113,37 @@ export function PlanSelect({
 
       {open && (
         <ul
+          ref={listRef}
           id={listId}
           role="listbox"
+          tabIndex={-1}
           aria-label={label}
-          className={`motion-drop card absolute top-[calc(100%+4px)] z-40 min-w-[164px] p-1 ${
-            alignRight ? 'right-0' : 'left-0'
+          aria-activedescendant={optionId(focusIdx)}
+          onKeyDown={onListKey}
+          className={`motion-drop absolute top-[calc(100%+4px)] z-30 min-w-[172px] rounded-[8px] border border-ink/[0.08] bg-white p-1 focus:outline-none focus-visible:outline-none ${
+            alignRight ? 'right-0' : 'left-0 sm:left-auto sm:right-0'
           }`}
         >
-          {options.map((o, idx) => {
-            const isSelected = o.value === value;
-            const isFocused = idx === focusIdx;
+          {options.map((o, i) => {
+            const selected = o.value === value;
             return (
-              <li key={o.value} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setFocusIdx(idx)}
-                  onClick={() => choose(o)}
-                  className={`flex min-h-[36px] w-full items-center justify-between gap-3 rounded-[6px] px-3 py-1.5 text-left text-[14px] transition-colors duration-150 ${
-                    isSelected
-                      ? 'bg-[#D5E8E0] font-semibold text-[#0D1B1E]'
-                      : isFocused
-                        ? 'bg-[#E8F1E9] font-medium text-[#0D1B1E]'
-                        : 'font-medium text-[#374345] hover:bg-[#E8F1E9] hover:text-[#0D1B1E]'
-                  }`}
-                >
-                  <span>{o.label}</span>
-                  {isSelected && <span aria-hidden="true" className="live-dot" />}
-                </button>
+              <li
+                key={o.value}
+                id={optionId(i)}
+                role="option"
+                aria-selected={selected}
+                onMouseEnter={() => setFocusIdx(i)}
+                onClick={() => choose(i)}
+                className={`flex min-h-[40px] cursor-pointer select-none items-center justify-between gap-3 rounded-[6px] px-3 text-[14px] text-ink transition-colors duration-150 ${
+                  selected ? 'bg-accent-tint font-semibold' : 'font-medium'
+                } ${i === focusIdx ? (selected ? 'ring-1 ring-inset ring-sage-line' : 'bg-ink/[0.045]') : ''}`}
+              >
+                <span>{o.label}</span>
+                {selected && (
+                  <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 flex-none text-accent" aria-hidden="true">
+                    <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
               </li>
             );
           })}

@@ -8,7 +8,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: 'Board',
     links: [
-      { href: '/meetups', label: 'Open plans' },
+      { href: '/meetups', label: 'Open meetups' },
       { href: '/meetups/new', label: 'Post a meetup' },
     ],
   },
@@ -26,7 +26,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 
 /** The editorial disclaimer. It appears here, in the footer, and nowhere else on the site. */
 export const EDITORIAL_NOTE =
-  'Camille is our editorial host, not a member. Her photos show example plans.';
+  'Example photos show our editorial host and guests, not real members.';
 
 /** City photo credits, one format for every city on one quiet line (the source pages are linked on /cities). */
 const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)

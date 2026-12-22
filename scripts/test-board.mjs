@@ -165,7 +165,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
     check(`city card ${m.slug} has a real photo with alt text and a license credit`, Array.isArray(m.imageSize) && fs.existsSync(`public${m.image}`) && m.imageAlt.length > 10 && Boolean(m.imageCredit?.author && /^CC (BY|BY-SA) [\d.]+$/.test(m.imageCredit.license) && m.imageCredit.source.startsWith('https://commons.wikimedia.org/wiki/File:')));
   }
   const home = fs.readFileSync('app/page.tsx', 'utf8');
-  check('Camille is named in the footer as our editorial host, not a member; no photo carries a repeated caption', fs.readFileSync('components/site/SiteFooter.tsx', 'utf8').includes('Camille is our editorial host, not a member.') && !/caption=|<figcaption/.test(home));
+  check('the footer says example photos show our editorial host and guests, not real members; no photo carries a repeated caption', fs.readFileSync('components/site/SiteFooter.tsx', 'utf8').includes('Example photos show our editorial host and guests, not real members.') && !/caption=|<figcaption/.test(home));
   const cardSrc = fs.readFileSync('components/board/MeetupCard.tsx', 'utf8');
   check('meetup cards only ever show the host\'s own photo, never an editorial one', !/\/images\/|camille/i.test(cardSrc) && [...cardSrc.matchAll(/src=\{([^}]+)\}/g)].every((m) => m[1] === 'meetup.host_photo'));
 }

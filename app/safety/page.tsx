@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
@@ -19,9 +18,9 @@ const RULES: Rule[] = [
     title: 'Public places, set time slots',
     short: 'Public places',
     points: [
-      'Every meetup card names a public place: a cafe, park, mall or restaurant with other people around. Private homes, condos and hotel rooms are never allowed, and posts that name them are blocked.',
-      'Slots are morning (8 AM to 12 PM), afternoon (12 PM to 5 PM) and early evening (5 PM to 10 PM), local time.',
-      'Arrange your own ride (Grab, PassApp or a metered taxi) and leave whenever you like. You owe nobody your time.',
+      'Every meetup card names a public place: a cafe, park, mall, restaurant, or theater with other people around. Private homes, condos, and hotel rooms are never allowed, and posts that name them are blocked.',
+      'Slots are morning (8 AM to 12 PM), afternoon (12 PM to 5 PM), and early evening (5 PM to 10 PM), local time.',
+      'Arrange your own ride (Grab, PassApp, or a metered taxi) and leave whenever you like. You owe nobody your time.',
     ],
   },
   {
@@ -29,8 +28,8 @@ const RULES: Rule[] = [
     title: 'Never send money',
     short: 'Never send money',
     points: [
-      'Nobody you meet here should ask for money, load, GCash or Maya transfers, gift cards, crypto, an allowance or help with a bill. Ever.',
-      'Posts and notes that mention payments, remittances or investments are blocked before they are published.',
+      'Nobody you meet here should ask for money, load, GCash or Maya transfers, gift cards, crypto, an allowance, or help with a bill. Ever.',
+      'Posts and notes that mention payments, remittances, or investments are blocked before they are published.',
       'If someone asks, stop replying and report them. If you already sent money, contact your bank or e-wallet first, then us.',
     ],
   },
@@ -39,9 +38,9 @@ const RULES: Rule[] = [
     title: 'Contacts stay private',
     short: 'Masked contacts',
     points: [
-      'Phone numbers, emails, links and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
-      'Pushing someone to Telegram, WhatsApp or another app before you meet is a common scam pattern and is not allowed.',
-      'Swap contacts once you meet, and only if you both want to.',
+      'Phone numbers, emails, links, and app handles are blocked on Intro Cards and meetup cards, and masked in Meetup Pass notes.',
+      'Pushing someone to Telegram, WhatsApp, or another app before you meet is a common scam pattern and is not allowed.',
+      'We never share contact details. Swap them once you meet, if you both want to.',
     ],
   },
   {
@@ -68,7 +67,7 @@ const RULES: Rule[] = [
     title: 'Report and block',
     short: 'Report and block',
     points: [
-      'Report any Intro Card, meetup card, note or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
+      'Report any Intro Card, meetup card, note, or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
       'Never show again is a permanent, two-way block: neither of you will see the other anywhere on the board.',
       'Members removed for fraud are banned for good, and everyone who shared a Meetup Pass with them gets a safety notice.',
     ],
@@ -79,7 +78,7 @@ const RULES: Rule[] = [
     short: 'Adults only',
     points: [
       'Meet in Asia is for people 18 and over. Report anyone who may be younger.',
-      'This is a social board for coffee and small-group hangouts. Commercial, sexual or adult offers and comments about bodies are removed and lead to a ban.',
+      'This is a social board for coffee and small-group hangouts. Commercial, sexual, or adult offers and comments about bodies are removed and lead to a ban.',
     ],
   },
 ];
@@ -97,10 +96,10 @@ export default function SafetyPage() {
         </div>
       </section>
       <div className="band-wash">
-        <nav className="mx-auto flex max-w-[1160px] items-center gap-x-6 overflow-x-auto px-5 pb-4 sm:px-8" aria-label="Safety topics">
+        <nav className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-5 pb-4 sm:px-8" aria-label="Safety topics">
           <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
-            <a key={r.id} href={`#${r.id}`} className="link flex min-h-[44px] flex-none items-center text-sm font-medium">{r.short}</a>
+            <a key={r.id} href={`#${r.id}`} className="flex min-h-[40px] flex-none items-center rounded-[6px] text-sm font-medium text-muted transition-colors duration-150 hover:text-ink">{r.short}</a>
           ))}
         </nav>
       </div>
@@ -128,7 +127,7 @@ export default function SafetyPage() {
               <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
-          <Link href="/meetups" className="btn-primary self-start md:self-auto">See open plans</Link>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="btn-primary self-start md:self-auto">Email support</a>
         </Reveal>
       </section>
     </>

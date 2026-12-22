@@ -5,10 +5,10 @@ import { cityName } from '@/lib/markets';
 
 /**
  * One open ledger row on the board, directly on the section surface (render it inside a <ul>):
- *   1. Creator portrait (signed Intro Card photo or soft sage-mint monogram fallback).
+ *   1. Creator portrait in a circle (signed Intro Card photo or soft sage-mint monogram fallback).
  *   2. Plain metadata: city, day and 12-hour AM/PM window, separated by middle dots.
  *   3. The plan, then who hosts it and the public place.
- *   4. Open spots and one underlined action.
+ *   4. Open seats and one hairline button. The whole row is the link, so the button is a styled span.
  */
 export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; now?: Date; showCity?: boolean }) {
   const open = seatsOpen(meetup);
@@ -19,7 +19,7 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
       <Link
         href={`/meetups/${meetup.id}`}
         prefetch={true}
-        className="group grid gap-x-10 gap-y-3 rounded-[6px] py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:py-7"
+        className="group grid gap-x-10 gap-y-3 rounded-[8px] py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:py-7"
       >
         <span className="flex min-w-0 items-start gap-4">
           {meetup.host_photo ? (
@@ -47,8 +47,8 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
           </span>
         </span>
         <span className="flex items-center gap-6 pl-[60px] md:justify-end md:pl-0">
-          <span className="meta num text-ink-soft">{open === 0 ? 'Full' : `${open} ${open === 1 ? 'spot' : 'spots'} open`}</span>
-          <span className="text-[14px] font-semibold text-accent-strong underline decoration-1 underline-offset-4 transition-colors group-hover:text-ink">
+          <span className="meta num text-ink-soft">{open === 0 ? 'Full' : `${open} ${open === 1 ? 'seat' : 'seats'} open`}</span>
+          <span className="btn-secondary group-hover:border-sage-line group-hover:bg-accent-tint">
             {open === 0 ? 'View details' : 'Request a seat'}
           </span>
         </span>

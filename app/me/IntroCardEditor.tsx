@@ -131,13 +131,13 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   return (
     <form onSubmit={save} className="space-y-5" noValidate>
       <div className="flex items-center gap-4">
-        <div className="relative h-24 w-24 flex-none overflow-hidden rounded-[8px] border border-hairline bg-mist">
+        <div className="relative h-24 w-24 flex-none overflow-hidden rounded-full border border-ink/[0.08] bg-accent-tint">
           {preview ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={preview}
-                alt="Your Intro Card photo"
+                alt="Your intro card photo"
                 className="h-full w-full object-cover"
                 draggable={false}
                 data-protect-photo
@@ -152,14 +152,14 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         </div>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="btn-secondary cursor-pointer">
+            <label className="btn-quiet -ml-1 cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
               {busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} disabled={busy !== null} />
             </label>
             {preview && (
               <button
                 type="button"
-                className="btn-quiet text-xs"
+                className="btn-quiet"
                 onClick={() => {
                   setPhoto(null);
                   updatePreviewBlob(null);
@@ -253,7 +253,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         <span className="label">Short intro</span>
         <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => setIntro(e.target.value)} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
         <span className="hint">
-          <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers and emails are removed or blocked.
+          <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers, and emails are removed or blocked.
         </span>
       </label>
 
@@ -273,10 +273,10 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
               </svg>
             </span>
             <span className="post-confirm-copy text-sm font-medium text-ink">
-              {card ? 'Intro Card saved.' : 'Posted. Your card is live for 7 days.'}
+              {card ? 'Intro card saved.' : 'Posted. Your card is live for 7 days.'}
             </span>
           </div>
-          <Link href="/meetups/new" className="link text-sm">
+          <Link href="/meetups/new" className="link-quiet text-sm">
             Post a meetup
           </Link>
         </div>
@@ -286,7 +286,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         className="inline-flex items-center justify-center whitespace-nowrap leading-none font-semibold text-[14px] tracking-[-0.01em] h-10 px-6 rounded-full bg-[#D5E8E0] text-[#0D1B1E] ring-1 ring-inset ring-[#8EAF9D]/45 hover:bg-[#C1E3D8] hover:ring-[#7AA18E]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#355E54]/40 transition-colors duration-150 active:scale-[0.98] antialiased disabled:opacity-60 disabled:cursor-not-allowed"
         disabled={busy !== null}
       >
-        {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my Intro Card'}
+        {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my intro card'}
       </button>
     </form>
   );

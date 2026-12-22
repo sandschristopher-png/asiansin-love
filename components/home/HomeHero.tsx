@@ -50,7 +50,7 @@ function HeroActions() {
   return (
     <div className="flex flex-wrap items-center pt-1">
       <Link href="/meetups" className="btn-primary">
-        See open plans
+        See open meetups
       </Link>
     </div>
   );

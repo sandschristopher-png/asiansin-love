@@ -119,7 +119,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="btn-quiet"
+      className="btn-quiet -ml-1"
       disabled={busy}
       onClick={async () => {
         setBusy(true);

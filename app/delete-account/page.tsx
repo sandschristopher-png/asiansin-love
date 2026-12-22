@@ -28,7 +28,7 @@ const sections: LegalSection[] = [
       <>
       <ol className="list-decimal space-y-1 pl-5">
         <li>Open meetin.asia (or the Android app) and sign in.</li>
-        <li>Come back to this page, or open My board and choose <strong>Delete account</strong>.</li>
+        <li>Come back to this page, or choose <strong>Delete account</strong> in the footer of any page.</li>
         <li>Type DELETE and confirm. An active Local Pass is cancelled first.</li>
       </ol>
       <DeleteAccountActions />

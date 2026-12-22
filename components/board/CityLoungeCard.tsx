@@ -7,7 +7,7 @@ import { plural } from '@/lib/board/format';
 /**
  * A city, open on the band: the photo uncropped at its natural ratio in an 8px frame (a 2% zoom on hover, inside the
  * frame), then plain type 12px below it. No card box, background, border or country label. Live cities show their
- * count; every city ends in an underlined "Browse {city}" cue. Photo credits are consolidated in the footer (and linked
+ * count; every city ends in a plain "Browse {city}" cue, underlined on hover. Photo credits are consolidated in the footer (and linked
  * on /cities).
  */
 export function CityLoungeCard({ market, counts, priority = false }: { market: Market; counts: BoardCounts; priority?: boolean }) {
@@ -40,7 +40,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
         {counts.tables_open > 0 && (
           <p className="num text-[13px] font-medium text-ink">{plural(counts.tables_open, 'meetup', 'meetups')} open this week</p>
         )}
-        <p className="text-[14px] font-semibold text-accent-strong underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
+        <p className="text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline">
           Browse {market.name}
         </p>
       </div>

@@ -14,6 +14,8 @@ export interface HostedTable {
   time_slot: string;
   status: string;
   seats_total: number;
+  /** The public place the host typed. */
+  place: string;
   ends_at: string;
   pass_id: string | null;
   requests: { id: string; requester_id: string; name: string; district: string; intro: string; met_irl: number; status: string }[];
@@ -77,7 +79,7 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
 
   const [hostedRes, reqRes, introRes, partRes, notifRes, subRes] = await Promise.all([
-    db.from('hangout_tables').select('id, code, title, city, event_date, time_slot, status, seats_total, ends_at').eq('host_id', userId).gt('ends_at', since).order('starts_at').limit(20),
+    db.from('hangout_tables').select('id, code, title, city, event_date, time_slot, status, seats_total, place, ends_at').eq('host_id', userId).gt('ends_at', since).order('starts_at').limit(20),
     db.from('seat_requests').select('table_id, status').eq('requester_id', userId).order('created_at', { ascending: false }).limit(30),
     db.from('say_hi_intros').select('id, sender_id, opener, note, created_at').eq('recipient_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(30),
     db.from('pass_participants').select('pass_id').eq('user_id', userId).order('joined_at', { ascending: false }).limit(30),

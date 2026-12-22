@@ -21,7 +21,7 @@ export default function GlobalRouteError({
         Could not load this page
       </h1>
       <p className="text-[15px] leading-[1.6] text-ink-soft">
-        Your connection may have dropped for a moment. Try reloading, or head back to the open plans across Metro Manila, Cebu
+        Your connection may have dropped for a moment. Try reloading, or head back to the open meetups across Metro Manila, Cebu
         City, and Phnom Penh.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -29,7 +29,7 @@ export default function GlobalRouteError({
           Try again
         </button>
         <Link href="/meetups" className="btn-secondary">
-          See open plans
+          See open meetups
         </Link>
       </div>
     </div>

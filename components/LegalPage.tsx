@@ -53,7 +53,7 @@ export function LegalPage({
                 <span className="num mr-2 text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
                 {s.title}
               </h2>
-              <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_a]:font-semibold [&_a]:text-accent-strong [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+              <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_a]:font-semibold [&_a]:text-accent-strong [&_a]:underline [&_a]:decoration-ink/25 [&_a]:underline-offset-4 [&_a:hover]:decoration-ink [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
                 {s.body}
               </div>
             </section>

@@ -90,6 +90,7 @@ export function previewMyBoard(now: Date): MyBoard {
         time_slot: hosted.time_slot,
         status: hosted.status,
         seats_total: hosted.seats_total,
+        place: hosted.place,
         ends_at: hosted.ends_at,
         pass_id: PREVIEW_TABLE_PASS,
         requests: [
@@ -97,6 +98,20 @@ export function previewMyBoard(now: Date): MyBoard {
           { id: uid(902), requester_id: uid(3), name: 'Mika', district: 'Banilad', intro: person(uid(3))[7], met_irl: 5, status: 'approved' },
           { id: uid(903), requester_id: uid(5), name: 'Sofia', district: 'Ayala/Lahug', intro: person(uid(5))[7], met_irl: 0, status: 'pending' },
         ],
+      },
+      {
+        id: 'preview-CB-1P',
+        code: 'CB-1P',
+        title: 'Weekend matinee, then a snack',
+        city: 'cebu-city',
+        event_date: iso(t - 2 * DAY).slice(0, 10),
+        time_slot: 'afternoon',
+        status: 'open',
+        seats_total: 4,
+        place: 'Ayala Center Cebu cinemas',
+        ends_at: iso(t - 2 * DAY),
+        pass_id: null,
+        requests: [],
       },
     ],
     requests: [

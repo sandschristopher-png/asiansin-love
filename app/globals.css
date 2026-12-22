@@ -10,8 +10,8 @@
    (.btn-header, hover #DCECE6); warm pale mint wash #D5E8E0 (hover #C1E3D8) with #0D1B1E text for primary CTAs (.btn-primary
    with an inset #8EAF9D/45 ring on light bands, .btn-on-ink without ring on dark surfaces). #355E54 deep pine for small text
    links, active nav and city-tab underlines, the wordmark's final period and the favicon period.
-   Corners: rounded-full strictly on real action buttons and the single-line Search a city bar; 8px (inputs, city photos),
-   10px (multi-line textareas) and 12px (homepage photo cards). No 4-sided card boxes, no glow blobs, no gradients, and no
+   Corners: rounded-full strictly on people (avatars), real action buttons and the single-line Search a city bar; 8px
+   (inputs, menus, sheets, city photos) and 12px (homepage photo cards). Underlines belong to inline prose links (a.link). No 4-sided card boxes, no glow blobs, no gradients, and no
    drop shadows except one soft ink lift on the homepage photo cards (.photo-feature; every photo frame carries a hairline
    .photo-ring). Fields and the search bar are borderless tints with a pine focus ring.
    ===================================================================================================================== */
@@ -185,48 +185,34 @@
   @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0D1B1E]/[0.05] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#0D1B1E]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
-/* Underlined text actions: no pill or box. */
-.btn-secondary,
+/* Secondary: a quiet hairline capsule, the same height, shape and focus ring as .btn-primary. */
+.btn-secondary {
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-ink/[0.12] bg-transparent px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-sage-line hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:active:scale-100;
+}
+
+/* A plain pine text action. Underlined on hover only. */
 .btn-quiet {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.5rem;
-  padding: 0.5rem 0;
+  padding: 0 0.25rem;
   border: 0;
   border-radius: var(--radius-control);
-  font-weight: 600;
+  background: transparent;
+  color: var(--accent-strong);
+  font-weight: 500;
   font-size: 0.875rem;
   letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
+  text-underline-offset: 4px;
   -webkit-font-smoothing: antialiased;
   transition: color 150ms var(--ease-snap), transform 120ms var(--ease-editorial);
 }
-.btn-secondary:active:not(:disabled),
 .btn-quiet:active:not(:disabled) { transform: scale(0.98); }
-
-/* Secondary: bare ink text with a crisp 1.5px underline. No box. */
-.btn-secondary {
-  background: transparent;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-}
-.btn-secondary:hover { color: var(--accent-strong); }
-
-/* A bare underlined pine text action. */
-.btn-quiet {
-  background: transparent;
-  color: var(--accent-strong);
-  padding: 0 0.25rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-}
-.btn-quiet:hover { color: var(--ink); }
+.btn-quiet:hover { color: var(--ink); text-decoration: underline; }
 
 /* Destructive confirm step (admin Ban). Flat. */
 .btn-danger {
@@ -267,35 +253,36 @@
 .field::placeholder { color: #5F6B6D; }
 .field:focus,
 .field:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
-textarea.field { min-height: 6rem; border-radius: 10px; resize: vertical; line-height: 1.5; }
+textarea.field { min-height: 6rem; border-radius: var(--radius-control); resize: vertical; line-height: 1.5; }
 .field-surface { background: var(--tint); }
 
 .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ink); margin-bottom: 0.375rem; }
 .hint { font-size: 0.75rem; color: var(--muted); }
 
-/* Toggle controls in forms (plan type, time slot): borderless tint, 8px corners; the chosen one takes the teal fill. */
+/* Toggle controls in forms (plan type, time slot): white paper with a hairline, 8px corners; the chosen one is tinted with a
+   full pine border and ink text. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   min-height: 2rem;
   padding: 0 0.75rem;
-  border: 0;
+  border: 1px solid rgba(13, 27, 30, 0.12);
   border-radius: var(--radius-control);
-  background: var(--tint);
-  color: var(--ink);
+  background: #FFFFFF;
+  color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap);
+  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap);
 }
-.chip:hover { background: var(--tint-hover); }
+.chip:hover { border-color: var(--color-sage-line); color: var(--ink); }
 .chip[aria-pressed="true"],
 .chip[aria-current="page"],
 .chip[data-active="true"] {
-  background: var(--btn-fill);
+  background: var(--accent-tint);
+  border-color: var(--accent);
   color: var(--ink);
-  font-weight: 600;
 }
 
 /* Former badges: plain tracked uppercase text, no border, no fill. */
@@ -317,12 +304,12 @@ textarea.field { min-height: 6rem; border-radius: 10px; resize: vertical; line-h
 /* Kept for the signed-in and staff screens. The public pages sit on open surfaces instead. */
 .card {
   background: #FFFFFF;
-  border: 1px solid rgba(13, 27, 30, 0.1);
+  border: 1px solid rgba(13, 27, 30, 0.08);
   border-radius: var(--radius-card);
 }
 .surface {
   background: #FFFFFF;
-  border: 1px solid var(--hairline);
+  border: 1px solid rgba(13, 27, 30, 0.08);
   border-radius: var(--radius-card);
 }
 
@@ -342,16 +329,21 @@ textarea.field { min-height: 6rem; border-radius: 10px; resize: vertical; line-h
   border-top: 1px dashed var(--hairline-strong);
 }
 
-/* Bare underlined links that darken on hover. */
+/* Links inside sentences: the only resting underline on the site, kept faint until hover. */
 a.link {
   color: var(--accent-strong);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  transition: color var(--dur-quick) var(--ease-snap);
+  text-decoration-color: rgba(13, 27, 30, 0.25);
+  transition: color var(--dur-quick) var(--ease-snap), text-decoration-color var(--dur-quick) var(--ease-snap);
 }
 a.link:hover { color: var(--ink); }
+a.link:hover { text-decoration-color: var(--ink); }
+/* Standalone links (breadcrumbs, map links, "All meetups in ..."): no resting underline. */
+.link-quiet { color: var(--accent-strong); font-weight: 500; text-underline-offset: 4px; transition: color var(--dur-quick) var(--ease-snap); }
+.link-quiet:hover { color: var(--ink); text-decoration: underline; }
 
 :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .btn-danger:focus-visible { outline-color: var(--danger); }
@@ -374,11 +366,11 @@ a.link:hover { color: var(--ink); }
 /* Menus, disclosure panels and drawers that open below their trigger. */
 .motion-drop { animation: mia-drop var(--dur-quick) var(--ease-snap) backwards; }
 
-/* Creator portrait on meetup rows and detail headers (8px rounded frame, falls back to a mint monogram tile). */
+/* Creator portrait on meetup rows and detail headers (a circle, falls back to a mint monogram circle). */
 .host-avatar {
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-control);
+  border-radius: 9999px;
   object-fit: cover;
   flex: none;
   background: var(--accent-tint);
@@ -390,7 +382,7 @@ a.link:hover { color: var(--ink); }
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-control);
+  border-radius: 9999px;
   background: #D5E8E0;
   border: 1px solid rgba(53, 94, 84, 0.2);
   color: var(--ink);
@@ -472,7 +464,7 @@ a.link:hover { color: var(--ink); }
 h1.display { letter-spacing: -0.03em; line-height: 1.08; }
 h2.display { letter-spacing: -0.025em; line-height: 1.15; }
 /* Open ledger rows (meetups, 01 / 02 / 03 steps, safety rules): no box, one bottom hairline. */
-.ledger-row { border-bottom: 1px solid color-mix(in srgb, var(--tea) 80%, transparent); }
+.ledger-row { border-bottom: 1px solid rgba(13, 27, 30, 0.08); }
 /* Primary on dark surfaces (the #0D1B1E closing band): warm pale mint wash, ink text, no inset ring. */
 .btn-on-ink {
   @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#D5E8E0] px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-[#0D1B1E] transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-[#C1E3D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-canvas focus-visible:ring-offset-2 focus-visible:ring-offset-ink active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;

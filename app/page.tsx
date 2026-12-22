@@ -29,7 +29,7 @@ const FEATURE = 'photo-ring photo-feature overflow-hidden';
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
   { title: 'Post a plan', body: 'Pick a public spot, a day coming up, and how many seats are open.' },
-  { title: 'Ask for a seat', body: 'See something fun? Send a quick request. The host says yes, and contact details stay private until you meet.' },
+  { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
   { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old plans clear out on their own once they pass.' },
 ];
 
@@ -78,13 +78,14 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works (white): Camille on the grass in a square 12px frame, three staggered steps beside her. */}
+      {/* 3. How it works (white): Camille on the grass in a square 12px frame, three staggered steps beside her.
+          Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative order-2 aspect-square w-full max-w-[440px] lg:order-none lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative aspect-square w-full max-w-[440px] lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-solo.webp"
-              alt="Camille sitting cross-legged on the grass in a city park"
+              alt="Camille sitting on the grass with a rolled exercise mat and water bottle after a casual park workout"
               width={1200}
               height={1600}
               sizes="(min-width: 1024px) 440px, (min-width: 480px) 440px, calc(100vw - 40px)"
@@ -111,10 +112,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 12px frame, beside the copy. */}
+      {/* 4. Meet up for a movie (cream): the cinema photo, uncropped at 4:3 in a 12px frame, to the right of the copy. */}
       <section className={`band-wash ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:order-last lg:justify-self-start ${FEATURE}`}>
             <Image
               src="/images/camille/cinema.webp"
               alt="Two friends smiling together in a movie theater before a screening"
@@ -128,31 +129,23 @@ export default async function Home() {
             />
             <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
-          <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-start">
+          <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-end">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
               A Friday screening or a weekend matinee. Pick a theater and showtime, open a couple of seats, and
-              turn a solo movie night into a relaxed night out.
+              turn a solo movie night into a relaxed hangout.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (white): copy beside the uncropped park selfie (3:4). */}
+      {/* 5. Two people, or a small group (white): the uncropped park selfie (3:4) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal className="order-2 min-w-0 max-w-[460px] lg:order-none lg:justify-self-end">
-            <h2 className={H2}>Two people, or a small group</h2>
-            <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
-              new friends who enjoy the same things. Pull up a chair for two, or make it four. Everyone starts with one simple
-              plan.
-            </p>
-          </Reveal>
-          <Reveal variant="media" delay={0.08} className={`relative w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-start ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[360px] lg:max-w-[380px] lg:justify-self-end ${FEATURE}`}>
             <Image
               src="/images/hero/park-walk.webp"
-              alt="Camille and a new friend taking a selfie on a park path after a walk"
+              alt="Camille and a new friend with a backpack taking a selfie on a tree-lined path during a casual park walk"
               width={1200}
               height={1600}
               sizes="(min-width: 1024px) 380px, 360px"
@@ -162,6 +155,14 @@ export default async function Home() {
               data-protect-photo
             />
             <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
+          </Reveal>
+          <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
+            <h2 className={H2}>Two people, or a small group</h2>
+            <p className={`mt-4 max-w-[46ch] ${BODY}`}>
+              Maybe you just moved to town, you&apos;re visiting for a bit, or you&apos;ve lived here for years and want a few
+              new friends who enjoy the same things. Grab a table, take a park walk, or catch a movie. Start with one simple
+              plan for two or four.
+            </p>
           </Reveal>
         </div>
       </section>
@@ -194,7 +195,7 @@ export default async function Home() {
               Metro Manila, Cebu City, and Phnom Penh. One board each, free to join.
             </p>
           </div>
-          <Link href="/meetups" className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open plans</Link>
+          <Link href="/meetups" className="btn-on-ink shrink-0 self-start sm:self-auto">Browse open meetups</Link>
         </Reveal>
       </section>
     </div>

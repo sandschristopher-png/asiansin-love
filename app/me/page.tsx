@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { Bell, Ticket } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
 import { getMyCard, getTrust, signPhotos } from '@/lib/board/data';
-import { getMyBoard } from '@/lib/board/me';
+import { getMyBoard, type HostedTable } from '@/lib/board/me';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
 import { PREVIEW_VIEWER, previewMyBoard, previewMyCard, previewTrust } from '@/lib/board/previewMember';
 import { PreviewNotice } from '@/components/site/SectionHeading';
@@ -26,6 +26,63 @@ const fmtWhen = (iso: string | null) => {
   return `${d.toISOString().slice(0, 10)}`;
 };
 
+const HOSTED_STATUS: Record<string, string> = { open: 'Open', full: 'Full', cancelled: 'Cancelled', hidden: 'Under review' };
+
+/**
+ * One meetup you host, as a ruled row in the same order as /meetups: city, day and time, then the title, then the place.
+ * Open and full meetups link to their page. Past, cancelled and hidden ones have no public page, so they are plain text.
+ */
+function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
+  const live = !past && (t.status === 'open' || t.status === 'full');
+  const status = HOSTED_STATUS[t.status] ?? t.status;
+  // A past meetup keeps its approved guests; a request nobody answered can no longer be decided.
+  const requests = past ? t.requests.filter((r) => r.status === 'approved') : t.requests;
+  const body = (
+    <span className="min-w-0 space-y-1">
+      <span className="meta block text-ink-soft">{[cityName(t.city), fmtDate(t.event_date), slotTimes(t.time_slot)].join(' · ')}</span>
+      <span className="block text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink">{t.title}</span>
+      <span className="block text-[14px] text-muted">{live ? `${t.place} · ${status}` : t.place}</span>
+    </span>
+  );
+  return (
+    <li className="border-b border-ink/[0.08] py-4 last:border-b-0 last:pb-0">
+      {live ? (
+        <Link href={`/meetups/${t.id}`} className="group flex items-start justify-between gap-4 rounded-[8px]">
+          {body}
+          <span className="flex-none text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline">Manage</span>
+        </Link>
+      ) : (
+        <div className="flex items-start justify-between gap-4">
+          {body}
+          <span className="flex-none text-[14px] font-medium text-muted">{past && t.status !== 'cancelled' ? 'Past' : status}</span>
+        </div>
+      )}
+      {(t.pass_id || live) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup pass</Link>}
+          {live && <CancelMeetup tableId={t.id} />}
+        </div>
+      )}
+      {requests.length > 0 && (
+        <ul className="mt-4 divide-y divide-ink/[0.06] border-t border-ink/[0.06]">
+          {requests.map((r) => (
+            <li key={r.id} className="flex flex-col gap-3 py-3 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink">
+                  {r.name} <span className="font-normal text-muted">| {r.district}</span>{' '}
+                  <span className="num text-xs font-normal">Met IRL: {r.met_irl}</span>
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{r.intro}</p>
+              </div>
+              {r.status === 'pending' ? <SeatDecision requestId={r.id} /> : <span className="flex-none text-[13px] font-medium text-accent-strong">Approved</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 export default async function MePage() {
   const preview = previewFixturesOn();
   const user = preview ? PREVIEW_VIEWER : await currentUser();
@@ -40,7 +97,16 @@ export default async function MePage() {
   const cooldown = trust.cooldown_until && Date.parse(trust.cooldown_until) > now.getTime() ? trust.cooldown_until : null;
   const native = isNativeShellUserAgent((await headers()).get('user-agent'));
   const pass = hasLocalPass(board.subscription, now);
-  const pendingTotal = board.hosted.reduce((n, t) => n + t.requests.filter((r) => r.status === 'pending').length, 0);
+  // Nothing is deleted: meetups whose time slot has ended move to a collapsed list, newest first.
+  const isPast = (t: HostedTable) => Date.parse(t.ends_at) <= now.getTime();
+  const upcoming = board.hosted.filter((t) => !isPast(t));
+  const past = board.hosted.filter(isPast).reverse();
+  const pendingTotal = upcoming.reduce((n, t) => n + t.requests.filter((r) => r.status === 'pending').length, 0);
+  const stats = [
+    { label: 'Met IRL', value: trust.met_irl_count },
+    { label: 'Requests waiting', value: pendingTotal },
+    { label: 'Hellos waiting', value: board.intros.length },
+  ].filter((s) => s.value > 0);
 
   return (
     <>
@@ -48,23 +114,17 @@ export default async function MePage() {
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <p className="num text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-strong">My board</p>
           <h1 className="text-[32px] font-semibold tracking-[-0.02em]">{card ? `Hi, ${card.display_name.split(/\s+/)[0]}` : 'Welcome to Meet in Asia'}</h1>
-          <dl className="num flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <div className="flex items-center gap-1.5">
-              <span className="live-dot" aria-hidden />
-              <dt className="text-muted">Met IRL</dt>
-              <dd className="font-semibold">{trust.met_irl_count}</dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="text-muted">Requests waiting</dt>
-              <dd className="font-semibold">{pendingTotal}</dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="text-muted">Hellos waiting</dt>
-              <dd className="font-semibold">{board.intros.length}</dd>
-            </div>
-          </dl>
+          {stats.length > 0 && (
+            <dl className="num flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {stats.map((s) => (
+                <div key={s.label} className="flex gap-1.5">
+                  <dt className="text-muted">{s.label}</dt>
+                  <dd className="font-semibold">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>
@@ -79,91 +139,83 @@ export default async function MePage() {
         </p>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
-          <section id="card" className="card scroll-mt-24 p-5 md:p-6">
-            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-semibold">Intro Card</h2>
-                <p className="mt-1 text-sm text-ink-soft">
-                  {!card
-                    ? 'Post a card so hosts know who is asking for a seat. Visible to signed-in members only.'
-                    : live
-                      ? `Live in ${cityName(card.city)} for ${left} more ${left === 1 ? 'day' : 'days'}.`
-                      : card.moderation_status === 'hidden'
-                        ? 'Hidden while our team reviews a report.'
-                        : 'Hidden after 7 days. Tap Still around to show it again for 7 days.'}
-                </p>
-              </div>
-              {card && card.moderation_status === 'active' && <StillAroundButton live={live} />}
+      {/* Two even columns of flat white sheets: your card on the left, everything that needs you on the right. */}
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <section id="card" className="card min-w-0 scroll-mt-24 p-5 md:p-6">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Intro card</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                {!card
+                  ? 'Post a card so hosts know who is asking for a seat. Visible to signed-in members only.'
+                  : live
+                    ? `Live in ${cityName(card.city)} for ${left} more ${left === 1 ? 'day' : 'days'}.`
+                    : card.moderation_status === 'hidden'
+                      ? 'Hidden while our team reviews a report.'
+                      : 'Hidden after 7 days. Tap Still around to show it again for 7 days.'}
+              </p>
             </div>
-            <IntroCardEditor card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
+            {card && card.moderation_status === 'active' && <StillAroundButton live={live} />}
+          </div>
+          <IntroCardEditor card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
+        </section>
+
+        <div className="min-w-0 space-y-6">
+          <section id="meetups" className="card scroll-mt-24 p-5 md:p-6">
+            <h2 id="requests" className="scroll-mt-24 text-lg font-semibold">Meetups you host</h2>
+            {upcoming.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-soft">
+                {past.length > 0 ? 'Nothing coming up.' : 'No meetup cards yet.'} One open meetup at a time is free, forever.
+              </p>
+            ) : (
+              <ul className="mt-1">
+                {upcoming.map((t) => (
+                  <HostedRow key={t.id} t={t} />
+                ))}
+              </ul>
+            )}
+            {past.length > 0 && (
+              <details className="mt-4 border-t border-ink/[0.08] pt-3">
+                <summary className="num w-fit cursor-pointer rounded-[6px] py-1.5 text-sm font-medium text-muted hover:text-ink">Past meetups ({past.length})</summary>
+                <ul>
+                  {past.map((t) => (
+                    <HostedRow key={t.id} t={t} past />
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
 
-          <section id="meetups" className="scroll-mt-24 space-y-4">
-            <h2 id="requests" className="scroll-mt-24 text-xl font-semibold">Meetups you host</h2>
-            {board.hosted.length === 0 && <p className="surface p-4 text-sm text-ink-soft">No meetup cards yet. One open meetup at a time is free, forever.</p>}
-            {board.hosted.map((t) => (
-              <article key={t.id} className="card overflow-hidden">
-                <div className="flex flex-wrap items-start justify-between gap-3 p-4">
-                  <div>
-                    <Link href={`/meetups/${t.id}`} className="font-semibold text-ink hover:text-accent-strong">{t.title}</Link>
-                    <p className="num mt-1 text-xs text-ink-soft">
-                      {t.code} | {fmtDate(t.event_date)} | {slotTimes(t.time_slot)} | {cityName(t.city)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup Pass</Link>}
-                    {(t.status === 'open' || t.status === 'full') && Date.parse(t.ends_at) > now.getTime() && <CancelMeetup tableId={t.id} />}
-                  </div>
-                </div>
-                {t.requests.length > 0 && (
-                  <ul className="divide-y divide-hairline border-t border-hairline bg-mist">
-                    {t.requests.map((r) => (
-                      <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-ink">
-                            {r.name} <span className="font-normal text-muted">| {r.district}</span>{' '}
-                            <span className="num text-xs font-normal">Met IRL: {r.met_irl}</span>
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{r.intro}</p>
-                        </div>
-                        {r.status === 'pending' ? <SeatDecision requestId={r.id} /> : <span className="tag tag-accent">Approved</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))}
+          <section id="intros" className="card scroll-mt-24 p-5 md:p-6">
+            <h2 className="text-lg font-semibold">Hellos for you</h2>
+            {board.intros.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-soft">No hellos waiting. Declining is silent; the sender is never told.</p>
+            ) : (
+              <ul className="mt-1">
+                {board.intros.map((i) => (
+                  <li key={i.id} className="border-b border-ink/[0.08] flex flex-col gap-3 py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink">
+                        {i.name} <span className="font-normal text-muted">| {i.district}</span>
+                      </p>
+                      <p className="mt-1 text-sm text-ink">&ldquo;{OPENERS.find((o) => o.key === i.opener)?.label}&rdquo;</p>
+                      {i.note && <p className="mt-1 text-sm text-ink-soft">{i.note}</p>}
+                    </div>
+                    <IntroResponse introId={i.id} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
-          <section id="intros" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl font-semibold">Hellos for you</h2>
-            {board.intros.length === 0 && <p className="surface p-4 text-sm text-ink-soft">No hellos waiting. Declining is silent; the sender is never told.</p>}
-            {board.intros.map((i) => (
-              <article key={i.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">
-                    {i.name} <span className="font-normal text-muted">| {i.district}</span>
-                  </p>
-                  <p className="mt-1 text-sm text-ink">&ldquo;{OPENERS.find((o) => o.key === i.opener)?.label}&rdquo;</p>
-                  {i.note && <p className="mt-1 text-sm text-ink-soft">{i.note}</p>}
-                </div>
-                <IntroResponse introId={i.id} />
-              </article>
-            ))}
-          </section>
-        </div>
-
-        <aside className="space-y-6">
-          <section id="passes" className="card scroll-mt-24 p-5">
+          <section id="passes" className="card scroll-mt-24 p-5 md:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Ticket aria-hidden className="h-4 w-4 text-accent" /> Meetup Passes
+              <Ticket aria-hidden className="h-4 w-4 text-accent" /> Meetup passes
             </h2>
             {board.passes.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">Approved seats and accepted hellos show up here.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-hairline">
+              <ul className="mt-3 divide-y divide-ink/[0.08]">
                 {board.passes.map((p) => (
                   <li key={p.id}>
                     <Link href={`/pass/${p.id}`} className="block py-3 hover:text-accent-strong">
@@ -177,14 +229,14 @@ export default async function MePage() {
               </ul>
             )}
             {board.requests.filter((r) => r.status === 'pending').length > 0 && (
-              <div className="mt-4 border-t border-hairline pt-3">
+              <div className="mt-4 border-t border-ink/[0.08] pt-3">
                 <h3 className="text-sm font-semibold">Seats you asked for</h3>
                 <ul className="mt-2 space-y-1.5">
                   {board.requests
                     .filter((r) => r.status === 'pending')
                     .map((r) => (
                       <li key={r.table_id} className="text-sm">
-                        <Link href={`/meetups/${r.table_id}`} className="link">{r.title}</Link>{' '}
+                        <Link href={`/meetups/${r.table_id}`} className="link-quiet">{r.title}</Link>{' '}
                         <span className="text-xs text-muted"><span className="code">{r.code}</span> | waiting</span>
                       </li>
                     ))}
@@ -193,7 +245,7 @@ export default async function MePage() {
             )}
           </section>
 
-          <section className="card p-5">
+          <section className="card p-5 md:p-6">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Bell aria-hidden className="h-4 w-4 text-accent" /> Updates
             </h2>
@@ -233,14 +285,11 @@ export default async function MePage() {
             </section>
           )}
 
-          <section className="space-y-2 p-1 text-sm">
+          <section className="px-5 text-sm md:px-6">
             <p className="text-muted">Signed in as {user.email ?? 'member'}</p>
-            <div className="flex flex-wrap gap-2">
-              <SignOutButton />
-              <Link href="/delete-account" className="btn-quiet">Delete account</Link>
-            </div>
+            <SignOutButton />
           </section>
-        </aside>
+        </div>
       </div>
     </div>
     </>

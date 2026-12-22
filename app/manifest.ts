@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Open plans',
+        name: 'Open meetups',
         short_name: 'Meetups',
         description: 'Open meetups in Metro Manila, Cebu City, and Phnom Penh',
         url: '/meetups',

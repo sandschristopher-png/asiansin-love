@@ -27,7 +27,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
   return (
     <article className="card flex flex-col overflow-hidden">
       <div className="flex gap-4 p-4">
-        <div className="relative h-20 w-20 flex-none overflow-hidden rounded-[6px] bg-mist">
+        <div className="relative h-20 w-20 flex-none overflow-hidden rounded-full border border-ink/[0.08] bg-accent-tint">
           {m.photo ? (
             <>
               {/* Signed, short-lived URL to a private bucket: a plain img avoids caching it in the image optimizer. */}

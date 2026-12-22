@@ -32,6 +32,8 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
     });
 
   const cta = signedIn ? { href: '/meetups/new', label: 'Post a meetup' } : { href: '/join', label: 'Join' };
+  // These pages carry their own solid Post a meetup button, so the header does not repeat it.
+  const showCta = !(signedIn && (pathname === '/meetups' || pathname === '/me'));
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
@@ -66,10 +68,12 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-4">
-          <Link href={cta.href} className="btn-header">
-            {cta.label}
-          </Link>
+        <div className={`ml-auto flex items-center gap-2 lg:ml-4 ${showCta ? '' : 'lg:hidden'}`}>
+          {showCta && (
+            <Link href={cta.href} className="btn-header">
+              {cta.label}
+            </Link>
+          )}
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.95] lg:hidden"
@@ -114,17 +118,19 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                     key={l.href}
                     href={l.href}
                     aria-current={active(l.href) ? 'page' : undefined}
-                    className={`border-b border-ink/[0.08] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'text-accent-strong underline decoration-accent-strong decoration-2 underline-offset-[6px]' : 'text-ink-soft hover:text-ink'}`}
+                    className={`border-b border-ink/[0.08] py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
                   >
                     {l.label}
                   </Link>
                 ))}
               </nav>
-              <div className="pt-1">
-                <Link href={cta.href} onClick={() => setMenuOpen(false)} className="btn-header w-full">
-                  {cta.label}
-                </Link>
-              </div>
+              {showCta && (
+                <div className="pt-1">
+                  <Link href={cta.href} onClick={() => setMenuOpen(false)} className="btn-header w-full">
+                    {cta.label}
+                  </Link>
+                </div>
+              )}
             </div>
           </m.div>
         )}

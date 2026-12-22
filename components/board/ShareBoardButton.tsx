@@ -255,13 +255,21 @@ export function ShareBoardButton({
   const channels = channelOrder(city);
 
   return (
-    <div ref={wrapRef} className="relative inline-block">
+    <div
+      ref={wrapRef}
+      className="relative inline-block"
+      onBlur={(e) => {
+        // Keyboard focus moving on (for example to the Time filter) closes this menu, so only one is ever open.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <button
         type="button"
         onClick={() => {
           if (!open && wrapRef.current && typeof window !== 'undefined') {
             const rect = wrapRef.current.getBoundingClientRect();
-            setAlignRight(rect.left + 296 > window.innerWidth && rect.right >= 292);
+            // Open inward from the right half of the page, so the menu stays inside the content column.
+            setAlignRight(rect.left + rect.width / 2 > window.innerWidth / 2 && rect.right >= 292);
           }
           setOpen((v) => !v);
           setNote(null);
@@ -273,12 +281,12 @@ export function ShareBoardButton({
       </button>
       {open && (
         <div
-          className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-hairline bg-white p-3 ${
+          className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-ink/[0.08] bg-white p-3 ${
             alignRight ? 'right-0' : 'left-0'
           }`}
         >
           <p className="mb-2 text-xs font-semibold text-ink">
-            {cityName ? `Share ${cityName} board` : 'Share open plans'}
+            {cityName ? `Share ${cityName} board` : 'Share open meetups'}
           </p>
           <div className="grid grid-cols-2 gap-1.5">
             {channels.map((ch) => (

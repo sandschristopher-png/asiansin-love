@@ -72,7 +72,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href={`/cities/${t.city}`} className="link">{cName} board</Link>
+        <Link href={`/cities/${t.city}`} className="link-quiet">{cName} board</Link>
         <span aria-hidden> / </span>
         <span className="code">{t.code}</span>
       </nav>
@@ -109,7 +109,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             <VenueMapLinks place={t.place} city={t.city} showCity />
             <div className="flex items-center gap-3 pt-1">
               {t.host_photo ? (
-                <div className="relative flex-none overflow-hidden rounded-[8px]">
+                <div className="relative flex-none overflow-hidden rounded-full">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={t.host_photo}
@@ -178,7 +178,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
               Meet clean
             </p>
             <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
-            <Link href="/safety" className="link">How we keep meetups safe</Link>
+            <Link href="/safety" className="link-quiet">How we keep meetups safe</Link>
           </div>
           {user && state !== 'host' && <ReportButton kind="table" target={t.id} memberLabel="this host" />}
         </aside>

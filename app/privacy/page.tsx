@@ -106,7 +106,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Delete your account from My board, or follow the steps on our <Link href="/delete-account">account deletion page</Link>.
+          Delete your account on our <Link href="/delete-account">account deletion page</Link>, linked in the footer of every page.
           This removes your Intro Card, photo, meetups, notes and sign-in.
         </p>
         <p>

@@ -42,7 +42,7 @@ export function VenueMapLinks({
           href={primaryMap}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-ink underline decoration-[#0D1B1E]/25 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-accent-strong hover:decoration-accent-strong"
+          className="font-semibold text-ink underline-offset-4 transition-colors duration-150 hover:text-accent-strong hover:underline"
           title={`Open ${urls.query} in Maps`}
         >
           {place}
@@ -50,17 +50,17 @@ export function VenueMapLinks({
         {showCity && city ? <span> | {cityName(city)}</span> : null}
       </p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
-        <a href={primaryMap} target="_blank" rel="noopener noreferrer" className="link font-medium">
+        <a href={primaryMap} target="_blank" rel="noopener noreferrer" className="link-quiet">
           {isApple ? 'Apple Maps' : 'Open in Maps'}
         </a>
         <span aria-hidden>·</span>
-        <a href={primaryDirections} target="_blank" rel="noopener noreferrer" className="link font-medium">
+        <a href={primaryDirections} target="_blank" rel="noopener noreferrer" className="link-quiet">
           Get directions
         </a>
         {isApple && (
           <>
             <span aria-hidden>·</span>
-            <a href={urls.googleSearch} target="_blank" rel="noopener noreferrer" className="link font-medium">
+            <a href={urls.googleSearch} target="_blank" rel="noopener noreferrer" className="link-quiet">
               Google Maps
             </a>
           </>

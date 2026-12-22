@@ -138,7 +138,7 @@ export function PassView(p: PassViewProps) {
             <ShieldCheck aria-hidden className="h-4 w-4 text-accent" /> Meet clean
           </p>
           <p>Stay at the public place on this pass. Never send money, load or crypto. Leave any time; you owe nobody your time.</p>
-          <Link href="/safety" className="link">Safety guide</Link>
+          <Link href="/safety" className="link-quiet">Safety guide</Link>
         </section>
         {others.map((o) => (
           <ReportButton key={o.user_id} kind="member" target={o.user_id} memberLabel={o.name} buttonLabel={`Report ${o.name}`} />
