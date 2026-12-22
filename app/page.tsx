@@ -140,13 +140,13 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (paper): the uncropped evening selfie (4:3) to the left of the copy. */}
+      {/* 5. Two people, or a small group (paper): the uncropped park selfie (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/camille/bgc-evening.webp"
-              alt="Camille taking a selfie with two friends under string lights on an evening walk in the city"
+              src="/images/hero/park-group.webp"
+              alt="Camille taking a selfie with two friends on a shaded path through a city park"
               width={2000}
               height={1500}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
