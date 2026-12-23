@@ -140,13 +140,13 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. Two people, or a small group (paper): the uncropped park selfie (4:3) to the left of the copy. */}
+      {/* 5. New faces, easy company (paper): the uncropped park steps photo (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-group.webp"
-              alt="Camille taking a selfie with two friends on a shaded path through a city park"
+              src="/images/hero/park-steps.webp"
+              alt="Camille and two other people talking on stone steps in a leafy city park"
               width={2000}
               height={1500}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
@@ -158,10 +158,10 @@ export default async function Home() {
             <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
-            <h2 className={H2}>Two people, or a small group</h2>
+            <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              New in town, just passing through, or local for years and looking for easy company? Grab a table, take a walk, or
-              catch a movie. Start with one simple meetup for three or four.
+              New in town, just passing through, or local for years? Grab lunch, take a walk, or work side by side
+              at a cafe. Nobody has to know anybody. Meet one person, or a group of up to six.
             </p>
           </Reveal>
         </div>
