@@ -18,9 +18,9 @@ export async function POST(req: Request) {
   if (!b) return fail('Invalid request.');
   // Sign in mode has no 18+ box, so it never creates an account: a new address has to join first.
   const signin = joinMode(b.mode) === 'signin';
-  if (!signin && b.adult !== true) return fail('Meet in Asia is for adults 18 and over.');
+  if (!signin && b.adult !== true) return fail('Meet in Asia is for adults 18 and over.', 400, { field: 'adult' });
   const email = normalizeEmail(b.email);
-  if (!email) return fail('Enter a valid email address.');
+  if (!email) return fail('Enter a valid email address.', 400, { field: 'email' });
 
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);

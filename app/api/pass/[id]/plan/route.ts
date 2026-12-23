@@ -13,10 +13,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const b = await readJson<{ place?: unknown; public_place_confirmed?: unknown; date?: unknown; slot?: unknown }>(req);
   if (!b) return fail('Invalid request.');
   const place = checkPlace(b.place);
-  if (!place.ok) return fail(place.error);
-  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
-  if (typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return fail('Pick a day.');
-  if (!isTimeSlot(b.slot)) return fail('Pick morning, afternoon or evening.');
+  if (!place.ok) return fail(place.error, 400, { field: 'place' });
+  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.', 400, { field: 'confirmed' });
+  if (typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return fail('Pick a day.', 400, { field: 'date' });
+  if (!isTimeSlot(b.slot)) return fail('Pick morning, afternoon or evening.', 400, { field: 'date' });
 
   const { error } = await db.rpc('set_pass_plan', { p_user: user.id, p_pass: id, p_place: place.place, p_date: b.date, p_slot: b.slot });
   if (error) {

@@ -16,14 +16,14 @@ export function Disclosure({ label, children }: { label: ReactNode; children: Re
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="group flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-4 rounded-[8px] text-left text-[14px] font-medium text-ink transition-colors duration-150 hover:text-accent-strong"
+        className="group flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-4 rounded-[8px] text-left text-[14px] font-medium text-ink transition-colors hover:text-accent-strong"
       >
         <span className="min-w-0">{label}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
           fill="none"
-          className={`h-4 w-4 flex-none text-muted transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 flex-none text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         >
           <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -31,7 +31,7 @@ export function Disclosure({ label, children }: { label: ReactNode; children: Re
       <div
         id={id}
         inert={!open}
-        className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+        className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
         <div className="min-h-0 overflow-hidden">{children}</div>
       </div>

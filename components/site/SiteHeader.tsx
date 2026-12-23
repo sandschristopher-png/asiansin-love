@@ -57,13 +57,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               href={l.href}
               prefetch={true}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
+              className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
             >
               {l.label}
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors duration-150 ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
+            <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
               My board
             </Link>
           )}
@@ -71,7 +71,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
         <div className={`ml-auto flex items-center gap-2 lg:ml-6 ${showCta ? '' : 'lg:hidden'}`}>
           {!signedIn && (
-            <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors duration-150 hover:text-ink lg:inline-flex">
+            <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
               Sign in
             </Link>
           )}
@@ -82,7 +82,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           )}
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.95] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
@@ -125,7 +125,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                     href={l.href}
                     onClick={() => setMenuOpen(false)}
                     aria-current={active(l.href) ? 'page' : undefined}
-                    className={`border-b border-hairline/50 py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
+                    className={`border-b border-hairline/50 py-3 text-[15px] font-medium transition-colors last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
                   >
                     {l.label}
                   </Link>

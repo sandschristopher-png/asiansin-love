@@ -134,7 +134,7 @@ export function SearchBox({
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r)}
-                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors duration-150 ${i === active ? 'bg-accent-tint' : 'hover:bg-ink/[0.03]'}`}
+                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors ${i === active ? 'bg-accent-tint' : 'hover:bg-ink/[0.03]'}`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>

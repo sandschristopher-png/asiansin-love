@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
@@ -25,6 +26,8 @@ const LineIcon = () => (
 );
 
 type OAuthProvider = 'google' | 'line';
+type JoinField = 'adult' | 'email';
+const ADULT_FIRST = "Please confirm you're 18+ first";
 const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: 'LINE' };
 
 /** Google or LINE sign-in, or a 6-digit email code. Each creates the account on first use; there is no password.
@@ -38,6 +41,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
   const [busy, setBusy] = useState<null | OAuthProvider | 'email'>(null);
   const [error, setError] = useState<string | null>(initialError);
   const [sent, setSent] = useState(false);
+  const { nudge, show, clear } = useFieldBubble<JoinField>();
   const [code, setCode] = useState('');
 
   const callback = () => {
@@ -46,6 +50,11 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     if (signin) url.searchParams.set('mode', mode);
     return url.toString();
   };
+
+  // The two modes share one path, and following a link between them can keep the tab title of the one loaded first.
+  useEffect(() => {
+    document.title = `${signin ? 'Sign in' : 'Join'} | Meet in Asia`;
+  }, [signin]);
 
   // Back from Google or LINE can restore this page from the browser's cache with the buttons still disabled: free them.
   useEffect(() => {
@@ -75,7 +84,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
   }, []);
 
   const oauth = async (provider: OAuthProvider) => {
-    if (!signin && !adult) return setError('Confirm you are 18 or older first.');
+    if (!signin && !adult) return show('adult', ADULT_FIRST);
     setBusy(provider);
     setError(null);
     const { error: err } = isNativeApp()
@@ -94,7 +103,8 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signin && !adult) return setError('Confirm you are 18 or older first.');
+    if (!signin && !adult) return show('adult', ADULT_FIRST);
+    if (!email.trim()) return show('email', 'Enter your email first');
     setBusy('email');
     setError(null);
     const activeToken = await ensureBotToken(token);
@@ -106,7 +116,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) return r.field === 'adult' || r.field === 'email' ? show(r.field, r.error) : setError(r.error);
     setCode('');
     setSent(true);
   };
@@ -172,12 +182,22 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
   return (
     <div className="space-y-5">
       {!signin && (
-        <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
-          <span>
-            I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
-          </span>
-        </label>
+        <FieldBubble field="adult" nudge={nudge} pointer={9}>
+          <label className="flex items-start gap-2.5 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={adult}
+              onChange={(e) => {
+                setAdult(e.target.checked);
+                clear('adult');
+              }}
+              className="check mt-px"
+            />
+            <span>
+              I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
+            </span>
+          </label>
+        </FieldBubble>
       )}
       <div className="space-y-3">
         <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('google')}>
@@ -193,12 +213,25 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
         <span className="h-px flex-1 bg-sage-line/60" /> or <span className="h-px flex-1 bg-sage-line/60" />
       </div>
       <form onSubmit={sendCode} className="space-y-3" noValidate>
-        <label className="block">
-          <span className="label">Email</span>
-          <input type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
-        </label>
+        <FieldBubble field="email" nudge={nudge}>
+          <label className="block">
+            <span className="label">Email</span>
+            <input
+              type="email"
+              className="field"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clear('email');
+              }}
+              autoComplete="email"
+              inputMode="email"
+              required
+            />
+          </label>
+        </FieldBubble>
         <Turnstile key={tsKey} onToken={setToken} />
-        <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null || !email.trim()}>
+        <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null}>
           {busy === 'email' ? 'Sending' : 'Send verification code'}
         </button>
       </form>

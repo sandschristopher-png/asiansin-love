@@ -18,7 +18,7 @@ const walk = (dir) =>
     : [];
 // Everything the live site renders (legacy/ is archived and not built).
 const STEP_TITLES = (src) => [...src.matchAll(/\{ title: '([^']+)'/g)].map((m) => m[1]).join(',');
-const LIVE = ['app', 'components/site', 'components/board', 'components/safety', 'components/billing', 'components/admin', 'components/map', 'components/forms']
+const LIVE = ['app', 'components/site', 'components/board', 'components/safety', 'components/billing', 'components/admin', 'components/map', 'components/forms', 'components/feedback']
   .flatMap(walk)
   .filter((f) => /\.(tsx|ts)$/.test(f));
 
@@ -62,7 +62,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('no glow blobs left', !/ambient-glow/.test(css));
   const shadows = [...css.matchAll(/box-shadow:\s*([^;]+);/g)].map((m) => m[1].trim());
   check('no box-shadow other than none', shadows.every((v) => v.startsWith('none')), shadows.join(' | '));
-  check('buttons: solid mint primary with ink text; header, secondary and tint are white capsules with a sage line', /\.btn-primary \{[^}]*h-10[^}]*rounded-full bg-button-mint[^}]*text-ink[^}]*hover:bg-button-mint-hover/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full border border-sage-line bg-card[^}]*text-ink/.test(css) && /\.btn-secondary,\s*\.btn-tint \{[^}]*h-10[^}]*rounded-full border border-sage-line bg-card/.test(css) && !css.includes('btn-on-ink') && css.includes('active:scale-[0.97]'));
+  check('buttons: solid mint primary with ink text; header, secondary and tint are white capsules with a sage line', /\.btn-primary \{[^}]*h-10[^}]*rounded-full bg-button-mint[^}]*text-ink[^}]*hover:bg-button-mint-hover/.test(css) && /\.btn-header \{[^}]*h-9[^}]*rounded-full border border-sage-line bg-card[^}]*text-ink/.test(css) && /\.btn-secondary,\s*\.btn-tint \{[^}]*h-10[^}]*rounded-full border border-sage-line bg-card/.test(css) && !css.includes('btn-on-ink') && css.includes('active:scale-[0.98]') && !css.includes('active:scale-[0.97]'));
   check('one soft band token for alternating sections, the closing section and the footer', css.includes('.band-soft { background: var(--color-band); }') && !/band-(?:wash|ink)/.test(css) && read('components/site/SiteFooter.tsx').includes('<footer className="band-soft">'));
   check('canvas is the body background', read('app/layout.tsx').includes('bg-canvas'));
   check('corners: 8px inputs/textareas/frames, circles for people, rounded-full otherwise only on action buttons and search bar', css.includes('--radius-control: 8px') && css.includes('--radius-card: 8px') && /textarea\.field \{[^}]*border-radius: var\(--radius-control\);/.test(css) && /\.host-avatar \{[^}]*border-radius: 9999px;/.test(css) && /\.host-avatar-fallback \{[^}]*border-radius: 9999px;/.test(css) && !/\.chip \{[^}]*rounded-full|\.tag \{[^}]*rounded-full|\.field \{[^}]*rounded-full/.test(css));
@@ -144,7 +144,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('four cities in order: Metro Manila, Cebu City, Phnom Penh, Bangkok', [...hero.matchAll(/label: '([^']+)'/g)].map((m) => m[1]).join(',') === 'Metro Manila,Cebu City,Phnom Penh,Bangkok');
   check('city tabs: real tabs, 48px targets, arrow keys, linked panels', pills.includes('role="tablist"') && pills.includes('role="tab"') && pills.includes('aria-selected={on}') && pills.includes('min-h-[48px]') && pills.includes("'ArrowRight'") && pills.includes('aria-controls={`city-panel-${c.key}`}') && homeCity.includes('id={`city-panel-${city}`}'));
   check('city tabs: bare text with a sliding 2px #355E54 layoutId underline, no pill track; board panel crossfades', pills.includes('layoutId="home-city-underline"') && pills.includes('h-[2px] bg-accent') && !/rounded-full/.test(pills) && homeCity.includes('<AnimatePresence mode="wait"') && homeCity.includes('initial={{ opacity: 0, y: 6 }}') && homeCity.includes('duration: 0.22') && /\.city-bar \{[^}]*height: 2px; background: var\(--accent-strong\);/.test(css));
-  check('sliding underline does not overshoot', !read('components/site/useSlidingBar.ts').includes('SPRING_EASE') && read('components/site/useSlidingBar.ts').includes("'transform 200ms cubic-bezier(0.2, 0, 0, 1)'"));
+  check('sliding underline does not overshoot', !read('components/site/useSlidingBar.ts').includes('SPRING_EASE') && read('components/site/useSlidingBar.ts').includes("'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'"));
   check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
   check('sliding underline tabs remain for /meetups and city pages', tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
   check('one ledger list class used on every board', ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
@@ -181,7 +181,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const snap = read('components/home/CitySnapshot.tsx');
   check('empty homepage board: 2 columns, open snapshot with a 2px sage rule, real hubs and window, no orphan link', read('app/page.tsx').includes('<CitySnapshot market={market} />') && read('app/page.tsx').includes('<div className={SPLIT}>') && snap.includes('border-l-2 border-sage-line pl-6') && !/rounded-|bg-|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')) && snap.includes('market.hubs') && snap.includes('LIMITS.bookingDays') && read('components/home/HomeCity.tsx').includes('{!empty && ('));
   const city = read('components/board/CityLoungeCard.tsx');
-  check('city cards: uncropped photo, crisp natural grade, 2% zoom inside an 8px frame, plain type, no box', city.includes('width={market.imageSize[0]}') && city.includes('<div className="photo-ring overflow-hidden rounded-[8px]">') && city.includes('photo-matte block h-auto w-full') && city.includes('group-hover:scale-[1.02]') && city.includes('duration-300') && !/\bcard\b|card-lift|photo-zoom|object-cover|border /.test(city.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.photo-matte { filter: saturate(1.04) contrast(1.03); }'));
+  check('city cards: uncropped photo, crisp natural grade, 2% zoom inside an 8px frame, plain type, no box', city.includes('width={market.imageSize[0]}') && city.includes('<div className="photo-ring overflow-hidden rounded-[8px]">') && city.includes('photo-matte block h-auto w-full') && city.includes('group-hover:scale-[1.02]') && city.includes('duration-[240ms]') && !/\bcard\b|card-lift|photo-zoom|object-cover|border /.test(city.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.photo-matte { filter: saturate(1.04) contrast(1.03); }'));
   check('no zero counters on city cards', city.includes('counts.tables_open > 0 && (') && !fs.existsSync('components/board/BoardCounts.tsx'));
   const footer = read('components/site/SiteFooter.tsx');
   const note = 'Example photos show our editorial host and guests, not real members.';
@@ -295,6 +295,23 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const noComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const dating = LIVE.filter((f) => /\b(dating|mail-order|bride|spouse|hookup|romance)\b/i.test(noComments(read(f))));
   check(`no dating copy${list(dating)}`, dating.length === 0);
+}
+
+// --- Motion and feedback: one curve, field bubbles, the top banner, sheets --------------------------------------------------
+{
+  const css = read('app/globals.css');
+  const curves = [...LIVE, ...walk('components/home'), ...walk('components/motion'), 'app/globals.css'].flatMap((f) => [...read(f).matchAll(/cubic-bezier\(([^)]*)\)/g)].map((m) => m[1].replace(/\s/g, '')));
+  check('one easing curve on the live site', curves.length > 0 && curves.every((c) => c === '0.22,1,0.36,1') && css.includes('--default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);'));
+  const times = [...css.matchAll(/(?:animation|transition):[^;]*?\b(\d+)ms/g)].map((m) => Number(m[1]));
+  check('stylesheet motion runs 160ms to 240ms', times.length > 5 && times.every((n) => n === 0 || (n >= 160 && n <= 240)));
+  const bubble = read('components/feedback/FieldBubble.tsx');
+  check('field bubble: out of the flow, announced, gone after 4s or on change', /\.field-bubble \{\s*position: absolute;/.test(css) && bubble.includes('role="alert"') && bubble.includes('Math.max(4000') && read('app/join/JoinForm.tsx').includes("clear('adult')"));
+  check('join, intro card, post, pass, say hi and report point at the field', ['app/join/JoinForm.tsx', 'app/me/IntroCardEditor.tsx', 'app/meetups/new/PostMeetupForm.tsx', 'app/pass/[id]/PassView.tsx', 'app/members/[city]/MemberGrid.tsx', 'components/safety/ReportButton.tsx'].every((f) => read(f).includes('<FieldBubble')));
+  const banner = read('components/feedback/TopBanner.tsx');
+  check('banner: fixed to the top, clear of the notch, never blocks the page, swipes up', banner.includes('pointer-events-none fixed inset-x-0 top-0') && banner.includes('safe-area-inset-top') && banner.includes('drag="y"') && !/bottom-0/.test(banner));
+  const live = read('components/feedback/LiveAlerts.tsx');
+  check('live alerts: own rows only, quiet on the open thread, signed-in only', live.includes('filter: `user_id=eq.${userId}`') && live.includes("if (thread && document.visibilityState === 'visible') return;") && read('app/layout.tsx').includes('{user && <LiveAlerts userId={user.id} />}'));
+  check('the banner preview is read with the member\'s own session', read('app/api/notifications/[id]/route.ts').includes('sessionDb()') && !read('app/api/notifications/[id]/route.ts').includes('serviceDb'));
 }
 
 // --- Copy cleanups ----------------------------------------------------------------------------------------------------------

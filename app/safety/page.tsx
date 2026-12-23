@@ -105,7 +105,7 @@ export default function SafetyPage() {
         <nav className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-5 pb-4 sm:px-8" aria-label="Safety topics">
           <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
-            <a key={r.id} href={`#${r.id}`} className="flex min-h-[40px] flex-none items-center rounded-[6px] text-sm font-medium text-muted transition-colors duration-150 hover:text-ink">{r.short}</a>
+            <a key={r.id} href={`#${r.id}`} className="flex min-h-[40px] flex-none items-center rounded-[6px] text-sm font-medium text-muted transition-colors hover:text-ink">{r.short}</a>
           ))}
         </nav>
       </div>

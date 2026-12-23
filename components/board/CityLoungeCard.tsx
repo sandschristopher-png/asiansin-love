@@ -12,7 +12,7 @@ import { plural } from '@/lib/board/format';
  */
 export function CityLoungeCard({ market, counts, priority = false }: { market: Market; counts: BoardCounts; priority?: boolean }) {
   return (
-    <Link href={`/cities/${market.slug}`} prefetch={true} className="group flex flex-col gap-3 rounded-[8px]">
+    <Link href={`/cities/${market.slug}`} prefetch={true} className="press group flex flex-col gap-3 rounded-[8px]">
       {market.imageSize ? (
         <div className="photo-ring overflow-hidden rounded-[8px]">
           <Image
@@ -21,7 +21,7 @@ export function CityLoungeCard({ market, counts, priority = false }: { market: M
             width={market.imageSize[0]}
             height={market.imageSize[1]}
             sizes="(min-width: 1024px) 275px, (min-width: 640px) 45vw, 100vw"
-            className="photo-matte block h-auto w-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+            className="photo-matte block h-auto w-full transition-transform duration-[240ms] group-hover:scale-[1.02]"
             quality={95}
             priority={priority}
             draggable={false}

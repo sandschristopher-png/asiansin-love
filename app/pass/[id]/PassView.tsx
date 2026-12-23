@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, m } from 'framer-motion';
 import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { QrCode } from '@/components/QrCode';
+import { EASE } from '@/components/motion/MotionProvider';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { DownToTwo, LeaveSeat, type DownToTwoProps } from '@/components/board/SeatChanges';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { EmergencyCard } from '@/components/safety/EmergencyHelp';
+import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
 import { LIMITS, TIME_SLOTS, getMarket } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
@@ -293,28 +297,35 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
   const [confirmed, setConfirmed] = useState(false);
   const [date, setDate] = useState(dates[0] ?? '');
   const [slot, setSlot] = useState('afternoon');
+  const { nudge, show, clear } = useFieldBubble<'place' | 'confirmed' | 'date'>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-lg font-semibold">Pick a public place and time</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block sm:col-span-3">
-          <span className="label">Public place or neighborhood</span>
-          <input className="field" value={place} maxLength={PLACE_MAX} onChange={(e) => setPlace(e.target.value)} placeholder={PLACE_PLACEHOLDER} autoComplete="off" />
-        </label>
-        <label className="flex items-start gap-3 rounded-[8px] border border-control bg-white p-3 text-sm leading-relaxed text-ink sm:col-span-3">
-          <input type="checkbox" className="mt-1 h-4 w-4 flex-none accent-accent" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-          <span>{PUBLIC_PLACE_CONFIRMATION}</span>
-        </label>
-        <label className="block">
-          <span className="label">Day</span>
-          <select className="field num" value={date} onChange={(e) => setDate(e.target.value)}>
-            {dates.map((d) => (
-              <option key={d} value={d}>{fmtDate(d)}</option>
-            ))}
-          </select>
-        </label>
+        <FieldBubble field="place" nudge={nudge} className="sm:col-span-3">
+          <label className="block sm:col-span-3">
+            <span className="label">Public place or neighborhood</span>
+            <input className="field" value={place} maxLength={PLACE_MAX} onChange={(e) => { setPlace(e.target.value); clear('place'); }} placeholder={PLACE_PLACEHOLDER} autoComplete="off" />
+          </label>
+        </FieldBubble>
+        <FieldBubble field="confirmed" nudge={nudge} className="sm:col-span-3">
+          <label className="flex items-start gap-3 rounded-[8px] border border-control bg-white p-3 text-sm leading-relaxed text-ink sm:col-span-3">
+            <input type="checkbox" className="check mt-0.5" checked={confirmed} onChange={(e) => { setConfirmed(e.target.checked); clear('confirmed'); }} />
+            <span>{PUBLIC_PLACE_CONFIRMATION}</span>
+          </label>
+        </FieldBubble>
+        <FieldBubble field="date" nudge={nudge}>
+          <label className="block">
+            <span className="label">Day</span>
+            <select className="field num" value={date} onChange={(e) => setDate(e.target.value)}>
+              {dates.map((d) => (
+                <option key={d} value={d}>{fmtDate(d)}</option>
+              ))}
+            </select>
+          </label>
+        </FieldBubble>
         <label className="block sm:col-span-2">
           <span className="label">Slot</span>
           <select className="field" value={slot} onChange={(e) => setSlot(e.target.value)}>
@@ -328,13 +339,16 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
       <button
         type="button"
         className="btn-primary"
-        disabled={busy || place.trim().length < 3 || !confirmed}
+        disabled={busy}
         onClick={async () => {
+          if (place.trim().length < 3) return show('place', 'Name a public place or neighborhood');
+          if (!confirmed) return show('confirmed', 'Please confirm the place is public first');
           setBusy(true);
           setErr(null);
           const r = await postJson(`/api/pass/${passId}/plan`, { place, public_place_confirmed: confirmed, date, slot });
           setBusy(false);
-          if (!r.ok) return setErr(r.error);
+          if (!r.ok) return r.field === 'place' || r.field === 'confirmed' || r.field === 'date' ? show(r.field, r.error) : setErr(r.error);
+          showBanner({ title: 'Meetup set' });
           router.refresh();
         }}
       >
@@ -348,17 +362,17 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
   const router = useRouter();
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const { nudge, show, clear } = useFieldBubble<'note'>();
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!body.trim()) return;
     setBusy(true);
-    setMsg(null);
+    clear();
     const r = await postJson<{ masked: boolean }>(`/api/pass/${passId}/notes`, { body });
     setBusy(false);
-    if (!r.ok) return setMsg(r.error);
+    if (!r.ok) return show('note', r.error);
     setBody('');
-    if (r.data.masked) setMsg('Contact details were masked.');
+    if (r.data.masked) show('note', 'Contact details were masked');
     router.refresh();
   };
   return (
@@ -367,32 +381,36 @@ function Notes({ passId, me, notes, closed }: { passId: string; me: string; note
       <p className="mt-1 text-xs text-muted">For logistics only: running late, which table, what you are wearing.</p>
       <ul className="mt-4 space-y-3">
         {notes.length === 0 && <li className="text-sm text-ink-soft">No notes yet.</li>}
-        {notes.map((n) => (
-          <li key={n.id} className={`rounded-[8px] border p-3 ${n.sender_id === me ? 'border-accent bg-accent-tint' : 'border-hairline bg-white'}`}>
-            <p className="flex items-center justify-between gap-2 text-xs text-muted">
-              <span className="font-semibold text-ink">{n.sender_id === me ? 'You' : n.name}</span>
-              <span className="num">{n.time}</span>
-            </p>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
-            {n.sender_id !== me && (
-              <div className="mt-1">
-                <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} buttonLabel={`Report ${n.name}'s note`} compact />
-              </div>
-            )}
-          </li>
-        ))}
+        {/* Notes already here stay put; one that arrives or is sent fades in and glides up. */}
+        <AnimatePresence initial={false}>
+          {notes.map((n) => (
+            <m.li key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }} className={`rounded-[8px] border p-3 ${n.sender_id === me ? 'border-accent bg-accent-tint' : 'border-hairline bg-white'}`}>
+              <p className="flex items-center justify-between gap-2 text-xs text-muted">
+                <span className="font-semibold text-ink">{n.sender_id === me ? 'You' : n.name}</span>
+                <span className="num">{n.time}</span>
+              </p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
+              {n.sender_id !== me && (
+                <div className="mt-1">
+                  <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} buttonLabel={`Report ${n.name}'s note`} compact />
+                </div>
+              )}
+            </m.li>
+          ))}
+        </AnimatePresence>
       </ul>
       {!closed && (
         <form onSubmit={send} className="mt-4 space-y-2">
-          <label className="block">
-            <span className="sr-only">Write a note</span>
-            <textarea className="field min-h-[72px]" value={body} maxLength={LIMITS.passNote} onChange={(e) => setBody(e.target.value)} placeholder="I am at the window table, blue cap." />
-          </label>
+          <FieldBubble field="note" nudge={nudge}>
+            <label className="block">
+              <span className="sr-only">Write a note</span>
+              <textarea className="field min-h-[72px]" value={body} maxLength={LIMITS.passNote} onChange={(e) => { setBody(e.target.value); clear('note'); }} placeholder="I am at the window table, blue cap." />
+            </label>
+          </FieldBubble>
           <div className="flex items-center justify-between gap-2">
             <span className="hint num">{body.length}/{LIMITS.passNote}</span>
             <button type="submit" className="btn-secondary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
           </div>
-          {msg && <p className="motion-fade text-xs text-ink-soft" role="status">{msg}</p>}
         </form>
       )}
     </section>

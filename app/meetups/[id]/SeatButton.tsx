@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { LeaveSeat } from '@/components/board/SeatChanges';
+import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
 
 export type SeatState = 'anon' | 'host' | 'none' | 'pending' | 'approved' | 'declined' | 'full' | 'waitlisted';
@@ -14,6 +16,7 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
   const [state, setState] = useState<SeatState>(initial);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const { nudge, show } = useFieldBubble<'card'>();
 
   const wait = async () => {
     if (busy) return;
@@ -21,8 +24,12 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
     setMsg(null);
     const r = await postJson(`/api/tables/${tableId}/waitlist`);
     setBusy(false);
-    if (r.ok) return setState('waitlisted');
-    setMsg(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your intro card on My board first, then come back for the waitlist.' : r.error);
+    if (r.ok) {
+      showBanner({ title: 'You are on the waitlist' });
+      return setState('waitlisted');
+    }
+    if (r.code === 'INTRO_CARD_REQUIRED') return show('card', 'Post your intro card on My board first, then come back for the waitlist.');
+    setMsg(r.error);
     if (r.code === 'WAITLIST_FULL' || r.code === 'WAITLIST_NOT_OPEN') router.refresh();
   };
 
@@ -36,9 +43,9 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
     setBusy(false);
     if (!r.ok) {
       setState(prev);
-      if (r.code === 'INTRO_CARD_REQUIRED') setMsg('Post your intro card on My board first, then come back for a seat.');
+      if (r.code === 'INTRO_CARD_REQUIRED') show('card', 'Post your intro card on My board first, then come back for a seat.');
       else setMsg(r.error);
-    }
+    } else showBanner({ title: 'Seat requested' });
   };
 
   const withdraw = async () => {
@@ -56,7 +63,7 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
   };
 
   return (
-    <div className="space-y-2">
+    <FieldBubble field="card" nudge={nudge} className="space-y-2">
       {state === 'anon' && (
         <Link href={`/join?returnTo=${encodeURIComponent(`/meetups/${tableId}`)}`} prefetch={true} className="btn-primary w-full justify-center">
           {full ? 'Join for the waitlist' : 'Join to ask for a seat'}
@@ -128,6 +135,6 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
           {msg}
         </p>
       )}
-    </div>
+    </FieldBubble>
   );
 }

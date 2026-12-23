@@ -40,7 +40,7 @@ export function useSlidingBar(listRef: RefObject<HTMLElement | null>, activeKey:
     width: BAR_BASE,
     opacity: bar ? 1 : 0,
     transform: bar ? `translateX(${bar.x}px) scaleX(${bar.w / BAR_BASE})` : undefined,
-    transition: animate ? 'transform 200ms cubic-bezier(0.2, 0, 0, 1)' : 'none',
+    transition: animate ? 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
   };
   return style;
 }

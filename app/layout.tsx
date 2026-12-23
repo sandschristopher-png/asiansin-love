@@ -1,3 +1,5 @@
+import { LiveAlerts } from '@/components/feedback/LiveAlerts';
+import { TopBanner } from '@/components/feedback/TopBanner';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
@@ -95,6 +97,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <RouteEnter>{children}</RouteEnter>
           </main>
           <SiteFooter />
+          <TopBanner />
+          {user && <LiveAlerts userId={user.id} />}
         </MotionProvider>
         <SmoothScroll />
         <ImageProtection />
