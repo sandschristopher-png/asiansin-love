@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { fail, json, requireMember } from '@/lib/server/api';
-import { cleanWebp } from '@/lib/board/webp';
+import { toStoredWebp } from '@/lib/server/introPhoto';
 
 export const runtime = 'nodejs';
 
 const MAX_BYTES = 1024 * 1024;
 
-/** One Intro Card photo: compressed WebP from the browser, EXIF-free, up to 1 MB, stored privately under the member's folder. */
+/** One Intro Card photo: resized in the browser (WebP, or JPEG from Safari), up to 1 MB, always stored as WebP without EXIF, stored privately under the member's folder. */
 export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
@@ -15,10 +15,9 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const file = form?.get('photo');
   if (!(file instanceof File)) return fail('Choose a photo.');
-  if (file.type !== 'image/webp') return fail('The photo must be compressed in the browser first. Please try again.');
   if (file.size > MAX_BYTES) return fail('That photo is too large.');
-  const buf = new Uint8Array(await file.arrayBuffer());
-  if (!cleanWebp(buf)) return fail('That photo could not be processed. Please choose another.');
+  const buf = await toStoredWebp(new Uint8Array(await file.arrayBuffer()));
+  if (!buf || buf.length > MAX_BYTES) return fail('That photo could not be processed. Please choose another.');
 
   const path = `${user.id}/${Date.now().toString(36)}.webp`;
   const { error } = await db.storage.from('intro-photos').upload(path, buf, { contentType: 'image/webp', upsert: false });

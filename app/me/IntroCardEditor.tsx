@@ -12,23 +12,46 @@ import type { IntroCardRow } from '@/lib/board/types';
 const MAX_SIDE = 1080;
 const MAX_BYTES = 1024 * 1024;
 
+/** The photo, upright. Older Safari cannot open every file with createImageBitmap, but an <img> can. */
+async function openPhoto(file: File): Promise<ImageBitmap | HTMLImageElement> {
+  try {
+    return await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+
 /**
- * Re-encodes the chosen photo to WebP on a canvas. Drawing to a canvas drops every metadata chunk (EXIF, GPS, XMP), so
- * the upload carries pixels only. Orientation is applied first so the photo is upright.
+ * Resizes and re-encodes the chosen photo on a canvas. Drawing to a canvas drops every metadata chunk (EXIF, GPS, XMP), so
+ * the upload carries pixels only. Safari cannot write WebP and hands back a PNG instead, so it gets a JPEG; the server
+ * stores WebP either way.
  */
-async function toWebp(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+async function preparePhoto(file: File): Promise<Blob> {
+  const photo = await openPhoto(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(photo.width, photo.height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
+  canvas.width = Math.round(photo.width * scale);
+  canvas.height = Math.round(photo.height * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas');
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  // JPEG has no transparency: without this, clear areas turn black.
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  if ('close' in photo) photo.close();
+  const encode = (type: string, q: number) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
   for (const q of [0.82, 0.7, 0.55]) {
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', q));
-    if (!blob || blob.type !== 'image/webp') throw new Error('webp');
+    let blob = await encode('image/webp', q);
+    if (blob?.type !== 'image/webp') blob = await encode('image/jpeg', q);
+    if (!blob) throw new Error('canvas');
     if (blob.size <= MAX_BYTES) return blob;
   }
   throw new Error('size');
@@ -80,9 +103,9 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
     setError(null);
     setBusy('photo');
     try {
-      const blob = await toWebp(file);
+      const blob = await preparePhoto(file);
       const form = new FormData();
-      form.set('photo', new File([blob], 'photo.webp', { type: 'image/webp' }));
+      form.set('photo', new File([blob], blob.type === 'image/webp' ? 'photo.webp' : 'photo.jpg', { type: blob.type }));
       const res = await fetch('/api/intro/photo', { method: 'POST', body: form });
       const data = (await res.json().catch(() => ({}))) as { path?: string; error?: string };
       if (!res.ok || !data.path) throw new Error(data.error || 'upload');
@@ -90,7 +113,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       updatePreviewBlob(URL.createObjectURL(blob));
     } catch (e) {
       const m = e instanceof Error ? e.message : '';
-      setError(m === 'webp' ? 'This browser cannot prepare the photo. Try another browser.' : m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.');
+      setError(m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.');
     } finally {
       setBusy(null);
     }
