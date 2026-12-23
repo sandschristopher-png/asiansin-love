@@ -8,13 +8,13 @@ import { plural } from '@/lib/board/format';
  * A city, open on the band: the photo uncropped at its natural ratio in an 8px frame (a 2% zoom on hover, inside the
  * frame), then plain type 12px below it. No card box, background, border or country label. Live cities show their
  * count; every city ends in a plain "Browse {city}" cue, underlined on hover. Photo credits are consolidated in the footer (and linked
- * on /cities).
+ * on /cities). `soft` adds the homepage photo grade (.photo-soft in globals.css).
  */
-export function CityLoungeCard({ market, counts, priority = false }: { market: Market; counts: BoardCounts; priority?: boolean }) {
+export function CityLoungeCard({ market, counts, priority = false, soft = false }: { market: Market; counts: BoardCounts; priority?: boolean; soft?: boolean }) {
   return (
     <Link href={`/cities/${market.slug}`} prefetch={true} className="group flex flex-col gap-3 rounded-[8px]">
       {market.imageSize ? (
-        <div className="photo-ring overflow-hidden rounded-[8px]">
+        <div className={`photo-ring overflow-hidden rounded-[8px]${soft ? ' photo-soft soft-city' : ''}`}>
           <Image
             src={market.image}
             alt={market.imageAlt}
