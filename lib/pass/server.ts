@@ -21,7 +21,7 @@ export interface PassContext {
   starts_at: string | null;
   ends_at: string | null;
   participants: PassParticipant[];
-  table: { id: string; code: string; title: string; status: string; host_id: string; time_slot: string; event_date: string; group_size: string; intent_tag: string; note: string | null } | null;
+  table: { id: string; code: string; title: string; status: string; host_id: string; time_slot: string; event_date: string; group_size: string; intent_tag: string; note: string | null; dropped_to_two_at?: string | null } | null;
 }
 
 export async function loadPass(db: SupabaseClient, passId: string, userId: string): Promise<PassContext | null> {
@@ -39,7 +39,7 @@ export async function loadPass(db: SupabaseClient, passId: string, userId: strin
   if (!participants.some((p) => p.user_id === userId)) return null;
 
   const table = pass.table_id
-    ? await db.from('hangout_tables').select('id, code, title, status, host_id, time_slot, event_date, group_size, intent_tag, note').eq('id', pass.table_id).maybeSingle()
+    ? await db.from('hangout_tables').select('id, code, title, status, host_id, time_slot, event_date, group_size, intent_tag, note, dropped_to_two_at').eq('id', pass.table_id).maybeSingle()
     : { data: null };
   return { ...(pass as Omit<PassContext, 'participants' | 'table'>), participants, table: table.data as PassContext['table'] };
 }

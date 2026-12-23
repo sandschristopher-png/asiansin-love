@@ -60,6 +60,18 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('today dot only for today', expiry.isToday(tables[0], 'cebu-city', now) && !expiry.isToday(tables[2], 'cebu-city', now));
 }
 
+// --- Down to 2: only after a guest left, with exactly two going, before anyone met, and before the end -----------------
+{
+  const { isDownToTwo } = expiry;
+  const now = at('2026-12-18T03:00:00Z');
+  const t = { status: 'open', ends_at: '2026-12-18T04:00:00Z', dropped_to_two_at: '2026-12-17T00:00:00Z' };
+  check('down to 2 shows after a guest left', isDownToTwo(t, 2, false, now));
+  check('no notice when a new meetup simply has 2 so far', !isDownToTwo({ ...t, dropped_to_two_at: null }, 2, false, now));
+  check('no notice at 3, after check in, once over, or cancelled', !isDownToTwo(t, 3, false, now) && !isDownToTwo(t, 2, true, now) && !isDownToTwo(t, 2, false, at('2026-12-18T04:00:00Z')) && !isDownToTwo({ ...t, status: 'cancelled' }, 2, false, now));
+  const sql = fs.readFileSync('supabase/migrations/20261223_01_leave_seat_waitlist.sql', 'utf8');
+  check('seat functions are for the server only', ['join_waitlist', 'leave_seat', 'reschedule_meetup'].every((f) => new RegExp(`revoke all on function public.${f}[^;]+from public, anon, authenticated`).test(sql) && new RegExp(`grant execute on function public.${f}[^;]+to service_role;`).test(sql)));
+}
+
 // --- Intro cards: 7 days, then hidden until "Still around" -------------------------------------------------------------
 {
   const created = at('2026-12-10T08:00:00Z');

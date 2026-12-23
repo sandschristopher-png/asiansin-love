@@ -8,9 +8,14 @@ import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
 import { cityName, label, getMarket } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
+import { boardName } from '@/lib/board/notify';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { ShareMeetupPanel } from '@/components/board/ShareBoardButton';
+import { DownToTwo, type DownToTwoProps } from '@/components/board/SeatChanges';
+import { isDownToTwo } from '@/lib/board/expiry';
+import type { BoardTable } from '@/lib/board/types';
+import { loadPass } from '@/lib/pass/server';
 import { SeatButton, type SeatState } from './SeatButton';
 
 export const dynamic = 'force-dynamic';
@@ -28,22 +33,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta({ title, description, path: `/meetups/${t.id}`, city: t.city, robots: { index: false, follow: true } });
 }
 
-async function viewerState(tableId: string, userId: string | null, full: boolean): Promise<{ state: SeatState; passId: string | null; hostId: string | null }> {
-  if (!userId) return { state: 'anon', passId: null, hostId: null };
+type Viewer = { state: SeatState; passId: string | null; waitlistOpen: number };
+
+/** How many more people the waitlist of a full meetup can take. */
+async function waitlistOpen(tableId: string): Promise<number> {
   const db = serviceDb();
-  if (!db) return { state: full ? 'full' : 'none', passId: null, hostId: null };
+  if (!db) return 0;
+  const [{ data: t }, { count }] = await Promise.all([
+    db.from('hangout_tables').select('waitlist_slots').eq('id', tableId).maybeSingle(),
+    db.from('seat_requests').select('id', { count: 'exact', head: true }).eq('table_id', tableId).eq('status', 'waitlisted'),
+  ]);
+  return Math.max(0, ((t?.waitlist_slots as number | undefined) ?? 0) - (count ?? 0));
+}
+
+/** The "down to 2" notice for either person still going, or null. */
+async function downToTwo(t: BoardTable, passId: string | null, userId: string): Promise<DownToTwoProps | null> {
+  const db = serviceDb();
+  if (!db || !passId) return null;
+  const pass = await loadPass(db, passId, userId);
+  const me = pass?.participants.find((p) => p.user_id === userId);
+  const other = pass?.participants.find((p) => p.user_id !== userId);
+  if (!pass?.table || !me || me.role === 'member' || !other) return null;
+  if (!isDownToTwo({ ...pass.table, ends_at: pass.ends_at }, pass.participants.length, pass.participants.some((p) => p.checked_in_at), new Date())) return null;
+  return { tableId: t.id, passId, role: me.role, other: await boardName(db, other.user_id), city: t.city, date: t.event_date, slot: t.time_slot };
+}
+
+async function viewerState(tableId: string, userId: string | null, full: boolean): Promise<Viewer> {
+  const spots = full ? await waitlistOpen(tableId) : 0;
+  if (!userId) return { state: 'anon', passId: null, waitlistOpen: spots };
+  const db = serviceDb();
+  if (!db) return { state: full ? 'full' : 'none', passId: null, waitlistOpen: spots };
   const [{ data: t }, { data: req }, { data: pass }] = await Promise.all([
     db.from('hangout_tables').select('host_id').eq('id', tableId).maybeSingle(),
     db.from('seat_requests').select('status').eq('table_id', tableId).eq('requester_id', userId).maybeSingle(),
     db.from('table_passes').select('id').eq('table_id', tableId).maybeSingle(),
   ]);
-  const hostId = (t?.host_id as string | undefined) ?? null;
-  if (hostId === userId) return { state: 'host', passId: (pass?.id as string | undefined) ?? null, hostId };
+  const id = (pass?.id as string | undefined) ?? null;
+  if (t?.host_id === userId) return { state: 'host', passId: id, waitlistOpen: spots };
   const s = req?.status as string | undefined;
-  if (s === 'approved') return { state: 'approved', passId: (pass?.id as string | undefined) ?? null, hostId };
-  if (s === 'pending') return { state: 'pending', passId: null, hostId };
-  if (s === 'declined') return { state: 'declined', passId: null, hostId };
-  return { state: full ? 'full' : 'none', passId: null, hostId };
+  if (s === 'approved') return { state: 'approved', passId: id, waitlistOpen: spots };
+  if (s === 'pending' || s === 'declined' || s === 'waitlisted') return { state: s, passId: null, waitlistOpen: spots };
+  return { state: full ? 'full' : 'none', passId: null, waitlistOpen: spots };
 }
 
 export default async function MeetupPage({ params, searchParams }: Props) {
@@ -51,7 +81,9 @@ export default async function MeetupPage({ params, searchParams }: Props) {
   const [t, user] = await Promise.all([getPublicTable(id), currentUser()]);
   if (!t) notFound();
   const now = new Date();
-  const { state, passId } = await viewerState(t.id, user?.id ?? null, seatsOpen(t) === 0);
+  const full = seatsOpen(t) === 0;
+  const { state, passId, waitlistOpen: spots } = await viewerState(t.id, user?.id ?? null, full);
+  const two = user && (state === 'host' || state === 'approved') ? await downToTwo(t, passId, user.id) : null;
   const today = isToday(t, t.city, now);
   const cName = cityName(t.city);
   const country = getMarket(t.city)?.country;
@@ -76,6 +108,12 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             <p className="font-semibold text-ink">Your meetup is live on the {cName} board.</p>
             <p className="text-ink-soft">Share it below or check My board when seat requests come in.</p>
           </div>
+        </div>
+      )}
+
+      {two && (
+        <div className="mb-6">
+          <DownToTwo {...two} leavesPage />
         </div>
       )}
 
@@ -147,7 +185,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
 
         <aside className="space-y-4">
           <div className="card space-y-4 p-5">
-            <SeatButton tableId={t.id} initial={state} passId={passId} />
+            <SeatButton key={state} tableId={t.id} initial={state} passId={passId} full={full} waitlistOpen={spots} canLeave={!two} />
             <p className="text-xs leading-relaxed text-muted">
               Contact details stay hidden. Approved guests get a meetup pass with the place, the time window, and a 60-second
               check-in code.

@@ -242,7 +242,11 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('new faces block: uncropped photo, real heading, no formats line, all three audiences', home.includes('max-w-[460px] lg:justify-self-start') && home.includes('New faces, easy company</h2>') && !home.includes('FORMAT') && !/<li key=\{f\}/.test(home) && /New in town, just passing through, or local for years\? Grab lunch, take a walk, or work side by side\s+at a cafe\. Nobody has to know anybody\. Groups stay small, up to six people\./.test(home));
   const shared = ['meetups', 'cities', 'cities/[slug]', 'meetups/[id]', 'join', 'safety', 'terms', 'privacy', 'contact', 'faq'];
   check('share tags: every public page sets its own, and city previews carry no counts', shared.every((p) => read(`app/${p}/page.tsx`).includes('pageMeta({')) && ['manila', 'cebu-city', 'phnom-penh', 'bangkok', 'home'].every((f) => fs.existsSync(`public/og/${f}.jpg`)));
-  check('FAQ only describes what is live', !/wait ?list|push notif|group chat|give up (a|your) seat/i.test(read('app/faq/page.tsx')));
+  check('FAQ only describes what is live', !/push notif|group chat|hangout chat/i.test(read('app/faq/page.tsx')));
+  check('FAQ covers giving up a seat, the waitlist and down to 2', /Give up my seat/.test(read('app/faq/page.tsx')) && /Up to 2 people can join its waitlist/.test(read('app/faq/page.tsx')) && /both of them see a notice/.test(read('app/faq/page.tsx')));
+  const seatUi = read('components/board/SeatChanges.tsx');
+  check('seat changes use only site parts', !/#[0-9a-f]{3,8}\b(?!notes)|rounded-\[|bg-red|btn-danger|<details|shadow/i.test(seatUi.replace('#notes', '')));
+  check('down to 2 shows on the pass, the meetup page and My board', ['app/pass/[id]/PassView.tsx', 'app/meetups/[id]/page.tsx', 'app/me/page.tsx'].every((f) => /<DownToTwo /.test(read(f))));
   check('robots: My board is blocked without blocking /meetups', /'\/me\$', '\/me\/'/.test(read('app/robots.ts')) && !/'\/me',/.test(read('app/robots.ts')));
   check('homepage h2 headings carry no trailing period', [...home.matchAll(/<h2[^>]*>([^<{]+)<\/h2>/g)].every((m) => !m[1].trim().endsWith('.')) && !/See who is free this week\.|Meet up for a movie\.|small group\./.test(home));
   const card = read('components/board/CityLoungeCard.tsx');

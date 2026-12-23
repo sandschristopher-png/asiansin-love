@@ -3,7 +3,9 @@
  * addressed to them). Names come from Intro Cards; nothing here exposes contact details.
  */
 import { serviceDb } from '@/lib/server/clients';
-import type { CitySlug } from '@/lib/markets';
+import type { CitySlug, TimeSlot } from '@/lib/markets';
+import { isDownToTwo } from '@/lib/board/expiry';
+import type { DownToTwoProps } from '@/components/board/SeatChanges';
 
 export interface HostedTable {
   id: string;
@@ -50,6 +52,8 @@ export interface MyPass {
   starts_at: string | null;
   ends_at: string | null;
   with_names: string[];
+  /** Set for the host and the guest while the group is down to two. */
+  down_to_two?: DownToTwoProps | null;
 }
 
 export interface MyNotification {
@@ -71,7 +75,7 @@ export interface MyBoard {
 }
 
 const EMPTY: MyBoard = { hosted: [], requests: [], intros: [], passes: [], notifications: [], subscription: null };
-const BOARD_TYPES = ['seat_request', 'seat_approved', 'seat_declined', 'say_hi', 'say_hi_accepted', 'pass_note', 'fraud_ban', 'no_show'];
+const BOARD_TYPES = ['seat_request', 'seat_approved', 'seat_declined', 'say_hi', 'say_hi_accepted', 'pass_note', 'fraud_ban', 'no_show', 'seat_left', 'down_to_two', 'waitlist_open', 'meetup_moved', 'meetup_cancelled'];
 
 export async function getMyBoard(userId: string): Promise<MyBoard> {
   const db = serviceDb();
@@ -97,12 +101,12 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
     hostedIds.length ? db.from('seat_requests').select('id, table_id, requester_id, status').in('table_id', hostedIds).in('status', ['pending', 'approved']) : Promise.resolve({ data: [] }),
     reqRows.length ? db.from('hangout_tables').select('id, code, title, event_date, time_slot, ends_at').in('id', reqRows.map((r) => r.table_id)) : Promise.resolve({ data: [] }),
     passIds.length ? db.from('table_passes').select('id, kind, table_id, starts_at, ends_at').in('id', passIds) : Promise.resolve({ data: [] }),
-    passIds.length ? db.from('pass_participants').select('pass_id, user_id').in('pass_id', passIds) : Promise.resolve({ data: [] }),
+    passIds.length ? db.from('pass_participants').select('pass_id, user_id, role, checked_in_at').in('pass_id', passIds) : Promise.resolve({ data: [] }),
   ]);
 
   const seat = (seatReqs.data ?? []) as { id: string; table_id: string; requester_id: string; status: string }[];
   const passRows = (passes.data ?? []) as { id: string; kind: 'table' | 'intro'; table_id: string | null; starts_at: string | null; ends_at: string | null }[];
-  const people = (peopleOnPasses.data ?? []) as { pass_id: string; user_id: string }[];
+  const people = (peopleOnPasses.data ?? []) as { pass_id: string; user_id: string; role: 'host' | 'guest' | 'member'; checked_in_at: string | null }[];
   const gt = (guestTables.data ?? []) as { id: string; code: string; title: string; event_date: string; time_slot: string; ends_at: string }[];
 
   const nameIds = new Set<string>([...seat.map((s) => s.requester_id), ...introRows.map((i) => i.sender_id), ...people.map((p) => p.user_id)]);
@@ -111,11 +115,11 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
   const [cards, trust, passTables] = await Promise.all([
     nameIds.size ? db.from('intro_cards').select('user_id, display_name, district, intro').in('user_id', [...nameIds]) : Promise.resolve({ data: [] }),
     nameIds.size ? db.from('member_trust').select('user_id, met_irl_count').in('user_id', [...nameIds]) : Promise.resolve({ data: [] }),
-    tableIdsForPasses.length ? db.from('hangout_tables').select('id, code, title').in('id', tableIdsForPasses) : Promise.resolve({ data: [] }),
+    tableIdsForPasses.length ? db.from('hangout_tables').select('id, code, title, city, status, event_date, time_slot, ends_at, dropped_to_two_at').in('id', tableIdsForPasses) : Promise.resolve({ data: [] }),
   ]);
   const card = new Map(((cards.data ?? []) as { user_id: string; display_name: string; district: string; intro: string }[]).map((c) => [c.user_id, c]));
   const met = new Map(((trust.data ?? []) as { user_id: string; met_irl_count: number }[]).map((t) => [t.user_id, t.met_irl_count]));
-  const ptab = new Map(((passTables.data ?? []) as { id: string; code: string; title: string }[]).map((t) => [t.id, t]));
+  const ptab = new Map(((passTables.data ?? []) as { id: string; code: string; title: string; city: CitySlug; status: string; event_date: string; time_slot: TimeSlot; ends_at: string; dropped_to_two_at: string | null }[]).map((t) => [t.id, t]));
   const passByTable = new Map(passRows.filter((p) => p.table_id).map((p) => [p.table_id as string, p.id]));
   const first = (id: string) => card.get(id)?.display_name.split(/\s+/)[0] ?? 'Member';
 
@@ -142,6 +146,9 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
   const myPasses: MyPass[] = passRows
     .map((p) => {
       const t = p.table_id ? ptab.get(p.table_id) : null;
+      const here = people.filter((x) => x.pass_id === p.id);
+      const role = here.find((x) => x.user_id === userId)?.role;
+      const other = here.find((x) => x.user_id !== userId);
       return {
         id: p.id,
         kind: p.kind,
@@ -149,7 +156,11 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
         code: t?.code ?? null,
         starts_at: p.starts_at,
         ends_at: p.ends_at,
-        with_names: people.filter((x) => x.pass_id === p.id && x.user_id !== userId).map((x) => first(x.user_id)),
+        with_names: here.filter((x) => x.user_id !== userId).map((x) => first(x.user_id)),
+        down_to_two:
+          t && other && role && role !== 'member' && isDownToTwo(t, here.length, here.some((x) => x.checked_in_at), new Date())
+            ? { tableId: t.id, passId: p.id, role, other: first(other.user_id), city: t.city, date: t.event_date, slot: t.time_slot, title: t.title }
+            : null,
       };
     })
     .filter((p) => !p.ends_at || Date.parse(p.ends_at) > Date.now() - 7 * 86400000)

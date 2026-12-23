@@ -37,33 +37,19 @@ export function StillAroundButton({ live }: { live: boolean }) {
   );
 }
 
-export function SeatDecision({ requestId }: { requestId: string }) {
+/** While the meetup is full a request can wait or be declined; Approve comes back when a seat opens. */
+export function SeatDecision({ requestId, full }: { requestId: string; full: boolean }) {
   const a = useAction();
   return (
     <div>
-      <div className="flex gap-2">
-        <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true })}>Approve</button>
+      <div className="flex items-center gap-3">
+        {full ? (
+          <span className="text-[13px] font-medium text-muted">Waiting for a seat</span>
+        ) : (
+          <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true })}>Approve</button>
+        )}
         <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false })}>Decline</button>
       </div>
-      <Err error={a.error} />
-    </div>
-  );
-}
-
-export function CancelMeetup({ tableId }: { tableId: string }) {
-  const a = useAction();
-  const [confirm, setConfirm] = useState(false);
-  return (
-    <div>
-      {confirm ? (
-        <span className="flex flex-wrap items-center gap-2 text-xs">
-          Cancel this meetup?
-          <button type="button" className="btn-quiet text-xs text-danger" disabled={a.busy} onClick={() => a.run(`/api/tables/${tableId}`, undefined, 'DELETE')}>Yes, cancel</button>
-          <button type="button" className="btn-quiet text-xs" onClick={() => setConfirm(false)}>Keep it</button>
-        </span>
-      ) : (
-        <button type="button" className="btn-quiet text-xs" onClick={() => setConfirm(true)}>Cancel meetup</button>
-      )}
       <Err error={a.error} />
     </div>
   );

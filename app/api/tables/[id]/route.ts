@@ -1,6 +1,7 @@
 import { revalidateTag } from 'next/cache';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { fail, isUuid, json, requireMember } from '@/lib/server/api';
+import { notifyCancelled } from '@/lib/board/seatChanges';
 
 /** Host cancels their own open or full table. It leaves the board at once; the record is kept. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -17,8 +18,9 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     .in('status', ['open', 'full'])
     .select('id')
     .maybeSingle();
-  if (error) return fail('Could not cancel the table.', 500);
-  if (!data) return fail('Only the host can cancel an open table.', 403);
+  if (error) return fail('Could not cancel the meetup.', 500);
+  if (!data) return fail('Only the host can cancel an open meetup.', 403);
   revalidateTag('board', { expire: 0 });
+  after(() => notifyCancelled(db, id));
   return json({ ok: true });
 }

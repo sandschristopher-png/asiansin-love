@@ -15,7 +15,8 @@ import { fmtDate, slotTimes } from '@/lib/board/format';
 import { cityName, OPENERS } from '@/lib/markets';
 import { hasLocalPass, isNativeShellUserAgent, LOCAL_PASS_NAME } from '@/lib/billing/entitlements';
 import { IntroCardEditor } from './IntroCardEditor';
-import { CancelMeetup, IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
+import { CancelMeetup, DownToTwo } from '@/components/board/SeatChanges';
+import { IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My board', robots: { index: false, follow: false } };
@@ -31,7 +32,7 @@ const HOSTED_STATUS: Record<string, string> = { open: 'Open', full: 'Full', canc
  * One meetup you host, as a ruled row in the same order as /meetups: city, day and time, then the title, then the place.
  * Open and full meetups link to their page. Past, cancelled and hidden ones have no public page, so they are plain text.
  */
-function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
+function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; past?: boolean; downToTwo?: boolean }) {
   const live = !past && (t.status === 'open' || t.status === 'full');
   const status = HOSTED_STATUS[t.status] ?? t.status;
   // A past meetup keeps its approved guests; a request nobody answered can no longer be decided.
@@ -59,7 +60,7 @@ function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
       {(t.pass_id || live) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup pass</Link>}
-          {live && <CancelMeetup tableId={t.id} />}
+          {live && !downToTwo && <CancelMeetup tableId={t.id} />}
         </div>
       )}
       {requests.length > 0 && (
@@ -73,7 +74,7 @@ function HostedRow({ t, past = false }: { t: HostedTable; past?: boolean }) {
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{r.intro}</p>
               </div>
-              {r.status === 'pending' ? <SeatDecision requestId={r.id} /> : <span className="flex-none text-[13px] font-medium text-accent-strong">Approved</span>}
+              {r.status === 'pending' ? <SeatDecision requestId={r.id} full={t.status === 'full'} /> : <span className="flex-none text-[13px] font-medium text-accent-strong">Approved</span>}
             </li>
           ))}
         </ul>
@@ -100,6 +101,7 @@ export default async function MePage() {
   const isPast = (t: HostedTable) => Date.parse(t.ends_at) <= now.getTime();
   const upcoming = board.hosted.filter((t) => !isPast(t));
   const past = board.hosted.filter(isPast).reverse();
+  const twos = board.passes.flatMap((p) => (p.down_to_two ? [p.down_to_two] : []));
   const pendingTotal = upcoming.reduce((n, t) => n + t.requests.filter((r) => r.status === 'pending').length, 0);
   const stats = [
     { label: 'Met IRL', value: trust.met_irl_count },
@@ -136,6 +138,14 @@ export default async function MePage() {
           Seat requests are paused until <span className="num">{cooldown.slice(0, 10)}</span> after two no-shows in 30 days. You can still host and
           say hi.
         </p>
+      )}
+
+      {twos.length > 0 && (
+        <div className="mb-6 space-y-4">
+          {twos.map((x) => (
+            <DownToTwo key={x.tableId} {...x} />
+          ))}
+        </div>
       )}
 
       {/* Two even columns of flat white sheets: your card, updates and account on the left, everything that needs you on the
@@ -199,7 +209,7 @@ export default async function MePage() {
             ) : (
               <ul className="mt-1">
                 {upcoming.map((t) => (
-                  <HostedRow key={t.id} t={t} />
+                  <HostedRow key={t.id} t={t} downToTwo={twos.some((x) => x.tableId === t.id)} />
                 ))}
               </ul>
             )}
@@ -259,16 +269,16 @@ export default async function MePage() {
                 ))}
               </ul>
             )}
-            {board.requests.filter((r) => r.status === 'pending').length > 0 && (
+            {board.requests.filter((r) => r.status === 'pending' || r.status === 'waitlisted').length > 0 && (
               <div className="mt-4 border-t border-hairline/50 pt-3">
                 <h3 className="text-sm font-semibold">Seats you asked for</h3>
                 <ul className="mt-2 space-y-1.5">
                   {board.requests
-                    .filter((r) => r.status === 'pending')
+                    .filter((r) => r.status === 'pending' || r.status === 'waitlisted')
                     .map((r) => (
                       <li key={r.table_id} className="text-sm">
                         <Link href={`/meetups/${r.table_id}`} className="link-quiet">{r.title}</Link>{' '}
-                        <span className="text-xs text-muted"><span className="code">{r.code}</span> | waiting</span>
+                        <span className="text-xs text-muted"><span className="code">{r.code}</span> | {r.status === 'waitlisted' ? 'on the waitlist' : 'waiting'}</span>
                       </li>
                     ))}
                 </ul>

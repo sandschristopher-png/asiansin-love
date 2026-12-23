@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { serviceDb } from '@/lib/server/clients'
+import { releaseMeetups } from '@/lib/board/seatChanges'
 import { stripeClient } from '@/lib/billing/stripeServer'
 
 export const runtime = 'nodejs'
@@ -62,6 +63,8 @@ export async function POST() {
       }
     }
     // Board content goes first, so nothing of this member stays visible even if the account function is slow.
+    // Seats are given up first, so nobody is left expecting this member.
+    await releaseMeetups(admin, user.id)
     await admin.from('hangout_tables').update({ status: 'cancelled' }).eq('host_id', user.id).in('status', ['open', 'full'])
     await admin.from('intro_cards').delete().eq('user_id', user.id)
   }

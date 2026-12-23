@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from '@/lib/support';
 
 export const metadata: Metadata = pageMeta({
   title: 'FAQ: how meetups work',
-  description: 'Short answers about Meet in Asia: what it costs, who can join, how to post a meetup or ask for a seat, and how check in codes work.',
+  description: 'Short answers about Meet in Asia: what it costs, who can join, how to ask for a seat or give one up, the waitlist, and how check in codes work.',
   path: '/faq',
 });
 
@@ -43,6 +43,21 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
         is asking. If the host says yes, you get a meetup pass with the place, the time, and notes for the group.
       </>
     ),
+  },
+  {
+    id: 'give-up',
+    q: 'What if I can no longer make it?',
+    a: 'Open your meetup pass and tap Give up my seat. You do not need a reason. The host is told and your seat opens for someone else. You can do this any time before you check in, but earlier is kinder to the group.',
+  },
+  {
+    id: 'waitlist',
+    q: 'What if a meetup is full?',
+    a: 'Up to 2 people can join its waitlist. If a guest gives up a seat, everyone on the waitlist becomes a normal request, and the host picks who joins.',
+  },
+  {
+    id: 'two',
+    q: 'What if a group drops to 2 people?',
+    a: 'If a guest gives up a seat and only 2 people are left, both of them see a notice on My board and on the meetup pass. The host can move the meetup or cancel it. The guest can ask to move it or give up the seat. If you are both happy to meet as two, there is nothing to do.',
   },
   {
     id: 'code',

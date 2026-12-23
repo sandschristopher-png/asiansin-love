@@ -32,7 +32,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   return json({ id: requestId });
 }
 
-/** Withdraw your own pending request. */
+/** Withdraw your own pending request, or leave the waitlist. */
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return fail('Not found.', 404);
@@ -44,7 +44,7 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     .update({ status: 'withdrawn', decided_at: new Date().toISOString() })
     .eq('table_id', id)
     .eq('requester_id', user.id)
-    .eq('status', 'pending');
+    .in('status', ['pending', 'waitlisted']);
   if (error) return fail('Could not withdraw.', 500);
   return json({ ok: true });
 }

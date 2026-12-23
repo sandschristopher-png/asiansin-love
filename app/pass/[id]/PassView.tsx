@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
+import { DownToTwo, LeaveSeat, type DownToTwoProps } from '@/components/board/SeatChanges';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { postJson } from '@/lib/client/api';
@@ -43,6 +44,10 @@ export interface PassViewProps {
   phase: 'no_plan' | 'before' | 'live' | 'after' | 'closed';
   noShowOpen: boolean;
   people: PassPerson[];
+  /** Set for both people while a group is down to two. */
+  downToTwo: DownToTwoProps | null;
+  /** The meetup a guest may still give up a seat at. */
+  leaveTableId: string | null;
   notes: PassNote[];
   dates: string[];
   presetCode: string | null;
@@ -52,6 +57,7 @@ export interface PassViewProps {
 const SLOT_LABEL = Object.fromEntries(TIME_SLOTS.map((s) => [s.key, s.label]));
 
 export function PassView(p: PassViewProps) {
+  const router = useRouter();
   const others = p.people.filter((x) => x.user_id !== p.me);
   const meRow = p.people.find((x) => x.user_id === p.me);
   const iAmHost = meRow?.role === 'host';
@@ -60,6 +66,7 @@ export function PassView(p: PassViewProps) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="space-y-6">
+        {p.downToTwo && <DownToTwo {...p.downToTwo} leavesPage />}
         <article className="card overflow-hidden">
           <div className="space-y-3 p-5 md:p-6">
             <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] md:text-[32px]">{p.title}</h1>
@@ -88,7 +95,9 @@ export function PassView(p: PassViewProps) {
             </div>
           </dl>
           <div className="border-t border-hairline/50 px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
-            Phone numbers, emails, handles and links are masked in notes. Keep meetup details here until you meet.
+            {p.phase === 'closed'
+              ? 'This meetup is closed, so nobody is expected to be there.'
+              : 'Phone numbers, emails, handles and links are masked in notes. Keep meetup details here until you meet.'}
           </div>
         </article>
 
@@ -118,6 +127,11 @@ export function PassView(p: PassViewProps) {
               </li>
             ))}
           </ul>
+          {p.leaveTableId && !p.downToTwo && (
+            <div className="border-t border-hairline/50 pt-3">
+              <LeaveSeat tableId={p.leaveTableId} onLeft={() => router.push('/me')} />
+            </div>
+          )}
         </section>
 
         <Notes passId={p.passId} me={p.me} notes={p.notes} closed={p.phase === 'closed'} />

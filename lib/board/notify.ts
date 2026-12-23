@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendPushToUser } from '@/lib/pushSender';
 
-export type BoardNotifType = 'seat_request' | 'seat_approved' | 'seat_declined' | 'say_hi' | 'say_hi_accepted' | 'pass_note' | 'fraud_ban' | 'no_show';
+export type BoardNotifType = 'seat_request' | 'seat_approved' | 'seat_declined' | 'say_hi' | 'say_hi_accepted' | 'pass_note' | 'fraud_ban' | 'no_show' | 'seat_left' | 'down_to_two' | 'waitlist_open' | 'meetup_moved' | 'meetup_cancelled';
 
 export async function notifyBoard(
   db: SupabaseClient,

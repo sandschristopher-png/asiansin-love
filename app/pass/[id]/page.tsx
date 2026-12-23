@@ -5,7 +5,8 @@ import { currentUser, serviceDb } from '@/lib/server/clients';
 import { loadPass, passCode } from '@/lib/pass/server';
 import { bookableDates } from '@/lib/board/expiry';
 import { fmtDate } from '@/lib/board/format';
-import { getMarket, isCitySlug, type CitySlug } from '@/lib/markets';
+import { isDownToTwo } from '@/lib/board/expiry';
+import { getMarket, isCitySlug, type CitySlug, type TimeSlot } from '@/lib/markets';
 import { PassView, type PassNote, type PassPerson, type PassViewProps } from './PassView';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
 import { PREVIEW_VIEWER, previewPass, type PreviewPass } from '@/lib/board/previewMember';
@@ -53,6 +54,14 @@ export default async function PassPage({ params, searchParams }: Props) {
   const people: PassPerson[] = pass.participants
     .map((p) => ({ user_id: p.user_id, name: first(p.user_id), role: p.role, checked_in: Boolean(p.checked_in_at), no_show: p.no_show }))
     .sort((a, b) => (a.role === 'host' ? -1 : b.role === 'host' ? 1 : 0));
+  const t = pass.table;
+  const mine = pass.participants.find((p) => p.user_id === user.id);
+  const other = people.find((p) => p.user_id !== user.id);
+  const two =
+    t && other && mine && mine.role !== 'member' && isDownToTwo({ ...t, ends_at: pass.ends_at }, people.length, people.some((p) => p.checked_in), new Date())
+      ? { tableId: t.id, passId: pass.id, role: mine.role, other: other.name, city, date: t.event_date, slot: t.time_slot as TimeSlot }
+      : null;
+  const canLeave = t && mine?.role === 'guest' && !mine.checked_in_at && (phase === 'before' || phase === 'live') ? t.id : null;
   const notes: PassNote[] = noteRows.map((n) => ({
     id: n.id,
     sender_id: n.sender_id,
@@ -82,6 +91,8 @@ export default async function PassPage({ params, searchParams }: Props) {
         phase={phase}
         noShowOpen={noShowOpen}
         people={people}
+        downToTwo={two}
+        leaveTableId={canLeave}
         notes={notes}
         dates={bookableDates(city, new Date())}
         presetCode={typeof code === 'string' ? code.slice(0, 8) : null}

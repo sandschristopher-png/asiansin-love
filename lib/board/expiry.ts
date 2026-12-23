@@ -104,3 +104,10 @@ export function daysLeft(c: IntroLike, now: Date): number {
   const left = ms(c.active_until) - now.getTime();
   return left <= 0 ? 0 : Math.ceil(left / DAY_MS);
 }
+
+/** True while the notice belongs on screen: a guest left, only two are going, nobody has met yet and it is not over. */
+export function isDownToTwo(t: { status: string; ends_at: string | null; dropped_to_two_at?: string | null }, going: number, anyCheckedIn: boolean, now: Date): boolean {
+  if (!t.dropped_to_two_at || going !== 2 || anyCheckedIn) return false;
+  if (t.status !== 'open' && t.status !== 'full') return false;
+  return !!t.ends_at && Date.parse(t.ends_at) > now.getTime();
+}
