@@ -161,7 +161,7 @@ export default async function Home() {
             <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
               New in town, just passing through, or local for years? Grab lunch, take a walk, or work side by side
-              at a cafe. Nobody has to know anybody. Meet one person, or a group of up to six.
+              at a cafe. Nobody has to know anybody. Meet one person, or a small group of up to four.
             </p>
           </Reveal>
         </div>
