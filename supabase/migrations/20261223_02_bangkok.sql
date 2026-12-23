@@ -13,6 +13,11 @@ alter table public.intro_cards add constraint intro_cards_district_matches_city 
   (city = 'bangkok' and district in ('Asok / Phrom Phong', 'Ari', 'Silom / Sathorn', 'Other'))
 );
 
+alter table public.intro_cards drop constraint if exists intro_cards_languages_check;
+alter table public.intro_cards add constraint intro_cards_languages_check
+  check (cardinality(languages) between 1 and 3
+         and languages <@ array['English', 'Tagalog', 'Cebuano', 'Khmer', 'Thai', 'Other']);
+
 alter table public.hangout_tables drop constraint if exists hangout_tables_city_check;
 alter table public.hangout_tables add constraint hangout_tables_city_check
   check (city in ('cebu-city', 'manila', 'phnom-penh', 'bangkok'));
