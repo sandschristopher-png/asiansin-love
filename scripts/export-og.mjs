@@ -1,6 +1,6 @@
 /**
  * Share preview images, 1200 x 630 JPEG: public/og/<city>.jpg (the city photo above a flat paper strip with the city name
- * and the meet in asia wordmark; the photo credit is in the file's metadata, on /cities and in the footer) and public/og/home-2.jpg (the homepage photo above the same strip).
+ * and the meet in asia wordmark; the photo credit is in the file's metadata, on /cities and in the footer) and public/og/home-3.jpg (the homepage photo above the same strip).
  * Counts never appear, so an image cannot go stale. Static files: chat apps and Reddit fetch them without a server render.
  * Files are cached for a year, so a changed image needs a new file name (lib/seo/pageMeta.ts).
  *   node scripts/export-og.mjs
@@ -45,11 +45,12 @@ for (const m of MARKETS) {
     .jpeg({ quality: 84, mozjpeg: true })
     .toFile(`public/og/${m.slug}.jpg`);
 }
-// The homepage photo above the same strip. home-2: the first home.jpg had no strip, and old posts may still point at it.
-const HOME_TOP = 40;
-const home = await sharp('public/images/camille/hero.webp').resize(W).extract({ left: 0, top: HOME_TOP, width: W, height: H - STRIP }).toBuffer();
+// The homepage photo above the same strip, cropped in so she reads at chat size, with the empty chair across from her.
+// home-3: older files (home.jpg, home-2.jpg) stay, since old posts may still point at them.
+const HOME_CROP = { left: 380, top: 150, width: 1580, height: 656 };
+const home = await sharp('public/images/camille/hero-cafe.webp').extract(HOME_CROP).resize(W, H - STRIP).toBuffer();
 await sharp({ create: { width: W, height: H, channels: 3, background: PALETTE.canvas } })
   .composite([{ input: home, left: 0, top: 0 }, { input: strip('Small public meetups', 48), left: 0, top: H - STRIP }])
   .toColourspace('srgb')
   .jpeg({ quality: 86, mozjpeg: true })
-  .toFile('public/og/home-2.jpg');
+  .toFile('public/og/home-3.jpg');
