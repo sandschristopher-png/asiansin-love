@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Link from 'next/link';
 import { LegalPage, type LegalSection } from '@/components/LegalPage';
 import { SUPPORT_EMAIL, SUPPORT_RESPONSE_EN } from '@/lib/support';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Terms of Service',
-  description: 'The rules for using Meet in Asia: eligibility, conduct, public meetups, Local Pass billing, cancellation and refunds.',
-  alternates: { canonical: 'https://meetin.asia/terms' },
-};
+  description: 'The rules for using Meet in Asia: who can join, conduct, public meetups, billing, cancellation, and refunds.',
+  path: '/terms',
+});
 
 const sections: LegalSection[] = [
   {

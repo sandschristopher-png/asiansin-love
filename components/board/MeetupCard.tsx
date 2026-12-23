@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { BoardTable } from '@/lib/board/types';
-import { fmtDate, seatsOpen, slotTimes } from '@/lib/board/format';
+import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
 import { cityName } from '@/lib/markets';
 
 /**
@@ -8,7 +8,7 @@ import { cityName } from '@/lib/markets';
  *   1. Creator portrait in a circle (signed Intro Card photo or soft sage-mint monogram fallback).
  *   2. Plain metadata: city, day and 12-hour AM/PM window, separated by middle dots.
  *   3. The plan, then who hosts it and the public place.
- *   4. Open seats and one hairline button. The whole row is the link, so the button is a styled span.
+ *   4. How many are going and one hairline button. The whole row is the link, so the button is a styled span.
  */
 export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; now?: Date; showCity?: boolean }) {
   const open = seatsOpen(meetup);
@@ -47,7 +47,7 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
           </span>
         </span>
         <span className="flex items-center gap-6 pl-[60px] md:justify-end md:pl-0">
-          <span className="meta num text-ink-soft">{open === 0 ? 'Full' : `${open} ${open === 1 ? 'seat' : 'seats'} open`}</span>
+          <span className="meta num text-ink-soft">{seatsLine(meetup)}</span>
           <span className="btn-secondary group-hover:border-accent group-hover:bg-accent-tint">
             {open === 0 ? 'View details' : 'Request a seat'}
           </span>

@@ -47,7 +47,7 @@ export async function reviewVerificationSelfie(opts: {
   try {
     const parts: Array<{ text: string } | { inlineData: { data: string; mimeType: string } }> = [
       {
-        text: `You are pre-screening an identity verification for the dating platform Meet in Asia.
+        text: `You are pre-screening an identity verification for Meet in Asia, a site for public group meetups.
 IMAGE 1 is a live selfie taken just now. ${opts.avatar ? 'IMAGE 2 is the member\'s main profile photo.' : 'No profile photo is available; set same_person to false.'}
 The member was asked to copy this pose in the selfie: ${opts.poseDescription}.
 
@@ -105,7 +105,7 @@ Answer strictly:
 }
 
 const TRANSLATION_SYSTEM_INSTRUCTION =
-  'You are a machine translation filter for a dating app. Translate the dating message into natural English. ' +
+  'You are a machine translation filter for a public meetup app. Translate the message into natural English. ' +
   'Accurately translate Taglish, Bisaya, Thai, or colloquial Asian slang. Return ONLY the raw translated text string. ' +
   'Never include quotes, explanations, romanization, or conversational notes.';
 

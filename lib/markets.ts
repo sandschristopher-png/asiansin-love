@@ -1,7 +1,7 @@
 /**
  * Launch markets and the fixed option lists of the Weekly Board. The single source for cities, districts, time slots,
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
- * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired small_5_6 (scripts/test-board.mjs checks the two agree).
+ * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired one_on_one (scripts/test-board.mjs checks the two agree).
  *
  * Launch scope: Philippines (Metro Manila, Cebu City) and Cambodia (Phnom Penh). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
@@ -128,12 +128,14 @@ export const TIME_SLOTS = [
 ] as const;
 export type TimeSlot = (typeof TIME_SLOTS)[number]['key'];
 
-/** Sizes a host can pick: 4 people at most. The database still accepts the retired small_5_6 so older meetups keep working. */
+/** Sizes a host can pick, host included. The first one is the default. */
 export const GROUP_SIZES = [
-  { key: 'one_on_one', label: '1-on-1', seats: 2 },
-  { key: 'small_3_4', label: '3 to 4 people', seats: 4 },
+  { key: 'small_5_6', label: 'Up to 6', seats: 6 },
+  { key: 'small_3_4', label: 'Up to 4', seats: 4 },
 ] as const;
 export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
+/** What a stored meetup can hold: 'one_on_one' is retired for new posts, but older rows keep it. */
+export type StoredGroupSize = GroupSize | 'one_on_one';
 
 /**
  * The one chip set for Intro Cards ("looking for", max 2) and Open Tables ("intent tag", one).
@@ -172,7 +174,7 @@ export const LIMITS = {
 export const label = {
   chip: (k: string) => CHIPS.find((c) => c.key === k)?.label ?? k,
   slot: (k: string) => TIME_SLOTS.find((s) => s.key === k)?.label ?? k,
-  group: (k: string) => GROUP_SIZES.find((g) => g.key === k)?.label ?? k,
+  group: (k: string) => (k === 'one_on_one' ? '2 people' : GROUP_SIZES.find((g) => g.key === k)?.label ?? k),
   opener: (k: string) => OPENERS.find((o) => o.key === k)?.label ?? k,
 };
 

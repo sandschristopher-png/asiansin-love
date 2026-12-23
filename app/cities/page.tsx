@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Image from 'next/image';
 import { CityLoungeCard } from '@/components/board/CityLoungeCard';
 import { ShareBoardButton } from '@/components/board/ShareBoardButton';
@@ -10,11 +11,11 @@ import { MARKETS } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Cities',
-  description: 'City boards for coffee meetups and small-group hangouts in Metro Manila, Cebu City, and Phnom Penh.',
-  alternates: { canonical: 'https://meetin.asia/cities' },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'City boards',
+  description: 'Pick a city and see what is on. Free public meetups for locals, newcomers, and travelers in Metro Manila, Cebu City, and Phnom Penh.',
+  path: '/cities',
+});
 
 export default async function CitiesPage() {
   const counts = await getAllCounts();

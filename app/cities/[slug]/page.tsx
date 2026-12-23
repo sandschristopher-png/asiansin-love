@@ -13,8 +13,12 @@ import { plural } from '@/lib/board/format';
 import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
 import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
+import { pageMeta } from '@/lib/seo/pageMeta';
 
 export const dynamic = 'force-dynamic';
+
+/** Below this, "1 person around" reads as an empty room, so the heading leaves the number out. */
+const MIN_AROUND = 5;
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ slot?: string }> };
 
@@ -26,9 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const m = getMarket(slug);
   if (!m) return {};
-  const url = `https://meetin.asia/cities/${m.slug}`;
-  const title = `${m.name} Meetups & Small-Group Hangouts (${m.hubs.join(', ')})`;
-  const description = `Free public meetups, cafe coworking, movies, and small-group hangouts in ${m.name} (${m.hubs.join(', ')}). Open to locals, residents, newcomers, and visitors. Post a meetup up to two weeks ahead.`;
+  const title = `${m.name} meetups and small group hangouts`;
+  const description = `Free public meetups in ${m.name}: coffee, walks, movies, and lunch around ${m.hubs.join(', ')}. Open to locals, newcomers, and travelers. 18+.`;
   const keywords = [
     `${m.name} meetups`,
     `${m.name} hangouts`,
@@ -37,14 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...m.hubs.map((h) => `${h} ${m.name} meetups`),
     ...(m.slug === 'manila' ? ['Manila meetups', 'Makati hangouts', 'BGC meetups', 'Pasay meetups'] : []),
   ];
-  return {
-    title,
-    description,
-    keywords,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, images: [{ url: `/board/${m.slug}/image`, width: 1080, height: 1350, alt: `${m.name} board this week` }] },
-    twitter: { card: 'summary_large_image', title, description, images: [`/board/${m.slug}/image`] },
-  };
+  return { ...pageMeta({ title, description, path: `/cities/${m.slug}`, city: m.slug }), keywords };
 }
 
 export default async function CityBoardPage({ params, searchParams }: Props) {
@@ -91,7 +87,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
 
         <div className="pt-6">
           {tables.length === 0 ? (
-            <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} clearHref={all.length > 0 ? `/cities/${city}` : null} />
+            <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} ideas={market.ideas} clearHref={all.length > 0 ? `/cities/${city}` : null} />
           ) : (
             <ul key={slot ?? 'any'} className={MEETUP_LIST}>
               {tables.map((t) => (
@@ -107,7 +103,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
         <div className="mx-auto grid max-w-[1160px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-16">
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
-              {counts.people_around > 0 ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
+              {counts.people_around >= MIN_AROUND ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
             </h2>
             <p className="text-[14px] leading-relaxed text-muted">
               Intro cards are short member profiles (name, district, languages, and a line about them). Only signed-in members

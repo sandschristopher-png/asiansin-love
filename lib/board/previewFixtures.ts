@@ -14,12 +14,12 @@ type Seed = [CitySlug, string, string, number, TimeSlot, BoardTable['group_size'
 
 const SEEDS: Seed[] = [
   ['cebu-city', 'CB-4K', 'Evening walk around IT Park, then coffee', 0, 'evening', 'small_3_4', 2, 'activities_walks', 'Ana', 3, 'The Walk, Cebu IT Park'],
-  ['cebu-city', 'CB-7M', 'New in Cebu, show me a good kape', 1, 'morning', 'one_on_one', 1, 'new_in_town', 'Jonas', 0, 'The Terraces, Ayala Center Cebu'],
-  ['cebu-city', 'CB-2R', 'Saturday brunch, small group', 2, 'afternoon', 'small_3_4', 3, 'friends_locals', 'Mika', 5, 'Banilad Town Centre'],
+  ['cebu-city', 'CB-7M', 'New in Cebu, show me a good kape', 1, 'morning', 'small_3_4', 1, 'new_in_town', 'Jonas', 0, 'The Terraces, Ayala Center Cebu'],
+  ['cebu-city', 'CB-2R', 'Saturday brunch, small group', 2, 'afternoon', 'small_5_6', 3, 'friends_locals', 'Mika', 5, 'Banilad Town Centre'],
   ['manila', 'MN-9P', 'Ayala Triangle walk then coffee', 0, 'evening', 'small_3_4', 1, 'activities_walks', 'Paolo', 2, 'Ayala Triangle Gardens, Makati'],
-  ['manila', 'MN-3T', 'Board games at High Street', 3, 'evening', 'small_3_4', 3, 'friends_locals', 'Rina', 4, 'Bonifacio High Street, BGC'],
+  ['manila', 'MN-3T', 'Board games at High Street', 3, 'evening', 'small_5_6', 4, 'friends_locals', 'Rina', 4, 'Bonifacio High Street, BGC'],
   ['phnom-penh', 'PP-5H', 'Khmer and English coffee swap', 1, 'morning', 'small_3_4', 1, 'coffee_hangouts', 'Sophea', 6, 'Street 278 cafe row, BKK1'],
-  ['phnom-penh', 'PP-8W', 'Sunset riverside walk', 2, 'evening', 'one_on_one', 1, 'new_in_town', 'Dara', 1, 'Sisowath Quay riverside'],
+  ['phnom-penh', 'PP-8W', 'Sunset riverside walk', 2, 'evening', 'small_3_4', 1, 'new_in_town', 'Dara', 1, 'Sisowath Quay riverside'],
 ];
 
 export function previewTables(city: CitySlug | null, now: Date): BoardTable[] {
@@ -30,7 +30,7 @@ export function previewTables(city: CitySlug | null, now: Date): BoardTable[] {
       date = addDays(date, 1);
       w = slotWindow(c, date, slot);
     }
-    const seats = group === 'one_on_one' ? 2 : 4;
+    const seats = group === 'one_on_one' ? 2 : group === 'small_3_4' ? 4 : 6;
     return {
       id: `preview-${code}`,
       code,

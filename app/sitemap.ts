@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/cities', 'daily', 0.9),
     ...CITY_SLUGS.map((slug) => page(`/cities/${slug}`, 'daily', 0.9)),
     page('/meetups', 'daily', 0.8),
+    page('/faq', 'monthly', 0.6),
     page('/safety', 'monthly', 0.6),
     page('/plus', 'monthly', 0.5),
     page('/join', 'monthly', 0.5),

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Link from 'next/link';
 import { LegalPage, type LegalSection } from '@/components/LegalPage';
 import { SUPPORT_EMAIL, SUPPORT_RESPONSE_EN } from '@/lib/support';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Privacy Policy',
-  description: 'What Meet in Asia collects, why, who sees it, and how to delete it. No location history, no sale of data.',
-  alternates: { canonical: 'https://meetin.asia/privacy' },
-};
+  description: 'What Meet in Asia collects, why, who sees it, and how to delete it. No location history and no sale of data.',
+  path: '/privacy',
+});
 
 const sections: LegalSection[] = [
   {

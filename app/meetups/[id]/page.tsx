@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublicTable } from '@/lib/board/data';
 import { isToday } from '@/lib/board/expiry';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
 import { cityName, label } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
@@ -15,7 +16,6 @@ export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ posted?: string }> };
 
-const GROUP: Record<string, string> = { one_on_one: '1-on-1', small_3_4: '3 to 4 people', small_5_6: '5 to 6 people' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -24,21 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cName = cityName(t.city);
   const title = `${t.title} | ${t.code}`;
   const description = `${label.chip(t.intent_tag)} at ${t.place}, ${cName}. ${fmtDate(t.event_date)}, ${slotTimes(t.time_slot)}.`;
-  const url = `https://meetin.asia/meetups/${t.id}`;
-  const cardImg = `/board/${t.city}/image`;
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    robots: { index: false, follow: true },
-    openGraph: {
-      title,
-      description,
-      url,
-      images: [{ url: cardImg, width: 1080, height: 1350, alt: `${cName} board on Meet in Asia` }],
-    },
-    twitter: { card: 'summary_large_image', title, description, images: [cardImg] },
-  };
+  return pageMeta({ title, description, path: `/meetups/${t.id}`, city: t.city, robots: { index: false, follow: true } });
 }
 
 async function viewerState(tableId: string, userId: string | null, full: boolean): Promise<{ state: SeatState; passId: string | null; hostId: string | null }> {
@@ -97,7 +83,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             <div className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
               <span>{label.chip(t.intent_tag)}</span>
               <span aria-hidden>·</span>
-              <span>{GROUP[t.group_size] ?? t.group_size}</span>
+              <span>{label.group(t.group_size)}</span>
               {today && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <span className="live-dot" aria-hidden />

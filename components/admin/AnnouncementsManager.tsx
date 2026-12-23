@@ -103,7 +103,7 @@ export function AnnouncementsManager() {
             value={title}
             maxLength={BROADCAST_TITLE_MAX}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Voice intros are here"
+            placeholder="e.g. New meetups in Phnom Penh"
             className="w-full h-11 px-3 border border-control focus:border-accent rounded-[8px] text-ink font-semibold outline-none"
           />
         </div>

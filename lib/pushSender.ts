@@ -43,14 +43,14 @@ const PREF_KEY: Record<PushType, string> = {
 };
 
 const DEFAULT_BODY: Record<PushType, string> = {
-  spark: 'Someone sparked your profile.',
-  match: 'You sparked each other. Say hi.',
+  spark: 'You have a new update.',
+  match: 'You have a new update.',
   message: 'You have a new message.',
-  visit: 'Someone viewed your profile.',
+  visit: 'You have a new update.',
   announcement: 'There is a new announcement.',
   admin: 'A new item is waiting for review.',
-  call: 'You missed a voice call.',
-  moment_like: 'Someone liked your Moment.',
+  call: 'You have a new update.',
+  moment_like: 'You have a new update.',
   identity: 'There is an update on your identity check.',
 };
 

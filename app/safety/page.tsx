@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import { Phone } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Safety: how the board stays safe',
-  description:
-    'How Meet in Asia keeps coffee meetups and small-group hangouts safe: public venues only, private contact details, 60-second check-in codes, no money requests, two-report auto-hide, and permanent blocks.',
-  alternates: { canonical: 'https://meetin.asia/safety' },
-};
+  description: 'Public places only, private contact details, check in codes that change every 60 seconds, no money requests, and easy reporting.',
+  path: '/safety',
+});
 
 /** `short` is the jump-link label: short enough that all seven fit on one row on desktop. */
 type Rule = { id: string; title: string; short: string; points: string[] };

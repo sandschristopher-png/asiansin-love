@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/server/clients';
 import { safeReturnTo } from '@/lib/authRedirect';
 import { JoinForm } from './JoinForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Join',
-  description: 'Join Meet in Asia to post meetups, ask for seats and say hi to people around Metro Manila, Cebu City and Phnom Penh. Free, 18+.',
-  alternates: { canonical: 'https://meetin.asia/join' },
-};
+  description: 'Join free to post a meetup or ask for a seat in Metro Manila, Cebu City, or Phnom Penh. Public places only, 18+.',
+  path: '/join',
+});
 
 type Props = { searchParams: Promise<{ returnTo?: string; error?: string }> };
 

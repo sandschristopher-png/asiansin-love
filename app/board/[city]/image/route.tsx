@@ -47,7 +47,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ city: string }
           <div style={{ display: 'flex', fontSize: 96, fontWeight: 600, letterSpacing: -2.5, marginTop: 12 }}>{market.name}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 30, marginTop: 18 }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: PALETTE.accent }} />
-            {plural(counts.tables_open, 'meetup', 'meetups')} open this week | {plural(counts.people_around, 'person', 'people')} around
+            {counts.tables_open > 0 ? `${plural(counts.tables_open, 'meetup', 'meetups')} open this week` : 'Free public meetups, open to everyone 18+'}
           </div>
         </div>
 

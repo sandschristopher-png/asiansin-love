@@ -1,4 +1,4 @@
-import type { CitySlug, ChipKey, GroupSize, Language, TimeSlot } from '@/lib/markets';
+import type { CitySlug, ChipKey, StoredGroupSize, Language, TimeSlot } from '@/lib/markets';
 
 /** One row of public_board() / public_table(): no member ids, photos or notes. */
 export interface BoardTable {
@@ -10,7 +10,7 @@ export interface BoardTable {
   time_slot: TimeSlot;
   starts_at: string;
   ends_at: string;
-  group_size: GroupSize;
+  group_size: StoredGroupSize;
   seats_total: number;
   seats_taken: number;
   intent_tag: ChipKey;

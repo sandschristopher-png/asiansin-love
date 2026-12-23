@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Link from 'next/link';
 import { MeetupCard } from '@/components/board/MeetupCard';
 import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
@@ -14,11 +15,11 @@ import { MARKETS, TIME_SLOTS, isCitySlug, isTimeSlot } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "This week's meetups",
-  description: 'Meetups and small-group hangouts with open seats in Metro Manila, Cebu City, and Phnom Penh. Public places, morning, afternoon, or evening slots, 2 to 4 seats.',
-  alternates: { canonical: 'https://meetin.asia/meetups' },
-};
+  description: 'Open public meetups in Metro Manila, Cebu City, and Phnom Penh. Coffee, walks, movies, and lunch in small groups of up to 6. Free to join, 18+.',
+  path: '/meetups',
+});
 
 type Props = { searchParams: Promise<{ city?: string; slot?: string }> };
 

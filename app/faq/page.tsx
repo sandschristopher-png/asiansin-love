@@ -1,0 +1,94 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { SUPPORT_EMAIL } from '@/lib/support';
+
+export const metadata: Metadata = pageMeta({
+  title: 'FAQ: how meetups work',
+  description: 'Short answers about Meet in Asia: what it costs, who can join, how to post a meetup or ask for a seat, and how check in codes work.',
+  path: '/faq',
+});
+
+/** Copy rule for this page: no hyphens or dashes in the text members read. */
+const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
+  {
+    id: 'what',
+    q: 'What is Meet in Asia?',
+    a: 'A board for small public meetups of up to 6 people, or up to 4 if the host prefers. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
+  },
+  { id: 'cost', q: 'Is it free?', a: 'Yes. Browsing, posting a meetup, asking for a seat, and checking in are free. You can have one open meetup at a time.' },
+  { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our three cities.' },
+  {
+    id: 'cities',
+    q: 'Why Metro Manila, Cebu City, and Phnom Penh?',
+    a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose three cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
+  },
+  {
+    id: 'post',
+    q: 'How do I post a meetup?',
+    a: (
+      <>
+        Join, write a short intro card, then <Link href="/meetups/new" className="link">post a meetup</Link> with a public place, a day, and a time.
+        You approve or decline each person who asks for a seat.
+      </>
+    ),
+  },
+  {
+    id: 'seat',
+    q: 'How do I join a meetup?',
+    a: (
+      <>
+        Pick one from the <Link href="/meetups" className="link">open meetups</Link> and ask for a seat. You need an intro card so the host knows who
+        is asking. If the host says yes, you get a meetup pass with the place, the time, and notes for the group.
+      </>
+    ),
+  },
+  {
+    id: 'code',
+    q: 'How does the check in code work?',
+    a: 'Open your meetup pass when you meet. Each person has a code that changes every 60 seconds. Scan or type the other person\u2019s code during the meetup time to confirm you met. It never asks for your location.',
+  },
+  {
+    id: 'missed',
+    q: 'What if someone does not show up?',
+    a: 'The host can mark a missed meetup in the 48 hours after it ends. Two in 30 days pauses that person\u2019s seat requests for 7 days.',
+  },
+  {
+    id: 'privacy',
+    q: 'Who can see my details?',
+    a: 'Anyone can see an open meetup, including its place, its time, and the host\u2019s first name. Only signed in members can see intro cards. Your email is never shown, and phone numbers and handles are hidden in notes.',
+  },
+  {
+    id: 'help',
+    q: 'How do I report someone or delete my account?',
+    a: (
+      <>
+        Use Report on any card, note, or meetup pass, or email <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>. You can{' '}
+        <Link href="/delete-account" className="link">delete your account</Link> at any time. Our <Link href="/safety" className="link">Safety page</Link>{' '}
+        has the full rules.
+      </>
+    ),
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <>
+      <section className="band-soft">
+        <div className="mx-auto max-w-[1160px] space-y-3 px-5 pt-12 pb-8 sm:px-8 md:pt-16 md:pb-10">
+          <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">Questions and answers</h1>
+          <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">The short version of how meetups work.</p>
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1160px] px-5 py-6 sm:px-8 md:py-10">
+        {QUESTIONS.map((f) => (
+          <section key={f.id} id={f.id} className="grid scroll-mt-24 gap-x-10 gap-y-2 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-7">
+            <h2 className="text-[18px] font-semibold leading-snug md:text-[20px]">{f.q}</h2>
+            <p className="max-w-[62ch] text-[15px] leading-relaxed text-ink-soft">{f.a}</p>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

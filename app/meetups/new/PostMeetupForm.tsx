@@ -30,7 +30,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(initialPick.date);
   const [slot, setSlot] = useState<TimeSlot>(initialPick.slot);
-  const [group, setGroup] = useState<string>('small_3_4');
+  const [group, setGroup] = useState<string>(GROUP_SIZES[0].key);
   const [intent, setIntent] = useState<string>('coffee_hangouts');
   const [note, setNote] = useState('');
   const [token, setToken] = useState<string | null>(null);
