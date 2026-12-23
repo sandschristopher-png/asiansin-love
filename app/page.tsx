@@ -32,9 +32,9 @@ const FEATURE = 'photo-ring photo-feature overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
-  { title: 'Post a meetup', body: 'Heading to a class on Saturday? Pick the studio or park, the day, and how many people can join you.' },
+  { title: 'Post a meetup', body: 'Pick a public place, a day coming up, and how many seats are open.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and roll out your mats.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old meetups clear out on their own once they pass.' },
 ];
 
 export default async function Home() {
@@ -82,7 +82,7 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. Yoga and how it works (paper): Camille in the yoga studio, uncropped 4:3 (her watch is on her left wrist, as in every photo; her reflection is on the left edge), three steps beside her.
+      {/* 3. How it works (paper): Camille in the yoga studio, uncropped 4:3 (her watch is on her left wrist, as in every photo; her reflection is on the left edge), three steps beside her.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
@@ -102,10 +102,7 @@ export default async function Home() {
           </Reveal>
           <div className="min-w-0 max-w-[480px] lg:justify-self-start">
             <Reveal delay={0.05}>
-              <h2 className={H2}>Meet up for yoga</h2>
-              <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-                A morning class or a slow stretch after work is more fun with company. Here is how it works.
-              </p>
+              <h2 className={H2}>How it works</h2>
             </Reveal>
             <div className="mt-6 space-y-6">
               {STEPS.map((s, i) => (
@@ -124,10 +121,10 @@ export default async function Home() {
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start ${FEATURE}`}>
             <Image
-              src="/images/camille/cinema.webp"
-              alt="Two friends smiling together in a movie theater before a screening"
-              width={1440}
-              height={1080}
+              src="/images/camille/movie-night.webp"
+              alt="Two friends smiling together in a movie theater before a screening, with popcorn and water"
+              width={1152}
+              height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
