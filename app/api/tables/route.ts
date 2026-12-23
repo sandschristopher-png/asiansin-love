@@ -4,6 +4,7 @@ import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
 import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
+import { isRealDate } from '@/lib/board/expiry';
 import { checkPlace } from '@/lib/board/place';
 
 export const runtime = 'nodejs';
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   const place = checkPlace(b.place);
   if (!place.ok) return fail(place.error);
   if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
-  if (typeof b.event_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.event_date)) return fail('Pick a day.');
+  if (!isRealDate(b.event_date)) return fail('Pick a day.');
   if (!isTimeSlot(b.time_slot)) return fail('Pick morning, afternoon or evening.');
   if (!isGroupSize(b.group_size)) return fail('Pick a group size.');
   if (!isChip(b.intent_tag)) return fail('Pick what the meetup is for.');

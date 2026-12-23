@@ -54,7 +54,7 @@ async function downToTwo(t: BoardTable, passId: string | null, userId: string): 
   const me = pass?.participants.find((p) => p.user_id === userId);
   const other = pass?.participants.find((p) => p.user_id !== userId);
   if (!pass?.table || !me || me.role === 'member' || !other) return null;
-  if (!isDownToTwo({ ...pass.table, ends_at: pass.ends_at }, pass.participants.length, pass.participants.some((p) => p.checked_in_at), new Date())) return null;
+  if (!isDownToTwo({ ...pass.table, starts_at: pass.starts_at, ends_at: pass.ends_at }, pass.participants.length, pass.participants.some((p) => p.checked_in_at), new Date())) return null;
   return { tableId: t.id, passId, role: me.role, other: await boardName(db, other.user_id), city: t.city, date: t.event_date, slot: t.time_slot };
 }
 
@@ -185,7 +185,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
 
         <aside className="space-y-4">
           <div className="card space-y-4 p-5">
-            <SeatButton key={state} tableId={t.id} initial={state} passId={passId} full={full} waitlistOpen={spots} canLeave={!two} />
+            <SeatButton key={state} tableId={t.id} initial={state} passId={passId} full={full} waitlistOpen={spots} canLeave={!two && now.getTime() < Date.parse(t.starts_at)} />
             <p className="text-xs leading-relaxed text-muted">
               Contact details stay hidden. Approved guests get a meetup pass with the place, the time window, and a 60-second
               check-in code.

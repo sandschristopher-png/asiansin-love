@@ -68,6 +68,10 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('down to 2 shows after a guest left', isDownToTwo(t, 2, false, now));
   check('no notice when a new meetup simply has 2 so far', !isDownToTwo({ ...t, dropped_to_two_at: null }, 2, false, now));
   check('no notice at 3, after check in, once over, or cancelled', !isDownToTwo(t, 3, false, now) && !isDownToTwo(t, 2, true, now) && !isDownToTwo(t, 2, false, at('2026-12-18T04:00:00Z')) && !isDownToTwo({ ...t, status: 'cancelled' }, 2, false, now));
+  check('no notice once it has started', isDownToTwo({ ...t, starts_at: '2026-12-18T03:30:00Z' }, 2, false, now) && !isDownToTwo({ ...t, starts_at: '2026-12-18T03:00:00Z' }, 2, false, now));
+  check('only days that exist', expiry.isRealDate('2028-02-29') && !['2027-02-29', '2027-02-31', '2027-13-01', '2027-1-1', '', null].some((d) => expiry.isRealDate(d)));
+  const fixes = fs.readFileSync('supabase/migrations/20261223_06_seat_fixes.sql', 'utf8');
+  check('replaced seat functions stay for the server only', ['leave_seat', 'decide_seat', 'reschedule_meetup'].every((f) => new RegExp(`revoke all on function public.${f}[^;]+from public, anon, authenticated`).test(fixes)));
   const sql = fs.readFileSync('supabase/migrations/20261223_01_leave_seat_waitlist.sql', 'utf8');
   check('seat functions are for the server only', ['join_waitlist', 'leave_seat', 'reschedule_meetup'].every((f) => new RegExp(`revoke all on function public.${f}[^;]+from public, anon, authenticated`).test(sql) && new RegExp(`grant execute on function public.${f}[^;]+to service_role;`).test(sql)));
 }
@@ -217,6 +221,17 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('WebP with XMP rejected', !webp.cleanWebp(riff(vp8, chunk('XMP ', Buffer.from('<x:xmpmeta/>')))));
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   check('JPEG rejected', !webp.cleanWebp(jpeg));
+  const { toStoredWebp } = await loadLib('server/introPhoto');
+  const { default: sharp } = await import('sharp');
+  const pic = sharp({ create: { width: 1600, height: 800, channels: 3, background: '#a87' } });
+  const phone = await pic.clone().jpeg().withExif({ IFD0: { Make: 'Phone' }, IFD3: { GPSLatitudeRef: 'N' } }).withMetadata({ orientation: 6 }).toBuffer();
+  const stored = await toStoredWebp(new Uint8Array(phone));
+  const meta = stored && (await sharp(stored).metadata());
+  check('Safari JPEG becomes an upright 1080px WebP without EXIF', !!stored && webp.cleanWebp(stored) && meta.format === 'webp' && meta.width === 540 && meta.height === 1080 && !meta.exif, JSON.stringify(meta && [meta.format, meta.width, meta.height]));
+  check('PNG accepted', webp.cleanWebp((await toStoredWebp(new Uint8Array(await pic.clone().png().toBuffer()))) ?? new Uint8Array()));
+  const good = new Uint8Array(await pic.clone().webp().toBuffer());
+  check('clean WebP kept as it is', (await toStoredWebp(good)) === good);
+  check('GIF, SVG and junk refused', !(await toStoredWebp(new Uint8Array(await pic.clone().gif().toBuffer()))) && !(await toStoredWebp(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'))) && !(await toStoredWebp(new Uint8Array(64))));
   check('tiny buffer rejected', !webp.cleanWebp(new Uint8Array(4)));
 }
 

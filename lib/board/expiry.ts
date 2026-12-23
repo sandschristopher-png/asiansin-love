@@ -20,6 +20,13 @@ export function localDate(city: string, now: Date): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+/** True for a day that exists: "2027-02-31" has the right shape but is not a date. */
+export function isRealDate(date: unknown): date is string {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const d = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date;
+}
+
 /** Adds whole days to a "YYYY-MM-DD" date. */
 export function addDays(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
@@ -105,9 +112,10 @@ export function daysLeft(c: IntroLike, now: Date): number {
   return left <= 0 ? 0 : Math.ceil(left / DAY_MS);
 }
 
-/** True while the notice belongs on screen: a guest left, only two are going, nobody has met yet and it is not over. */
-export function isDownToTwo(t: { status: string; ends_at: string | null; dropped_to_two_at?: string | null }, going: number, anyCheckedIn: boolean, now: Date): boolean {
+/** True while the notice belongs on screen: a guest left, only two are going, nobody has met yet and it has not started. */
+export function isDownToTwo(t: { status: string; starts_at?: string | null; ends_at: string | null; dropped_to_two_at?: string | null }, going: number, anyCheckedIn: boolean, now: Date): boolean {
   if (!t.dropped_to_two_at || going !== 2 || anyCheckedIn) return false;
   if (t.status !== 'open' && t.status !== 'full') return false;
+  if (t.starts_at && Date.parse(t.starts_at) <= now.getTime()) return false;
   return !!t.ends_at && Date.parse(t.ends_at) > now.getTime();
 }

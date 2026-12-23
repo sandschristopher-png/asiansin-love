@@ -104,6 +104,7 @@ function MoveForm({ tableId, city, date: from, slot: fromSlot, onClose }: { tabl
         const r = await postJson(`/api/tables/${tableId}/reschedule`, { date, slot });
         setBusy(false);
         if (!r.ok) return setError(r.error);
+        onClose();
         router.refresh();
       }}
     >
@@ -144,6 +145,17 @@ function MoveForm({ tableId, city, date: from, slot: fromSlot, onClose }: { tabl
         <button type="button" className="btn-quiet px-3 text-sm" disabled={busy} onClick={onClose}>Keep the time</button>
       </div>
     </form>
+  );
+}
+
+/** The host moves an upcoming meetup from My board. */
+export function MoveMeetup(p: { tableId: string; city: CitySlug; date: string; slot: TimeSlot }) {
+  const [moving, setMoving] = useState(false);
+  if (!moving) return <button type="button" className="btn-quiet text-sm" onClick={() => setMoving(true)}>Move to another time</button>;
+  return (
+    <div className="w-full">
+      <MoveForm {...p} onClose={() => setMoving(false)} />
+    </div>
   );
 }
 

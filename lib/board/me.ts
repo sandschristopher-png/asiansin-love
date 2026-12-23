@@ -158,7 +158,7 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
         ends_at: p.ends_at,
         with_names: here.filter((x) => x.user_id !== userId).map((x) => first(x.user_id)),
         down_to_two:
-          t && other && role && role !== 'member' && isDownToTwo(t, here.length, here.some((x) => x.checked_in_at), new Date())
+          t && other && role && role !== 'member' && isDownToTwo({ ...t, starts_at: p.starts_at }, here.length, here.some((x) => x.checked_in_at), new Date())
             ? { tableId: t.id, passId: p.id, role, other: first(other.user_id), city: t.city, date: t.event_date, slot: t.time_slot, title: t.title }
             : null,
       };

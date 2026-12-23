@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   WAITLIST_NOT_OPEN: 'The waitlist is not open. Refresh the page: a seat may be free now.',
   WAITLIST_FULL: 'The waitlist is full.',
   SEAT_CHECKED_IN: 'You already checked in at this meetup.',
+  SEAT_STARTED: 'This meetup has started, so the seat can no longer be given up.',
+  TABLE_SAME_TIME: 'The meetup is already at that time. Pick another.',
   NO_SEAT_TO_LEAVE: 'You do not have a seat at this meetup.',
   NOT_HOST: 'Only the host can do that.',
   INTRO_SELF: 'That is your own card.',
