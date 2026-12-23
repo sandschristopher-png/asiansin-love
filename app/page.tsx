@@ -82,13 +82,13 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. Yoga and how it works (paper): Camille in the yoga studio, uncropped 4:3 (her reflection is on the left edge), three steps beside her.
+      {/* 3. Yoga and how it works (paper): Camille in the yoga studio, uncropped 4:3 (her watch is on her left wrist, as in every photo; her reflection is on the left edge), three steps beside her.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/yoga-studio.webp"
+              src="/images/hero/yoga-class.webp"
               alt="Camille smiling on her yoga mat in a mirrored studio, with other people on their mats across the room"
               width={2000}
               height={1500}
