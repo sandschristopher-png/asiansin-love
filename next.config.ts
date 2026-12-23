@@ -15,13 +15,12 @@ const nextConfig: NextConfig = {
     const to = (source: string, destination: string) => ({ source, destination, permanent: true });
     const OTHER_CITIES = 'bangkok|chiang-mai|hanoi|ho-chi-minh-city|kuala-lumpur|phuket|seoul|siem-reap|singapore|taipei|tokyo';
     return [
-      // friendsin.asia only forwards to the main site. Listed first so every path on it lands here. Temporary (307) until
-      // the redirect is verified in production.
+      // friendsin.asia only forwards to the main site. Listed first so every path on it lands here.
       ...['friendsin.asia', 'www.friendsin.asia'].map((host) => ({
         source: '/:path*',
         has: [{ type: 'host' as const, value: host }],
         destination: 'https://meetin.asia/:path*?utm_source=friendsin_asia&utm_medium=redirect',
-        permanent: false,
+        permanent: true,
       })),
       // Sign-in pages -> /join (the callback route stays at /auth/callback).
       to('/login', '/join'),
