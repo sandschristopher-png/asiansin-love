@@ -1,0 +1,86 @@
+import Link from 'next/link';
+import { Disclosure } from '@/components/site/Disclosure';
+import { EMERGENCY, type SafetyCountry } from '@/lib/safety/emergency';
+
+/** Each number with who answers and when to call, then the country's notes. `calls` adds the site's white capsule buttons. */
+function Details({ country, calls = false, columns = false }: { country: SafetyCountry; calls?: boolean; columns?: boolean }) {
+  const { lines, warning, notes } = EMERGENCY[country];
+  return (
+    <div className="space-y-5 text-[14px] leading-relaxed text-muted">
+      {calls && warning && <p className="font-medium text-ink">{warning}</p>}
+      <dl className={`grid gap-x-10 gap-y-5 ${columns && lines.length > 1 ? 'md:grid-cols-3' : ''}`}>
+        {lines.map((l) => (
+          <div key={l.number}>
+            <dt className="num font-semibold text-ink">
+              {calls ? <a href={`tel:${l.number}`} className="btn-secondary mb-2.5">Call {l.number}</a> : `${l.number} `}
+              <span className={calls ? 'block' : ''}>{l.who}</span>
+            </dt>
+            <dd>{l.detail}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="max-w-[72ch] space-y-2">
+        {notes.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** City pages: one quiet row on a white sheet, the same in every city. */
+export function CitySafetyRow({ city, country }: { city: string; country: SafetyCountry }) {
+  return (
+    <section aria-label={`Safety in ${city}`} className="surface border border-hairline/50 px-5">
+      <Disclosure
+        label={
+          <>
+            Safety in {city}: <span className="num font-normal text-muted">{EMERGENCY[country].lines.map((l) => l.number).join(', ')}</span>
+          </>
+        }
+      >
+        <div className="space-y-5 border-t border-hairline/50 pt-5 pb-6">
+          <Details country={country} calls columns />
+          <Link href="/safety" className="link-quiet inline-block text-[14px]">How we keep meetups safe</Link>
+        </div>
+      </Disclosure>
+    </section>
+  );
+}
+
+/** Call buttons that are always in view: the first number in charcoal, any others as white capsules of the same height. */
+export function CallButtons({ country, className = '' }: { country: SafetyCountry; className?: string }) {
+  const { lines } = EMERGENCY[country];
+  return (
+    <div className={`grid gap-3 ${className}`}>
+      {lines.map((l, i) => (
+        <a key={l.number} href={`tel:${l.number}`} className={i === 0 ? 'btn-urgent num' : 'btn-secondary num h-12'}>
+          Call {l.number} ({l.who})
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export function EmergencyDetails({ country }: { country: SafetyCountry }) {
+  return (
+    <Disclosure label="Which number to call">
+      <div className="pt-2 pb-4">
+        <Details country={country} />
+      </div>
+    </Disclosure>
+  );
+}
+
+/** Meetup pages and passes, where someone may need a number at once. */
+export function EmergencyCard({ city, country }: { city: string; country: SafetyCountry }) {
+  const { lines, warning } = EMERGENCY[country];
+  return (
+    <section aria-label={`Emergency numbers in ${city}`} className="surface space-y-3 p-5">
+      <h2 className="text-sm font-semibold tracking-normal text-ink">Need help in {city}?</h2>
+      {warning && <p className="text-sm leading-relaxed text-ink-soft">{warning}</p>}
+      <CallButtons country={country} />
+      {lines.length > 1 && <EmergencyDetails country={country} />}
+    </section>
+  );
+}

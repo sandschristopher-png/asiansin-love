@@ -4,7 +4,7 @@ import { Phone } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
 import { EMERGENCY } from '@/lib/safety/emergency';
-import { ThailandSafety } from '@/components/safety/ThailandSafety';
+import { CallButtons, EmergencyDetails } from '@/components/safety/EmergencyHelp';
 
 export const metadata: Metadata = pageMeta({
   title: 'Safety: how the board stays safe',
@@ -86,8 +86,8 @@ const RULES: Rule[] = [
   },
 ];
 
-/** The Philippines and Cambodia have one number each; Thailand has its own panel below. */
-const LINES = [...EMERGENCY.Philippines, ...EMERGENCY.Cambodia];
+/** In the order the cities are listed everywhere. */
+const COUNTRIES = ['Philippines', 'Cambodia', 'Thailand'] as const;
 
 export default function SafetyPage() {
   return (
@@ -126,10 +126,10 @@ export default function SafetyPage() {
       </div>
       {/* The buttons call the emergency numbers; email is the follow-up, as a plain link in the sentence. */}
       <section id="emergency" className="mx-auto max-w-[1160px] scroll-mt-24 px-5 pb-12 sm:px-8 md:pb-16">
-        <Reveal className="card flex flex-col gap-6 p-6 md:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+        <Reveal className="card p-6 md:p-8">
           <div className="flex items-start gap-4">
             <span className="icon-circle" aria-hidden="true"><Phone className="h-4 w-4" /></span>
-            <div className="min-w-0 max-w-[52ch] space-y-1.5">
+            <div className="min-w-0 max-w-[60ch] space-y-1.5">
               <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">In danger right now?</h2>
               <p className="text-[15px] leading-relaxed text-muted">
                 Call local emergency services first. Once you are safe, tell us at{' '}
@@ -137,13 +137,21 @@ export default function SafetyPage() {
               </p>
             </div>
           </div>
-          <div className="grid flex-none gap-3 sm:grid-cols-2">
-            {LINES.map((e) => (
-              <a key={e.number} href={`tel:${e.number}`} className="btn-urgent num">Call {e.number} ({e.where})</a>
+          <div className="mt-6 divide-y divide-hairline/50 border-t border-hairline/50">
+            {COUNTRIES.map((c) => (
+              <div key={c} className="grid gap-x-10 gap-y-4 py-6 last:pb-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <div className="space-y-1.5">
+                  <h3 className="text-[16px] font-semibold text-ink">{c}</h3>
+                  {EMERGENCY[c].warning && <p className="max-w-[40ch] text-[14px] leading-relaxed text-muted">{EMERGENCY[c].warning}</p>}
+                </div>
+                <div className="space-y-3">
+                  <CallButtons country={c} className="sm:flex sm:flex-wrap" />
+                  {EMERGENCY[c].lines.length > 1 && <EmergencyDetails country={c} />}
+                </div>
+              </div>
             ))}
           </div>
         </Reveal>
-        <div className="mt-6 max-w-[560px]"><ThailandSafety title="In Bangkok" /></div>
       </section>
     </>
   );

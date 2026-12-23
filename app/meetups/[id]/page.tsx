@@ -4,9 +4,9 @@ import { notFound } from 'next/navigation';
 import { getPublicTable } from '@/lib/board/data';
 import { isToday } from '@/lib/board/expiry';
 import { pageMeta } from '@/lib/seo/pageMeta';
-import { ThailandSafety } from '@/components/safety/ThailandSafety';
+import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
-import { cityName, label } from '@/lib/markets';
+import { cityName, label, getMarket } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
@@ -54,6 +54,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
   const { state, passId } = await viewerState(t.id, user?.id ?? null, seatsOpen(t) === 0);
   const today = isToday(t, t.city, now);
   const cName = cityName(t.city);
+  const country = getMarket(t.city)?.country;
   const initial = (t.host_first_name.trim().slice(0, 1) || 'M').toUpperCase();
 
   return (
@@ -78,7 +79,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
         <article className="card overflow-hidden">
           <div className="space-y-4 p-5 md:p-7">
             <div className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
@@ -167,7 +168,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
             <Link href="/safety" className="link-quiet">How we keep meetups safe</Link>
           </div>
-          {t.city === 'bangkok' && <ThailandSafety />}
+          {country && <EmergencyCard city={cName} country={country} />}
           {user && state !== 'host' && <ReportButton kind="table" target={t.id} memberLabel="this host" />}
         </aside>
       </div>

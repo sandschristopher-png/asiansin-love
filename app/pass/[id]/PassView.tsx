@@ -7,9 +7,9 @@ import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { ReportButton } from '@/components/safety/ReportButton';
-import { ThailandSafety } from '@/components/safety/ThailandSafety';
+import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { postJson } from '@/lib/client/api';
-import { LIMITS, TIME_SLOTS } from '@/lib/markets';
+import { LIMITS, TIME_SLOTS, getMarket } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { fmtDate } from '@/lib/board/format';
 
@@ -55,6 +55,7 @@ export function PassView(p: PassViewProps) {
   const others = p.people.filter((x) => x.user_id !== p.me);
   const meRow = p.people.find((x) => x.user_id === p.me);
   const iAmHost = meRow?.role === 'host';
+  const market = p.city ? getMarket(p.city) : undefined;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -140,7 +141,7 @@ export function PassView(p: PassViewProps) {
           <p>Stay at the public place on this pass. Never send money, load or crypto. Leave any time; you owe nobody your time.</p>
           <Link href="/safety" className="link-quiet">Safety guide</Link>
         </section>
-        {p.city === 'bangkok' && <ThailandSafety />}
+        {market && <EmergencyCard city={market.name} country={market.country} />}
         {others.map((o) => (
           <ReportButton key={o.user_id} kind="member" target={o.user_id} memberLabel={o.name} buttonLabel={`Report ${o.name}`} />
         ))}

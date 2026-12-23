@@ -48,7 +48,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   for (const [fg, bg] of [...['canvas', 'card', 'band'].flatMap((b) => [['ink', b], ['muted', b], ['accent', b]]), ['ink', 'button-mint'], ['danger', 'card'], ['danger', 'canvas']]) {
     check(`AA contrast: ${fg} on ${bg} (${contrast(fg, bg).toFixed(2)})`, contrast(fg, bg) >= 4.5);
   }
-  check(`AA contrast: canvas text on the ink emergency buttons (${contrast('canvas', 'ink').toFixed(2)})`, contrast('canvas', 'ink') >= 4.5 && /\.btn-urgent \{[^}]*bg-ink[^}]*text-canvas/.test(css) && read('app/safety/page.tsx').includes('className="btn-urgent num"'));
+  check(`AA contrast: canvas text on the ink emergency buttons (${contrast('canvas', 'ink').toFixed(2)})`, contrast('canvas', 'ink') >= 4.5 && /\.btn-urgent \{[^}]*bg-ink[^}]*text-canvas/.test(css) && read('components/safety/EmergencyHelp.tsx').includes("'btn-urgent num'"));
   for (const bg of ['card', 'canvas', 'band']) check(`3:1 control edge on ${bg} (${contrast('control', bg).toFixed(2)})`, contrast('control', bg) >= 3);
   const actions = read('app/me/MeActions.tsx');
   check('My board: Approve and Accept are mint, Decline is outlined', (actions.match(/btn-primary/g) || []).length === 2 && (actions.match(/className="btn-secondary"[^\n]*>Decline</g) || []).length === 2);
@@ -193,7 +193,14 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('/meetups filters: city tabs and one plan select, no chips', read('app/meetups/page.tsx').includes('<UnderlineTabs') && read('app/meetups/page.tsx').includes('<PlanSelect') && !read('app/meetups/page.tsx').includes('className="chip"'));
   const join = read('app/join/page.tsx');
   check('/join: one centred form column on the canvas, no photo or overlay', join.includes('<div className="bg-canvas">') && join.includes('className="mx-auto max-w-[440px] space-y-6 px-6 py-20"') && !/<Image|<figure|matcha|bg-gradient-/.test(join) && join.includes('stay private') && !join.includes('stay masked'));
-  check('/safety: open rule rows, bare jump links, no counters or eyebrow; one emergency card whose buttons call 911 and 117', (() => { const s = read('app/safety/page.tsx'); return !/ledger-row|padStart|uppercase|<Accent/.test(s) && (s.match(/className="(?:card|chip)\b/g) || []).length === 1 && s.includes('EMERGENCY.Philippines, ...EMERGENCY.Cambodia') && read('lib/safety/emergency.ts').includes("{ number: '911', where: 'Philippines' }") && read('lib/safety/emergency.ts').includes("{ number: '117', where: 'Cambodia police' }") && [...read('lib/safety/emergency.ts').matchAll(/number: '(\d+)'/g)].map((m) => m[1]).join(',') === '911,117,1155,191,1669' && s.includes('<ThailandSafety') && s.includes('href={`tel:${e.number}`}'); })());
+  check('/safety: open rule rows, bare jump links, no counters or eyebrow; one emergency card with every country', (() => { const s = read('app/safety/page.tsx'); return !/ledger-row|padStart|uppercase|<Accent/.test(s) && (s.match(/className="(?:card|chip)\b/g) || []).length === 1 && s.includes("['Philippines', 'Cambodia', 'Thailand']") && s.includes('<CallButtons'); })());
+  {
+    const help = read('components/safety/EmergencyHelp.tsx');
+    const nums = [...read('lib/safety/emergency.ts').matchAll(/number: '(\d+)'/g)].map((m) => m[1]).join(',');
+    check('emergency numbers: 911, 117, then 1155, 191 and 1669, all tel: links', nums === '911,117,1155,191,1669' && (help.match(/href=\{`tel:\$\{l\.number\}`\}/g) || []).length === 2);
+    check('emergency help uses only site parts: no red, hex colours, native markers or per city cases', !/danger|\bred\b|(?:text|bg|border)-red|#[0-9A-Fa-f]{3,6}\b|<details[ >]|<summary|[Bb]angkok|[Mm]anila/.test(help + read('components/site/Disclosure.tsx')) && !/safety-panel|btn-safety/.test(read('app/globals.css')));
+    check('every city page, meetup page and pass has it', read('app/cities/[slug]/page.tsx').includes('<CitySafetyRow city={market.name} country={market.country} />') && read('app/meetups/[id]/page.tsx').includes('<EmergencyCard') && read('app/pass/[id]/PassView.tsx').includes('<EmergencyCard'));
+  }
 }
 
 // --- Public pages: no pills, cropping, hover lifts or decorative icons ---------------------------------------------------

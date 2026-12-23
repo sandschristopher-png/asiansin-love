@@ -14,7 +14,7 @@ import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
 import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
 import { pageMeta } from '@/lib/seo/pageMeta';
-import { ThailandSafety } from '@/components/safety/ThailandSafety';
+import { CitySafetyRow } from '@/components/safety/EmergencyHelp';
 
 export const dynamic = 'force-dynamic';
 
@@ -101,7 +101,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
 
       {/* People around and where meetups happen: two flat columns, no boxes. */}
       <section className="band-soft">
-        <div className="mx-auto grid max-w-[1160px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-16">
+        <div className="mx-auto grid max-w-[1160px] gap-10 px-5 pt-12 pb-10 sm:px-8 md:grid-cols-2 md:pt-16">
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
               {counts.people_around >= MIN_AROUND ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
@@ -135,11 +135,9 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
             )}
           </div>
         </div>
-        {market.country === 'Thailand' && (
-          <div className="mx-auto max-w-[1160px] px-5 pb-12 sm:px-8 md:pb-16">
-            <div className="max-w-[560px]"><ThailandSafety /></div>
-          </div>
-        )}
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          <CitySafetyRow city={market.name} country={market.country} />
+        </div>
       </section>
     </>
   );
