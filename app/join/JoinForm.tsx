@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
@@ -16,28 +16,69 @@ const GoogleIcon = () => (
   </svg>
 );
 
-/** Google OAuth or a 6-digit email code. Both create the account on first use; there is no password. */
+const LineIcon = () => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="#06C755" aria-hidden="true">
+    <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
+  </svg>
+);
+
+type OAuthProvider = 'google' | 'line';
+const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: 'LINE' };
+
+/** Google or LINE sign-in, or a 6-digit email code. Each creates the account on first use; there is no password. */
 export function JoinForm({ returnTo, initialError }: { returnTo: string | null; initialError: string | null }) {
   const [adult, setAdult] = useState(false);
   const [email, setEmail] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [tsKey, setTsKey] = useState(0);
-  const [busy, setBusy] = useState<null | 'google' | 'email'>(null);
+  const [busy, setBusy] = useState<null | OAuthProvider | 'email'>(null);
   const [error, setError] = useState<string | null>(initialError);
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
 
   const callback = () => `${window.location.origin}/auth/callback${returnTo ? `?next=${encodeURIComponent(returnTo)}` : ''}`;
 
-  const google = async () => {
+  // Back from Google or LINE can restore this page from the browser's cache with the buttons still disabled: free them.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setBusy(null);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  // In the Android app the provider opens in a Custom Tab. Closing it without finishing frees the buttons too.
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let cancelled = false;
+    let handle: { remove: () => Promise<void> } | null = null;
+    import('@capacitor/browser')
+      .then(({ Browser }) => Browser.addListener('browserFinished', () => setBusy((b) => (b === 'email' ? b : null))))
+      .then((listener) => {
+        if (cancelled) void listener.remove();
+        else handle = listener;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      void handle?.remove().catch(() => {});
+    };
+  }, []);
+
+  const oauth = async (provider: OAuthProvider) => {
     if (!adult) return setError('Confirm you are 18 or older first.');
-    setBusy('google');
+    setBusy(provider);
     setError(null);
     const { error: err } = isNativeApp()
-      ? await startNativeOAuth('google', returnTo)
-      : await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: callback() } });
+      ? await startNativeOAuth(provider, returnTo)
+      : await supabase.auth.signInWithOAuth({
+          // LINE is a custom OIDC provider in Supabase ("custom:line"), named the same way in lib/nativeOAuth.ts.
+          provider: provider === 'line' ? 'custom:line' : 'google',
+          options: { redirectTo: callback() },
+        });
     if (err) {
-      setError(/provider is not enabled/i.test(err.message) ? 'Google sign-in is not available right now. Use email instead.' : 'Could not start Google sign-in.');
+      const name = PROVIDER_NAME[provider];
+      setError(/provider is not enabled/i.test(err.message) ? `${name} sign-in is not available right now. Use email instead.` : `Could not start ${name} sign-in.`);
       setBusy(null);
     }
   };
@@ -126,10 +167,16 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
           I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
         </span>
       </label>
-      <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={google}>
-        <GoogleIcon />
-        {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
-      </button>
+      <div className="space-y-3">
+        <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('google')}>
+          <GoogleIcon />
+          {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
+        </button>
+        <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('line')}>
+          <LineIcon />
+          {busy === 'line' ? 'Opening LINE' : 'Continue with LINE'}
+        </button>
+      </div>
       <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
         <span className="h-px flex-1 bg-sage-line/60" /> or <span className="h-px flex-1 bg-sage-line/60" />
       </div>
