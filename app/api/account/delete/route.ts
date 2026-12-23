@@ -9,7 +9,7 @@ export const runtime = 'nodejs'
 
 
 /** Storage folders keyed by the member id (Intro Card photos; legacy photos, verification selfies, voice notes). */
-const USER_FOLDER_BUCKETS = ['avatars', 'user_photos', 'verifications', 'voice-notes', 'intro-photos']
+const USER_FOLDER_BUCKETS = ['avatars', 'user_photos', 'verifications', 'voice-notes', 'intro-photos', 'photos', 'moment-photos', 'profile-photos']
 
 /**
  * Removes the member's files from storage. Best-effort: the account rows are already gone, so a

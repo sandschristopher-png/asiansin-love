@@ -96,7 +96,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Ended meetups stay in our records as an archive and leave the public board when their slot ends. Your intro card stays
-        until you edit or delete it. Data from earlier versions of Meet in Asia stays private and is removed when you delete your
+        until you edit or delete it. Data from earlier versions of Meet in Asia, such as old profiles, messages and photos, is
+        not shown to other members and is removed when you delete your
         account. We keep limited moderation and payment records where the law requires it or to keep banned accounts out.
       </p>
     ),
@@ -122,7 +123,8 @@ const sections: LegalSection[] = [
     title: 'Security',
     body: (
       <p>
-        Data is encrypted in transit. Member photos sit in a private bucket and are served only through short-lived signed links.
+        Data is encrypted in transit. Member photos, including ones from earlier versions, are kept in private storage. Intro card photos
+        are shown only through short-lived signed links.
         Database rules stop members from editing anything but their own content, and access to member data is limited to the
         team members who need it.
       </p>

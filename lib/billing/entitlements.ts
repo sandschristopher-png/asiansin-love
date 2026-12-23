@@ -18,6 +18,7 @@ export const FREE_FOREVER = [
   'Browse every city board and meetup card',
   'Your intro card on your city board',
   '1 active meetup at a time',
+  'The waitlist on full meetups',
   '"Say hi" intros (3 a day)',
   'Meetup pass check-ins and your Met IRL count',
   'Reporting, blocking and every safety tool',
@@ -27,7 +28,6 @@ export type Perk =
   | 'extra_tables'
   | 'multi_city'
   | 'recurring_tables'
-  | 'waitlist'
   | 'district_alerts'
   | 'private_invites'
   | 'share_styles';
@@ -48,7 +48,6 @@ export const LOCAL_PASS_PERKS: readonly PerkInfo[] = [
   { key: 'extra_tables', label: 'Up to 3 active meetups', detail: 'Host more than one meetup at a time.', live: true },
   { key: 'multi_city', label: 'Post in all four cities', detail: 'Post meetups in Metro Manila, Cebu City, Phnom Penh, and Bangkok, wherever you are headed.', live: true },
   { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a meetup card to the same slot next week in one tap.', live: false },
-  { key: 'waitlist', label: 'Waitlist on full meetups', detail: 'Get the next open seat when someone drops out.', live: false },
   { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a meetup is posted in your district.', live: false },
   { key: 'private_invites', label: 'Private meetup invite links', detail: 'Share a meetup card with people you already know.', live: false },
   { key: 'share_styles', label: 'Extra share-card styles', detail: 'More layouts for your weekly board card.', live: false },

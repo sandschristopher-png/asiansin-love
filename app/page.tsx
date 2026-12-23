@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PreviewNotice } from '@/components/site/SectionHeading';
@@ -16,6 +17,8 @@ import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 import { MARKETS } from '@/lib/markets';
 
 export const dynamic = 'force-dynamic';
+/** Title and share tags come from the layout; the homepage only adds its own address. */
+export const metadata: Metadata = { alternates: { canonical: 'https://meetin.asia' } };
 
 /** One container and one band rhythm for every homepage section below the hero: short, so the page scrolls quickly. */
 const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';

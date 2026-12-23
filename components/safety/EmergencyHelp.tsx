@@ -1,6 +1,21 @@
 import Link from 'next/link';
+import { Phone } from 'lucide-react';
 import { Disclosure } from '@/components/site/Disclosure';
 import { EMERGENCY, type SafetyCountry } from '@/lib/safety/emergency';
+
+/** The site's thin chevron, turned right. */
+export function SafetyLink() {
+  return (
+    <Link href="/safety" className="link-quiet inline-flex items-center gap-1 text-[14px]">
+      How we keep meetups safe
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-4 w-4 -rotate-90">
+        <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
+}
+
+const CallIcon = () => <Phone aria-hidden strokeWidth={1.6} className="h-4 w-4 flex-none" />;
 
 /** Each number with who answers and when to call, then the country's notes. `calls` adds the site's white capsule buttons. */
 function Details({ country, calls = false, columns = false }: { country: SafetyCountry; calls?: boolean; columns?: boolean }) {
@@ -12,7 +27,7 @@ function Details({ country, calls = false, columns = false }: { country: SafetyC
         {lines.map((l) => (
           <div key={l.number}>
             <dt className="num font-semibold text-ink">
-              {calls ? <a href={`tel:${l.number}`} className="btn-secondary mb-2.5">Call {l.number}</a> : `${l.number} `}
+              {calls ? <a href={`tel:${l.number}`} className="btn-secondary mb-2.5"><CallIcon /> Call {l.number}</a> : `${l.number} `}
               <span className={calls ? 'block' : ''}>{l.who}</span>
             </dt>
             <dd>{l.detail}</dd>
@@ -35,13 +50,13 @@ export function CitySafetyRow({ city, country }: { city: string; country: Safety
       <Disclosure
         label={
           <>
-            Safety in {city}: <span className="num font-normal text-muted">{EMERGENCY[country].lines.map((l) => l.number).join(', ')}</span>
+            Safety in {city}: <span className="num">{EMERGENCY[country].lines.map((l) => l.number).join(', ')}</span>
           </>
         }
       >
         <div className="space-y-5 border-t border-hairline/50 pt-5 pb-6">
           <Details country={country} calls columns />
-          <Link href="/safety" className="link-quiet inline-block text-[14px]">How we keep meetups safe</Link>
+          <SafetyLink />
         </div>
       </Disclosure>
     </section>
@@ -55,7 +70,7 @@ export function CallButtons({ country, className = '' }: { country: SafetyCountr
     <div className={`grid gap-3 ${className}`}>
       {lines.map((l, i) => (
         <a key={l.number} href={`tel:${l.number}`} className={i === 0 ? 'btn-urgent num' : 'btn-secondary num h-12'}>
-          Call {l.number} ({l.who})
+          <CallIcon /> Call {l.number} ({l.who})
         </a>
       ))}
     </div>

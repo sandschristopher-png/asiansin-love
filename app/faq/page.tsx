@@ -6,11 +6,11 @@ import { SUPPORT_EMAIL } from '@/lib/support';
 
 export const metadata: Metadata = pageMeta({
   title: 'FAQ: how meetups work',
-  description: 'Short answers about Meet in Asia: what it costs, who can join, how to ask for a seat or give one up, the waitlist, and how check in codes work.',
+  description: 'Short answers about Meet in Asia: what it costs, who can join, how to ask for a seat or give one up, the waitlist, and how check-in codes work.',
   path: '/faq',
 });
 
-/** Copy rule for this page: no hyphens or dashes in the text members read. */
+/** Copy rule for this page: no long dashes in the text members read. */
 const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   {
     id: 'what',
@@ -61,7 +61,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   },
   {
     id: 'code',
-    q: 'How does the check in code work?',
+    q: 'How does the check-in code work?',
     a: 'Open your meetup pass when you meet. Each person has a code that changes every 60 seconds. Scan or type the other person\u2019s code during the meetup time to confirm you met. It never asks for your location.',
   },
   {

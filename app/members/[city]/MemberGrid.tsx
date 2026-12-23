@@ -53,22 +53,16 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
           <p className="text-sm text-ink-soft">
             {m.district} | {m.status === 'visiting' ? `Visiting${m.visiting_month ? ` in ${fmtMonth(m.visiting_month)}` : ''}` : 'Living here'}
           </p>
-          <p className="num flex items-center gap-1.5 text-xs text-ink">
-            <span className="live-dot" aria-hidden />
-            Met IRL: {m.met_irl}
-          </p>
+          <p className="num text-xs text-muted">{m.met_irl >= 1 ? `Met IRL: ${m.met_irl}` : 'New member'}</p>
         </div>
       </div>
       <div className="flex-1 space-y-3 px-4 pb-4">
         <p className="text-sm leading-relaxed text-ink">{m.intro}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {m.looking_for.map((c) => (
-            <span key={c} className="tag tag-accent">{label.chip(c)}</span>
-          ))}
-          {m.languages.map((l) => (
-            <span key={l} className="tag">{l}</span>
-          ))}
-        </div>
+        <p className="text-[13px] font-medium leading-relaxed text-ink-soft">
+          <span className="text-accent-strong">{m.looking_for.map((c) => label.chip(c)).join(' · ')}</span>
+          {' · '}
+          {m.languages.join(' · ')}
+        </p>
       </div>
       <div className="space-y-3 border-t border-hairline/50 px-4 py-3">
         {self ? (
@@ -76,9 +70,9 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
         ) : open ? (
           <SayHi to={m.user_id} name={first} onClose={() => setOpen(false)} />
         ) : (
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>Say hi</button>
-            <ReportButton kind="intro_card" target={m.user_id} memberLabel={first} compact onDone={({ blocked }) => blocked && onBlocked()} />
+            <ReportButton kind="intro_card" target={m.user_id} memberLabel={first} quiet onDone={({ blocked }) => blocked && onBlocked()} />
           </div>
         )}
       </div>

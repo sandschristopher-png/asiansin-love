@@ -1,5 +1,20 @@
 import Link from 'next/link';
 
+/** The shared frame: open on the section surface, a title, a line or two and one button. Boards and Who is around use it. */
+export function EmptyPanel({ title, lines, cta, quiet = false, tight = false }: { title: string; lines: string[]; cta: { href: string; label: string }; quiet?: boolean; tight?: boolean }) {
+  return (
+    <div className={tight ? 'pt-2' : 'py-10 md:py-12'}>
+      <h3 className="text-[20px] font-semibold text-ink">{title}</h3>
+      {lines.map((l, i) => (
+        <p key={l} className={`${i === 0 ? 'mt-2' : 'mt-1'} text-[15px] font-normal leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}>{l}</p>
+      ))}
+      <div className="mt-6">
+        <Link href={cta.href} className={quiet ? 'btn-secondary' : 'btn-primary'}>{cta.label}</Link>
+      </div>
+    </div>
+  );
+}
+
 /**
  * The one empty state for a board: open on the section surface, a title, one line and one button. No box, hairline,
  * counters or filler rows. `clearHref` turns it into the "nothing matches this filter" version.
@@ -11,23 +26,16 @@ export function EmptyBoardPanel({ cityName, ideas, clearHref, tight = false }: {
     : 'The board is open. Pick a public place and a day, and start the first one.';
   const filtered = Boolean(clearHref);
   return (
-    <div className={tight ? 'pt-2' : 'py-10 md:py-12'}>
-      <h3 className="text-[20px] font-semibold text-ink">
-        {filtered ? 'No meetups match this filter.' : cityName ? `Nothing posted in ${cityName} just yet.` : 'Nothing posted just yet.'}
-      </h3>
-      <p className={`mt-2 text-[15px] font-normal leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}>
-        {filtered
-          ? 'Try another time of day, or see everything on this board.'
-          : line}
-      </p>
-      {!filtered && ideas && <p className={`mt-1 text-[15px] leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}>Easy ideas here: {ideas.charAt(0).toLowerCase() + ideas.slice(1)}.</p>}
-      <div className="mt-6">
-        {filtered ? (
-          <Link href={clearHref!} className="btn-secondary">Show all meetups</Link>
-        ) : (
-          <Link href="/meetups/new" className="btn-primary">Post the first meetup</Link>
-        )}
-      </div>
-    </div>
+    <EmptyPanel
+      tight={tight}
+      quiet={filtered}
+      title={filtered ? 'No meetups match this filter.' : cityName ? `Nothing posted in ${cityName} just yet.` : 'Nothing posted just yet.'}
+      lines={
+        filtered
+          ? ['Try another time of day, or see everything on this board.']
+          : [line, ...(ideas ? [`Easy ideas here: ${ideas.charAt(0).toLowerCase() + ideas.slice(1)}.`] : [])]
+      }
+      cta={filtered ? { href: clearHref!, label: 'Show all meetups' } : { href: '/meetups/new', label: 'Post the first meetup' }}
+    />
   );
 }

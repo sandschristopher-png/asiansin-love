@@ -33,7 +33,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
   const cta = signedIn ? { href: '/meetups/new', label: 'Post a meetup' } : { href: '/join', label: 'Join' };
   // Pages with their own solid Post a meetup button (or the form itself), so the header does not repeat it.
-  const ownPost = pathname === '/' || pathname === '/me' || pathname === '/meetups' || pathname === '/meetups/new' || pathname.startsWith('/cities/');
+  const ownPost = pathname === '/' || pathname === '/me' || pathname === '/meetups' || pathname === '/meetups/new' || pathname.startsWith('/cities/') || pathname.startsWith('/members/');
   const showCta = !(signedIn && ownPost);
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/');
 

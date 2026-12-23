@@ -16,7 +16,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Questions about your account, a meetup, or billing: email{' '}
+          For help with your account, a meetup, or a safety question, email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the email you signed up with so we can find your
           account.
         </p>
@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
 export default function ContactPage() {
   return (
     <LegalPage
-      title="Contact Us"
+      title="Contact us"
       updated="December 2026"
       intro={<p>We read every message. Here is the quickest way to reach us for each kind of request.</p>}
       sections={sections}

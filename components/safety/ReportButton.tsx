@@ -23,6 +23,7 @@ export function ReportButton({
   target,
   memberLabel = 'this member',
   compact = false,
+  quiet = false,
   buttonLabel,
   onDone,
 }: {
@@ -30,6 +31,8 @@ export function ReportButton({
   target: string;
   memberLabel?: string;
   compact?: boolean;
+  /** Beside a main action: a muted icon and the word Report. Screen readers still hear who it is about. */
+  quiet?: boolean;
   /** Button text. Defaults to "Report <memberLabel>", so a Report button always names who it is about. */
   buttonLabel?: string;
   onDone?: (r: { blocked: boolean }) => void;
@@ -58,9 +61,9 @@ export function ReportButton({
 
   return (
     <div>
-      <button type="button" className={compact ? 'btn-quiet text-xs' : 'btn-quiet'} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
-        <Flag aria-hidden className="h-3.5 w-3.5" />
-        {buttonLabel ?? `Report ${memberLabel}`}
+      <button type="button" className={quiet ? 'btn-quiet min-h-[44px] px-2 text-xs font-normal text-muted' : compact ? 'btn-quiet text-xs' : 'btn-quiet'} aria-label={quiet ? `Report ${memberLabel}` : undefined} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+        <Flag aria-hidden strokeWidth={quiet ? 1.6 : 2} className="h-3.5 w-3.5" />
+        {quiet ? 'Report' : buttonLabel ?? `Report ${memberLabel}`}
       </button>
       {open && (
         <div id={id} className="surface motion-drop mt-2 space-y-3 p-4">

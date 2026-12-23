@@ -111,11 +111,13 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               can see them. Each card stays up for seven days, and its owner can tap Still around on My board to keep it up for
               seven more.
             </p>
-            {user ? (
-              <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
-            ) : (
-              <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-secondary">Join to see who is around</Link>
-            )}
+            <div className="pt-1">
+              {user ? (
+                <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
+              ) : (
+                <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-secondary">Join to see who is around</Link>
+              )}
+            </div>
           </div>
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Where meetups happen</h2>

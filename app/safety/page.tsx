@@ -8,7 +8,7 @@ import { CallButtons, EmergencyDetails } from '@/components/safety/EmergencyHelp
 
 export const metadata: Metadata = pageMeta({
   title: 'Safety: how the board stays safe',
-  description: 'Public places only, private contact details, check in codes that change every 60 seconds, no money requests, and easy reporting.',
+  description: 'Public places only, private contact details, check-in codes that change every 60 seconds, no money requests, and easy reporting.',
   path: '/safety',
 });
 

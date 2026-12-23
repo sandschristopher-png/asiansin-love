@@ -1,20 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Link from 'next/link';
 import { LegalPage, type LegalSection } from '@/components/LegalPage';
 import { DeleteAccountActions } from '@/components/DeleteAccountActions';
 import { SUPPORT_EMAIL, SUPPORT_RESPONSE_EN } from '@/lib/support';
-import { SITE_ORIGIN as SITE_URL } from '@/lib/siteUrl';
 
-const TITLE = 'Delete Your Account | Meet in Asia';
+const TITLE = 'Delete your account';
 const DESCRIPTION =
   'How to delete your Meet in Asia account and data, from the app or by email, what is removed, and what we may keep.';
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/delete-account` },
-  robots: { index: true, follow: true },
-};
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: '/delete-account' });
 
 /**
  * Public account-deletion page (no sign-in needed to read it): the address Google Play's Data safety form asks for.

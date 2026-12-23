@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getPublicTable } from '@/lib/board/data';
 import { isToday } from '@/lib/board/expiry';
 import { pageMeta } from '@/lib/seo/pageMeta';
-import { EmergencyCard } from '@/components/safety/EmergencyHelp';
+import { EmergencyCard, SafetyLink } from '@/components/safety/EmergencyHelp';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
 import { cityName, label, getMarket } from '@/lib/markets';
 import { currentUser, serviceDb } from '@/lib/server/clients';
@@ -204,7 +204,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
               Meet clean
             </p>
             <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
-            <Link href="/safety" className="link-quiet">How we keep meetups safe</Link>
+            <SafetyLink />
           </div>
           {country && <EmergencyCard city={cName} country={country} />}
           {user && state !== 'host' && <ReportButton kind="table" target={t.id} memberLabel="this host" />}

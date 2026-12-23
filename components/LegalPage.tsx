@@ -16,7 +16,7 @@ const LEGAL_LINKS = [
   { href: '/delete-account', label: 'Delete account' },
 ];
 
-/** Terms, Privacy and other policy pages: a flat editorial column with a numbered section list. */
+/** Terms, Privacy and other policy pages: a flat editorial column with a list of sections. Phones use the footer links; the side menu is for wide screens. */
 export function LegalPage({
   title,
   intro,
@@ -44,10 +44,9 @@ export function LegalPage({
         <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">{intro}</div>
         <p className="num mt-3 text-xs text-muted">Last updated {updated}</p>
         <div className="mt-8 divide-y divide-hairline border-t border-hairline">
-          {sections.map((s, i) => (
+          {sections.map((s) => (
             <section key={s.title} id={s.id} className="scroll-mt-24 py-6">
               <h2 className="text-lg font-semibold text-ink">
-                <span className="num mr-2 text-accent-strong">{String(i + 1).padStart(2, '0')}</span>
                 {s.title}
               </h2>
               <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_a]:font-semibold [&_a]:text-accent-strong [&_a]:underline [&_a]:decoration-ink/25 [&_a]:underline-offset-4 [&_a:hover]:decoration-ink [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
@@ -56,13 +55,6 @@ export function LegalPage({
             </section>
           ))}
         </div>
-        <nav className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-accent-strong md:hidden" aria-label="Policy pages">
-          {LEGAL_LINKS.map((l) => (
-            <Link key={l.href} href={l.href}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
       </article>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo/pageMeta';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { Check } from 'lucide-react';
@@ -8,11 +9,11 @@ import { WebOnly } from '@/components/billing/WebOnly';
 import { CheckoutButtons } from './CheckoutButtons';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Local Pass',
   description: 'Meet in Asia is free to use. Local Pass ($4 a month or $36 a year, the same price for everyone) adds more open meetups and posting in all four cities.',
-  alternates: { canonical: 'https://meetin.asia/plus' },
-};
+  path: '/plus',
+});
 
 export default async function PlusPage() {
   const [user, h] = await Promise.all([currentUser(), headers()]);

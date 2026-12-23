@@ -72,6 +72,14 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('seat functions are for the server only', ['join_waitlist', 'leave_seat', 'reschedule_meetup'].every((f) => new RegExp(`revoke all on function public.${f}[^;]+from public, anon, authenticated`).test(sql) && new RegExp(`grant execute on function public.${f}[^;]+to service_role;`).test(sql)));
 }
 
+// --- Old member data stays locked --------------------------------------------------------------------------------------
+{
+  const sql = fs.readFileSync('supabase/migrations/20261223_03_lock_member_data.sql', 'utf8');
+  check('profiles: own row only', /for select to authenticated using \(\(select auth\.uid\(\)\) = id\)/.test(sql) && !/using \(true\)/.test(sql));
+  check('visiting_pass_until is guarded', /protected_cols text\[\] := array\[[^\]]*'visiting_pass_until'/.test(sql));
+  check('nothing is deleted', !/\bdrop (table|column|schema)|\btruncate\b|\bdelete from\b/i.test(sql.replace(/drop table public\.%I/, '')));
+}
+
 // --- Intro cards: 7 days, then hidden until "Still around" -------------------------------------------------------------
 {
   const created = at('2026-12-10T08:00:00Z');

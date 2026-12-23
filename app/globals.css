@@ -336,7 +336,7 @@ a.link:focus-visible { text-decoration: underline; }
 @keyframes mia-pop { 0% { opacity: 0; transform: scale(0.84); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
 
 /* Route and view changes (RouteEnter re-mounts on pathname change): a soft editorial settle. */
-.route-enter { animation: mia-route 220ms var(--ease-editorial) backwards; backface-visibility: hidden; }
+.route-enter { animation: mia-route 220ms var(--ease-editorial) backwards; }
 /* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
 .motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */

@@ -20,7 +20,6 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/terms', label: 'Terms' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/contact', label: 'Contact' },
-      { href: '/delete-account', label: 'Delete account' },
     ],
   },
 ];
@@ -76,7 +75,10 @@ export function SiteFooter() {
           <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}. <Link href="/cities#photo-credits" className="link">Sources and edits</Link></p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
-            <span>No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.</span>
+            <span>
+              No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.{' '}
+              <Link href="/delete-account" className="inline-block py-2 underline-offset-4 hover:text-ink hover:underline">Delete account</Link>
+            </span>
           </div>
         </div>
       </div>
