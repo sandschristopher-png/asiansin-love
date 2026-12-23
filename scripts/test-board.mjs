@@ -117,6 +117,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('no duplicates', !markets.validChipList(['coffee_hangouts', 'coffee_hangouts'], 2));
   check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
   check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
+  check('groups are capped at 4 people', markets.GROUP_SIZES.map((g) => `${g.key}:${g.seats}`).join(',') === 'one_on_one:2,small_3_4:4' && !markets.isGroupSize('small_5_6'));
   check('launch cities only', markets.CITY_SLUGS.join(',') === 'manila,cebu-city,phnom-penh');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
   check('no coworking wording in chips', !/cowork/i.test(keys + labels));

@@ -1,7 +1,7 @@
 /**
  * Launch markets and the fixed option lists of the Weekly Board. The single source for cities, districts, time slots,
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
- * supabase/migrations/20261218_0[2-4]_*.sql list exactly the same keys (scripts/test-board.mjs checks the two agree).
+ * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired small_5_6 (scripts/test-board.mjs checks the two agree).
  *
  * Launch scope: Philippines (Metro Manila, Cebu City) and Cambodia (Phnom Penh). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
@@ -128,10 +128,10 @@ export const TIME_SLOTS = [
 ] as const;
 export type TimeSlot = (typeof TIME_SLOTS)[number]['key'];
 
+/** Sizes a host can pick: 4 people at most. The database still accepts the retired small_5_6 so older meetups keep working. */
 export const GROUP_SIZES = [
   { key: 'one_on_one', label: '1-on-1', seats: 2 },
   { key: 'small_3_4', label: '3 to 4 people', seats: 4 },
-  { key: 'small_5_6', label: '5 to 6 people', seats: 6 },
 ] as const;
 export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
 

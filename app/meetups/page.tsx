@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "This week's meetups",
-  description: 'Meetups and small-group hangouts with open seats in Metro Manila, Cebu City, and Phnom Penh. Public places, morning, afternoon, or evening slots, 2 to 6 seats.',
+  description: 'Meetups and small-group hangouts with open seats in Metro Manila, Cebu City, and Phnom Penh. Public places, morning, afternoon, or evening slots, 2 to 4 seats.',
   alternates: { canonical: 'https://meetin.asia/meetups' },
 };
 
