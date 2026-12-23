@@ -32,9 +32,9 @@ const FEATURE = 'photo-ring photo-feature overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
-  { title: 'Post a meetup', body: 'Pick a public place, a day coming up, and how many seats are open.' },
+  { title: 'Post a meetup', body: 'Heading to a class on Saturday? Pick the studio or park, the day, and how many people can join you.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old meetups clear out on their own once they pass.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and roll out your mats. Old meetups clear out on their own once they pass.' },
 ];
 
 export default async function Home() {
@@ -82,18 +82,18 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works (paper): Camille on the grass in a square 12px frame, three staggered steps beside her.
+      {/* 3. Yoga and how it works (paper): Camille in the yoga studio, uncropped 4:3 (her reflection is on the left edge), three steps beside her.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative aspect-square w-full max-w-[440px] lg:max-w-[400px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-solo.webp"
-              alt="Camille sitting on the grass with a rolled exercise mat and water bottle after a casual park workout"
-              width={1200}
-              height={1600}
-              sizes="(min-width: 1024px) 400px, (min-width: 480px) 440px, calc(100vw - 40px)"
-              className="block h-full w-full object-cover object-[50%_90%]"
+              src="/images/hero/yoga-studio.webp"
+              alt="Camille smiling on her yoga mat in a mirrored studio, with other people on their mats across the room"
+              width={2000}
+              height={1500}
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
+              className="block h-auto w-full"
               quality={95}
               draggable={false}
               data-protect-photo
@@ -102,7 +102,10 @@ export default async function Home() {
           </Reveal>
           <div className="min-w-0 max-w-[480px] lg:justify-self-start">
             <Reveal delay={0.05}>
-              <h2 className={H2}>How it works</h2>
+              <h2 className={H2}>Meet up for yoga</h2>
+              <p className={`mt-4 max-w-[46ch] ${BODY}`}>
+                A morning class or a slow stretch after work is more fun with company. Here is how it works.
+              </p>
             </Reveal>
             <div className="mt-6 space-y-6">
               {STEPS.map((s, i) => (
