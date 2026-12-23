@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMeta({
   title: "This week's meetups",
-  description: 'Open public meetups in Metro Manila, Cebu City, and Phnom Penh. Coffee, walks, movies, and lunch in small groups of up to 6. Free to join, 18+.',
+  description: 'Open public meetups in Metro Manila, Cebu City, Phnom Penh, and Bangkok. Coffee, walks, movies, and lunch in small groups of up to 6. Free to join, 18+.',
   path: '/meetups',
 });
 

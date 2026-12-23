@@ -46,7 +46,7 @@ export interface PerkInfo {
 
 export const LOCAL_PASS_PERKS: readonly PerkInfo[] = [
   { key: 'extra_tables', label: 'Up to 3 active meetups', detail: 'Host more than one meetup at a time.', live: true },
-  { key: 'multi_city', label: 'Post in all three cities', detail: 'Post meetups in Metro Manila, Cebu City, and Phnom Penh, wherever you are headed.', live: true },
+  { key: 'multi_city', label: 'Post in all four cities', detail: 'Post meetups in Metro Manila, Cebu City, Phnom Penh, and Bangkok, wherever you are headed.', live: true },
   { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a meetup card to the same slot next week in one tap.', live: false },
   { key: 'waitlist', label: 'Waitlist on full meetups', detail: 'Get the next open seat when someone drops out.', live: false },
   { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a meetup is posted in your district.', live: false },

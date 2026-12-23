@@ -26,10 +26,13 @@ alter table public.table_passes drop constraint if exists table_passes_city_chec
 alter table public.table_passes add constraint table_passes_city_check
   check (city is null or city in ('cebu-city', 'manila', 'phnom-penh', 'bangkok'));
 
+-- Stays security invoker, as it is live. The empty search_path keeps the Supabase security advisor clean.
 create or replace function public.city_time_zone(p_city text)
 returns text
 language sql
 immutable
+security invoker
+set search_path = ''
 as $$
   select case p_city
     when 'cebu-city' then 'Asia/Manila'
@@ -43,6 +46,8 @@ $$;
 create or replace function public.new_table_code(p_city text)
 returns text
 language plpgsql
+volatile
+security invoker
 set search_path = public
 as $$
 declare

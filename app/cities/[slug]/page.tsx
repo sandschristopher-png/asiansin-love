@@ -14,6 +14,7 @@ import { currentUser } from '@/lib/server/clients';
 import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
 import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
 import { pageMeta } from '@/lib/seo/pageMeta';
+import { ThailandSafety } from '@/components/safety/ThailandSafety';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = getMarket(slug);
   if (!m) return {};
   const title = `${m.name} meetups and small group hangouts`;
-  const description = `Free public meetups in ${m.name}: coffee, walks, movies, and lunch around ${m.hubs.join(', ')}. Open to locals, newcomers, and travelers. 18+.`;
+  const description = m.shareDescription ?? `Free public meetups in ${m.name}: coffee, walks, movies, and lunch around ${m.hubs.join(', ')}. Open to locals, newcomers, and travelers. 18+.`;
   const keywords = [
     `${m.name} meetups`,
     `${m.name} hangouts`,
@@ -122,8 +123,23 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               Public cafes, parks, malls, and coworking spaces with other people around, in {market.hubs.join(', ')}, and nearby.
               Private homes, condos, and hotel rooms are never allowed.
             </p>
+            {market.areas && (
+              <dl className="space-y-2 pt-1 text-[14px] leading-relaxed text-muted">
+                {market.areas.map((x) => (
+                  <div key={x.district}>
+                    <dt className="font-semibold text-ink">{x.district}</dt>
+                    <dd>{x.stations}. Try {x.landmarks}.</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </div>
+        {market.country === 'Thailand' && (
+          <div className="mx-auto max-w-[1160px] px-5 pb-12 sm:px-8 md:pb-16">
+            <div className="max-w-[560px]"><ThailandSafety /></div>
+          </div>
+        )}
       </section>
     </>
   );

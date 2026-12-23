@@ -11,13 +11,13 @@ export const fail = (error: string, status = 400, extra: Record<string, unknown>
 
 const MESSAGES: Record<string, string> = {
   INTRO_CARD_REQUIRED: 'Post your intro card first.',
-  TABLE_BAD_CITY: 'Pick Metro Manila, Cebu City or Phnom Penh.',
+  TABLE_BAD_CITY: 'Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.',
   TABLE_BAD_PLACE: 'Name a public place or neighborhood, like IT Park or BKK1.',
   TABLE_PLACE_NOT_CONFIRMED: 'Confirm the place is public: no private homes or hotel rooms.',
   TABLE_BAD_DATE: 'Pick a day within the next two weeks.',
   TABLE_SLOT_PASSED: 'That time slot has already ended.',
   TABLE_BAD_SLOT: 'Pick morning, afternoon or evening.',
-  TABLE_HOME_CITY_ONLY: 'Meetups go in your intro card city. Local Pass lets you post in all three cities.',
+  TABLE_HOME_CITY_ONLY: 'Meetups go in your intro card city. Local Pass lets you post in all four cities.',
   ONE_ACTIVE_TABLE: 'You already host the maximum number of open meetups.',
   TABLE_NOT_OPEN: 'This meetup is no longer taking requests.',
   TABLE_FULL: 'This meetup is full.',

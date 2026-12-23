@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMeta({
   title: 'City boards',
-  description: 'Pick a city and see what is on. Free public meetups for locals, newcomers, and travelers in Metro Manila, Cebu City, and Phnom Penh.',
+  description: 'Pick a city and see what is on. Free public meetups for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok.',
   path: '/cities',
 });
 
@@ -27,13 +27,13 @@ export default async function CitiesPage() {
           <SectionHeading
             as="h1"
             title="Pick a city board"
-            lead="We are starting small on purpose: three cities, public places only, and meetups up to two weeks ahead. More cities open as these boards fill up."
+            lead="We are starting small on purpose: four cities, public places only, and meetups up to two weeks ahead. More cities open as these boards fill up."
           />
           <div className="mb-8 md:mb-10">
             <ShareBoardButton city={null} cityName={null} pathOverride="/cities" label="Share cities" />
           </div>
         </div>
-        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
           {MARKETS.map((m, i) => (
             <Reveal key={m.slug} variant="media" delay={i * 0.07}>
               <CityLoungeCard market={m} counts={counts[m.slug]} priority={i === 0} />
@@ -69,7 +69,7 @@ export default async function CitiesPage() {
           </Reveal>
         </div>
         {MARKETS.some((m) => m.imageCredit) && (
-          <p className="mt-6 text-xs leading-relaxed text-muted">
+          <p id="photo-credits" className="mt-6 scroll-mt-24 text-xs leading-relaxed text-muted">
             City photos from Wikimedia Commons:{' '}
             {MARKETS.filter((m) => m.imageCredit).map((m, i, all) => (
               <span key={m.slug}>
@@ -77,7 +77,8 @@ export default async function CitiesPage() {
                 {m.imageCredit!.author} (<a href={m.imageCredit!.licenseUrl} className="link" rel="noopener noreferrer" target="_blank">{m.imageCredit!.license}</a>)
                 {i < all.length - 1 ? '; ' : '.'}
               </span>
-            ))}
+            ))}{' '}
+            Photos are cropped and resized. Share preview images also add the city name and our name.
           </p>
         )}
       </section>

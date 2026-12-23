@@ -39,6 +39,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
   const [posted, setPosted] = useState<{ id: string; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const market = MARKETS.find((m) => m.slug === city);
   const now = new Date();
   const cityDates = (dates[city] ?? []).filter((d) => TIME_SLOTS.some((s) => isBookable(city, d, s.key, now)));
 
@@ -155,7 +156,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
             value={place}
             maxLength={PLACE_MAX}
             onChange={(e) => setPlace(e.target.value)}
-            placeholder={PLACE_PLACEHOLDER}
+            placeholder={market?.placeExample ?? PLACE_PLACEHOLDER}
             autoComplete="off"
             required
           />
@@ -261,6 +262,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
           placeholder="Meeting near the entrance 10 minutes early."
         />
         <span className="hint mt-1 block">No links, handles, phone numbers or emails.</span>
+        {market?.outdoorTip && <span className="hint mt-1 block">{market.outdoorTip}</span>}
       </label>
 
       <Turnstile key={tsKey} onToken={setToken} />

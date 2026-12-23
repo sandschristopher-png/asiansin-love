@@ -34,6 +34,10 @@ const D = 24 * H;
 }
 
 // --- Local date across the UTC midnight -----------------------------------------------------------------------------
+{
+  const bk = expiry.slotWindow('bangkok', '2026-12-28', 'morning');
+  check('bangkok morning is 8 AM to 12 PM at +07', bk.startsAt.toISOString() === '2026-12-28T01:00:00.000Z' && bk.endsAt.toISOString() === '2026-12-28T05:00:00.000Z' && markets.getMarket('bangkok').timeZone === 'Asia/Bangkok');
+}
 check('local date in Manila is ahead of UTC late evening', expiry.localDate('manila', at('2026-12-17T17:30:00Z')) === '2026-12-18');
 check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-penh', at('2026-12-17T16:30:00Z')) === '2026-12-17');
 
@@ -118,14 +122,14 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
   check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
   check('hosts pick up to 6 (default) or up to 4, and 1 on 1 is retired but still labelled', markets.GROUP_SIZES.map((g) => `${g.key}:${g.seats}`).join(',') === 'small_5_6:6,small_3_4:4' && !markets.isGroupSize('one_on_one') && markets.label.group('one_on_one') === '2 people');
-  check('launch cities only', markets.CITY_SLUGS.join(',') === 'manila,cebu-city,phnom-penh');
+  check('launch cities only', markets.CITY_SLUGS.join(',') === 'manila,cebu-city,phnom-penh,bangkok');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
   check('no coworking wording in chips', !/cowork/i.test(keys + labels));
 }
 
 // --- TS lists agree with the SQL constraints --------------------------------------------------------------------------------
 {
-  const sql = ['03_intro_cards', '04_tables'].map((f) => fs.readFileSync(`supabase/migrations/20261218_${f}.sql`, 'utf8')).join('\n');
+  const sql = ['20261218_03_intro_cards', '20261218_04_tables', '20261223_02_bangkok'].map((f) => fs.readFileSync(`supabase/migrations/${f}.sql`, 'utf8')).join('\n');
   for (const c of markets.CHIPS) check(`SQL lists chip ${c.key}`, sql.includes(`'${c.key}'`));
   check('SQL has no open_to_dating', !sql.includes('open_to_dating'));
   check('SQL 03/04 drop the old coworking chip', !sql.includes('coworking_walks'));
@@ -139,7 +143,7 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
 
 // --- Public place: free text, public places only ----------------------------------------------------------------------------
 {
-  for (const ok of ['IT Park', 'The Walk, Cebu IT Park', 'Ayala Triangle Gardens', 'BKK1', 'Coffee House on Mango Ave', 'Bonifacio High Street, BGC']) {
+  for (const ok of ['IT Park', 'The Walk, Cebu IT Park', 'Ayala Triangle Gardens', 'BKK1', 'Coffee House on Mango Ave', 'Bonifacio High Street, BGC', 'Benjakitti Park', 'Lumphini Park, MRT Si Lom Exit 1', 'Cafe on Soi Ari 1', 'Terminal 21, BTS Asok']) {
     const r = place.checkPlace(ok);
     check(`public place accepted: ${ok}`, r.ok && r.place === ok, JSON.stringify(r));
   }

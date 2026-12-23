@@ -7,6 +7,7 @@ import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
 import { ReportButton } from '@/components/safety/ReportButton';
+import { ThailandSafety } from '@/components/safety/ThailandSafety';
 import { postJson } from '@/lib/client/api';
 import { LIMITS, TIME_SLOTS } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
@@ -139,6 +140,7 @@ export function PassView(p: PassViewProps) {
           <p>Stay at the public place on this pass. Never send money, load or crypto. Leave any time; you owe nobody your time.</p>
           <Link href="/safety" className="link-quiet">Safety guide</Link>
         </section>
+        {p.city === 'bangkok' && <ThailandSafety />}
         {others.map((o) => (
           <ReportButton key={o.user_id} kind="member" target={o.user_id} memberLabel={o.name} buttonLabel={`Report ${o.name}`} />
         ))}

@@ -32,7 +32,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, and Phnom Penh. Post a meetup, grab a seat, and say hi. 18+.';
+  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, Phnom Penh, and Bangkok. Post a meetup, grab a seat, and say hi. 18+.';
 const SHARE_IMAGE = shareImage();
 
 export const metadata: Metadata = {
@@ -51,6 +51,8 @@ export const metadata: Metadata = {
     'BKK1 Phnom Penh social club',
     'Riverside Phnom Penh hangouts',
     'Tuol Tom Poung meetups',
+    'Bangkok meetups',
+    'Bangkok small group hangouts',
     'new in town',
     'activities and walks',
     'small group hangouts',

@@ -19,6 +19,7 @@ const SEEDS: Seed[] = [
   ['manila', 'MN-9P', 'Ayala Triangle walk then coffee', 0, 'evening', 'small_3_4', 1, 'activities_walks', 'Paolo', 2, 'Ayala Triangle Gardens, Makati'],
   ['manila', 'MN-3T', 'Board games at High Street', 3, 'evening', 'small_5_6', 4, 'friends_locals', 'Rina', 4, 'Bonifacio High Street, BGC'],
   ['phnom-penh', 'PP-5H', 'Khmer and English coffee swap', 1, 'morning', 'small_3_4', 1, 'coffee_hangouts', 'Sophea', 6, 'Street 278 cafe row, BKK1'],
+  ['bangkok', 'BK-4T', 'Morning walk at Benjakitti Park', 1, 'morning', 'small_5_6', 3, 'activities_walks', 'Nok', 2, 'Benjakitti Park, MRT Queen Sirikit side'],
   ['phnom-penh', 'PP-8W', 'Sunset riverside walk', 2, 'evening', 'small_3_4', 1, 'new_in_town', 'Dara', 1, 'Sisowath Quay riverside'],
 ];
 
@@ -53,6 +54,6 @@ export function previewTables(city: CitySlug | null, now: Date): BoardTable[] {
 }
 
 export function previewCounts(city: CitySlug, now: Date): BoardCounts {
-  const people: Record<CitySlug, number> = { 'cebu-city': 8, manila: 11, 'phnom-penh': 5 };
+  const people: Record<CitySlug, number> = { 'cebu-city': 8, manila: 11, 'phnom-penh': 5, bangkok: 7 };
   return { tables_open: previewTables(city, now).length, people_around: people[city], tables_wrapped: 2 };
 }

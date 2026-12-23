@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-const CORE_ROUTES = ['/', '/meetups', '/cities', '/cities/manila', '/cities/cebu-city', '/cities/phnom-penh', '/safety'] as const;
+const CORE_ROUTES = ['/', '/meetups', '/cities', '/cities/manila', '/cities/cebu-city', '/cities/phnom-penh', '/cities/bangkok', '/safety'] as const;
 
 function canScrollAncestor(start: EventTarget | null, deltaY: number): boolean {
   let el = start instanceof Element ? start : null;

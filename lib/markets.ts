@@ -3,18 +3,18 @@
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
  * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired one_on_one (scripts/test-board.mjs checks the two agree).
  *
- * Launch scope: Philippines (Metro Manila, Cebu City) and Cambodia (Phnom Penh). English only.
+ * Launch scope: Philippines (Metro Manila, Cebu City) Cambodia (Phnom Penh) and Thailand (Bangkok). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
  */
 
-export const CITY_SLUGS = ['manila', 'cebu-city', 'phnom-penh'] as const;
+export const CITY_SLUGS = ['manila', 'cebu-city', 'phnom-penh', 'bangkok'] as const;
 export type CitySlug = (typeof CITY_SLUGS)[number];
 
 export interface Market {
   slug: CitySlug;
   name: string;
-  country: 'Philippines' | 'Cambodia';
-  timeZone: 'Asia/Manila' | 'Asia/Phnom_Penh';
+  country: 'Philippines' | 'Cambodia' | 'Thailand';
+  timeZone: 'Asia/Manila' | 'Asia/Phnom_Penh' | 'Asia/Bangkok';
   /** Fixed UTC offset in hours (neither zone observes daylight saving). */
   utcOffsetHours: 8 | 7;
   districts: readonly string[];
@@ -35,9 +35,16 @@ export interface Market {
   imageCredit: { author: string; license: string; licenseUrl: string; source: string } | null;
   /** Alt text for the city photo. */
   imageAlt: string;
+  /** Share description, when the city has its own. */
+  shareDescription?: string;
+  /** Rail stops and lasting public landmarks by district. Cafes come and go, so none are named. */
+  areas?: readonly { district: string; stations: string; landmarks: string }[];
+  /** Placeholder and one planning tip on the post form. */
+  placeExample?: string;
+  outdoorTip?: string;
 }
 
-/** In display order everywhere: Metro Manila, Cebu City, Phnom Penh. */
+/** In display order everywhere: Metro Manila, Cebu City, Phnom Penh, Bangkok. */
 export const MARKETS: readonly Market[] = [
   {
     slug: 'manila',
@@ -102,6 +109,37 @@ export const MARKETS: readonly Market[] = [
       source: 'https://commons.wikimedia.org/wiki/File:Skyline_of_Phnom_Penh.jpg',
     },
   },
+  {
+    slug: 'bangkok',
+    name: 'Bangkok',
+    country: 'Thailand',
+    timeZone: 'Asia/Bangkok',
+    utcOffsetHours: 7,
+    districts: ['Asok / Phrom Phong', 'Ari', 'Silom / Sathorn', 'Other'],
+    hubs: ['Asok', 'Ari', 'Silom'],
+    ideas: 'Park walks, coffee, lunch, and coworking',
+    center: [13.7367, 100.5605],
+    blurb: 'Park walks near Asok, slow coffee in Ari, and lunch around Silom.',
+    image: '/cities/bangkok.webp',
+    imageSize: [1200, 900],
+    imageAlt: 'Raised skywalk over the wetlands of Benjakitti Forest Park with the Bangkok skyline behind',
+    imageCredit: {
+      author: 'Supanut Arunoprayote',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Benjakitti_Forest_Park_(I).jpg',
+    },
+    shareDescription:
+      'Meet locals, expats, and travelers in Bangkok for coffee, lunch, walks, and coworking in public places. Small groups, up to 6 people.',
+    areas: [
+      { district: 'Asok / Phrom Phong', stations: 'BTS Asok, MRT Sukhumvit, BTS Phrom Phong', landmarks: 'Benjakitti Park and Terminal 21' },
+      { district: 'Ari', stations: 'BTS Ari', landmarks: 'the cafe streets off Phahonyothin Road' },
+      { district: 'Silom / Sathorn', stations: 'BTS Sala Daeng, MRT Si Lom, BTS Chong Nonsi, MRT Lumphini', landmarks: 'Lumphini Park' },
+    ],
+    placeExample: 'Benjakitti Park, or a cafe near BTS Ari',
+    outdoorTip:
+      'Planning a walk at Benjakitti or Lumphini? Add a nearby backup cafe or station exit to your note, for heavy rain or high PM2.5 days (especially January to April).',
+  },
 ];
 
 export function isCitySlug(v: unknown): v is CitySlug {
@@ -149,7 +187,7 @@ export const CHIPS = [
 ] as const;
 export type ChipKey = (typeof CHIPS)[number]['key'];
 
-export const LANGUAGES = ['English', 'Tagalog', 'Cebuano', 'Khmer', 'Other'] as const;
+export const LANGUAGES = ['English', 'Tagalog', 'Cebuano', 'Khmer', 'Thai', 'Other'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const OPENERS = [

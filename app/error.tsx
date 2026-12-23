@@ -22,7 +22,7 @@ export default function GlobalRouteError({
       </h1>
       <p className="text-[15px] leading-[1.6] text-ink-soft">
         Your connection may have dropped for a moment. Try reloading, or head back to the open meetups across Metro Manila, Cebu
-        City, and Phnom Penh.
+        City, Phnom Penh, and Bangkok.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="button" onClick={reset} className="btn-primary">

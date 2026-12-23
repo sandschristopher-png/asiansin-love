@@ -171,6 +171,16 @@
   @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-canvas transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.97];
 }
 
+/* Thailand emergency panel: flat, 8px corners, the one place with a muted red outline. */
+.safety-panel { border: 1.5px solid var(--color-danger-deep); border-radius: 8px; background: var(--color-card, #fff); }
+.btn-safety, .btn-safety-primary {
+  @apply inline-flex min-h-[48px] w-full items-center justify-center rounded-[8px] px-4 text-[15px] font-semibold leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+}
+.btn-safety { border: 1.5px solid var(--color-danger-deep); color: var(--color-danger-deep); background: transparent; }
+.btn-safety:hover { background: color-mix(in srgb, var(--color-danger-deep) 6%, transparent); }
+.btn-safety-primary { background: var(--color-danger-deep); color: #fff; }
+.btn-safety-primary:hover { background: color-mix(in srgb, var(--color-danger-deep) 88%, black); }
+
 /* A soft circle behind a small icon (section headings, the emergency note). */
 .icon-circle {
   @apply inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-button-mint text-accent;

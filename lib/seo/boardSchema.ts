@@ -22,6 +22,7 @@ export function siteJsonLd(): string {
           { '@type': 'AdministrativeArea', name: 'Metro Manila', addressCountry: 'PH' },
           { '@type': 'City', name: 'Cebu City', addressCountry: 'PH' },
           { '@type': 'City', name: 'Phnom Penh', addressCountry: 'KH' },
+          { '@type': 'City', name: 'Bangkok', addressCountry: 'TH' },
         ],
       },
       {
@@ -39,7 +40,7 @@ export function siteJsonLd(): string {
 /** City board CollectionPage + BreadcrumbList + Place + live Event JSON-LD for /cities/[slug]. */
 export function cityBoardJsonLd(market: Market, tables: readonly BoardTable[]): string {
   const url = `${SITE_URL}/cities/${market.slug}`;
-  const countryCode = market.country === 'Philippines' ? 'PH' : 'KH';
+  const countryCode = { Philippines: 'PH', Cambodia: 'KH', Thailand: 'TH' }[market.country];
 
   const events = tables.slice(0, 12).map((t) => ({
     '@type': 'SocialEvent',

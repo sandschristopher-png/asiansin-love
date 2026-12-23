@@ -10,7 +10,7 @@ import { CheckoutButtons } from './CheckoutButtons';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Local Pass',
-  description: 'Meet in Asia is free to use. Local Pass ($4 a month or $36 a year, the same price for everyone) adds more open meetups and posting in all three cities.',
+  description: 'Meet in Asia is free to use. Local Pass ($4 a month or $36 a year, the same price for everyone) adds more open meetups and posting in all four cities.',
   alternates: { canonical: 'https://meetin.asia/plus' },
 };
 

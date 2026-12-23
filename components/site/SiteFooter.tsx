@@ -50,7 +50,7 @@ export function SiteFooter() {
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            Small public meetups and easy group hangouts across Metro Manila, Cebu City, and Phnom Penh.
+            Small public meetups and easy group hangouts across Metro Manila, Cebu City, Phnom Penh, and Bangkok.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -73,7 +73,7 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto max-w-[1160px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-muted sm:px-8">
         <div className="space-y-2 border-t border-hairline/50 pt-6">
-          <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}</p>
+          <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}. <Link href="/cities#photo-credits" className="link">Sources and edits</Link></p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
             <span>No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.</span>

@@ -18,11 +18,11 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
     a: 'A board for small public meetups of up to 6 people, or up to 4 if the host prefers. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
   },
   { id: 'cost', q: 'Is it free?', a: 'Yes. Browsing, posting a meetup, asking for a seat, and checking in are free. You can have one open meetup at a time.' },
-  { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our three cities.' },
+  { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our four cities.' },
   {
     id: 'cities',
-    q: 'Why Metro Manila, Cebu City, and Phnom Penh?',
-    a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose three cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
+    q: 'Why Metro Manila, Cebu City, Phnom Penh, and Bangkok?',
+    a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose four cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
   },
   {
     id: 'post',

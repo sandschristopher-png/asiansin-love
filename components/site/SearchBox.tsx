@@ -22,7 +22,7 @@ const CITY_ITEMS: Item[] = MARKETS.map((m) => ({
 }));
 
 /**
- * City search. The three launch cities are built in; Enter opens the top result. A white rounded-full bar with a
+ * City search. The four launch cities are built in; Enter opens the top result. A white rounded-full bar with a
  * control-green edge (focus-within adds an accent ring), 36px (h-9) tall to sit on the Join button's midline.
  */
 export function SearchBox({

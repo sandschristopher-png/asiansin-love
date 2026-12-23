@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
 
-  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City or Phnom Penh.');
+  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.');
   const place = checkPlace(b.place);
   if (!place.ok) return fail(place.error);
   if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');

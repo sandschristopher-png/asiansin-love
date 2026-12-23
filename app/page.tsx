@@ -167,16 +167,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 6. City boards (paper): three open columns in a fixed order, each settling in 70ms after the last. */}
+      {/* 6. City boards (paper): four open columns in a fixed order, each settling in 70ms after the last. */}
       <section className={`band-ground ${BAND}`}>
         <div className={WRAP}>
           <Reveal>
             <div className="mb-6 max-w-[640px] space-y-2">
               <h2 className={H2}>Pick a city board</h2>
-              <p className="text-[15px] leading-relaxed text-ink-soft">{"Three cities for now. Pick yours and see what's coming up."}</p>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{"Four cities for now. Pick yours and see what's coming up."}</p>
             </div>
           </Reveal>
-          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
             {MARKETS.map((m, i) => (
               <Reveal key={m.slug} variant="media" delay={i * 0.07}>
                 <CityLoungeCard market={m} counts={counts[m.slug]} />
@@ -192,7 +192,7 @@ export default async function Home() {
           <div className="min-w-0">
             <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">See who is free</h2>
             <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-muted">
-              Metro Manila, Cebu City, and Phnom Penh. One board each, free to join.
+              Metro Manila, Cebu City, Phnom Penh, and Bangkok. One board each, free to join.
             </p>
           </div>
           <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>

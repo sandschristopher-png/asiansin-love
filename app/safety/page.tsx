@@ -3,6 +3,8 @@ import { pageMeta } from '@/lib/seo/pageMeta';
 import { Phone } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SUPPORT_EMAIL } from '@/lib/support';
+import { EMERGENCY } from '@/lib/safety/emergency';
+import { ThailandSafety } from '@/components/safety/ThailandSafety';
 
 export const metadata: Metadata = pageMeta({
   title: 'Safety: how the board stays safe',
@@ -84,11 +86,8 @@ const RULES: Rule[] = [
   },
 ];
 
-/** Local emergency lines for the launch cities. 117 is the Cambodian police. */
-const EMERGENCY = [
-  { number: '911', where: 'Philippines' },
-  { number: '117', where: 'Cambodia police' },
-];
+/** The Philippines and Cambodia have one number each; Thailand has its own panel below. */
+const LINES = [...EMERGENCY.Philippines, ...EMERGENCY.Cambodia];
 
 export default function SafetyPage() {
   return (
@@ -98,7 +97,7 @@ export default function SafetyPage() {
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
-            Metro Manila, Cebu City, and Phnom Penh.
+            Metro Manila, Cebu City, Phnom Penh, and Bangkok.
           </p>
         </div>
       </section>
@@ -139,11 +138,12 @@ export default function SafetyPage() {
             </div>
           </div>
           <div className="grid flex-none gap-3 sm:grid-cols-2">
-            {EMERGENCY.map((e) => (
+            {LINES.map((e) => (
               <a key={e.number} href={`tel:${e.number}`} className="btn-urgent num">Call {e.number} ({e.where})</a>
             ))}
           </div>
         </Reveal>
+        <div className="mt-6 max-w-[560px]"><ThailandSafety title="In Bangkok" /></div>
       </section>
     </>
   );

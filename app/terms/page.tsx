@@ -17,8 +17,8 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Meet in Asia is a city social board for public meetups and small-group hangouts in Metro Manila, Cebu City and Phnom
-          Penh. You must be <strong>at least 18 years old</strong> (or the age of majority where you live, if higher) to create an
+          Meet in Asia is a city social board for public meetups and small-group hangouts in Metro Manila, Cebu City, Phnom
+          Penh, and Bangkok. You must be <strong>at least 18 years old</strong> (or the age of majority where you live, if higher) to create an
           account. By signing up you confirm that you meet this requirement and that what you post about yourself is true.
         </p>
         <p>One person, one account. Accounts may not be shared, sold or transferred.</p>
@@ -88,7 +88,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Browsing, your intro card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
-          subscription that adds more active meetups and posting in all three cities. It costs the same for everyone:
+          subscription that adds more active meetups and posting in all four cities. It costs the same for everyone:
         </p>
         <ul>
           <li>Monthly: $4 USD per month.</li>
