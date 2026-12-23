@@ -147,7 +147,9 @@ const CAT1: Entry[] = [
   'girlfriend experience', 'gfe',
   ['bj', { cue: 'adult' }], ['hj', { cue: 'adult' }], 'cbj', 'bbbj', ['cim', { cue: 'adult' }], ['cof', { cue: 'adult' }], 'dtf',
   'one night stand', 'friends with benefits', 'fwb', 'casual sex', 'paid sex', 'sex for money', 'pay for sex',
-  ['short time', { notNext: ['ago', 'later', 'before', 'frame', 'period', 'span', 'notice', 'away'] }],
+  // "Just a short time in Bangkok" is a trip. With a hotel, a room or a price it is an offer.
+  'short time in hotel', 'short time in a hotel', 'short time in my hotel', 'short time in my room', 'short time in your room',
+  ['short time', { notNext: ['in', 'ago', 'later', 'before', 'frame', 'period', 'span', 'notice', 'away'] }],
   ['long time', { cue: 'rates' }],
   ['longtime', { cue: 'rates' }],
   'overnight rate', 'hourly rate', 'my rate', 'incall', 'in-call', 'outcall', 'out-call', 'hotel meet', 'motel meet',

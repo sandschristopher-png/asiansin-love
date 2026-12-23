@@ -19,7 +19,7 @@ import { validateBio } from '@/lib/moderation/textFilter';
 import { evaluateMasterSafety } from '@/lib/safety/masterSafetyRules';
 
 export type PrepublishMode = 'public' | 'pass_note';
-export type PrepublishCategory = 'contact' | 'payment' | 'off_platform' | 'harassment' | 'adult' | 'empty' | 'too_long';
+export type PrepublishCategory = 'contact' | 'payment' | 'off_platform' | 'harassment' | 'adult' | 'dating' | 'empty' | 'too_long';
 
 export interface PrepublishResult {
   ok: boolean;
@@ -38,6 +38,7 @@ const REASONS: Record<PrepublishCategory, string> = {
   off_platform: 'Keep plans on Meet in Asia until you meet. No moving the chat to other apps.',
   harassment: 'Comments about bodies or sexual remarks are not allowed.',
   adult: 'Adult content and solicitation are not allowed.',
+  dating: 'Meet in Asia is for friends and small groups, not dating.',
   empty: 'Write a few words first.',
   too_long: 'That is longer than allowed.',
 };
@@ -55,6 +56,10 @@ const PAYMENT_RULES: RegExp[] = [
   /\b(?:send|pa\s*-?\s*load|loadan|e\s*-?\s*load)\s+(?:me\s+)?load\b|\bpaload\b|\bpa\s*load\b/i,
   /\b(?:send|need|bigay|padala)\s+(?:me\s+|ng\s+)?(?:pamasahe|pang\s*(?:taxi|grab|fare))\b/i,
   /\b(?:send|lend|borrow|need|owe)\s+(?:me\s+)?(?:money|cash|php|peso|pesos|usd|dollars?|riel)\b/i,
+  // "Transfer to my ABA", "send it to my Wing": bank names that are also ordinary words need a money verb and an owner.
+  /\b(?:send|sent|transfer|pay|deposit|padala)\b[^.!?\n]{0,24}\b(?:to|via|thru|through|into|on|sa)\s+(?:my|ur|your|his|her)\s+(?:aba|wing|acleda|wise|bdo|bpi|scb|bank|wallet|e-?wallet)\b/i,
+  // "Pay the deposit to me first". Paying a venue its deposit is fine.
+  /\b(?:pay|send|transfer|give)\s+(?:(?:the|a|your|ur|my|full|half|small)\s+){0,2}(?:deposit|down\s*payment|fee|fare|payment|money|cash|funds?)\s+(?:to|through|via)\s+me\b/i,
   /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex|guaranteed\s+profit|crypto\s+signal)\b/i,
 ];
 
@@ -76,6 +81,16 @@ const HARASSMENT_RULES: RegExp[] = [
   /\b(?:sugar\s*daddy|sugar\s*baby|mutually\s+beneficial|generous\s+gentleman|pay\s+per\s+meet|\bppm\b|incall|outcall|\bgfe\b|\bpse\b)\b/i,
   /(?:ស្រីពេស្យា|ពេស្យា|រួមភេទ|លក់ខ្លួន|ម៉ាស្សាពិសេស|ជួលស្រី|ចុយ|កណ្តួយ)/,
   /\b(?:dick|cock|pussy|blowjob|handjob|\bbj\b|\bhj\b)\b/i,
+];
+
+/** Asking someone to a private room. Meetups are in public places. */
+const ROOM_RULES: RegExp[] = [
+  /\b(?:come|come\s+(?:over|up|back)|meet(?:\s+(?:me|up))?|join\s+me|visit\s+me)\s+(?:to|in|at|sa)\s+my\s+(?:hotel\s+|bed)?room\b(?!\s+(?:escape|service))/i,
+];
+
+/** Looking for a partner. "Not looking for a girlfriend, just friends" is exactly what the board is for, so it passes. */
+const DATING_RULES: RegExp[] = [
+  /(?<!\b(?:not|never|isn['\u2019]?t|aren['\u2019]?t|without)\s+(?:here\s+)?)\b(?:looking|searching)\s+for\s+(?:(?!(?:for|with|and|to|my)\b)[a-z]+\s+){0,3}(?:girlfriend|boyfriend|gf|bf|wife|husband|lover|soulmate)\b(?!['\u2019]?s\b)/i,
 ];
 
 /** Contact details: masked in pass notes, rejected in public text. Global flags for replace(). */
@@ -134,8 +149,10 @@ export function prepublish(raw: unknown, mode: PrepublishMode, opts: { maxLength
   const verdict = evaluateMasterSafety(text);
   const cats = new Set(verdict.categories);
   if (cats.has(0) || cats.has(1) || cats.has(2)) return fail('adult', text);
+  if (anyMatch(ROOM_RULES, text)) return fail('adult', text);
   if (cats.has(3)) return fail('payment', text);
   if (cats.has(4) || anyMatch(HARASSMENT_RULES, text)) return fail('harassment', text);
+  if (anyMatch(DATING_RULES, text)) return fail('dating', text);
   // Named apps are an off-platform push everywhere. The master dictionary's softer contact cues ("my number is") block on
   // the public board, while in pass notes the detail itself is masked below instead.
   if (anyMatch(OFF_PLATFORM_RULES, text) || (mode === 'public' && cats.has(5))) return fail('off_platform', text);
