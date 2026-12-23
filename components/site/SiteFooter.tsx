@@ -49,7 +49,7 @@ export function SiteFooter() {
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            Small public meetups and easy group hangouts across Metro Manila, Cebu City, Phnom Penh, and Bangkok.
+            Small public meetups in four Asian cities.
           </p>
           <p className="text-sm text-ink-soft">
             Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -74,9 +74,9 @@ export function SiteFooter() {
         <div className="space-y-2 border-t border-hairline/50 pt-6">
           <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}. <Link href="/cities#photo-credits" className="link">Sources and edits</Link></p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <span className="num">&copy; {new Date().getFullYear()} Meet in Asia | meetin.asia</span>
+            <span className="num">&copy; {new Date().getFullYear()} Meet in Asia</span>
             <span>
-              No solicitation. Report anything off to the host or email {SUPPORT_EMAIL}.{' '}
+              No solicitation. Report anything off to the host or to our support email.{' '}
               <Link href="/delete-account" className="inline-block py-2 underline-offset-4 hover:text-ink hover:underline">Delete account</Link>
             </span>
           </div>

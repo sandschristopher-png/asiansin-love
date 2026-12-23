@@ -34,7 +34,7 @@ const FEATURE = 'photo-ring photo-feature overflow-hidden';
 const STEPS = [
   { title: 'Post a meetup', body: 'Heading to a class on Saturday? Pick the studio or park, the day, and how many people can join you.' },
   { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and roll out your mats. Old meetups clear out on their own once they pass.' },
+  { title: 'Meet in public', body: 'Show up, say hi, and roll out your mats.' },
 ];
 
 export default async function Home() {
@@ -139,7 +139,7 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-end">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
-              A Friday screening or a weekend matinee. Pick a theater and showtime, open a couple of seats, and
+              Pick a Friday screening or a weekend matinee, open a couple of seats, and
               turn a solo movie night into a relaxed hangout.
             </p>
           </Reveal>
@@ -166,8 +166,8 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              New in town, just passing through, or local for years? Grab lunch, take a walk, or work side by side
-              at a cafe. Nobody has to know anybody. Groups stay small, up to six people.
+              New in town, just passing through, or local for years? Nobody has to know anybody. Groups stay small, up
+              to six people.
             </p>
           </Reveal>
         </div>
@@ -179,7 +179,7 @@ export default async function Home() {
           <Reveal>
             <div className="mb-6 max-w-[640px] space-y-2">
               <h2 className={H2}>Pick a city board</h2>
-              <p className="text-[15px] leading-relaxed text-ink-soft">{"Four cities for now. Pick yours and see what's coming up."}</p>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{"See what's coming up near you."}</p>
             </div>
           </Reveal>
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
@@ -196,9 +196,9 @@ export default async function Home() {
       <section className="band-soft pt-12 pb-6 lg:pt-16 lg:pb-8">
         <Reveal className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="min-w-0">
-            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">See who is free</h2>
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">Find your next meetup</h2>
             <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-muted">
-              Metro Manila, Cebu City, Phnom Penh, and Bangkok. One board each, free to join.
+              Free to join.
             </p>
           </div>
           <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>
