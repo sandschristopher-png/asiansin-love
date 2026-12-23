@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { joinHref, joinMode } from '@/lib/joinMode';
 
 /**
  * OAuth (Google) and magic-link landing. Exchanges the code for a session and sends the member on: to the page they
@@ -11,10 +12,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const origin = url.origin;
   const next = safeReturnTo(url.searchParams.get('next')) || '/me';
-  const joinError = (reason: string) => {
-    const back = safeReturnTo(url.searchParams.get('next'));
-    return `${origin}/join?error=${encodeURIComponent(reason)}${back ? `&returnTo=${encodeURIComponent(back)}` : ''}`;
-  };
+  const joinError = (reason: string) =>
+    `${origin}${joinHref(joinMode(url.searchParams.get('mode')), safeReturnTo(url.searchParams.get('next')), reason)}`;
 
   const providerError = url.searchParams.get('error_description') || url.searchParams.get('error');
   if (providerError) {

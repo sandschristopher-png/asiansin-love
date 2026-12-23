@@ -301,7 +301,10 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 {
   const join = read('app/join/JoinForm.tsx');
   check('join sends a verification code', join.includes("'Send verification code'") && !join.includes('Email me a sign-in link'));
-  check('join offers Google and LINE behind the 18+ check', join.includes('Continue with Google') && join.includes('Continue with LINE') && join.includes("'custom:line'") && join.indexOf('if (!adult)') > join.indexOf('const oauth') && join.indexOf('if (!adult)') < join.indexOf('signInWithOAuth'));
+  check('join offers Google and LINE behind the 18+ check', join.includes('Continue with Google') && join.includes('Continue with LINE') && join.includes("'custom:line'") && (join.match(/if \(!signin && !adult\) return/g) || []).length === 2 && join.indexOf('if (!signin && !adult)') > join.indexOf('const oauth') && join.indexOf('if (!signin && !adult)') < join.indexOf('signInWithOAuth'));
+  const sendRoute = read('app/api/auth/magic-link/route.ts');
+  check('sign in mode: one page, no 18+ box, and its email code never creates an account', join.includes('{!signin && (') && join.includes('Already have an account? ') && join.includes('New here? ') && sendRoute.includes('if (!signin && b.adult !== true)') && sendRoute.includes('shouldCreateUser: !signin'));
+  check('signed-out header has a plain Sign in link beside Join', read('components/site/SiteHeader.tsx').includes('href="/join?mode=signin"'));
   check('join has the code step', join.includes('/api/auth/verify-code') && join.includes('autoComplete="one-time-code"'));
   check('footer has no Local Pass link', !read('components/site/SiteFooter.tsx').includes('Local Pass'));
   const me = read('app/me/page.tsx');

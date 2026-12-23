@@ -18,7 +18,7 @@ const LINKS = [
 /**
  * The one sticky header, clean and flat: the lowercase wordmark left, a white rounded-full city search (h-9),
  * bare text links (the active route in the accent with a 2px underline), and one quiet outline CTA (h-9), all on one exact
- * horizontal midline.
+ * horizontal midline. Signed out, a bare Sign in link sits beside Join (in the menu on small screens).
  */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname() || '/';
@@ -69,7 +69,12 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           )}
         </nav>
 
-        <div className={`ml-auto flex items-center gap-2 lg:ml-4 ${showCta ? '' : 'lg:hidden'}`}>
+        <div className={`ml-auto flex items-center gap-2 lg:ml-6 ${showCta ? '' : 'lg:hidden'}`}>
+          {!signedIn && (
+            <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors duration-150 hover:text-ink lg:inline-flex">
+              Sign in
+            </Link>
+          )}
           {showCta && (
             <Link href={cta.href} className="btn-header">
               {cta.label}
@@ -114,10 +119,11 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                 <SearchBox onNavigate={() => setMenuOpen(false)} />
               </div>
               <nav aria-label="Mobile" className="grid">
-                {[...LINKS, ...(signedIn ? [{ href: '/me', label: 'My board' }] : [])].map((l) => (
+                {[...LINKS, signedIn ? { href: '/me', label: 'My board' } : { href: '/join?mode=signin', label: 'Sign in' }].map((l) => (
                   <Link
                     key={l.href}
                     href={l.href}
+                    onClick={() => setMenuOpen(false)}
                     aria-current={active(l.href) ? 'page' : undefined}
                     className={`border-b border-hairline/50 py-3 text-[15px] font-medium transition-colors duration-150 last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
                   >

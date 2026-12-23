@@ -3,16 +3,21 @@ import { pageMeta } from '@/lib/seo/pageMeta';
 import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/server/clients';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { joinMode } from '@/lib/joinMode';
 import { JoinForm } from './JoinForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = pageMeta({
+const JOIN_META = pageMeta({
   title: 'Join',
   description: 'Join free to post a meetup or ask for a seat in Metro Manila, Cebu City, Phnom Penh, or Bangkok. Public places only, 18+.',
   path: '/join',
 });
 
-type Props = { searchParams: Promise<{ returnTo?: string; error?: string }> };
+type Props = { searchParams: Promise<{ returnTo?: string; error?: string; mode?: string }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return joinMode((await searchParams).mode) === 'signin' ? { ...JOIN_META, title: 'Sign in' } : JOIN_META;
+}
 
 function errorText(raw: string | undefined): string | null {
   if (!raw) return null;
@@ -22,7 +27,8 @@ function errorText(raw: string | undefined): string | null {
 }
 
 export default async function JoinPage({ searchParams }: Props) {
-  const { returnTo: raw, error } = await searchParams;
+  const { returnTo: raw, error, mode: rawMode } = await searchParams;
+  const mode = joinMode(rawMode);
   const returnTo = safeReturnTo(raw);
   if (await currentUser()) redirect(returnTo || '/me');
   return (
@@ -30,13 +36,14 @@ export default async function JoinPage({ searchParams }: Props) {
       {/* One centred column: heading, one line, then the form. No photo or overlay text on this page. */}
       <div className="mx-auto max-w-[440px] space-y-6 px-6 py-20">
         <div className="space-y-2">
-          <h1 className="display text-[34px] font-semibold md:text-[44px]">Join the board</h1>
+          <h1 className="display text-[34px] font-semibold md:text-[44px]">{mode === 'signin' ? 'Sign in' : 'Join the board'}</h1>
           <p className="text-[15px] leading-relaxed text-ink-soft">
-            Free, 18+. Post a meetup, ask for a seat, say hi to people around your district. Contact details stay private until
-            you meet.
+            {mode === 'signin'
+              ? 'Welcome back. Pick up your meetups, seats, and hellos where you left them.'
+              : 'Free, 18+. Post a meetup, ask for a seat, say hi to people around your district. Contact details stay private until you meet.'}
           </p>
         </div>
-        <JoinForm returnTo={returnTo} initialError={errorText(error)} />
+        <JoinForm key={mode} mode={mode} returnTo={returnTo} initialError={errorText(error)} />
       </div>
     </div>
   );

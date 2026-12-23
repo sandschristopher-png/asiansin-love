@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
 import { isNativeApp } from '@/lib/nativeApp';
 import { startNativeOAuth } from '@/lib/nativeOAuth';
+import { joinHref, type JoinMode } from '@/lib/joinMode';
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -25,8 +27,10 @@ const LineIcon = () => (
 type OAuthProvider = 'google' | 'line';
 const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: 'LINE' };
 
-/** Google or LINE sign-in, or a 6-digit email code. Each creates the account on first use; there is no password. */
-export function JoinForm({ returnTo, initialError }: { returnTo: string | null; initialError: string | null }) {
+/** Google or LINE sign-in, or a 6-digit email code. Each creates the account on first use; there is no password.
+ * Sign in mode uses the same handlers without the 18+ box, and its email code only goes to an address that already has an account. */
+export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; returnTo: string | null; initialError: string | null }) {
+  const signin = mode === 'signin';
   const [adult, setAdult] = useState(false);
   const [email, setEmail] = useState('');
   const [token, setToken] = useState<string | null>(null);
@@ -36,7 +40,12 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
 
-  const callback = () => `${window.location.origin}/auth/callback${returnTo ? `?next=${encodeURIComponent(returnTo)}` : ''}`;
+  const callback = () => {
+    const url = new URL('/auth/callback', window.location.origin);
+    if (returnTo) url.searchParams.set('next', returnTo);
+    if (signin) url.searchParams.set('mode', mode);
+    return url.toString();
+  };
 
   // Back from Google or LINE can restore this page from the browser's cache with the buttons still disabled: free them.
   useEffect(() => {
@@ -66,7 +75,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
   }, []);
 
   const oauth = async (provider: OAuthProvider) => {
-    if (!adult) return setError('Confirm you are 18 or older first.');
+    if (!signin && !adult) return setError('Confirm you are 18 or older first.');
     setBusy(provider);
     setError(null);
     const { error: err } = isNativeApp()
@@ -85,7 +94,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adult) return setError('Confirm you are 18 or older first.');
+    if (!signin && !adult) return setError('Confirm you are 18 or older first.');
     setBusy('email');
     setError(null);
     const activeToken = await ensureBotToken(token);
@@ -93,7 +102,7 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
       setBusy(null);
       return setError('Please complete the bot check.');
     }
-    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult });
+    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult, mode });
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);
@@ -123,7 +132,8 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
           <p className="text-[15px] font-semibold text-ink">Code sent</p>
           <h2 className="text-lg font-semibold">Check your email</h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            We sent a 6-digit code to <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
+            {signin ? 'If this email has an account, we sent a 6-digit code to ' : 'We sent a 6-digit code to '}
+            <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
           </p>
         </div>
         <form onSubmit={verifyCode} className="space-y-3" noValidate>
@@ -161,12 +171,14 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
 
   return (
     <div className="space-y-5">
-      <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
-        <span>
-          I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
-        </span>
-      </label>
+      {!signin && (
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
+          <span>
+            I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
+          </span>
+        </label>
+      )}
       <div className="space-y-3">
         <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('google')}>
           <GoogleIcon />
@@ -191,6 +203,10 @@ export function JoinForm({ returnTo, initialError }: { returnTo: string | null; 
         </button>
       </form>
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      <p className="text-sm text-ink-soft">
+        {signin ? 'New here? ' : 'Already have an account? '}
+        <Link href={joinHref(signin ? 'join' : 'signin', returnTo)} className="link">{signin ? 'Join the board' : 'Sign in'}</Link>
+      </p>
     </div>
   );
 }
