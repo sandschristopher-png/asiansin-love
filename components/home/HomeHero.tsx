@@ -23,7 +23,7 @@ export function HomeHero() {
             sizes there is the width of the whole scaled photo (4/3 of the card), so the crop stays sharp. */}
         <div className="photo-ring photo-feature relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]">
           <Image
-            src="/images/camille/hero-cafe.webp"
+            src="/images/camille/hero-cafe-wood-leg.webp"
             alt="Camille smiling at a small round cafe table with an iced latte and an empty chair across from her"
             fill
             priority

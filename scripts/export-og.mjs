@@ -48,7 +48,7 @@ for (const m of MARKETS) {
 // The homepage photo above the same strip, cropped in so she reads at chat size, with the empty chair across from her.
 // home-3: older files (home.jpg, home-2.jpg) stay, since old posts may still point at them.
 const HOME_CROP = { left: 380, top: 150, width: 1580, height: 656 };
-const home = await sharp('public/images/camille/hero-cafe.webp').extract(HOME_CROP).resize(W, H - STRIP).toBuffer();
+const home = await sharp('public/images/camille/hero-cafe-wood-leg.webp').extract(HOME_CROP).resize(W, H - STRIP).toBuffer();
 await sharp({ create: { width: W, height: H, channels: 3, background: PALETTE.canvas } })
   .composite([{ input: home, left: 0, top: 0 }, { input: strip('Small public meetups', 48), left: 0, top: H - STRIP }])
   .toColourspace('srgb')
