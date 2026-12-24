@@ -58,10 +58,10 @@ export default async function PassPage({ params, searchParams }: Props) {
   const mine = pass.participants.find((p) => p.user_id === user.id);
   const other = people.find((p) => p.user_id !== user.id);
   const two =
-    t && other && mine && mine.role !== 'member' && isDownToTwo({ ...t, ends_at: pass.ends_at }, people.length, people.some((p) => p.checked_in), new Date())
+    t && other && mine && mine.role !== 'member' && isDownToTwo({ ...t, starts_at: pass.starts_at, ends_at: pass.ends_at }, people.length, people.some((p) => p.checked_in), new Date())
       ? { tableId: t.id, passId: pass.id, role: mine.role, other: other.name, city, date: t.event_date, slot: t.time_slot as TimeSlot }
       : null;
-  const canLeave = t && mine?.role === 'guest' && !mine.checked_in_at && (phase === 'before' || phase === 'live') ? t.id : null;
+  const canLeave = t && mine?.role === 'guest' && !mine.checked_in_at && phase === 'before' ? t.id : null;
   const notes: PassNote[] = noteRows.map((n) => ({
     id: n.id,
     sender_id: n.sender_id,

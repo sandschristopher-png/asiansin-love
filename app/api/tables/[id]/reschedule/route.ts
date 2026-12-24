@@ -1,6 +1,7 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
+import { isRealDate } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 import { notifyMoved } from '@/lib/board/seatChanges';
 import { isTimeSlot } from '@/lib/markets';
@@ -13,7 +14,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
   const b = await readJson<{ date?: unknown; slot?: unknown }>(req);
-  if (typeof b?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || Number.isNaN(Date.parse(b.date))) return fail('Pick a day.');
+  if (!b || !isRealDate(b.date)) return fail('Pick a day.');
   if (!isTimeSlot(b.slot)) return fail('Pick morning, afternoon or evening.');
   const { date, slot } = { date: b.date, slot: b.slot };
   const { error } = await db.rpc('reschedule_meetup', { p_host: user.id, p_table: id, p_event_date: date, p_time_slot: slot });

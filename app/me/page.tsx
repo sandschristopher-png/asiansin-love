@@ -12,10 +12,10 @@ import { PreviewNotice } from '@/components/site/SectionHeading';
 import { WebOnly } from '@/components/billing/WebOnly';
 import { daysLeft, isIntroLive } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
-import { cityName, OPENERS } from '@/lib/markets';
+import { cityName, OPENERS, type TimeSlot } from '@/lib/markets';
 import { hasLocalPass, isNativeShellUserAgent, LOCAL_PASS_NAME } from '@/lib/billing/entitlements';
 import { IntroCardEditor } from './IntroCardEditor';
-import { CancelMeetup, DownToTwo } from '@/components/board/SeatChanges';
+import { CancelMeetup, DownToTwo, MoveMeetup } from '@/components/board/SeatChanges';
 import { IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
 
 export const dynamic = 'force-dynamic';
@@ -60,6 +60,7 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
       {(t.pass_id || live) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup pass</Link>}
+          {live && !downToTwo && <MoveMeetup tableId={t.id} city={t.city} date={t.event_date} slot={t.time_slot as TimeSlot} />}
           {live && !downToTwo && <CancelMeetup tableId={t.id} />}
         </div>
       )}

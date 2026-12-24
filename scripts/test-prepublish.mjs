@@ -96,6 +96,26 @@ for (const t of [
   check(`blocks harassment in notes too: ${t}`, !note(t).ok);
 }
 
+// --- Ordinary words that are also money or solicitation words ---------------------------------------------------------
+for (const t of [
+  'Just a short time in Bangkok', 'Long time in Manila, new to Cebu', 'Take a Grab to BGC', 'Angkas or MoveIt from Makati works', 'JoyRide drops you at the door',
+  'BTS to Ari, then a short walk', 'Bolt is cheap at night here', 'PassApp or a tuk-tuk to Riverside', 'A wise friend told me about this cafe',
+  'I work at a hospital in Cebu', 'Coffee with no sugar please', 'The museum has a new wing', 'Send photos of the new wing to my friend', 'The kayak place takes a deposit',
+  'We each pay the deposit to the kayak place first', 'My room faces the park, so I know the area', 'Come to my favorite cafe', 'Come to the escape room with us', 'There is room for two more',
+  'Not looking for a girlfriend, just friends', 'Looking for a gift for my girlfriend', 'My girlfriend and I are looking for board game friends', 'Looking for running friends',
+]) {
+  const r = pub(t);
+  check(`normal words pass: ${t}`, r.ok, r.category);
+}
+for (const [t, category] of [
+  ['Transfer to my ABA', 'payment'], ['Send it to my Wing', 'payment'], ['Pay the deposit to me first', 'payment'], ['Send me money through Wise', 'payment'],
+  ['Come to my room', 'adult'], ['come over to my hotel room', 'adult'], ['Short time in my hotel', 'adult'], ['short time 1500', 'adult'],
+  ['Looking for a girlfriend', 'dating'], ['looking for a serious boyfriend', 'dating'],
+]) {
+  check(`blocked as ${category}: ${t}`, pub(t).category === category, JSON.stringify(pub(t)));
+  check(`blocked in notes too: ${t}`, !note(t).ok);
+}
+
 // --- Lengths and empties --------------------------------------------------------------------------------------------------------------------
 check('empty blocked', pub('   ').category === 'empty');
 check('empty allowed when optional', pub('', { allowEmpty: true }).ok);
