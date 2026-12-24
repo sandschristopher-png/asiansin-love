@@ -28,7 +28,7 @@ const BODY = 'text-[16px] font-normal leading-[1.6] text-muted';
 /** On desktop the photos below the hero stop at about 420px tall, so the hero stays the largest photo on the page. */
 /** One two-column split for every editorial band and the empty board: equal columns, a 64px desktop gutter. */
 const SPLIT = 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16';
-const FEATURE = 'photo-ring photo-feature overflow-hidden';
+const FEATURE = 'photo-ring photo-feature photo-soft overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
@@ -86,7 +86,7 @@ export default async function Home() {
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-mat ${FEATURE}`}>
             <Image
               src="/images/hero/yoga-class.webp"
               alt="Camille smiling on her yoga mat in a mirrored studio, with other people on their mats across the room"
@@ -119,7 +119,7 @@ export default async function Home() {
       {/* 4. Meet up for a movie (soft band): the cinema photo, uncropped at 4:3 in a 12px frame, to the right of the copy. */}
       <section className={`band-soft ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start soft-cinema ${FEATURE}`}>
             <Image
               src="/images/camille/movie-night.webp"
               alt="Two friends smiling together in a movie theater before a screening, with popcorn and water"
@@ -146,7 +146,7 @@ export default async function Home() {
       {/* 5. New faces, easy company (paper): the uncropped rooftop photo (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-steps ${FEATURE}`}>
             <Image
               src="/images/hero/rooftop-four.webp"
               alt="Camille and three friends taking a selfie at a rooftop cafe at night, city lights behind them"
@@ -182,7 +182,7 @@ export default async function Home() {
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
             {MARKETS.map((m, i) => (
               <Reveal key={m.slug} variant="media" delay={i * 0.07}>
-                <CityLoungeCard market={m} counts={counts[m.slug]} />
+                <CityLoungeCard market={m} counts={counts[m.slug]} soft />
               </Reveal>
             ))}
           </div>

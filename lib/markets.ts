@@ -132,7 +132,7 @@ export const MARKETS: readonly Market[] = [
       source: 'https://commons.wikimedia.org/wiki/File:Benjakitti_Forest_Park_(I).jpg',
     },
     shareDescription:
-      'Meet locals, expats, and travelers in Bangkok for coffee, lunch, walks, and coworking in public places. Small groups, up to 6 people.',
+      'Meet locals, newcomers, and travelers in Bangkok for coffee, lunch, walks, and coworking in public places. Small groups, up to 6 people.',
     areas: [
       { district: 'Asok / Phrom Phong', stations: 'BTS Asok, MRT Sukhumvit, BTS Phrom Phong', landmarks: 'Benjakitti Park and Terminal 21' },
       { district: 'Ari', stations: 'BTS Ari', landmarks: 'the cafe streets off Phahonyothin Road' },

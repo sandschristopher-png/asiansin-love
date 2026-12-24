@@ -569,6 +569,25 @@ h2.display { letter-spacing: -0.025em; line-height: 1.15; }
   outline: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
   outline-offset: -1px;
 }
+/* Homepage photos only: a soft matte grade. The filter calms contrast and color; the cream veil lifts pure blacks to warm
+   charcoal (lighten never darkens a highlight). The frame clips both, and the veil ignores the pointer. */
+.photo-soft { isolation: isolate; }
+.photo-soft img { filter: brightness(var(--soft-b)) contrast(var(--soft-c)) saturate(var(--soft-s)); }
+.photo-soft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(246 243 236 / var(--soft-veil));
+  mix-blend-mode: lighten;
+}
+.soft-hero { --soft-b: 1.02; --soft-c: 0.94; --soft-s: 0.9; --soft-veil: 0.04; }
+.soft-mat { --soft-b: 1.03; --soft-c: 0.92; --soft-s: 0.88; --soft-veil: 0.05; }
+.soft-cinema { --soft-b: 1.06; --soft-c: 0.9; --soft-s: 0.9; --soft-veil: 0.05; }
+.soft-steps { --soft-b: 1.03; --soft-c: 0.91; --soft-s: 0.88; --soft-veil: 0.06; }
+.soft-city { --soft-b: 1.04; --soft-c: 0.92; --soft-s: 0.82; --soft-veil: 0.06; }
 /* Homepage photo cards (hero and the three feature photos): 12px corners and one faint warm lift. */
 .photo-feature { @apply rounded-[12px] shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--color-ink)_28%,transparent)]; }
 

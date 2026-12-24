@@ -21,7 +21,7 @@ export function HomeHero() {
 
         {/* Photo card: exact 16:9 up to lg, the shape of the 2000x1125 file. 4:3 from lg, trimming both sides so she and the empty chair stay in;
             sizes there is the width of the whole scaled photo (4/3 of the card), so the crop stays sharp. */}
-        <div className="photo-ring photo-feature relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]">
+        <div className="photo-ring photo-feature photo-soft soft-hero relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]">
           <Image
             src="/images/camille/hero-cafe-wood-leg.webp"
             alt="Camille smiling at a small round cafe table with an iced latte and an empty chair across from her"
