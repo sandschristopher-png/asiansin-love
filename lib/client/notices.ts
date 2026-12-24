@@ -1,14 +1,17 @@
 import type { Notice } from '@/lib/board/notices';
+import type { ActiveChat } from '@/lib/pass/chats';
 import { postJson } from '@/lib/client/api';
 
-/** One copy for the bell and My board, so reading or dismissing in one place shows in the other at once. */
+/** One copy for the bell, My board and the chat pill, so reading or dismissing in one place shows in the other at once. */
 export interface NoticeState {
   notices: readonly Notice[];
   unread: number;
+  /** Chats of the member's confirmed meetups that are not over yet, soonest first. */
+  chats: readonly ActiveChat[];
   loaded: boolean;
 }
 
-const EMPTY: NoticeState = { notices: [], unread: 0, loaded: false };
+const EMPTY: NoticeState = { notices: [], unread: 0, chats: [], loaded: false };
 let state = EMPTY;
 let inFlight: Promise<void> | null = null;
 let again = false;
@@ -36,8 +39,8 @@ export function refreshNotices(): Promise<void> {
       again = false;
       const res = await fetch('/api/notices', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null);
       if (!res?.ok) continue;
-      const j = (await res.json().catch(() => null)) as { notices?: Notice[]; unread?: number } | null;
-      if (j?.notices) set({ notices: j.notices, unread: j.unread ?? 0, loaded: true });
+      const j = (await res.json().catch(() => null)) as { notices?: Notice[]; unread?: number; chats?: ActiveChat[] } | null;
+      if (j?.notices) set({ notices: j.notices, unread: j.unread ?? 0, chats: j.chats ?? [], loaded: true });
     } while (again);
   })().finally(() => {
     inFlight = null;
@@ -58,9 +61,9 @@ export async function readAllNotices(): Promise<void> {
   await refreshNotices();
 }
 
-/** This pass and its group chat are on screen, so every notice that opens it is read. */
-export async function readPassNotices(passId: string): Promise<void> {
-  const r = await postJson('/api/notices', { pass: passId });
+/** This pass, or its chat, is on screen, so every notice that opens it is read. */
+export async function readPassNotices(what: 'pass' | 'chat', passId: string): Promise<void> {
+  const r = await postJson('/api/notices', { [what]: passId });
   if (r.ok) await refreshNotices();
 }
 

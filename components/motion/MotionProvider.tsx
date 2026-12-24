@@ -3,7 +3,7 @@
 import { LazyMotion, MotionConfig, domMax } from 'framer-motion';
 import type { ReactNode } from 'react';
 
-/** The one editorial curve for every animation on the site: a quick start and a long, soft settle. No springs. */
+/** The one editorial curve for every animation on the site: a quick start and a long, soft settle. Only the chat pill overshoots. */
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**

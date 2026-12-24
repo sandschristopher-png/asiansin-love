@@ -7,12 +7,15 @@ import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { QrCode } from '@/components/QrCode';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
-import { DownToTwo, type DownToTwoProps } from '@/components/board/SeatChanges';
+import { DownToTwo, LeaveSeat, type DownToTwoProps } from '@/components/board/SeatChanges';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
-import { GroupChat } from './GroupChat';
+import { readPassNotices } from '@/lib/client/notices';
+import { closeChat, openChat } from '@/lib/client/chat';
+import { ChatButton } from '@/components/chat/ChatButton';
+import type { PassPhase } from '@/lib/pass/thread';
 import { TIME_SLOTS, getMarket } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { fmtDate } from '@/lib/board/format';
@@ -25,15 +28,6 @@ export interface PassPerson {
   no_show: boolean;
 }
 
-export interface PassNote {
-  id: string;
-  sender_id: string;
-  name: string;
-  body: string;
-  /** Local time in the meetup's city, formatted on the server. */
-  time: string;
-}
-
 export interface PassViewProps {
   passId: string;
   me: string;
@@ -44,16 +38,13 @@ export interface PassViewProps {
   /** The public place, free text written by the host (or set on an intro pass). */
   place: string | null;
   window: { day: string; times: string } | null;
-  phase: 'no_plan' | 'before' | 'live' | 'after' | 'closed';
+  phase: PassPhase;
   noShowOpen: boolean;
   people: PassPerson[];
   /** Set for both people while a group is down to two. */
   downToTwo: DownToTwoProps | null;
   /** The meetup a guest may still give up a seat at. */
   leaveTableId: string | null;
-  notes: PassNote[];
-  /** The chat stays readable, with nothing to type in. */
-  chatClosed: boolean;
   dates: string[];
   presetCode: string | null;
   videoCheck: boolean;
@@ -72,6 +63,8 @@ export function PassView(p: PassViewProps) {
   const arrived = p.people.filter((x) => x.checked_in).length;
   const allIn = arrived === p.people.length;
   useArrivals(p.passId, arrived, p.phase === 'live' && !allIn);
+  useOpened(p.passId);
+  const router = useRouter();
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -88,6 +81,10 @@ export function PassView(p: PassViewProps) {
             ) : (
               <p className="text-sm text-ink-soft">No place yet. Pick a public place and a time below.</p>
             )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+              <ChatButton passId={p.passId} label={p.kind === 'table' ? undefined : 'Notes'} />
+              {p.leaveTableId && !p.downToTwo && <LeaveSeat tableId={p.leaveTableId} onLeft={() => { closeChat(); router.push('/me'); }} />}
+            </div>
           </div>
           <div className="perforation" aria-hidden />
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-6">
@@ -138,8 +135,6 @@ export function PassView(p: PassViewProps) {
             ))}
           </ul>
         </section>
-
-        <GroupChat {...p} />
       </div>
 
       <aside className="space-y-6">
@@ -167,6 +162,26 @@ export function PassView(p: PassViewProps) {
       </aside>
     </div>
   );
+}
+
+/** Opening the pass clears the notices that lead here. A link that ends in #notes (a push, a notice) opens the chat too. */
+function useOpened(passId: string) {
+  useEffect(() => {
+    const read = () => document.visibilityState === 'visible' && void readPassNotices('pass', passId);
+    const chat = () => {
+      if (window.location.hash !== '#notes') return;
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      openChat(passId);
+    };
+    read();
+    chat();
+    document.addEventListener('visibilitychange', read);
+    window.addEventListener('hashchange', chat);
+    return () => {
+      document.removeEventListener('visibilitychange', read);
+      window.removeEventListener('hashchange', chat);
+    };
+  }, [passId]);
 }
 
 /** Checking in on one phone shows on everyone else's. Asks only while the pass is on screen and somebody is still missing. */

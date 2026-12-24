@@ -16,6 +16,13 @@ export async function notifyBoard(
   n: { type: BoardNotifType; title: string; description: string; link: string; actorId?: string | null; ref?: string; /** The meetup, for kinds that are also emailed. */ tableId?: string; /** First name shown in the email. */ who?: string }
 ): Promise<void> {
   try {
+    // A busy chat is one line in Updates, not twenty: the new notice replaces older unread ones for the same chat and
+    // carries how many messages are waiting.
+    const thread = n.type === 'pass_note' ? n.ref : undefined;
+    const { data: waiting } = thread
+      ? await db.from('notifications').select('payload').eq('user_id', userId).eq('type', 'pass_note').eq('is_read', false).eq('payload->>ref', thread).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      : { data: null };
+    const unread = waiting ? (Number((waiting.payload as { unread?: unknown } | null)?.unread) || 1) + 1 : 1;
     const { data: row, error } = await db.from('notifications').insert({
       user_id: userId,
       actor_id: n.actorId ?? null,
@@ -23,13 +30,13 @@ export async function notifyBoard(
       title: n.title,
       description: n.description,
       link_url: n.link,
-      payload: { kind: n.type, ref: n.ref ?? null },
+      payload: { kind: n.type, ref: n.ref ?? null, ...(thread ? { unread } : {}) },
       is_read: false,
-    }).select('id').maybeSingle();
+    }).select('id, created_at').maybeSingle();
     if (error) console.warn('[board notify] insert failed:', error.message);
-    // A busy chat is one line in Updates, not twenty: the new notice replaces older unread ones for the same chat.
-    if (n.type === 'pass_note' && n.ref && row?.id) {
-      await db.from('notifications').delete().eq('user_id', userId).eq('type', 'pass_note').eq('is_read', false).eq('payload->>ref', n.ref).neq('id', row.id);
+    // Only older ones, so two messages at the same moment never remove each other.
+    if (thread && row?.id) {
+      await db.from('notifications').delete().eq('user_id', userId).eq('type', 'pass_note').eq('is_read', false).eq('payload->>ref', thread).neq('id', row.id).lte('created_at', row.created_at);
     }
     // Asking, withdrawing and asking again reuses one request id, so the host gets one email a day for it, not one per try.
     const key = `${n.type}/${n.type === 'seat_request' ? n.ref : row?.id ?? n.ref}/${userId}`;

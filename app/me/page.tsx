@@ -15,6 +15,7 @@ import { fmtDate, slotTimes } from '@/lib/board/format';
 import { cityName, OPENERS, type TimeSlot } from '@/lib/markets';
 import { hasLocalPass, isNativeShellUserAgent, LOCAL_PASS_NAME } from '@/lib/billing/entitlements';
 import { MarkAllRead, NoticeList } from '@/components/notifications/NoticeList';
+import { ChatButton } from '@/components/chat/ChatButton';
 import { IntroCardEditor } from './IntroCardEditor';
 import { CancelMeetup, DownToTwo, MoveMeetup } from '@/components/board/SeatChanges';
 import { IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
@@ -60,7 +61,8 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
       )}
       {(t.pass_id || live) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Pass and group chat</Link>}
+          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Pass</Link>}
+          {t.pass_id && <ChatButton passId={t.pass_id} />}
           {live && !downToTwo && <MoveMeetup tableId={t.id} city={t.city} date={t.event_date} slot={t.time_slot as TimeSlot} />}
           {live && !downToTwo && <CancelMeetup tableId={t.id} />}
         </div>
@@ -250,13 +252,14 @@ export default async function MePage() {
             ) : (
               <ul className="mt-3 divide-y divide-hairline/50">
                 {board.passes.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/pass/${p.id}`} className="block py-3 hover:text-accent-strong">
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 pb-3 sm:flex-nowrap sm:pb-0">
+                    <Link href={`/pass/${p.id}`} className="block min-w-0 flex-1 basis-full py-3 hover:text-accent-strong sm:basis-auto">
                       <span className="block text-sm font-semibold">{p.title}</span>
                       <span className="num block text-xs text-ink-soft">
                         {p.code ? <span className="code">{p.code}</span> : 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Time not set'} | with {p.with_names.join(', ') || 'your host'}
                       </span>
                     </Link>
+                    <ChatButton passId={p.id} label={p.kind === 'table' ? undefined : 'Notes'} />
                   </li>
                 ))}
               </ul>

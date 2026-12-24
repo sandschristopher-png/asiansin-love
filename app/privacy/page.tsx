@@ -121,7 +121,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Device storage:</strong> the Android app keeps the page to return to while you sign in, then removes it. Browsers
-            with alerts turned on may keep a note that saving them failed, until it works.
+            with alerts turned on may keep a note that saving them failed, until it works. Group chat keeps whether you muted its sound
+            and when the last chime played, until you clear your browser data.
           </li>
         </ul>
         <p>

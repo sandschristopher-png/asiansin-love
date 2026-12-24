@@ -17,7 +17,12 @@ export interface Notice {
   link_url: string | null;
   is_read: boolean;
   created_at: string;
+  /** Group chat notices only: how many messages this one stands for. */
+  chat_unread?: number | null;
 }
+
+/** The pass whose chat a notice opens, or null for every other notice. */
+export const chatPassId = (link: string | null | undefined) => /^\/pass\/([0-9a-f-]{36})#notes$/i.exec(link ?? '')?.[1] ?? null;
 
 /** Only pages of this site. Anything else opens My board. */
 export const noticeHref = (n: Pick<Notice, 'link_url'>) => (n.link_url?.startsWith('/') && !n.link_url.startsWith('//') ? n.link_url : '/me');

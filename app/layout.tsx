@@ -1,4 +1,5 @@
 import { LiveAlerts } from '@/components/feedback/LiveAlerts';
+import { ChatHost } from '@/components/chat/ChatHost';
 import { TopBanner } from '@/components/feedback/TopBanner';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RouteEnter>{children}</RouteEnter>
           </main>
           <SiteFooter />
+          <ChatHost />
           <TopBanner />
           <LiveAlerts />
         </MotionProvider>

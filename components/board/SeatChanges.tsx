@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { postJson } from '@/lib/client/api';
+import { openChat } from '@/lib/client/chat';
+import { refreshNotices } from '@/lib/client/notices';
 import { bookableDates, isBookable } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 import { TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
@@ -57,6 +58,7 @@ export function LeaveSeat({ tableId, onLeft }: { tableId: string; onLeft?: () =>
       onYes={async () => {
         const r = await postJson(`/api/tables/${tableId}/leave`);
         if (!r.ok) return r.error;
+        void refreshNotices();
         if (onLeft) onLeft();
         else router.refresh();
         return null;
@@ -77,6 +79,7 @@ export function CancelMeetup({ tableId, onCancelled }: { tableId: string; onCanc
       onYes={async () => {
         const r = await postJson(`/api/tables/${tableId}`, undefined, 'DELETE');
         if (!r.ok) return r.error;
+        void refreshNotices();
         if (onCancelled) onCancelled();
         else router.refresh();
         return null;
@@ -197,7 +200,7 @@ export function DownToTwo({ tableId, passId, role, other, city, date, slot, titl
           {host ? (
             <button type="button" className="btn-secondary" onClick={() => setMoving(true)}>Move to another time</button>
           ) : (
-            <Link href={`/pass/${passId}#notes`} className="btn-secondary">Ask {other} to move it</Link>
+            <button type="button" className="btn-secondary" onClick={() => openChat(passId)}>Ask {other} to move it</button>
           )}
           {host ? <CancelMeetup tableId={tableId} onCancelled={away} /> : <LeaveSeat tableId={tableId} onLeft={away} />}
         </div>

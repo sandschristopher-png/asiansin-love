@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { hasSession } from '@/lib/client/useSignedIn';
-import type { NoticeType } from '@/lib/board/notices';
+import { chatPassId, type NoticeType } from '@/lib/board/notices';
+import { chatArrived, openChatId, showChatPreview } from '@/lib/client/chat';
 import { refreshNotices } from '@/lib/client/notices';
 import { showBanner, type Banner } from '@/lib/feedback/banner';
 
@@ -28,7 +29,8 @@ type Row = { id?: string; type?: string; title?: string | null; description?: st
 /**
  * Signed-in members only: listens for new rows in the member's own `notifications` (Realtime applies the table's row
  * security, so nobody hears anyone else's), shows each in the top banner and updates the bell. After a dropped connection the
- * bell catches up by itself. A message in the group chat that is already on screen refreshes it instead of popping up.
+ * bell catches up by itself. A chat message goes straight into its drawer when that is open; otherwise the
+ * chat pill at the bottom shows who wrote and the first line. Chat never uses the top banner.
  */
 export function LiveAlerts() {
   const router = useRouter();
@@ -41,19 +43,26 @@ export function LiveAlerts() {
     const onRow = async (row: Row) => {
       const icon = ICON[row.type as NoticeType] as Banner['icon'];
       if (!row.id || !icon || !row.title) return;
+      const chat = row.type === 'pass_note' ? chatPassId(row.link_url) : null;
+      const onScreen = () => chat !== null && openChatId() === chat && document.visibilityState === 'visible';
+      if (onScreen()) return chatArrived();
       void refreshNotices();
       const href = row.link_url?.startsWith('/') ? row.link_url : '/me';
       const here = window.location.pathname;
-      const thread = row.type === 'pass_note' && href.split(/[?#]/)[0] === here;
       // These pages show what just changed, so bring them up to date in place.
-      if (thread || here === '/me' || here.startsWith('/pass/') || here.startsWith('/meetups/') && here !== '/meetups/new') router.refresh();
-      if (thread && document.visibilityState === 'visible') return;
+      if (!chat && (here === '/me' || here.startsWith('/pass/') || (here.startsWith('/meetups/') && here !== '/meetups/new'))) router.refresh();
 
-      // Who it is from and the first line of the note, both checked on the server. The plain title is enough without them.
+      // Who it is from and the first line of a message, checked on the server. The plain title is enough without them.
       const more = await fetch(`/api/notifications/${row.id}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) })
-        .then((r) => (r.ok ? (r.json() as Promise<{ title?: string; preview?: string; photo?: string | null }>) : null))
+        .then((r) => (r.ok ? (r.json() as Promise<{ title?: string; preview?: string; photo?: string | null; chat?: string }>) : null))
         .catch(() => null);
       if (stopped) return;
+      if (row.type === 'pass_note') {
+        // Only for a meetup the server confirms this member still has a seat at, and never over an open chat.
+        if (onScreen()) chatArrived();
+        else if (more?.chat && more.preview && openChatId() === null) showChatPreview({ id: row.id, passId: more.chat, text: more.preview });
+        return;
+      }
       showBanner({ id: row.id, icon, href, title: more?.title || row.title, preview: more?.preview || row.description || undefined, photo: more?.photo });
     };
 

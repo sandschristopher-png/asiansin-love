@@ -467,6 +467,32 @@ html:has(.sheet[open]) { overflow: hidden; }
   .sheet[data-closing] { opacity: 0; transform: scale(0.97); transition: opacity 160ms var(--ease-editorial), transform 160ms var(--ease-editorial); }
 }
 
+/* The chat pill and sheet (components/chat). The pill sits under the header and banner; the sheet covers both. On phones the
+   sheet takes 70% of the screen and rides above the keyboard; from 640px it is a small panel in the pill's corner. */
+.chat-dock { position: fixed; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); left: 50%; z-index: 30; transform: translateX(-50%); }
+.chat-dim { position: fixed; inset: 0; z-index: 44; background: color-mix(in srgb, var(--color-ink) 38%, transparent); }
+.chat-panel {
+  position: fixed;
+  inset: auto 0 var(--keyboard, 0px);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--view, 100dvh) * var(--share, 0.7));
+  overflow: hidden;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--card);
+  color: var(--ink);
+  outline: none;
+}
+.chat-foot { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+/* The end of the footer can always be scrolled clear of the pill. */
+body:has(.chat-dock) > footer { padding-bottom: 5rem; }
+@media (max-width: 639px) { html:has(.chat-dim) { overflow: hidden; } }
+@media (min-width: 640px) {
+  .chat-dock { right: 1.5rem; bottom: 1.5rem; left: auto; transform: none; }
+  .chat-panel { inset: auto 1.5rem 1.5rem auto; width: 380px; height: min(520px, calc(100dvh - 7rem)); border: 1px solid var(--color-sage-line); border-radius: var(--radius-card); transform-origin: bottom right; }
+}
+
 /* Creator portrait on meetup rows and detail headers (a circle, falls back to a mint monogram circle). */
 .host-avatar {
   width: 2.75rem;

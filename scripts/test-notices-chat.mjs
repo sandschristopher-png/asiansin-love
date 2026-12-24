@@ -26,7 +26,7 @@ check('bell is for signed-in members', read('components/site/SiteHeader.tsx').in
 
 const seats = read('app/api/seats/[id]/route.ts');
 check('answering a request clears it from the host bell, before the reply', seats.indexOf(".eq('type', 'seat_request').eq('payload->>ref', id)") > seats.indexOf("'decide_seat'") && seats.indexOf(".eq('type', 'seat_request')") < seats.indexOf('after(async') && (read('app/me/MeActions.tsx').match(/refreshNotices\(\)/g) || []).length === 2);
-check('opening a pass reads every notice that leads to it', api.includes('[`/pass/${b.pass}`, `/pass/${b.pass}#notes`]') && read('app/pass/[id]/GroupChat.tsx').includes('readPassNotices(passId)'));
+check('opening a pass reads its notices; chat messages stay unread until the chat itself is open', api.includes("q.eq('link_url', `/pass/${b.pass}`)") && api.includes("q.eq('link_url', `/pass/${b.chat}#notes`)") && read('app/pass/[id]/PassView.tsx').includes("readPassNotices('pass', passId)") && read('components/chat/ChatDrawer.tsx').includes("readPassNotices('chat', passId)"));
 
 // Group chat
 const at = Date.parse('2026-12-27T04:00:00Z');
@@ -39,9 +39,31 @@ const order = ['prepublish(b.body', 'if (!pass)', 'chatClosed(pass)', "'post_pas
 check('a message is screened, then the roster and the clock are checked, before it is saved', order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])));
 check('blocked pairs do not hear about each other', route.includes("from('never_show_again')"));
 check('chat never emails', !route.includes('tableId') && !/EMAIL_TYPES = \[[^\]]*pass_note/.test(read('lib/email/alerts.ts')));
-check("messages are read with the member's own session", read('app/pass/[id]/page.tsx').includes("mine.from('pass_notes')"));
-const chat = read('app/pass/[id]/GroupChat.tsx');
-check('quick status, leave and report are there; plain text only', chat.includes("['On my way', '5 min late']") && chat.includes('<LeaveSeat') && chat.includes('<ReportButton kind="pass_note"') && !/dangerouslySetInnerHTML|<img|<a /.test(chat));
+check("messages are read with the member's own session", read('lib/pass/thread.ts').includes("mine.from('pass_notes')"));
+const chat = read('components/chat/ChatDrawer.tsx');
+check('quick status, leave and report are there; plain text only', chat.includes("['On my way', '5 min late']") && read('app/pass/[id]/PassView.tsx').includes('<LeaveSeat') && chat.includes('<ReportButton kind="pass_note"') && !/dangerouslySetInnerHTML|<img|<a /.test(chat));
+const { chatPassId } = await loadLib('board/notices');
+const { chatUnread } = await loadLib('client/chat');
+const P = '7e57a55a-0000-4000-8000-000000000001';
+const n = (link_url, is_read, chat_unread) => ({ id: 'x', title: '', description: null, link_url, is_read, created_at: '', chat_unread });
+check('only a chat notice opens a chat', chatPassId(`/pass/${P}#notes`) === P && [`/pass/${P}`, '/me#requests', `//evil.test/pass/${P}#notes`, null].every((l) => chatPassId(l) === null));
+check('the badge counts waiting messages in that chat only', chatUnread([n(`/pass/${P}#notes`, false, 4), n(`/pass/${P}`, false), n('/me', false), n(`/pass/${P}#notes`, true, 9)], P) === 4 && chatUnread([n(`/pass/${P}#notes`, false, null)], P) === 1 && chatUnread([], P) === 0);
+const passUi = read('app/pass/[id]/PassView.tsx');
+check('the chat is a drawer for the whole site, never part of the page', read('app/layout.tsx').includes('<ChatHost />') && !passUi.includes('id="notes"') && [passUi, read('app/me/page.tsx'), read('app/meetups/[id]/SeatButton.tsx')].every((f) => f.includes('<ChatButton passId=')) && !/href=\{`[^`]*#notes/.test(passUi + read('app/meetups/[id]/SeatButton.tsx') + read('components/board/SeatChanges.tsx')));
+check('the thread is for people on the pass only', read('app/api/pass/[id]/chat/route.ts').includes('requireMember()') && read('lib/pass/thread.ts').includes('loadPass(db, id, userId)'));
+const drop = read('app/api/notifications/[id]/route.ts');
+check('a message is previewed only for a meetup you still have a seat at', drop.includes('loadPass(auth.db, passId, auth.user.id)') && drop.includes('pass?.table && body ?') && drop.includes('{ quiet: true }') && live.includes('else if (more?.chat && more.preview && openChatId() === null) showChatPreview('));
+const pill = read('components/chat/ChatPill.tsx');
+const chats = read('lib/pass/chats.ts');
+check('an open chat gets the message itself, no preview', live.includes('if (onScreen()) return chatArrived();') && live.includes('if (onScreen()) chatArrived();'));
+check('the pill is there only with an active confirmed meetup', read('components/chat/ChatHost.tsx').includes('{chats.length > 0 && <ChatPill') && chats.includes(".eq('table_passes.kind', 'table')") && chats.includes(".gt('table_passes.ends_at'") && chats.includes("['open', 'full']") && chats.includes(".eq('user_id', userId)"));
+check('the pill bubbles in and shows a message for 4 seconds', pill.includes('[0.34, 1.56, 0.64, 1]') && pill.includes('initial={{ scale: 0.85, opacity: 0 }}') && pill.includes('PREVIEW_MS = 4000'));
+const chime = read('lib/client/chime.ts');
+const store = read('lib/client/chat.ts');
+check('a soft chime: 150 ms, 25%, every 4 seconds at most, no sound file, can be muted', ['LENGTH_S = 0.15', 'VOLUME = 0.25', 'COOLDOWN_MS = 4000', 'createOscillator()', "'mia_chat_muted'"].every((x) => chime.includes(x)) && !/\.mp3|new Audio\(/.test(chime) && chat.includes('aria-label="Mute message sound"'));
+check('the chime is only for a message while no chat is open', (store.match(/playChime\(\)/g) || []).length === 1 && store.indexOf('playChime()') > store.indexOf('function showChatPreview') && !chat.includes('playChime') && live.includes('openChatId() === null) showChatPreview('));
+check('a light tap on opening and on Send, never on a message coming in', chime.includes('navigator.vibrate?.(10)') && store.includes('if (openPass === null) tapFeedback();') && (chat.match(/tapFeedback\(\)/g) || []).length === 1 && !live.includes('tapFeedback'));
+check('chat adds nothing to the header', !/chat/i.test(read('components/site/SiteHeader.tsx')));
 const sql = read('supabase/migrations/20261224_10_chat_and_old_functions.sql');
 check('the database repeats the roster and archive rules', sql.includes('is_pass_participant(p_pass, p_sender)') && sql.includes("raise exception 'CHAT_ARCHIVED'"));
 
@@ -72,7 +94,7 @@ check('sign-in cookies: HttpOnly and Lax whatever the library asks for', done.ht
 check('an unfinished sign-in is forgotten after an hour, a deletion stays one', jar.cookieOptions('sb-x-auth-token-code-verifier', { maxAge: 34560000 }).maxAge === 3600 && jar.cookieOptions('sb-x-auth-token-code-verifier', { maxAge: 0 }).maxAge === 0);
 check('Secure in production', read('lib/supabase/cookies.ts').includes("secure: process.env.NODE_ENV === 'production'"));
 check('every server client sets cookies through that one place', ['lib/server/clients.ts', 'lib/supabase/server.ts', 'proxy.ts'].every((f) => read(f).includes('cookieOptions(name, options)')));
-const LIVE_CLIENT = ['app/join/JoinForm.tsx', 'app/me/MeActions.tsx', 'components/DeleteAccountActions.tsx', 'components/PwaRegister.tsx', 'components/feedback/LiveAlerts.tsx', 'lib/nativeOAuth.ts', 'lib/client/live.ts'];
+const LIVE_CLIENT = ['app/join/JoinForm.tsx', 'app/me/MeActions.tsx', 'components/DeleteAccountActions.tsx', 'components/PwaRegister.tsx', 'components/feedback/LiveAlerts.tsx', 'components/chat/ChatDrawer.tsx', 'components/chat/ChatPill.tsx', 'lib/client/chat.ts', 'lib/nativeOAuth.ts', 'lib/client/live.ts'];
 check('no live page reads the sign-in in the browser', LIVE_CLIENT.every((f) => !read(f).includes('@/lib/supabase/client')));
 const privacy = read('app/privacy/page.tsx');
 check('the privacy page names each cookie and how long it lasts', ['sb-', 'code-verifier', jar.MEMBER_COOKIE, '400 days', 'after an hour', 'No advertising, analytics or tracking cookies'].every((s) => privacy.includes(s)));

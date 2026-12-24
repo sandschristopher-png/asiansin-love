@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
-import { noticeAge, noticeHref, type Notice } from '@/lib/board/notices';
+import { openChat } from '@/lib/client/chat';
+import { chatPassId, noticeAge, noticeHref, type Notice } from '@/lib/board/notices';
 import { dismissNotice, noticeServerState, noticeState, readAllNotices, readNotice, subscribeNotices } from '@/lib/client/notices';
 
 export const useNotices = () => useSyncExternalStore(subscribeNotices, noticeState, noticeServerState);
@@ -19,7 +20,12 @@ export function NoticeList({ initial = [], onOpen }: { initial?: readonly Notice
         <li key={n.id} className="flex items-start gap-2 py-2.5 last:pb-0">
           <Link
             href={noticeHref(n)}
-            onClick={() => {
+            onClick={(e) => {
+              const chat = chatPassId(n.link_url);
+              if (chat && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault();
+                openChat(chat);
+              }
               void readNotice(n.id);
               onOpen?.();
             }}

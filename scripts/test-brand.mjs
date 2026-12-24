@@ -318,7 +318,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const banner = read('components/feedback/TopBanner.tsx');
   check('banner: just below the header and under its layer, clear of the notch, never blocks the page, swipes up', banner.includes('pointer-events-none fixed inset-x-0 top-[calc(4rem+1px+env(safe-area-inset-top,0px))] z-[35]') && read('components/site/SiteHeader.tsx').includes('sticky top-0 z-40 border-b') && read('components/site/SiteHeader.tsx').includes('flex h-16 ') && banner.includes('drag="y"') && !/bottom-0/.test(banner));
   const live = read('components/feedback/LiveAlerts.tsx');
-  check('live alerts: own rows only, quiet on the open thread, signed-in only', live.includes('filter: `user_id=eq.${userId}`') && live.includes("if (thread && document.visibilityState === 'visible') return;") && live.includes('if (!hasSession()) return;') && live.includes('const userId = (await livePass())?.user;'));
+  check('live alerts: own rows only, quiet on the open thread, signed-in only', live.includes('filter: `user_id=eq.${userId}`') && live.includes("openChatId() === chat && document.visibilityState === 'visible'") && live.includes('if (onScreen()) return chatArrived();') && live.includes('if (!hasSession()) return;') && live.includes('const userId = (await livePass())?.user;'));
   check('the banner preview is read with the member\'s own session', read('app/api/notifications/[id]/route.ts').includes('sessionDb()') && !read('app/api/notifications/[id]/route.ts').includes('serviceDb'));
 }
 

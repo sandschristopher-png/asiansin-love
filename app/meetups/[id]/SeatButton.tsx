@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
+import { ChatButton } from '@/components/chat/ChatButton';
 import { LeaveSeat } from '@/components/board/SeatChanges';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
@@ -86,9 +87,7 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
         </Link>
       )}
       {state === 'host' && passId && (
-        <Link href={`/pass/${passId}#notes`} prefetch={true} className="btn-secondary w-full justify-center">
-          Open the group chat
-        </Link>
+        <ChatButton passId={passId} className="w-full" />
       )}
       {state === 'none' && (
         <button type="button" className="btn-primary w-full justify-center" disabled={busy} onClick={ask}>
@@ -113,8 +112,9 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
       {state === 'approved' && (
         <>
           <Link href={passId ? `/pass/${passId}` : '/me'} prefetch={true} className="btn-primary w-full justify-center">
-            Open pass and group chat
+            Open meetup pass
           </Link>
+          {passId && <ChatButton passId={passId} className="w-full" />}
           {canLeave && <LeaveSeat tableId={tableId} />}
         </>
       )}
