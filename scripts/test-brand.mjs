@@ -118,7 +118,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const card = read('components/board/MeetupCard.tsx');
   check('meetup card: no code on the card (it lives on the meetup page)', !card.includes('meetup.code'));
   check('meetup row: meta line and seats are tabular body digits', !/\bmono\b/.test(card) && card.includes('className="meta num text-ink-soft"'));
-  const boardUi = ['components/board/MeetupCard.tsx', 'components/board/CityLoungeCard.tsx', 'app/meetups/page.tsx', 'app/meetups/[id]/page.tsx', 'app/page.tsx', 'app/pass/[id]/PassView.tsx', 'app/me/page.tsx'];
+  const boardUi = ['components/board/MeetupCard.tsx', 'components/board/CityLoungeCard.tsx', 'components/board/MeetupsBoard.tsx', 'components/board/CityBoard.tsx', 'app/meetups/[id]/page.tsx', 'app/page.tsx', 'app/pass/[id]/PassView.tsx', 'app/me/page.tsx'];
   const stray = boardUi.filter((f) => /className=[^>]*\bmono\b/.test(read(f)));
   check('no .mono class left in the board UI', stray.length === 0, stray.join(','));
 }
@@ -147,7 +147,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('sliding underline does not overshoot', !read('components/site/useSlidingBar.ts').includes('SPRING_EASE') && read('components/site/useSlidingBar.ts').includes("'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'"));
   check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
   check('sliding underline tabs remain for /meetups and city pages', tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
-  check('one ledger list class used on every board', ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/[slug]/page.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
+  check('one ledger list class used on every board', ['app/page.tsx', 'components/board/MeetupsBoard.tsx', 'components/board/CityBoard.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
   const order = ['<HomeHero ', '<CityPills />', 'src="/images/hero/yoga-class.webp"', 'src="/images/camille/movie-night.webp"', 'src="/images/hero/rooftop-four.webp"', '<CityLoungeCard', '>Find your next meetup</h2>'].map((t) => home.indexOf(t));
   check('section order: hero, board, How it works, cinema, park, cities, closing band', order.every((i, n) => i > -1 && (n === 0 || i > order[n - 1])), order.join(','));
   check('How it works: yoga photo beside three stacked steps, open space between them, no rules or counters', home.includes('src="/images/hero/yoga-class.webp"') && home.includes('className="mt-6 space-y-6"') && home.includes('className="space-y-1.5"') && !/padStart|ledger-row|<ol\b|md:grid-cols-3/.test(home) && STEP_TITLES(home) === 'Post a meetup,Ask for a seat,Meet in public' && !home.includes('no payments between members'));
@@ -191,7 +191,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check(`the disclaimer is nowhere else${repeats.length ? `: ${repeats.join(', ')}` : ''}`, repeats.length === 0);
   check('footer: one rules sentence, the one disclaimer, one credits line, no uppercase strip', footer.includes('18+, public places only, and no payments between members.') && footer.includes('Small public meetups in four Asian cities.') && footer.includes(".join(' · ')") && footer.includes('{EDITORIAL_NOTE}') && footer.includes('City photos via Wikimedia Commons: {PHOTO_CREDITS}. <Link href="/cities#photo-credits"') && footer.includes('`${m.name} by ${m.imageCredit!.author} (${m.imageCredit!.license})`') && !/className="meta|uppercase|rounded-\[24px\]|bg-white/.test(footer.replace(/\/\*[\s\S]*?\*\//g, '')));
   check('footer: More column ends with Contact, Delete account sits in the bottom line; blurb has no trailing 18+', /title: 'More',[\s\S]*'\/contact', label: 'Contact' \},\s*\]/.test(footer) && /our support email\.[\s\S]{0,60}<Link href=\"\/delete-account\"/.test(footer) && !footer.includes("title: 'Trust'") && (footer.match(/\{SUPPORT_EMAIL\}/g) || []).length === 2 && !footer.includes('Bangkok. 18+.'));
-  check('/meetups filters: city tabs and one plan select, no chips', read('app/meetups/page.tsx').includes('<UnderlineTabs') && read('app/meetups/page.tsx').includes('<PlanSelect') && !read('app/meetups/page.tsx').includes('className="chip"'));
+  check('/meetups filters: city tabs and one plan select, no chips', read('components/board/MeetupsBoard.tsx').includes('<UnderlineTabs') && read('components/board/MeetupsBoard.tsx').includes('<PlanSelect') && !read('components/board/MeetupsBoard.tsx').includes('className="chip"'));
   const join = read('app/join/page.tsx');
   check('/join: one centred form column on the canvas, no photo or overlay', join.includes('<div className="bg-canvas">') && join.includes('className="mx-auto max-w-[440px] space-y-6 px-6 py-20"') && !/<Image|<figure|matcha|bg-gradient-/.test(join) && join.includes('stay private') && !join.includes('stay masked'));
   check('/safety: open rule rows, bare jump links, no counters or eyebrow; one emergency card with every country', (() => { const s = read('app/safety/page.tsx'); return !/ledger-row|padStart|uppercase|<Accent/.test(s) && (s.match(/className="(?:card|chip)\b/g) || []).length === 1 && s.includes("['Philippines', 'Cambodia', 'Thailand']") && s.includes('<CallButtons'); })());
@@ -265,12 +265,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('bands: board soft, How paper, movie soft, two people and cities paper, closing soft into the footer; no rules between them, one footer rule above the credits', bands.join(',') === 'band-soft,band-ground,band-soft,band-ground,band-ground,band-soft' && !/border-b\b/.test(home) && !/border-t\b/.test(home) && (read('components/site/SiteFooter.tsx').match(/border-t\b/g) || []).length === 1 && read('components/site/SiteFooter.tsx').includes('space-y-2 border-t border-hairline/50 pt-6') && !/border-b\b|border-hairline/.test(read('components/home/CityPills.tsx')) && read('components/home/CityPills.tsx').includes('relative flex w-fit max-w-full gap-4'), bands.join(','));
   check('short homepage rhythm: 1160px container, py-9 lg:py-11 bands', home.includes("const WRAP = 'mx-auto max-w-[1160px] px-5 sm:px-8';") && home.includes("const BAND = 'py-9 lg:py-11';") && !/(?<!lg:)py-1[2-9]|py-2\d|md:py-24/.test(home));
   check('How it works: 440px photo with no arch, contact details never shared, honest window', home.includes('max-w-[480px] lg:justify-self-start') && home.includes('We never share contact details. Swap them once you meet, if you both want to.') && read('app/safety/page.tsx').includes('We never share contact details. Swap them once you meet, if you both want to.') && !home.includes('stay masked') && home.includes('<h2 className={H2}>How it works</h2>') && home.includes('Pick a public spot, a date, and how many seats are open.') && home.includes('Show up, say hi, and enjoy the hangout.'));
-  const meetupsPage = read('app/meetups/page.tsx');
+  const meetupsPage = read('components/board/MeetupsBoard.tsx');
   check('/meetups: a real Time filter (Any time, morning, afternoon, evening)', meetupsPage.includes('label="Time"') && meetupsPage.includes("label: 'Any time'") && meetupsPage.includes('TIME_SLOTS.map') && read('components/board/PlanSelect.tsx').includes('{label}:') && !/Any plan|Part:/.test(meetupsPage));
   const visible = (home + read('components/home/HomeHero.tsx') + read('components/site/SiteFooter.tsx') + read('components/board/EmptyBoard.tsx')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/alt="[^"]*"/g, '');
   check('"coffee" at most twice in the homepage copy', (visible.match(/coffee/gi) || []).length <= 2, String((visible.match(/coffee/gi) || []).length));
   const homeCity = read('components/home/HomeCity.tsx');
-  check('one Post button per view on empty boards', homeCity.includes('{!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}') && read('app/meetups/page.tsx').includes('{all.length > 0 && <Link href="/meetups/new"') && read('app/cities/[slug]/page.tsx').includes('{all.length > 0 && <Link href="/meetups/new"'));
+  check('one Post button per view on empty boards', homeCity.includes('{!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}') && meetupsPage.includes('{all.length > 0 && <Link href="/meetups/new"') && read('app/cities/[slug]/page.tsx').includes('{all.length > 0 && <Link href="/meetups/new"'));
   const plusPostHits = files.filter((f) => /\+ Post/.test(read(f)));
   check(`no raw "+ Post" prefixes left anywhere (${plusPostHits.join(', ') || 'none'})`, plusPostHits.length === 0);
   const footer = read('components/site/SiteFooter.tsx');
@@ -317,7 +317,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const banner = read('components/feedback/TopBanner.tsx');
   check('banner: fixed to the top, clear of the notch, never blocks the page, swipes up', banner.includes('pointer-events-none fixed inset-x-0 top-0') && banner.includes('safe-area-inset-top') && banner.includes('drag="y"') && !/bottom-0/.test(banner));
   const live = read('components/feedback/LiveAlerts.tsx');
-  check('live alerts: own rows only, quiet on the open thread, signed-in only', live.includes('filter: `user_id=eq.${userId}`') && live.includes("if (thread && document.visibilityState === 'visible') return;") && read('app/layout.tsx').includes('{user && <LiveAlerts userId={user.id} />}'));
+  check('live alerts: own rows only, quiet on the open thread, signed-in only', live.includes('filter: `user_id=eq.${userId}`') && live.includes("if (thread && document.visibilityState === 'visible') return;") && live.includes('if (!hasSession()) return;') && live.includes('const userId = data.session.user.id;'));
   check('the banner preview is read with the member\'s own session', read('app/api/notifications/[id]/route.ts').includes('sessionDb()') && !read('app/api/notifications/[id]/route.ts').includes('serviceDb'));
 }
 

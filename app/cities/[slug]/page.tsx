@@ -1,27 +1,28 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MeetupCard } from '@/components/board/MeetupCard';
-import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
-import { UnderlineTabs } from '@/components/site/UnderlineTabs';
+import { AroundLink } from '@/components/board/AroundLink';
+import { CityBoard, CityBoardView } from '@/components/board/CityBoard';
 import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
-import { MEETUP_LIST } from '@/lib/board/grid';
 import { plural } from '@/lib/board/format';
-import { currentUser } from '@/lib/server/clients';
-import { CITY_SLUGS, getMarket, TIME_SLOTS, isTimeSlot, type CitySlug } from '@/lib/markets';
+import { CITY_SLUGS, getMarket, type CitySlug } from '@/lib/markets';
 import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
 import { pageMeta } from '@/lib/seo/pageMeta';
 import { CitySafetyRow } from '@/components/safety/EmergencyHelp';
 
-export const dynamic = 'force-dynamic';
+/** One saved copy for everyone, remade when the board changes and at most every 20 seconds while people visit. */
+export const revalidate = 20;
+/** Anything but the launch cities is a real 404. */
+export const dynamicParams = false;
 
 /** Below this, "1 person around" reads as an empty room, so the heading leaves the number out. */
 const MIN_AROUND = 5;
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ slot?: string }> };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return CITY_SLUGS.map((slug) => ({ slug }));
@@ -44,27 +45,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { ...pageMeta({ title, description, path: `/cities/${m.slug}`, city: m.slug }), keywords };
 }
 
-export default async function CityBoardPage({ params, searchParams }: Props) {
+export default async function CityBoardPage({ params }: Props) {
   const { slug } = await params;
   const market = getMarket(slug);
   if (!market) notFound();
   const city = market.slug as CitySlug;
-  const { slot: rawSlot } = await searchParams;
-  const slot = rawSlot && isTimeSlot(rawSlot) ? rawSlot : null;
 
-  const [all, counts, user] = await Promise.all([getBoard(city), getCounts(city), currentUser()]);
-  const tables = all.filter((t) => !slot || t.time_slot === slot);
-
-  const filterHref = (s: string | null) => {
-    const q = new URLSearchParams();
-    if (s) q.set('slot', s);
-    const qs = q.toString();
-    return `/cities/${city}${qs ? `?${qs}` : ''}`;
-  };
+  const [all, counts] = await Promise.all([getBoard(city), getCounts(city)]);
+  const board = { city, cityName: market.name, ideas: market.ideas, meetups: all };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: cityBoardJsonLd(market, tables) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: cityBoardJsonLd(market, all) }} />
       {previewFixturesOn() && <PreviewNotice />}
       <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -79,24 +71,10 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
           </div>
         </div>
 
-        <UnderlineTabs
-          className="mt-5"
-          ariaLabel="Time of day"
-          active={slot ?? 'any'}
-          items={[{ key: 'any', label: 'Any time', href: filterHref(null) }, ...TIME_SLOTS.map((t) => ({ key: t.key, label: t.label, href: filterHref(t.key) }))]}
-        />
-
-        <div className="pt-6">
-          {tables.length === 0 ? (
-            <EmptyBoardPanel key={slot ?? 'any'} cityName={market.name} ideas={market.ideas} clearHref={all.length > 0 ? `/cities/${city}` : null} />
-          ) : (
-            <ul key={slot ?? 'any'} className={MEETUP_LIST}>
-              {tables.map((t) => (
-                <MeetupCard key={t.id} meetup={t} />
-              ))}
-            </ul>
-          )}
-        </div>
+        {/* The saved page carries the full board; ?slot= is applied in the browser. */}
+        <Suspense fallback={<div className="filter-pending"><CityBoardView {...board} slot={null} /></div>}>
+          <CityBoard {...board} />
+        </Suspense>
       </section>
 
       {/* People around and where meetups happen: two flat columns, no boxes. */}
@@ -112,11 +90,7 @@ export default async function CityBoardPage({ params, searchParams }: Props) {
               seven more.
             </p>
             <div className="pt-1">
-              {user ? (
-                <Link href={`/members/${city}`} className="btn-secondary">See who is around</Link>
-              ) : (
-                <Link href={`/join?returnTo=${encodeURIComponent(`/members/${city}`)}`} className="btn-secondary">Join to see who is around</Link>
-              )}
+              <AroundLink city={city} />
             </div>
           </div>
           <div className="space-y-3">

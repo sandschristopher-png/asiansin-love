@@ -16,12 +16,15 @@ export function UnderlineTabs({
   onSelect,
   ariaLabel,
   className = '',
+  inPage = false,
 }: {
   items: readonly UnderlineTab[];
   active: string;
   onSelect?: (key: string) => void;
   ariaLabel: string;
   className?: string;
+  /** Link tabs that only filter what is already on the page: the address changes, nothing is fetched. */
+  inPage?: boolean;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   // The tapped link tab, kept only until the page it was tapped on moves on.
@@ -41,7 +44,11 @@ export function UnderlineTabs({
         const cls = 'ul-tab inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-[6px] text-[13px] font-semibold sm:text-[14px]';
         const label = <span data-tab-label>{t.label}</span>;
         return t.href ? (
-          <Link key={t.key} href={t.href} scroll={false} onNavigate={() => setTapped({ from: active, key: t.key })} data-tab={t.key} data-active={on} aria-current={on ? 'page' : undefined} className={cls}>
+          <Link key={t.key} href={t.href} scroll={false} onNavigate={(e) => {
+            if (!inPage) return setTapped({ from: active, key: t.key });
+            e.preventDefault();
+            if (!on) window.history.pushState(null, '', t.href);
+          }} data-tab={t.key} data-active={on} aria-current={on ? 'page' : undefined} className={cls}>
             {label}
           </Link>
         ) : (

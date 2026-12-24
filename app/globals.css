@@ -609,3 +609,6 @@ img,
     scroll-behavior: auto !important;
   }
 }
+
+/* Saved public pages carry the signed-out links and the unfiltered board (components/site/EarlyState.tsx). */
+html[data-member] .auth-pending, html[data-filtered] .filter-pending { visibility: hidden; }

@@ -1,0 +1,81 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { MeetupCard } from '@/components/board/MeetupCard';
+import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
+import { PlanSelect } from '@/components/board/PlanSelect';
+import { ShareBoardButton } from '@/components/board/ShareBoardButton';
+import { UnderlineTabs } from '@/components/site/UnderlineTabs';
+import type { BoardTable } from '@/lib/board/types';
+import { MEETUP_LIST } from '@/lib/board/grid';
+import { plural } from '@/lib/board/format';
+import { MARKETS, TIME_SLOTS, isCitySlug, isTimeSlot, type CitySlug, type TimeSlot } from '@/lib/markets';
+
+/** Every city's meetups with the city tabs and the Time filter. All of them are already on the page, so a filter is instant. */
+export function MeetupsBoardView({ everything, city, slot }: { everything: BoardTable[]; city: CitySlug | null; slot: TimeSlot | null }) {
+  const all = city ? everything.filter((t) => t.city === city) : everything;
+  const meetups = slot ? all.filter((t) => t.time_slot === slot) : all;
+  const href = (c: string | null, sl: string | null) => {
+    const q = new URLSearchParams();
+    if (c) q.set('city', c);
+    if (sl) q.set('slot', sl);
+    const s = q.toString();
+    return `/meetups${s ? `?${s}` : ''}`;
+  };
+  const cityLabel = city ? MARKETS.find((m) => m.slug === city)?.name : null;
+
+  return (
+    <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">
+            Open meetups{cityLabel ? ` in ${cityLabel}` : ''}
+          </h1>
+          <p className="num text-[14px] text-muted">
+            {all.length > 0 ? `${plural(all.length, 'meetup', 'meetups')} with open seats.` : 'Meetups can be posted up to two weeks ahead.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          {/* An empty board shows its own "Post the first meetup", so this one steps aside: one Post button per view. */}
+          {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+          <ShareBoardButton city={city} cityName={cityLabel ?? null} label="Share board" />
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        <UnderlineTabs
+          className="min-w-0"
+          ariaLabel="City"
+          inPage
+          active={city ?? 'all'}
+          items={[{ key: 'all', label: 'All cities', href: href(null, slot) }, ...MARKETS.map((m) => ({ key: m.slug, label: m.name, href: href(m.slug, slot) }))]}
+        />
+        <PlanSelect
+          label="Time"
+          value={slot ?? 'any'}
+          options={[{ value: 'any', label: 'Any time', href: href(city, null) }, ...TIME_SLOTS.map((t) => ({ value: t.key, label: t.label, href: href(city, t.key) }))]}
+        />
+      </div>
+
+      <div key={`${city ?? 'all'}-${slot ?? 'any'}`} className="motion-fade pt-6">
+        {meetups.length === 0 ? (
+          <EmptyBoardPanel cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
+        ) : (
+          <ul className={MEETUP_LIST}>
+            {meetups.map((t) => (
+              <MeetupCard key={t.id} meetup={t} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function MeetupsBoard({ everything }: { everything: BoardTable[] }) {
+  const q = useSearchParams();
+  const city = q.get('city') ?? undefined;
+  const slot = q.get('slot') ?? undefined;
+  return <MeetupsBoardView everything={everything} city={isCitySlug(city) ? city : null} slot={isTimeSlot(slot) ? slot : null} />;
+}

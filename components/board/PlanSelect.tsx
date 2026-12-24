@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { useRouter } from 'next/navigation';
 
 /**
  * The Time filter on /meetups ("Time: Any time / Morning / Afternoon / Evening"): a custom listbox, never a native <select>.
  * White paper, one ink hairline and 8px corners, the same sheet as the Share board menu. Opening moves focus into the list
  * (arrows, Home, End, Enter, Space, Escape); an outside click or focus moving elsewhere closes it, so it is never open
- * together with Share board. Choosing an option navigates to its URL.
+ * together with Share board. Choosing an option only changes the address; the page filters what it already has.
  */
 export function PlanSelect({
   options,
@@ -18,7 +17,6 @@ export function PlanSelect({
   value: string;
   label?: string;
 }) {
-  const router = useRouter();
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
@@ -57,7 +55,7 @@ export function PlanSelect({
   const choose = (i: number) => {
     const opt = options[i];
     close();
-    if (opt && opt.value !== value) router.push(opt.href, { scroll: false });
+    if (opt && opt.value !== value) window.history.pushState(null, '', opt.href);
   };
 
   const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {

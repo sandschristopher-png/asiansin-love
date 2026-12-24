@@ -9,7 +9,8 @@ import { getAllCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MARKETS } from '@/lib/markets';
 
-export const dynamic = 'force-dynamic';
+/** One saved copy for everyone, remade when the board changes and at most every 20 seconds while people visit. */
+export const revalidate = 20;
 
 export const metadata: Metadata = pageMeta({
   title: 'City boards',
@@ -61,7 +62,7 @@ export default async function CitiesPage() {
               height={1200}
               sizes="(min-width: 1024px) 360px, 360px"
               className="block h-auto w-full"
-              quality={95}
+              quality={80}
               draggable={false}
               data-protect-photo
             />

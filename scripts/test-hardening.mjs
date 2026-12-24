@@ -20,8 +20,15 @@ check('server code runs in Singapore, beside the database', JSON.parse(read('ver
 const sw = read('public/sw.js');
 check('service worker never stores page data', sw.indexOf("has('_rsc')") > 0 && sw.indexOf("has('_rsc')") < sw.indexOf('event.respondWith('));
 check('Supabase client is not in every page', !/^import .*supabase\/client/m.test(read('components/PwaRegister.tsx')) && !read('components/NativeAuthBridge.tsx').includes("'@/lib/nativeOAuth'"));
-for (const p of ['me', 'members/[city]', 'pass/[id]', 'meetups/[id]', 'meetups/new']) check(`instant loading state: ${p}`, fs.existsSync(`app/${p}/loading.tsx`));
-check('city boards keep a real 404', !fs.existsSync('app/cities/[slug]/loading.tsx'));
+for (const p of ['me', 'members/[city]', 'pass/[id]', 'meetups/[id]', 'meetups/new', 'join', 'plus']) check(`instant loading state: ${p}`, fs.existsSync(`app/${p}/loading.tsx`));
+check('city boards keep a real 404', !fs.existsSync('app/cities/[slug]/loading.tsx') && read('app/cities/[slug]/page.tsx').includes('export const dynamicParams = false;'));
+
+// Public pages are one saved copy for every visitor: nothing in them may read the session or be made per request.
+const PUBLIC_PAGES = ['page.tsx', 'cities/page.tsx', 'cities/[slug]/page.tsx', 'meetups/page.tsx'];
+for (const f of ['layout.tsx', ...PUBLIC_PAGES]) check(`saved copy, no session: app/${f}`, !/server\/clients|next\/headers|force-dynamic|searchParams/.test(read(`app/${f}`)));
+for (const f of PUBLIC_PAGES) check(`remade on its own: app/${f}`, read(`app/${f}`).includes('export const revalidate = 20;'));
+check('a saved page never outlives its host photo links', Number(config.match(/expireTime: (\d+)/)?.[1]) + 20 < 3600 && read('lib/board/data.ts').includes('const PHOTO_URL_SECONDS = 60 * 60;'));
+for (const f of ['app/api/tables/route.ts', 'app/api/tables/[id]/route.ts', 'app/api/tables/[id]/leave/route.ts', 'app/api/tables/[id]/reschedule/route.ts', 'app/api/seats/[id]/route.ts', 'app/api/intro/route.ts', 'app/api/account/delete/route.ts', 'app/api/report/route.ts', 'app/api/admin/content-reports/route.ts', 'lib/board/fraudBan.ts']) check(`remakes the boards: ${f}`, read(f).includes("revalidateTag('board', { expire: 0 })"));
 for (const f of ['tables/route.ts', 'tables/[id]/seat/route.ts', 'tables/[id]/waitlist/route.ts', 'intro/photo/route.ts', 'report/route.ts']) check(`rate limited: ${f}`, read(`app/api/${f}`).includes('await overLimit('));
 
 console.log(`hardening: ${passed} passed, ${failures.length} failed`);

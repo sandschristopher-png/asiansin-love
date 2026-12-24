@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { overLimit } from '@/lib/server/rateLimit';
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
     return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
   }
   const result = data as { reported_user_id: string; reporters: number; hidden: boolean };
+  if (result.hidden) revalidateTag('board', { expire: 0 });
 
   if (result.hidden || b.reason === 'underage' || b.reason === 'scam_or_money') {
     after(() =>

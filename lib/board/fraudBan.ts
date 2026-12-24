@@ -3,6 +3,7 @@
  * Card and live tables (fraud_ban_contacts) and sends every member who shared a Meetup Pass, a seat or a "Say hi" with
  * them a safety notice. The notice never names the banned member.
  */
+import { revalidateTag } from 'next/cache';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { notifyBoard } from '@/lib/board/notify';
 
@@ -12,6 +13,7 @@ export async function notifyFraudBanContacts(db: SupabaseClient, bannedId: strin
     console.error('[fraudBan] fraud_ban_contacts failed:', error.message);
     return { ok: false };
   }
+  revalidateTag('board', { expire: 0 });
   const contacts = ((data ?? []) as { contact_id: string }[]).map((r) => r.contact_id);
   await Promise.all(
     contacts.map((id) =>
