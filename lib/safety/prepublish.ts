@@ -102,7 +102,7 @@ const CONTACT_RULES: RegExp[] = [
   /\b[a-z0-9-]{2,}\s*(?:\.|\[\s*dot\s*\]|\(\s*dot\s*\))\s*(?:com|net|org|ph|kh|io|me|co|app|ly|xyz|info|asia|link|gg)\b(?:\/\S*)?/gi,
   /(?:^|(?<=\s))@[a-z0-9_.]{3,}/gi,
   /\+\s?(?:63|855|1|44|61|65|66|84|62|60)[\s.-]?\d[\d\s.()-]{5,}\d/g,
-  /(?:\d[\s.()-]{0,2}){7,}/g,
+  /\d(?:[\s.()-]{0,2}\d){6,}/g, // ends on a digit, so the space after the number stays
 ];
 
 export function normalizeText(raw: unknown): string {

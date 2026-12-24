@@ -137,6 +137,7 @@ check('zero-width characters removed before matching', !pub('g\u200Bcash').ok);
   check('money still blocked in notes', !note('send gcash for the table').ok);
   check('plain plan untouched', note('See you at the corner table at 6').text === 'See you at the corner table at 6');
   const direct = maskContacts('ping +63 917 123 4567');
+  check('the space or full stop after a number stays', maskContacts('call me 081 555 0100 or 0917-555-0100. Bye') === `call me ${MASK} or ${MASK}. Bye` && maskContacts('(02) 8555 0100') === `(${MASK}`);
   check('maskContacts direct', direct.startsWith('ping') && direct.includes(MASK) && !/\d/.test(direct), direct);
 }
 
