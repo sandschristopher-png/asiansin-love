@@ -15,6 +15,8 @@ const config = read('next.config.ts');
 for (const h of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", 'X-Frame-Options', 'nosniff', 'Referrer-Policy', 'Strict-Transport-Security']) check(`header: ${h}`, config.includes(h));
 check('image optimizer takes this Supabase project only', !config.includes('**.supabase.co'));
 
+check('server code runs in Singapore, beside the database', JSON.parse(read('vercel.json')).regions?.join() === 'sin1');
+
 const sw = read('public/sw.js');
 check('service worker never stores page data', sw.indexOf("has('_rsc')") > 0 && sw.indexOf("has('_rsc')") < sw.indexOf('event.respondWith('));
 check('Supabase client is not in every page', !/^import .*supabase\/client/m.test(read('components/PwaRegister.tsx')) && !read('components/NativeAuthBridge.tsx').includes("'@/lib/nativeOAuth'"));
