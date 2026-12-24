@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fail, json, requireMember } from '@/lib/server/api';
+import { overLimit } from '@/lib/server/rateLimit';
 import { toStoredWebp } from '@/lib/server/introPhoto';
 
 export const runtime = 'nodejs';
@@ -11,6 +12,8 @@ export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const limited = await overLimit(db, user.id, 'intro_photo');
+  if (limited) return limited;
 
   const form = await req.formData().catch(() => null);
   const file = form?.get('photo');

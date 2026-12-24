@@ -2,8 +2,7 @@
 
 import { useEffect } from 'react';
 import { useIsNativeApp } from '@/lib/useNativeApp';
-import { callbackPathFor, parseNativeAuthUrl } from '@/lib/nativeAuth';
-import { NATIVE_AUTH_NEXT_KEY } from '@/lib/nativeOAuth';
+import { NATIVE_AUTH_NEXT_KEY, callbackPathFor, parseNativeAuthUrl } from '@/lib/nativeAuth';
 import { safeReturnTo } from '@/lib/authRedirect';
 
 const HANDLED_KEY = 'ail_native_auth_handled';

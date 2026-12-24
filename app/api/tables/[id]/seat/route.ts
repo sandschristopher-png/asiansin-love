@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, requireMember } from '@/lib/server/api';
+import { overLimit } from '@/lib/server/rateLimit';
 import { boardName, notifyBoard } from '@/lib/board/notify';
 
 /** Ask for a seat. The host approves or declines; nothing is shared until then. */
@@ -9,6 +10,8 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const limited = await overLimit(db, user.id, 'seat');
+  if (limited) return limited;
 
   const { data: requestId, error } = await db.rpc('request_seat', { p_user: user.id, p_table: id });
   if (error) {

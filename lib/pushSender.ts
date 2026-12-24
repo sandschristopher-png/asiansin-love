@@ -1,5 +1,6 @@
 import { errMsg, errField } from '@/lib/errors';
 import webpush from 'web-push';
+import { isPushEndpoint } from '@/lib/pushEndpoint';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY;
@@ -100,6 +101,8 @@ async function deliver(admin: SupabaseClient, subs: Sub[], payload: string, urge
   for (let i = 0; i < subs.length; i += 50) {
     await Promise.all(
       subs.slice(i, i + 50).map(async (sub) => {
+        // Members can also write their own rows directly, so the address is checked again here.
+        if (!isPushEndpoint(sub.endpoint)) return void dead.push(sub.id);
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

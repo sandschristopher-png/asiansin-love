@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useSlidingBar } from '@/components/site/useSlidingBar';
 
 export type UnderlineTab = { key: string; label: string; href?: string };
 
 /**
  * One row of plain text tabs with the hero's sliding 2px mint underline. Link tabs (href) navigate and mark the current
- * one with aria-current; button tabs call onSelect. 44px tap targets; scrolls sideways on narrow screens, never wraps.
+ * one with aria-current, and light up on tap instead of waiting for the server; button tabs call onSelect. 44px tap targets; scrolls sideways on narrow screens, never wraps.
  */
 export function UnderlineTabs({
   items,
@@ -24,7 +24,10 @@ export function UnderlineTabs({
   className?: string;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
-  const barStyle = useSlidingBar(listRef, active);
+  // The tapped link tab, kept only until the page it was tapped on moves on.
+  const [tapped, setTapped] = useState<{ from: string; key: string } | null>(null);
+  const shown = tapped?.from === active ? tapped.key : active;
+  const barStyle = useSlidingBar(listRef, shown);
   const asTabs = !items.some((t) => t.href);
   return (
     <div
@@ -34,11 +37,11 @@ export function UnderlineTabs({
       className={`relative flex w-fit max-w-full gap-3.5 overflow-x-auto [scrollbar-width:none] sm:gap-6 ${className}`}
     >
       {items.map((t) => {
-        const on = t.key === active;
+        const on = t.key === shown;
         const cls = 'ul-tab inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-[6px] text-[13px] font-semibold sm:text-[14px]';
         const label = <span data-tab-label>{t.label}</span>;
         return t.href ? (
-          <Link key={t.key} href={t.href} scroll={false} data-tab={t.key} data-active={on} aria-current={on ? 'page' : undefined} className={cls}>
+          <Link key={t.key} href={t.href} scroll={false} onNavigate={() => setTapped({ from: active, key: t.key })} data-tab={t.key} data-active={on} aria-current={on ? 'page' : undefined} className={cls}>
             {label}
           </Link>
         ) : (

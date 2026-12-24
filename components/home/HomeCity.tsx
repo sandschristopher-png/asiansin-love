@@ -21,7 +21,7 @@ export const useHomeCity = () => useContext(Ctx);
 /**
  * The homepage board for the active city: one heading, the one Post button (hidden when the city is empty, where the
  * empty state carries its own), then that city's rows and a link to its full board. Every city's panel is rendered on
- * the server; switching tabs crossfades the panel (opacity and a 6px rise, 220ms on the editorial curve). An empty city
+ * the server; switching tabs swaps the panel at once and fades the new one in (opacity and a 6px rise, 160ms). An empty city
  * shows its honest empty state beside an open snapshot of the city, with no orphan link underneath.
  */
 export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<HeroCityKey, ReactNode>; emptyCities?: readonly HeroCityKey[] }) {
@@ -49,8 +49,8 @@ export function HomeCityBoard({ panels, emptyCities = [] }: { panels: Record<Her
           className="pt-4"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 0, transition: { duration: 0.1, ease: EASE } }}
-          transition={{ duration: 0.22, ease: EASE }}
+          exit={{ opacity: 0, y: 0, transition: { duration: 0 } }}
+          transition={{ duration: 0.16, ease: EASE }}
         >
           {panels[city]}
           {!empty && (

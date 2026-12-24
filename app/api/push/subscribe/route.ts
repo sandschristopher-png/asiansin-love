@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSessionClient } from '@/lib/supabase/server';
 import { createClient } from '@supabase/supabase-js';
+import { isPushEndpoint } from '@/lib/pushEndpoint';
 
 export async function POST(req: NextRequest) {
   try {
     const { endpoint, p256dh, auth } = await req.json();
 
-    if (!endpoint || !p256dh || !auth) {
-      return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+    if (!isPushEndpoint(endpoint) || typeof p256dh !== 'string' || typeof auth !== 'string' || !p256dh || !auth || p256dh.length > 200 || auth.length > 100) {
+      return NextResponse.json({ error: 'Invalid subscription' }, { status: 400 });
     }
 
     // Authenticate from session - never trust client-supplied userId

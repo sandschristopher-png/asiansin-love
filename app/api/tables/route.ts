@@ -1,6 +1,7 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
+import { overLimit } from '@/lib/server/rateLimit';
 import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
@@ -41,6 +42,8 @@ export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const limited = await overLimit(db, user.id, 'post_meetup');
+  if (limited) return limited;
   const b = await readJson<Body>(req);
   if (!b) return fail('Invalid request.');
 

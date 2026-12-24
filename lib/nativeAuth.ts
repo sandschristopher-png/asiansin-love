@@ -56,3 +56,6 @@ export function callbackPathFor(result: NativeAuthResult, next: string | null): 
   }
   return `/auth/callback?${q.toString()}`;
 }
+
+/** Where the member was heading before sign-in; the bridge reads it when the app is reopened by the provider's return link. */
+export const NATIVE_AUTH_NEXT_KEY = 'ail_native_auth_next';
