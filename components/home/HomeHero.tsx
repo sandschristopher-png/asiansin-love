@@ -29,7 +29,7 @@ export function HomeHero() {
             priority
             sizes="(min-width: 1160px) 830px, (min-width: 1024px) calc(77.8vw - 72px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
             className="object-cover object-[76%_50%]"
-            quality={95}
+            quality={80}
             draggable={false}
             data-protect-photo
           />

@@ -94,6 +94,8 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
     router.prefetch(`/meetups/${r.data.id}`);
     window.setTimeout(() => {
       router.push(`/meetups/${r.data.id}?posted=1`);
+      // Boards already loaded in this visit do not have the new meetup yet.
+      router.refresh();
     }, 520);
   };
 

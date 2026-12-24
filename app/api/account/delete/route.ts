@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
@@ -67,6 +68,7 @@ export async function POST() {
     await releaseMeetups(admin, user.id)
     await admin.from('hangout_tables').update({ status: 'cancelled' }).eq('host_id', user.id).in('status', ['open', 'full'])
     await admin.from('intro_cards').delete().eq('user_id', user.id)
+    revalidateTag('board', { expire: 0 });
   }
 
 

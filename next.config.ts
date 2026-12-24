@@ -5,6 +5,9 @@ const SUPABASE_HOST = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env
 const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  // A saved public page is never shown older than 30 minutes: after that the next visitor waits for a fresh one. Host
+  // photo links inside it last an hour (lib/board/data.ts), so they cannot run out first.
+  expireTime: 1800,
   experimental: {
     staleTimes: {
       dynamic: 30,
@@ -115,8 +118,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // Next 16 only accepts listed qualities (default [75]); 95 is the landing hero photo, 80 the
-    // Philippines landing hero (components/PhilippinesLanding.tsx).
+    // Next 16 only accepts listed qualities (default [75]); 80 is every site photo. 95 stays
+    // listed so pages opened before the change keep loading theirs.
     qualities: [75, 80, 95],
     // Two-tier WebP delivery: ~640px for Discover cards, up to 1440px for the profile detail view
     // (matches the 1440px max edge from lib/utils/imageCompressor.ts). WebP only: fast to encode

@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { verifyAdminCaller } from '@/lib/adminAuth';
 import { canActOn, setBanned } from '@/lib/adminActions';
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Could not resolve the report.' }, { status: 500 });
   }
   const result = data as { reported_user_id: string; resolved: number };
+  revalidateTag('board', { expire: 0 });
 
   let notified = 0;
   if (b.action === 'ban') {

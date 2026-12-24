@@ -16,7 +16,8 @@ import { MEETUP_LIST, balancedCount } from '@/lib/board/grid';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 import { MARKETS } from '@/lib/markets';
 
-export const dynamic = 'force-dynamic';
+/** One saved copy for everyone, remade when the board changes and at most every 20 seconds while people visit. */
+export const revalidate = 20;
 /** Title and share tags come from the layout; the homepage only adds its own address. */
 export const metadata: Metadata = { alternates: { canonical: 'https://meetin.asia' } };
 
@@ -94,7 +95,7 @@ export default async function Home() {
               height={1500}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
-              quality={95}
+              quality={80}
               draggable={false}
               data-protect-photo
             />
@@ -127,7 +128,7 @@ export default async function Home() {
               height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
-              quality={95}
+              quality={80}
               draggable={false}
               data-protect-photo
             />
@@ -154,7 +155,7 @@ export default async function Home() {
               height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
-              quality={95}
+              quality={80}
               draggable={false}
               data-protect-photo
             />

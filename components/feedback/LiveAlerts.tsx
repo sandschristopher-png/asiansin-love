@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { hasSession } from '@/lib/client/useSignedIn';
 import { showBanner, type Banner } from '@/lib/feedback/banner';
 
 const ICON: Record<string, Banner['icon']> = { seat_request: 'seat', seat_approved: 'approved', pass_note: 'note' };
@@ -12,10 +13,11 @@ type Row = { id?: string; type?: string; title?: string | null; description?: st
  * security, so nobody hears anyone else's) and shows seat requests, seat approvals and new notes in the top banner.
  * A note on the pass that is already open and on screen refreshes the thread instead of popping up.
  */
-export function LiveAlerts({ userId }: { userId: string }) {
+export function LiveAlerts() {
   const router = useRouter();
 
   useEffect(() => {
+    if (!hasSession()) return;
     let stopped = false;
     let stop: (() => void) | null = null;
 
@@ -42,6 +44,7 @@ export function LiveAlerts({ userId }: { userId: string }) {
       const { supabase } = await import('@/lib/supabase/client');
       const { data } = await supabase.auth.getSession();
       if (stopped || !data.session) return;
+      const userId = data.session.user.id;
       await supabase.realtime.setAuth(data.session.access_token);
       if (stopped) return;
       const channel = supabase
@@ -55,7 +58,7 @@ export function LiveAlerts({ userId }: { userId: string }) {
       stopped = true;
       stop?.();
     };
-  }, [userId, router]);
+  }, [router]);
 
   return null;
 }

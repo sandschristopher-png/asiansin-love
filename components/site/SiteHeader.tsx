@@ -7,6 +7,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { EASE } from '@/components/motion/MotionProvider';
 import { Wordmark } from '@/components/site/Wordmark';
+import { useSignedIn } from '@/lib/client/useSignedIn';
 import { SearchBox } from '@/components/site/SearchBox';
 
 const LINKS = [
@@ -20,7 +21,11 @@ const LINKS = [
  * bare text links (the active route in the accent with a 2px underline), and one quiet outline CTA (h-9), all on one exact
  * horizontal midline. Signed out, a bare Sign in link sits beside Join (in the menu on small screens).
  */
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+export function SiteHeader() {
+  const session = useSignedIn();
+  const signedIn = session === true;
+  // Until the page wakes up, a member sees a blank here instead of Join (globals.css).
+  const pending = session === null ? 'auth-pending' : '';
   const pathname = usePathname() || '/';
   // The menu belongs to the page it was opened on, so it closes by itself on navigation.
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -50,7 +55,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           </div>
         </div>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-6 lg:flex">
+        <nav aria-label="Main" className={`ml-auto hidden items-center gap-6 lg:flex ${pending}`}>
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -70,6 +75,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </nav>
 
         <div className={`ml-auto flex items-center gap-2 lg:ml-6 ${showCta ? '' : 'lg:hidden'}`}>
+          <div className={`contents ${pending}`}>
           {!signedIn && (
             <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
               Sign in
@@ -80,6 +86,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               {cta.label}
             </Link>
           )}
+          </div>
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] lg:hidden"

@@ -11,7 +11,7 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { RouteEnter } from '@/components/site/RouteEnter';
 import { MotionProvider } from '@/components/motion/MotionProvider';
-import { currentUser } from '@/lib/server/clients';
+import { EarlyState } from '@/components/site/EarlyState';
 import { siteJsonLd } from '@/lib/seo/boardSchema';
 import { shareImage } from '@/lib/seo/pageMeta';
 import { PALETTE } from '@/lib/palette';
@@ -82,23 +82,24 @@ export const viewport: Viewport = {
   themeColor: PALETTE.canvas,
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+/** The same for every visitor, so public pages can be saved and served at once: never read the session here. */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+        <EarlyState />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
           Skip to content
         </a>
         <MotionProvider>
-          <SiteHeader signedIn={Boolean(user)} />
+          <SiteHeader />
           <main id="main" className="min-h-[60vh]">
             <RouteEnter>{children}</RouteEnter>
           </main>
           <SiteFooter />
           <TopBanner />
-          {user && <LiveAlerts userId={user.id} />}
+          <LiveAlerts />
         </MotionProvider>
         <SmoothScroll />
         <ImageProtection />

@@ -22,7 +22,7 @@ export function CityLoungeCard({ market, counts, priority = false, soft = false 
             height={market.imageSize[1]}
             sizes="(min-width: 1024px) 275px, (min-width: 640px) 45vw, 100vw"
             className="photo-matte block h-auto w-full transition-transform duration-[240ms] group-hover:scale-[1.02]"
-            quality={95}
+            quality={80}
             priority={priority}
             draggable={false}
             data-protect-photo
