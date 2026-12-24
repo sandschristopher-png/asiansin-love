@@ -485,6 +485,14 @@ html:has(.sheet[open]) { overflow: hidden; }
   outline: none;
 }
 .chat-foot { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+/* A message and its report flag: kept out of the way until hover, keyboard focus, or a tap on the message. */
+.chat-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; }
+.chat-row[data-mine] { justify-content: flex-end; }
+.chat-flag { display: inline-flex; width: 2.75rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: var(--radius-control); color: var(--color-muted); opacity: 0; transition: opacity var(--dur-quick) var(--ease-editorial), color var(--dur-quick) var(--ease-editorial); }
+.chat-flag:hover { color: var(--ink); }
+.chat-flag:focus-visible, .chat-row[data-picked] .chat-flag { opacity: 1; }
+@media (hover: hover) { .chat-row:hover .chat-flag { opacity: 1; } }
+@media (hover: none) { .chat-row:not([data-picked]) .chat-flag { pointer-events: none; } }
 /* The end of the footer can always be scrolled clear of the pill. */
 body:has(.chat-dock) > footer { padding-bottom: 5rem; }
 @media (max-width: 639px) { html:has(.chat-dim) { overflow: hidden; } }

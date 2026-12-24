@@ -239,7 +239,7 @@ function useThread(passId: string) {
 }
 
 /**
- * One thread for the host and the approved guests of a meetup, with the place, time and check-ins pinned above it. Plain
+ * One thread for the host and the approved guests of a meetup, with the place and time pinned above it. Plain
  * text only. An intro pass (two people) shows the same thread as Notes. Closed chats stay readable.
  */
 function Thread({ passId, thread, group, reload }: { passId: string; thread: ChatThread; group: boolean; reload: () => Promise<void> }) {
@@ -248,7 +248,9 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
   const { nudge, show, clear } = useFieldBubble<'note'>();
   const listRef = useRef<HTMLUListElement>(null);
   const pinned = useRef(true);
-  const { messages, window: when } = thread;
+  /** On touch screens, the message whose report flag is showing. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const { messages } = thread;
   const last = messages.at(-1);
 
   const write = (text: string) => {
@@ -288,13 +290,10 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
   return (
     <>
       {group && (
-        <div className="flex-none bg-accent-tint px-5 py-2.5 text-[13px] leading-relaxed text-ink-soft">
-          <p className="truncate font-semibold text-ink">{thread.place}</p>
-          <p className="num">
-            {when && `${when.day}, ${when.times}. `}
-            {thread.phase === 'before' ? 'Check-in opens when it starts.' : `${thread.arrived} of ${thread.going} checked in.`}
-          </p>
-        </div>
+        <p className="flex flex-none gap-1.5 bg-accent-tint px-5 py-2 text-[13px] text-ink-soft">
+          <span className="truncate font-semibold text-ink">{thread.place}</span>
+          {thread.when && <span className="num flex-none">· {thread.when}</span>}
+        </p>
       )}
       <ul
         ref={listRef}
@@ -304,23 +303,22 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
           const el = e.currentTarget;
           pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         {messages.length === 0 && <li className="text-sm text-ink-soft">{group ? 'No messages yet. Only the host and approved guests can read this.' : 'No notes yet.'}</li>}
         {/* Messages already here stay put; one that arrives or is sent fades in and glides up. */}
         <AnimatePresence initial={false}>
           {messages.map((n) => (
-            <m.li key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }} className={`flex flex-col ${n.mine ? 'items-end' : 'items-start'}`}>
-              <div className={`max-w-[85%] rounded-[8px] px-3 py-2 text-sm text-ink ${n.mine ? 'bg-button-mint' : 'border border-hairline bg-white'}`}>
-                <p className="whitespace-pre-wrap break-words">{n.body}</p>
+            <m.li key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }} className={n.day || n.first ? 'mt-4 first:mt-0' : 'mt-1'}>
+              {n.day && <p className="num mb-3 text-center text-xs text-muted">{n.day}</p>}
+              {n.first && !n.mine && <p className="mb-1 text-xs font-semibold text-ink">{n.name}</p>}
+              <div className="chat-row" data-mine={n.mine || undefined} data-picked={picked === n.id || undefined}>
+                <p className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[8px] px-3 py-2 text-sm text-ink ${n.mine ? 'bg-button-mint' : 'bg-canvas'}`} onClick={() => !n.mine && setPicked(picked === n.id ? null : n.id)}>
+                  {n.body}
+                </p>
+                {!n.mine && <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} iconOnly onDone={() => void reload()} />}
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted">
-                <span className="py-1">
-                  {!n.mine && <span className="font-semibold text-ink">{n.name} </span>}
-                  <span className="num">{n.time}</span>
-                </span>
-                {!n.mine && <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} quiet onDone={() => void reload()} />}
-              </div>
+              {n.time && <p className={`num mt-1 text-xs text-muted ${n.mine ? 'text-right' : ''}`}>{n.time}</p>}
             </m.li>
           ))}
         </AnimatePresence>

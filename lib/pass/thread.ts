@@ -10,6 +10,8 @@ import { previewPass, type PreviewPass } from '@/lib/board/previewMember';
 import { getMarket, isCitySlug, type CitySlug } from '@/lib/markets';
 
 const THREAD_LIMIT = 200;
+/** Messages from one person this close together share one time. */
+const RUN_MS = 10 * 60_000;
 
 type Cards = PreviewPass['cards'];
 export type PassPhase = 'no_plan' | 'before' | 'live' | 'after' | 'closed';
@@ -19,18 +21,20 @@ export interface ChatMessage {
   mine: boolean;
   name: string;
   body: string;
-  /** Local time in the meetup's city, formatted on the server. */
-  time: string;
+  /** Local time in the meetup's city, formatted on the server, on the last message of a run. */
+  time: string | null;
+  /** The first message of a run from the same person: their name goes above it. */
+  first: boolean;
+  /** "25 Dec", on the first message of a day. */
+  day: string | null;
 }
 
 export interface ChatThread {
   kind: PassContext['kind'];
   title: string;
   place: string | null;
-  window: { day: string; times: string } | null;
-  phase: PassPhase;
-  arrived: number;
-  going: number;
+  /** "Sun 27 Dec, 12 to 5 PM" */
+  when: string | null;
   /** The chat stays readable, with nothing to type in. */
   closed: boolean;
   messages: ChatMessage[];
@@ -43,6 +47,19 @@ function timeIn(tz: string, iso: string): string {
 }
 function dateIn(tz: string, iso: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+
+/** "12 PM to 5 PM" reads "12 to 5 PM" when both halves are the same. */
+export const shortTimes = (times: string) => times.replace(/ (AM|PM)( to .* \1)$/, '$2');
+
+/** Where the day, the name and the time go: once per day, and once per run of messages from the same person. */
+export function groupMessages(rows: readonly { sender_id: string; created_at: string }[], tz: string): Pick<ChatMessage, 'first' | 'day' | 'time'>[] {
+  const days = rows.map((r) => dateIn(tz, r.created_at));
+  const joined = (i: number) => i > 0 && i < rows.length && rows[i].sender_id === rows[i - 1].sender_id && days[i] === days[i - 1];
+  return rows.map((r, i) => {
+    const next = joined(i + 1) && Date.parse(rows[i + 1].created_at) - Date.parse(r.created_at) <= RUN_MS;
+    return { first: !joined(i), day: days[i] === days[i - 1] ? null : fmtDate(days[i]).slice(4), time: next ? null : timeIn(tz, r.created_at) };
+  });
 }
 
 /** The pass and its participants' Intro Card names, or null for anyone who is not on it. */
@@ -94,18 +111,9 @@ export async function loadThread(id: string, userId: string): Promise<ChatThread
     kind: pass.kind,
     title: b.title,
     place: pass.place,
-    window: b.window,
-    phase: b.phase,
-    arrived: pass.participants.filter((p) => p.checked_in_at).length,
-    going: pass.participants.length,
+    when: b.window && `${b.window.day}, ${shortTimes(b.window.times)}`,
     closed: chatClosed(pass, now),
-    messages: rows.map((n) => ({
-      id: n.id,
-      mine: n.sender_id === userId,
-      name: b.first(n.sender_id),
-      body: n.body,
-      time: `${dateIn(b.tz, n.created_at).slice(5)} ${timeIn(b.tz, n.created_at)}`,
-    })),
+    messages: groupMessages(rows, b.tz).map((g, i) => ({ id: rows[i].id, mine: rows[i].sender_id === userId, name: b.first(rows[i].sender_id), body: rows[i].body, ...g })),
   };
 }
 

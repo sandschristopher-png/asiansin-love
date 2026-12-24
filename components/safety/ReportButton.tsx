@@ -26,6 +26,7 @@ export function ReportButton({
   memberLabel = 'this member',
   compact = false,
   quiet = false,
+  iconOnly = false,
   buttonLabel,
   onDone,
 }: {
@@ -35,6 +36,8 @@ export function ReportButton({
   compact?: boolean;
   /** Beside a main action: a muted icon and the word Report. Screen readers still hear who it is about. */
   quiet?: boolean;
+  /** In the chat: only a small flag, which shows on hover, on focus or after tapping the message (.chat-flag). */
+  iconOnly?: boolean;
   /** Button text. Defaults to "Report <memberLabel>", so a Report button always names who it is about. */
   buttonLabel?: string;
   onDone?: (r: { blocked: boolean }) => void;
@@ -65,9 +68,9 @@ export function ReportButton({
 
   return (
     <div>
-      <button type="button" className={quiet ? 'btn-quiet min-h-[44px] px-2 text-xs font-normal text-muted' : compact ? 'btn-quiet text-xs' : 'btn-quiet'} aria-label={quiet ? `Report ${memberLabel}` : undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <Flag aria-hidden strokeWidth={quiet ? 1.6 : 2} className="h-3.5 w-3.5" />
-        {quiet ? 'Report' : buttonLabel ?? `Report ${memberLabel}`}
+      <button type="button" className={iconOnly ? 'chat-flag' : quiet ? 'btn-quiet min-h-[44px] px-2 text-xs font-normal text-muted' : compact ? 'btn-quiet text-xs' : 'btn-quiet'} aria-label={quiet || iconOnly ? `Report ${memberLabel}` : undefined} title={iconOnly ? 'Report' : undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Flag aria-hidden strokeWidth={quiet || iconOnly ? 1.6 : 2} className="h-3.5 w-3.5" />
+        {iconOnly ? null : quiet ? 'Report' : buttonLabel ?? `Report ${memberLabel}`}
       </button>
       <Sheet open={open} onClose={close} label={`Report ${memberLabel}`}>
         <div className="space-y-4 whitespace-normal text-left">

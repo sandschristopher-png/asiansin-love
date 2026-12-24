@@ -13,6 +13,8 @@ export interface ChatPreview {
 let openPass: string | null = null;
 let lastPass: string | null = null;
 let preview: ChatPreview | null = null;
+let previewTimer: ReturnType<typeof setTimeout> | undefined;
+const PREVIEW_MS = 4000;
 const listeners = new Set<() => void>();
 const arrivals = new Set<() => void>();
 const subscribe = (l: () => void) => {
@@ -40,12 +42,12 @@ export const lastChatId = () => lastPass;
 export function showChatPreview(p: ChatPreview): void {
   if (preview?.id === p.id) return;
   preview = p;
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    preview = null;
+    emit();
+  }, PREVIEW_MS);
   playChime();
-  emit();
-}
-export function endChatPreview(id: string): void {
-  if (preview?.id !== id) return;
-  preview = null;
   emit();
 }
 export const useChatPreview = () => useSyncExternalStore(subscribe, () => preview, () => null);

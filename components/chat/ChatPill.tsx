@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useAnimationControls } from 'framer-motion';
 import { ChevronUp, MessageSquare } from 'lucide-react';
 import { ChatCount } from '@/components/chat/ChatButton';
 import { useNotices } from '@/components/notifications/NoticeList';
-import { chatUnread, endChatPreview, lastChatId, openChat, useChatPreview } from '@/lib/client/chat';
+import { chatUnread, lastChatId, openChat, useChatPreview } from '@/lib/client/chat';
 import { readyChime } from '@/lib/client/chime';
 import { refreshNotices } from '@/lib/client/notices';
 import type { ActiveChat } from '@/lib/pass/chats';
 
 /** The one place on the site with a soft overshoot: the pill bubbles in and pops when a message arrives. */
 const BUBBLE = [0.34, 1.56, 0.64, 1] as const;
-const PREVIEW_MS = 4000;
 const LONGEST_TIMER_MS = 2 ** 31 - 1;
 /** Label and preview trade places by width, so the pill grows and shrinks in one movement. */
 const SWAP = { initial: { width: 0, opacity: 0 }, animate: { width: 'auto', opacity: 1 }, exit: { width: 0, opacity: 0 }, transition: { duration: 0.3 } } as const;
@@ -26,7 +26,11 @@ export function ChatPill({ chats, hidden }: { chats: readonly ActiveChat[]; hidd
     const id = window.setTimeout(() => void refreshNotices(), Math.min(LONGEST_TIMER_MS, Math.max(1000, next - Date.now() + 1000)));
     return () => window.clearTimeout(id);
   }, [next]);
-  return <AnimatePresence>{!hidden && <Pill key="pill" chats={chats} />}</AnimatePresence>;
+  // A pass page has its own Group chat button, so there the pill only speaks up for another meetup with unread messages.
+  const { notices } = useNotices();
+  const here = /^\/pass\/([^/]+)/.exec(usePathname() ?? '')?.[1];
+  const shown = chats.some((c) => c.id === here) ? chats.filter((c) => c.id !== here && chatUnread(notices, c.id) > 0) : chats;
+  return <AnimatePresence>{!hidden && shown.length > 0 && <Pill key="pill" chats={shown} />}</AnimatePresence>;
 }
 
 function Pill({ chats }: { chats: readonly ActiveChat[] }) {
@@ -44,8 +48,6 @@ function Pill({ chats }: { chats: readonly ActiveChat[] }) {
   useEffect(() => {
     if (!shownId) return;
     void pop.start({ scale: [1, 1.06, 1], transition: { duration: 0.45, ease: BUBBLE } });
-    const id = window.setTimeout(() => endChatPreview(shownId), PREVIEW_MS);
-    return () => window.clearTimeout(id);
   }, [pop, shownId]);
 
   return (
