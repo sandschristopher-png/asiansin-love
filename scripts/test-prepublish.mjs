@@ -140,6 +140,49 @@ for (const t of [
 check('a disclaimer does not hide a handle', pub('No GCash. Find me @coffee.tom').category === 'contact');
 check('a disclaimer is stored as written', pub('No GCash please').text === 'No GCash please');
 
+// --- Everyday plans pass, and the same words used to push, sell or flirt do not ----------------------------------------------
+for (const t of [
+  'Just a casual hangout, no hookups please', 'No solicitation please, just coffee', 'No GCash, no sponsors, just friends', 'Not looking for sponsors', 'Casual hangout at the mall', 'Split the bill, everyone pays their own',
+  'Bring cash for the ferry', 'Bring some cash, stalls do not take cards', 'Entrance fee is 200 pesos per person', 'Free walk, no fee', 'Line up outside at 5pm', 'Lets meet at the ATM next to Starbucks',
+  'My room mate is coming too', 'Massage chairs at the mall then coffee', 'Escape room at 7', 'Happy hour drinks at a rooftop bar', 'Lets watch a movie, popcorn on me', 'Two of us from Makati, one night in Cebu',
+  'Bar crawl with friends', 'Looking for friends to explore the city', 'Not here to date, just friends', 'No romance, just new friends', 'Trip to Wing Chun class', 'Trying the new massage place? no, just coffee',
+  'Bring your wallet and water', 'Basketball game, meet by the body shop', 'Sexual jokes not welcome', 'Sushi date with friends', 'Dates and nuts at the market', 'Any ladies and gents welcome',
+  'Swimming at the beach, bring a towel', 'Lets eat balut and drink beer', 'Book club: Crypto by Steven Levy', 'Bitcoin Pizza Day trivia', 'Working in finance, love investment podcasts', 'Board games and boba',
+  'Ons and offs, slow week', 'Cocktail making class', 'Cockfight museum tour', 'Hot pot dinner', 'Hot yoga then smoothies', 'Meet at the Western Union on Ayala',
+  'Message me here if you are late', 'Meet at gate 2, 10:30', 'Riverside walk 5.30 pm 24 12 2026', 'Pay for your own food', 'No payment needed', 'No money needed, free event',
+  'Girls night, no drama', 'Walk rate slow, about 4 km', 'Open for booking badminton court together', 'Maya and I will be there', 'Ask me about my hometown', 'My service dog comes too',
+  'My services are at church on Sunday', 'IG spots around BGC', 'Photo walk for your instagram', 'Facebook marketplace tips', 'I hire bikes for the group', 'The bill is split, no allowance for late people',
+  'Tita bakes the best cake', 'Eth no food tour', 'Signal Hill walk', 'Ice cream and a chat', 'Sunday Mass then lunch', 'Karaoke night in Makati, terrible singers welcome',
+  'Early bird breakfast at Salcedo Market', 'One night in Bangkok, want street food company', 'Try-ons at the ukay-ukay', 'Add-ons are extra at the samgyup place', 'Instagrammable cafes in Lahug', 'Insta-worthy sunset at the riverside',
+  'Rainy day board games', 'We can meet at the condo lobby then walk', 'Learning Khmer, teach me five words', 'Anyone up for badminton? Open for booking a court at 7', 'Documentary about bitcoin then coffee', 'I am an investment banker who bakes',
+  'Meet by the Cebuana Lhuillier on Colon', 'Tickets are 350 each, pay at the gate', 'Bring 500 pesos for the boat', 'Finding a date that works for everyone', 'Looking for a date and time that suits us', 'Dates: 24-12-2026',
+  'Naughty or nice Christmas party', 'My favorite place to read', 'Come to my favorite place for halo-halo', 'Meet at my place of work, the cafe downstairs', 'Photos for the gram', 'No selfies for tiktok please',
+  'Rate my playlist', 'Free museum day', 'I run the FB marketplace stall', 'Hiking Osmena Peak, leaving 4 am', 'Beginner salsa class', 'Dog friendly walk',
+  'Coworking, then ramen', 'Movie night: Dune Part Two', 'Can we do Sunday 9 am instead?', 'Baggage allowance tips for Cebu Pacific', 'Teaching knife skills', 'Hotel lobby cafe at Raffles',
+  'Massage chair race lol', 'Swap books, keep the good ones', 'Fun run 5k', 'I teach yoga, my classes are on Sunday', 'Volleyball, need two more', 'Pay at the counter, no minimum',
+  'Bank holiday brunch',
+]) {
+  check(`everyday plan passes: ${t}`, pub(t).ok, pub(t).category);
+}
+for (const t of [
+  'Pay me via PayPal', 'GCash first before meet', 'send gift card', 'my rates are 2000', 'open for booking dm me', 'sugar daddy wanted',
+  'No GCash but Maya works', 'No money no meet', 'come to my hotel room', 'looking for a sexy girlfriend', 'g c a s h ok', 'ge-cash',
+  'telegram me @anna', 'dm for rates', 'paid companion available', 't.me/annaph', 'add me on wh4tsapp', 'need sponsor for tuition',
+  'send me load', 'USDT trading profit', 'wechat id anna88', 'meet in my condo', 'short time 1500', 'extra service available',
+  'ST/LT available', 'naughty fun tonight', 'looking for a date tonight', 'No hookups? jk hookups ok', 'happy ending massage', 'Follow my IG annaph',
+  'what is your insta', 'ig: coffeetom', 'add my facebook', 'IG spots, add me on ig', 'one night with me', 'one night in my hotel',
+  'one night in hotel 3k', 'bitcoin podcast, dm me to earn', 'Book club: crypto trading signals', 'investment club, guaranteed returns', 'send it at the Western Union', 'pay me near the Western Union',
+  'open for booking tonight', 'open for booking 2k', 'my services are in BGC, 2k', 'walk rate 1500', 'ST only 1k', 'come to my apartment',
+  'hang out at my place tonight', 'chill in my condo', 'looking for a hot date tonight', 'looking for a date', 'lets get naughty', 'No cash, no meet',
+  'gee cash only', 'ONS tonight', 'call 0917 24 12 2026', '24 12 2026 55', 'facebook me', 'fb: Tom Cruz',
+  'crypto gains, ask me how', 'need allowance', 'join my investment group', 'visit me at my studio', 'meet at your condo', 'naughty chat?',
+  'bitcoin accepted',
+]) {
+  check(`still blocked: ${t}`, !pub(t).ok);
+}
+check('a private home gets its own reason', pub('come to my apartment').category === 'private_place');
+check('a date is not masked in notes, a number is', note('See you 24 12 2026').text === 'See you 24 12 2026' && note('call 0917 24 12 2026').text.includes(MASK));
+
 // --- Lengths and empties --------------------------------------------------------------------------------------------------------------------
 check('empty blocked', pub('   ').category === 'empty');
 check('empty allowed when optional', pub('', { allowEmpty: true }).ok);

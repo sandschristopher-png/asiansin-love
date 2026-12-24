@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { loadLib } from './lib/load-ts.mjs';
 
 const { checkBirthYear, latestBirthYear, ADULTS_ONLY } = await loadLib('birthYear');
-const { locationGate, COUNTRY_CODE } = await loadLib('safety/locationGate');
+const { locationVerdict, COUNTRY_CODE, HOME_DAYS } = await loadLib('safety/locationGate');
+const { tierFromIpInfo } = await loadLib('safety/vpnCheck');
 const { MARKETS } = await loadLib('markets');
 const read = (f) => fs.readFileSync(f, 'utf8');
 
@@ -33,18 +34,25 @@ const api = read('lib/server/api.ts');
 for (const [, code] of sql.matchAll(/raise exception '([A-Z_]+)'/g)) check(`member-facing message for ${code}`, new RegExp(`\\b${code}\\b`).test(api));
 
 // --- Location ------------------------------------------------------------------------------------------------------------
-const base = { tier: 'clean', trusted: false, country: 'PH', status: 'living_here', allowed: ['PH', 'PH'] };
-const code = (over) => locationGate({ ...base, ...over })?.code ?? null;
+const base = { tier: 'clean', trusted: false, country: 'PH', status: 'living_here', home: 'PH', meetup: 'PH', known: false };
+const v = (over) => locationVerdict({ ...base, ...over });
+const code = (over) => v(over).refuse?.code ?? null;
 check('every market has a country code', MARKETS.every((m) => COUNTRY_CODE[m.country]));
-check('resident at home', code({}) === null);
-check('resident from another country', code({ country: 'NG' }) === 'LOCATION_MISMATCH');
-check('resident on a trip joins a meetup there', code({ country: 'TH', allowed: ['PH', 'TH'] }) === null);
-check('resident on a VPN', code({ tier: 'vpn' }) === 'NETWORK_HIDDEN');
-check('visitor plans from home', code({ status: 'visiting', country: 'US' }) === null);
+check('resident at home, and remembered', code({}) === null && v({}).atHome && !v({}).note);
+check('new resident from another country is refused and noted', code({ country: 'NG' }) === 'LOCATION_MISMATCH' && v({ country: 'NG' }).note);
+check('known resident on a trip goes ahead, noted', code({ country: 'SG', known: true }) === null && v({ country: 'SG', known: true }).note);
+check('resident on a trip joins a meetup there', code({ country: 'TH', meetup: 'TH' }) === null);
+check('resident on a VPN goes ahead, noted, never counted as home', code({ tier: 'vpn' }) === null && v({ tier: 'vpn' }).note && !v({ tier: 'vpn' }).atHome);
+check('an unchecked connection is not counted as home', !v({ tier: 'unknown' }).atHome);
+check('visitor plans from home', code({ status: 'visiting', country: 'US' }) === null && !v({ status: 'visiting', country: 'US' }).note);
 check('visitor on a VPN still plans', code({ status: 'visiting', country: 'US', tier: 'vpn' }) === null);
-check('Tor or a server is refused for everyone', code({ tier: 'high' }) === 'NETWORK_HIDDEN' && code({ tier: 'high', status: 'visiting' }) === 'NETWORK_HIDDEN');
+check('Tor or a server is refused for everyone, known or not', ['living_here', 'visiting'].every((status) => code({ tier: 'high', status, known: true }) === 'NETWORK_HIDDEN'));
 check('unknown never blocks', code({ tier: 'unknown', country: null }) === null);
 check('trusted accounts pass', code({ tier: 'high', country: 'NG', trusted: true }) === null);
+check('being seen at home covers six months', HOME_DAYS === 180);
+const ip = { isVpn: false, isProxy: false, isTor: false, isDatacenter: true, isAbuser: false, org: null, country: 'PH' };
+check('iCloud Private Relay is a VPN, not a server', [36183, 13335, 54113].every((asn) => tierFromIpInfo({ ...ip, asn }) === 'vpn') && tierFromIpInfo({ ...ip, asn: 16509 }) === 'high' && tierFromIpInfo({ ...ip, asn: 13335, isTor: true }) === 'high');
+check('home check stays on the server', !/geo_city|geo_verified_at/.test(['app/me/page.tsx', 'app/api/intro/route.ts', 'lib/board/data.ts'].map(read).join('')));
 for (const f of ['app/api/tables/route.ts', 'app/api/tables/[id]/seat/route.ts', 'app/api/tables/[id]/waitlist/route.ts']) {
   const s = read(f);
   check(`${f} checks location before writing`, s.indexOf('await checkLocation(') > 0 && s.indexOf('await checkLocation(') < s.indexOf('db.rpc('));

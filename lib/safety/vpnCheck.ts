@@ -107,11 +107,14 @@ export function getClientIp(headers: Headers, opts: { vercel?: boolean } = {}): 
 
 /**
  * Tor, open proxies, flagged abusers and plain hosting datacenters are high risk. An IP that a VPN
- * provider runs (flagged is_vpn, usually from a datacenter ASN) is a consumer VPN, not a scammer.
+ * provider runs (flagged is_vpn, usually from a datacenter ASN) is a consumer VPN, not a scammer. So is iCloud Private
+ * Relay (on by default for many iPhone users who pay for iCloud) and Cloudflare WARP, which look like servers.
  */
+const RELAY_ASNS = new Set([36183, 13335, 54113]); // Akamai, Cloudflare, Fastly
+
 export function tierFromIpInfo(info: IpInfo): Exclude<NetworkTier, 'unknown'> {
   if (info.isTor || info.isAbuser) return 'high';
-  if (info.isVpn) return 'vpn';
+  if (info.isVpn || (info.asn !== null && RELAY_ASNS.has(info.asn))) return 'vpn';
   if (info.isProxy || info.isDatacenter) return 'high';
   return 'clean';
 }

@@ -19,7 +19,7 @@ import { validateBio } from '@/lib/moderation/textFilter';
 import { evaluateMasterSafety } from '@/lib/safety/masterSafetyRules';
 
 export type PrepublishMode = 'public' | 'pass_note';
-export type PrepublishCategory = 'contact' | 'payment' | 'off_platform' | 'harassment' | 'adult' | 'dating' | 'empty' | 'too_long';
+export type PrepublishCategory = 'contact' | 'payment' | 'off_platform' | 'harassment' | 'adult' | 'private_place' | 'dating' | 'empty' | 'too_long';
 
 export interface PrepublishResult {
   ok: boolean;
@@ -38,6 +38,7 @@ const REASONS: Record<PrepublishCategory, string> = {
   off_platform: 'Keep plans on Meet in Asia until you meet. No moving the chat to other apps.',
   harassment: 'Comments about bodies or sexual remarks are not allowed.',
   adult: 'Adult content and solicitation are not allowed.',
+  private_place: 'Meet in a public place. Private homes, condos and hotel rooms are not allowed.',
   dating: 'Meet in Asia is for friends and small groups, not dating.',
   empty: 'Write a few words first.',
   too_long: 'That is longer than allowed.',
@@ -45,7 +46,9 @@ const REASONS: Record<PrepublishCategory, string> = {
 
 /** Launch-specific payment and scam phrases (Philippines and Cambodia), on top of the master dictionary. */
 const PAYMENT_RULES: RegExp[] = [
-  /\bg\s*-?\s*[ck]ash\b/i,
+  /\bg(?:e|ee)?\s*-?\s*[ck]ash\b/i,
+  // A demand, not a disclaimer: 'no money no meet'.
+  /\bno\s+(?:money|g\s*-?\s*cash|cash|pay(?:ment)?|load|maya|allowance|deposit)\s*[,=]?\s*(?:means?\s+|then\s+)?no\s+(?:meet(?:s|up|ups|ing)?|date|deal|fun|honey|hang\s?out|reply|talk)\b/i,
   /\b(?:pay\s*pal|venmo|cash\s*app|zelle|revolut|payoneer|skrill|neteller|line\s?pay|prompt\s*pay)\b/i,
   // Cash App style tags and crypto wallet addresses.
   /(?:^|\s)\$[a-z][a-z0-9_]{2,19}\b/i,
@@ -59,7 +62,9 @@ const PAYMENT_RULES: RegExp[] = [
   /\bpay\s*maya\b/i,
   /\b(?:via|thru|through|sa|send|sent|to|my|your)\s+maya\b/i,
   /\bmaya\s*(?:wallet|acct|account|number|no\.?|app|transfer|send)\b/i,
-  /\b(?:crypto|bitcoin|btc|usdt|eth|binance|gcrypto)\b/i,
+  /\b(?:crypto|bitcoin|btc|usdt|binance|gcrypto)\b/i,
+  /\bETH\b/,
+  /\b(?:send|pay|in|with|via|accept|buy|sell|trade|\d+)\s+eth\b|\beth\s+(?:wallet|address|ok|accepted|only)\b/i,
   /\ballowance\b/i,
   /\bwire\s*(?:me|transfer|money|the\s+money|funds?)\b/i,
   /\b(?:western\s*union|remittance|remit\s+(?:me|money)|moneygram|palawan\s*express|cebuana\s*lhuillier|m\s*lhuillier|mlhuillier|aba\s*(?:bank|pay|qr|account|number)|wing\s*(?:money|bank|account)|pi\s*pay|khqr|bakong|acleda\s*(?:pay|toanchet|account|qr)|true\s*money|gotyme|grab\s*pay|shopee\s*pay|coins\.ph)\b/i,
@@ -70,7 +75,7 @@ const PAYMENT_RULES: RegExp[] = [
   /\b(?:send|sent|transfer|pay|deposit|padala)\b[^.!?\n]{0,24}\b(?:to|via|thru|through|into|on|sa)\s+(?:my|ur|your|his|her)\s+(?:aba|wing|acleda|wise|bdo|bpi|scb|bank|wallet|e-?wallet)\b/i,
   // "Pay the deposit to me first". Paying a venue its deposit is fine.
   /\b(?:pay|send|transfer|give)\s+(?:(?:the|a|your|ur|my|full|half|small)\s+){0,2}(?:deposit|down\s*payment|fee|fare|payment|money|cash|funds?)\s+(?:to|through|via)\s+me\b/i,
-  /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex|guaranteed\s+profit|crypto\s+signal)\b/i,
+  /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex|guaranteed\s+(?:profits?|returns?)|crypto\s+signal)\b/i,
 ];
 
 /** Off-platform pushes (named apps). Contact-shaped text is handled by CONTACT_RULES. */
@@ -83,7 +88,11 @@ const OFF_PLATFORM_RULES: RegExp[] = [
 /** Body comments, sexual remarks, and SE Asia solicitation slang (English, Tagalog/Taglish, Cebuano/Bisaya, and Khmer). */
 const HARASSMENT_RULES: RegExp[] = [
   /\b(?:sexy|hot\s+body|nice\s+body|your\s+body|body\s+count|bra\s+size|cup\s+size|thicc|busty|boobs?|tits?|titties|booty|nice\s+ass|big\s+ass|your\s+ass)\b/i,
-  /\b(?:nudes?|naked|send\s+pics|horny|sexting|sex|hookups?|hook\s+up|one\s+night|\bons\b|fwb|fubu|netflix\s+and\s+chill|car\s*fun|quickie)\b/i,
+  /\b(?:nudes?|naked|send\s+pics|horny|sexting|sex|hookups?|hook\s+up|one\s+night|fwb|fubu|netflix\s+and\s+chill|car\s*fun|quickie)\b/i,
+  // Capitals only: "ons" in small letters is the end of "add-ons".
+  /\bONS\b|\b(?:for|any|up\s+for|want)\s+ons\b/,
+  /\bnaughty\s+(?:fun|time|night|chat|girls?|boys?)\b|\b(?:feeling|get|be|something)\s+naughty\b/i,
+  /\bst\s*\/\s*lt\b|\b(?:ST|LT)\s+(?:only|rate|available|\d)/i,
   /\b(?:kantot|kantutan|libog|jakol|chupa|chupain|tsupa|tikiman|pokpok|bayaran|parausan|spakol|\bpsp\b|\bsop\b|\bvcs\b)\b/i,
   /\b(?:iyot|mag\s*iyot|jerjer|bilat|bisong|oten|utin|burikat|uwagan|bigatla)\b/i,
   /\b(?:open\s+for\s+walk|avail\s+walk|walk\s+rate|walker\s+ph|open\s+for\s+booking|short\s+time\s+rate)\b/i,
@@ -98,10 +107,15 @@ const ROOM_RULES: RegExp[] = [
   /\b(?:come|come\s+(?:over|up|back)|meet(?:\s+(?:me|up))?|join\s+me|visit\s+me)\s+(?:to|in|at|sa)\s+my\s+(?:hotel\s+|bed)?room\b(?!\s+(?:escape|service))/i,
 ];
 
+/** Homes and rented rooms. A hotel or condo's lobby, pool or cafe is still a shared place. */
+const HOME_RULES: RegExp[] = [
+  /\b(?:come|come\s+(?:over|up|back)|meet(?:\s+(?:me|up|us))?|hang\s?out|chill|join\s+(?:me|us)|visit\s+me)\s+(?:to|in|at|sa|inside)\s+(?:my|your|ur)\s+(?:condo|apartment|flat|studio|airbnb|unit|house|home|bedroom|place)\b(?!\s+(?:of\b|lobby|pool|gym|cafe|rooftop|building|gate|entrance|function))/i,
+];
+
 /** Offering or asking for paid company. */
 const SOLICIT_RULES: RegExp[] = [
   /\b(?:dm|pm|msg|message|ask\s+me)\s+(?:me\s+)?(?:for|about)\s+(?:my\s+)?(?:rates?|prices?|services?)\b/i,
-  /\bmy\s+(?:rates?|services?)\s+(?:is|are|starts?)\b/i,
+  /\bmy\s+(?:rates?|services?)\s+(?:is|are|starts?)\b(?!\s+(?:at|in|on)\s+(?:the\s+)?(?:church|chapel|mosque|temple|sunday))/i,
   /\brates?\s+(?:apply|negotiable)\b/i,
   /\bpaid\s+(?:companion(?:ship)?|dates?|company|meet\s?-?ups?)\b/i,
   /\bcompanion(?:ship)?\s+for\s+(?:the\s+night|hire|rent)\b/i,
@@ -124,6 +138,36 @@ const DISCLAIMER = new RegExp(
 );
 const DEMAND = /\bno\s+(?:meet(?:s|up|ups|ing)?|show|date|deal|fun|honey|hang\s?out|reply|talk)\b/i;
 
+/**
+ * Ordinary phrases that hold a blocked word: "IG spots", "one night in Cebu", "Bitcoin Pizza Day". Each is cut out before
+ * the rules run, like a disclaimer, so anything else in the text is still judged. Add a phrase here, never a bare word.
+ */
+const APPS = '(?:instagram|insta|ig|facebook|fb|tiktok)';
+const EVERYDAY: RegExp[] = [
+  new RegExp(`\\b${APPS}[\\s-]*(?:spots?|worthy|able|photos?|pics|shots?|reels?|marketplace|cafes?|walls?|museum|feed)\\b`, 'gi'),
+  new RegExp(`\\bfor\\s+(?:(?:your|the|our|my)\\s+)?(?:instagram|insta|ig|tiktok)(?=\\s*(?:please\\s*|pls\\s*)?(?:$|[.,;!)\\n]))`, 'gi'),
+  /\bone\s+night\s+(?:in\s+(?!(?:my|your|ur|a|the|hotel|motel|bed|room)\b)[a-z]+|market|camping|hike|trip)\b/gi,
+  /\b(?:walk|walking)\s+rate\s+(?:is\s+)?(?:slow|easy|relaxed|moderate|fast)\b/gi,
+  /\bopen\s+for\s+booking\s+(?:an?\s+|the\s+|our\s+)?(?:[a-z]+\s+)?(?:courts?|tables?|tickets?|lanes?|van|boat|tour|class|venue|campsite)\b/gi,
+];
+/** Money words as a topic, a landmark or a house rule. Only cut when nothing in the text asks for or offers money. */
+const EVERYDAY_MONEY: RegExp[] = [
+  /\bbitcoin\s+pizza\s+day\b/gi,
+  /\b(?:book\s+club|book|novel|movie|film|documentary|podcast|trivia|quiz|talk)\s*(?::|on|about)\s*(?:the\s+)?(?:crypto|bitcoin)\b/gi,
+  /\b(?:crypto|bitcoin)\s+(?:trivia|documentary|podcasts?|books?|museum)\b/gi,
+  /\binvestment\s+(?:podcasts?|books?|bank(?:er|ing)?|analyst|firm|club)\b/gi,
+  /\b(?:no\s+allowance\s+for\s+(?:being\s+)?late(?:ness|comers)?|(?:baggage|luggage|time)\s+allowance)\b/gi,
+  /\b(?:at|near|by|beside|behind|opposite|outside|next\s+to|in\s+front\s+of|across\s+from)\s+(?:the\s+)?(?:western\s+union|palawan\s+express|cebuana(?:\s+lhuillier)?|m\s*lhuillier|aba\s+bank|bangkok\s+bank|landbank|unionbank)\b/gi,
+];
+const MONEY_ASK = /\b(?:trad(?:e|er|ing)|profits?|earn|invest|signals?|send|sent|pay|paid|transfer|deposit|wire|wallet|buy|sell|lend|borrow|dm|pm)\b|\bmoney\b/i;
+
+/** The text without everyday phrases. A full stop stands in for each, so the words either side never join up. */
+function withoutEveryday(text: string): string {
+  const cut = (t: string, rules: RegExp[]) => rules.reduce((out, re) => out.replace(re, ' . '), t);
+  const rest = cut(text, EVERYDAY);
+  return MONEY_ASK.test(rest) ? rest : cut(rest, EVERYDAY_MONEY);
+}
+
 function withoutDisclaimers(text: string): string {
   return DEMAND.test(text) ? text : text.replace(DISCLAIMER, ' ');
 }
@@ -132,6 +176,10 @@ function withoutDisclaimers(text: string): string {
 const DATING_RULES: RegExp[] = [
   /(?<!\b(?:not|never|isn['\u2019]?t|aren['\u2019]?t|without)\s+(?:here\s+)?)\b(?:looking|searching)\s+for\s+(?:(?!(?:for|with|and|to|my)\b)[a-z]+\s+){0,3}(?:girlfriend|boyfriend|gf|bf|wife|husband|lover|soulmate)\b(?!['\u2019]?s\b)/i,
 ];
+
+/** "Looking for a date tonight", but not "a date that works", "date and time" or a disclaimer. */
+const DATE_RULE =
+  /(?<!\b(?:not|never|isn['\u2019]?t|aren['\u2019]?t|without)\s+(?:here\s+)?)\blooking\s+for\s+(?:an?\s+|my\s+|some\s+)(?:hot\s+|cute\s+|dinner\s+|coffee\s+)?dates?(?=\s*(?:$|[.,!?]|tonight|tomorrow|this\s+(?:week|weekend|friday|saturday|sunday)))/i;
 
 /** Contact details: masked in pass notes, rejected in public text. Global flags for replace(). */
 const CONTACT_RULES: RegExp[] = [
@@ -144,6 +192,9 @@ const CONTACT_RULES: RegExp[] = [
   /\+\s?(?:63|855|1|44|61|65|66|84|62|60)[\s.-]?\d[\d\s.()-]{5,}\d/g,
   /(?:\d[\s.()-]{0,2}){7,}/g,
 ];
+
+/** "24 12 2026" or "2026-12-24" has as many digits as a phone number. Only the whole run counts, so a number cannot hide in it. */
+const isDate = (m: string) => /^\s*(?:(?:0?[1-9]|[12]\d|3[01])[\s.-](?:0?[1-9]|1[0-2])[\s.-]20\d\d|20\d\d[\s.-](?:0?[1-9]|1[0-2])[\s.-](?:0?[1-9]|[12]\d|3[01]))[\s.()-]*$/.test(m);
 
 export function normalizeText(raw: unknown): string {
   return String(raw ?? '')
@@ -158,17 +209,12 @@ export function normalizeText(raw: unknown): string {
 /** Replaces contact details with [hidden]. */
 export function maskContacts(text: string): string {
   let out = text;
-  for (const re of CONTACT_RULES) out = out.replace(re, (m) => (m.startsWith(' ') ? ` ${MASK}` : MASK));
+  for (const re of CONTACT_RULES) out = out.replace(re, (m) => (isDate(m) ? m : m.startsWith(' ') ? ` ${MASK}` : MASK));
   return out;
 }
 
 export function hasContact(text: string): boolean {
-  return CONTACT_RULES.some((re) => {
-    re.lastIndex = 0;
-    const hit = re.test(text);
-    re.lastIndex = 0;
-    return hit;
-  });
+  return CONTACT_RULES.some((re) => (text.match(re) ?? []).some((m) => !isDate(m)));
 }
 
 const anyMatch = (rules: RegExp[], text: string) => rules.some((re) => re.test(text));
@@ -184,23 +230,25 @@ export function prepublish(raw: unknown, mode: PrepublishMode, opts: { maxLength
   if (opts.maxLength && text.length > opts.maxLength) return fail('too_long', text);
 
   // Money and scams first: blocked in every mode.
-  const judged = withoutDisclaimers(text);
+  const plain = withoutEveryday(text);
+  const judged = withoutDisclaimers(plain);
   if (anyMatch(PAYMENT_RULES, judged)) return fail('payment', text);
 
   const verdict = evaluateMasterSafety(judged);
   const cats = new Set(verdict.categories);
   if (cats.has(0) || cats.has(1) || cats.has(2)) return fail('adult', text);
   if (anyMatch(SOLICIT_RULES, judged) || anyMatch(ROOM_RULES, judged)) return fail('adult', text);
+  if (anyMatch(HOME_RULES, judged)) return fail('private_place', text);
   if (cats.has(3)) return fail('payment', text);
   if (cats.has(4) || anyMatch(HARASSMENT_RULES, judged)) return fail('harassment', text);
-  if (anyMatch(DATING_RULES, text)) return fail('dating', text);
+  if (anyMatch(DATING_RULES, text) || DATE_RULE.test(text)) return fail('dating', text);
   // Named apps are an off-platform push everywhere. The master dictionary's softer contact cues ("my number is") block on
   // the public board, while in pass notes the detail itself is masked below instead.
-  if (anyMatch(OFF_PLATFORM_RULES, text) || (mode === 'public' && cats.has(5))) return fail('off_platform', text);
+  if (anyMatch(OFF_PLATFORM_RULES, plain) || (mode === 'public' && cats.has(5))) return fail('off_platform', text);
 
   if (mode === 'public') {
     if (hasContact(text)) return fail('contact', text);
-    const bio = validateBio(judged);
+    const bio = validateBio(judged.replace(/(?:\d[\s.()-]{0,2}){7,}/g, (m) => (isDate(m) ? ' ' : m)));
     // "wa" is everyday Cebuano ("wa pa ko": not yet), not WhatsApp shorthand, on a Cebu board.
     const cebuanoWa = bio.category === 'messenger' && bio.match?.toLowerCase() === 'wa';
     if (!bio.ok && !cebuanoWa) {
