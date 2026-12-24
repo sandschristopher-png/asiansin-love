@@ -32,16 +32,17 @@ const RULES: Rule[] = [
     short: 'Never send money',
     points: [
       'Nobody you meet here should ask for money, load, GCash or Maya transfers, gift cards, crypto, an allowance, or help with a bill. Ever.',
-      'Posts and notes that mention payments, remittances, or investments are blocked before they are published.',
+      'Posts, notes, and chat messages that mention payments, remittances, or investments are blocked before they are published.',
       'If someone asks, stop replying and report them. If you already sent money, contact your bank or e-wallet first, then us.',
     ],
   },
   {
     id: 'off-platform',
     title: 'Contacts stay private',
-    short: 'Masked contacts',
+    short: 'Private contacts',
     points: [
-      'Phone numbers, emails, links, and app handles are blocked on intro cards and meetup cards, and masked in meetup pass notes.',
+      'Phone numbers, emails, links, and app handles are blocked on intro cards and meetup cards, and masked in meetup pass notes and chat.',
+      'There are no open DMs. Chat only opens for confirmed guests on the same meetup.',
       'Pushing someone to Telegram, WhatsApp, or another app before you meet is a common scam pattern and is not allowed.',
       'We never share contact details. Swap them once you meet, if you both want to.',
     ],
@@ -70,7 +71,7 @@ const RULES: Rule[] = [
     title: 'Report and block',
     short: 'Report and block',
     points: [
-      'Report any intro card, meetup card, note, or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
+      'Report any intro card, meetup card, note, chat message, or member in two taps. When two different members report the same thing, it is hidden at once until our team reviews it.',
       'Never show again is a permanent, two-way block: neither of you will see the other anywhere on the board.',
       'Members removed for fraud are banned for good, and everyone who shared a meetup pass with them gets a safety notice.',
     ],

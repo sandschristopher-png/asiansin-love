@@ -14,9 +14,17 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   viber: 'Viber',
 };
 
-/** Official brand SVG glyphs in the site accent (ink on hover) with balanced editorial weight. */
-function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
-  const cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink';
+/** Each app's own color, dark enough that its white icon stays clear (3:1 or better). */
+const BRAND_COLORS: Record<ChannelKey, string> = {
+  messenger: '#0084FF',
+  viber: '#7360F2',
+  whatsapp: '#1DA851',
+  telegram: '#2299D2',
+  line: '#05A648',
+};
+
+/** Official brand SVG glyphs: in the site accent (ink on hover) by default, with balanced editorial weight. */
+function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied'; className?: string }) {
   if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -158,8 +166,13 @@ const PILL =
 const MAIN_BTN =
   'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
-/** Copy link and the phone's own share sheet first, then three messaging apps for the city. Shared by both share places. */
-function ShareActions({ city, target }: { city: string | null; target: () => { url: string; title: string; text: string } }) {
+/** A 48px brand-colored square with a white 24px icon. It darkens a little on hover (no lifts on this site). */
+const ICON_BTN =
+  'inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-white transition-[filter] duration-200 hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2';
+
+/** Copy link and the phone's own share sheet first, then three messaging apps for the city. Shared by both share
+ * places; `iconsOnly` shows the apps as large brand icons (the card on a meetup's page). */
+function ShareActions({ city, target, iconsOnly = false }: { city: string | null; iconsOnly?: boolean; target: () => { url: string; title: string; text: string } }) {
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const hasNativeShare = useHasNativeShare();
@@ -198,19 +211,22 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
           </button>
         )}
       </div>
-      <div className="flex gap-1.5">
+      <div className={iconsOnly ? 'flex justify-evenly pt-2' : 'flex gap-1.5'}>
         {channelsFor(city).map((ch) => (
           <button
             key={ch}
             type="button"
-            className={PILL}
+            className={iconsOnly ? ICON_BTN : PILL}
+            style={iconsOnly ? { backgroundColor: BRAND_COLORS[ch] } : undefined}
+            aria-label={iconsOnly ? `Share on ${CHANNEL_LABELS[ch]}` : undefined}
+            title={iconsOnly ? `Share on ${CHANNEL_LABELS[ch]}` : undefined}
             onClick={() => {
               const { url, text } = target();
               void triggerChannel(ch, url, text, setNote);
             }}
           >
-            <ChannelIcon kind={ch} />
-            {CHANNEL_LABELS[ch]}
+            <ChannelIcon kind={ch} className={iconsOnly ? 'h-6 w-6 flex-none' : undefined} />
+            {!iconsOnly && CHANNEL_LABELS[ch]}
           </button>
         ))}
       </div>
@@ -341,7 +357,7 @@ export function ShareMeetupPanel({
   return (
     <div className="card space-y-3 p-5">
       <p className="text-sm font-semibold text-ink">Share this meetup</p>
-      <ShareActions city={city} target={target} />
+      <ShareActions city={city} target={target} iconsOnly />
     </div>
   );
 }

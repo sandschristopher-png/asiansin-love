@@ -1,151 +1,79 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AnimatePresence, m } from 'framer-motion';
-import { Search } from 'lucide-react';
-import { EASE } from '@/components/motion/MotionProvider';
-import { MARKETS } from '@/lib/markets';
+import { useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Search, X } from 'lucide-react';
+import { setMeetupQuery, useMeetupQuery } from '@/lib/client/meetupSearch';
 
-interface Item {
-  label: string;
-  sub: string;
-  href: string;
-  keywords: string;
+/** The board on the page being viewed (the homepage, /meetups and each city page have one). */
+export const BOARD_ID = 'open-meetups';
+
+function showBoard() {
+  const board = document.getElementById(BOARD_ID);
+  if (!board) return;
+  const { top } = board.getBoundingClientRect();
+  if (top >= 0 && top < window.innerHeight * 0.6) return;
+  board.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
-const CITY_ITEMS: Item[] = MARKETS.map((m) => ({
-  label: m.name,
-  sub: `${m.hubs.join(', ')} · ${m.country}`,
-  href: `/cities/${m.slug}`,
-  keywords: [m.name, m.slug, m.country, ...m.districts, ...m.hubs].join(' ').toLowerCase(),
-}));
-
 /**
- * City search. The four launch cities are built in; Enter opens the top result. A white rounded-full bar with a
- * control-green edge (focus-within adds an accent ring), 36px (h-9) tall to sit on the Join button's midline.
+ * Meetup search. Typing filters the board on the page at once; on a page without a board, Enter opens /meetups with the
+ * search applied. A white rounded-full bar with a control-green edge (focus-within adds an accent ring), 36px (h-9) tall
+ * to sit on the Join button's midline.
  */
-export function SearchBox({
-  id,
-  placeholder = 'Search a city',
-  size = 'md',
-  autoFocus = false,
-  onNavigate,
-}: {
-  id?: string;
-  placeholder?: string;
-  size?: 'md' | 'lg';
-  autoFocus?: boolean;
-  onNavigate?: () => void;
-}) {
+export function SearchBox({ inMenu = false, onSubmit }: { inMenu?: boolean; onSubmit?: () => void }) {
   const router = useRouter();
-  const listId = useId();
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const prefetched = useRef(false);
-
-  const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    if (!needle) return CITY_ITEMS;
-    return CITY_ITEMS.filter((i) => i.keywords.includes(needle));
-  }, [q]);
-
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
-
-  const go = (item: Item | undefined) => {
-    if (!item) return;
-    setOpen(false);
-    setQ('');
-    onNavigate?.();
-    router.push(item.href);
-  };
-
-  const h = size === 'lg' ? 'h-12' : 'h-9';
-  const textSize = size === 'lg' ? 'text-base' : 'text-[16px] sm:text-[14px]';
+  const pathname = usePathname() || '/';
+  const q = useMeetupQuery();
+  const input = useRef<HTMLInputElement>(null);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hasBoard = pathname === '/' || pathname === '/meetups' || pathname.startsWith('/cities/');
 
   return (
-    <div ref={box} className="relative w-full">
-      <div
-        className={`flex w-full items-center gap-2 rounded-full border border-control bg-card px-3.5 transition-[border-color,box-shadow] duration-200 hover:border-accent focus-within:ring-2 focus-within:ring-accent ${h}`}
-      >
-        <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
-        <input
-          id={id}
-          type="search"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-label="Search a city"
-          autoFocus={autoFocus}
-          className={`h-full w-full min-w-0 bg-transparent text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none ${textSize}`}
-          placeholder={placeholder}
-          value={q}
-          onFocus={() => {
-            setOpen(true);
-            if (!prefetched.current) {
-              prefetched.current = true;
-              CITY_ITEMS.forEach((item) => router.prefetch(item.href));
-            }
+    <form
+      role="search"
+      className="flex h-9 w-full items-center gap-2 rounded-full border border-control bg-card pl-3.5 pr-1 transition-[border-color,box-shadow] duration-200 hover:border-accent focus-within:ring-2 focus-within:ring-accent"
+      onSubmit={(e) => {
+        e.preventDefault();
+        input.current?.blur();
+        onSubmit?.();
+        if (!hasBoard) router.push('/meetups');
+        // The phone menu pushes the page down, so wait for it to close.
+        else setTimeout(showBoard, inMenu ? 280 : 0);
+      }}
+    >
+      <Search aria-hidden className="h-4 w-4 shrink-0 text-accent" />
+      <input
+        ref={input}
+        type="text"
+        role="searchbox"
+        enterKeyHint="search"
+        autoComplete="off"
+        maxLength={60}
+        aria-label="Search meetups"
+        className="h-full w-full min-w-0 text-ellipsis bg-transparent text-[16px] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none sm:text-[14px]"
+        placeholder="Search meetups (coffee, movie, dinner, BGC...)"
+        value={q}
+        onChange={(e) => {
+          setMeetupQuery(e.target.value);
+          // After a short pause: the browser stops a smooth scroll while someone is still typing in the box.
+          clearTimeout(scrollTimer.current);
+          if (e.target.value.trim() && !inMenu) scrollTimer.current = setTimeout(showBoard, 300);
+        }}
+      />
+      {q && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
+          onClick={() => {
+            setMeetupQuery('');
+            input.current?.focus();
           }}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setActive(0);
-            setOpen(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') {
-              e.preventDefault();
-              setActive((a) => Math.min(a + 1, results.length - 1));
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault();
-              setActive((a) => Math.max(a - 1, 0));
-            } else if (e.key === 'Enter') {
-              e.preventDefault();
-              go(results[active]);
-            } else if (e.key === 'Escape') {
-              setOpen(false);
-            }
-          }}
-        />
-      </div>
-      <AnimatePresence>
-        {open && results.length > 0 && (
-          <m.ul
-            id={listId}
-            role="listbox"
-            initial={{ opacity: 0, y: -4, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.99 }}
-            transition={{ duration: 0.18, ease: EASE }}
-            className="card border border-sage-line absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-80 overflow-auto p-1"
-          >
-            {results.map((r, i) => (
-              <li key={r.href} role="option" aria-selected={i === active}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => go(r)}
-                  className={`flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors ${i === active ? 'bg-accent-tint' : 'hover:bg-ink/[0.03]'}`}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-ink">{r.label}</span>
-                    <span className="block truncate text-xs text-muted">{r.sub}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </m.ul>
-        )}
-      </AnimatePresence>
-    </div>
+        >
+          <X aria-hidden className="h-4 w-4" />
+        </button>
+      )}
+    </form>
   );
 }

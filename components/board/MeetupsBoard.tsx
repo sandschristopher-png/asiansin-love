@@ -3,19 +3,25 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { MeetupCard } from '@/components/board/MeetupCard';
-import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
+import { EmptyBoardPanel, EmptySearchPanel } from '@/components/board/EmptyBoard';
 import { PlanSelect } from '@/components/board/PlanSelect';
 import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import type { BoardTable } from '@/lib/board/types';
 import { MEETUP_LIST } from '@/lib/board/grid';
+import { searchMeetups } from '@/lib/board/search';
+import { useMeetupQuery } from '@/lib/client/meetupSearch';
+import { BoardSearchRow } from '@/components/board/BoardSearchRow';
+import { BOARD_ID } from '@/components/site/SearchBox';
 import { plural } from '@/lib/board/format';
 import { MARKETS, TIME_SLOTS, isCitySlug, isTimeSlot, type CitySlug, type TimeSlot } from '@/lib/markets';
 
 /** Every city's meetups with the city tabs and the Time filter. All of them are already on the page, so a filter is instant. */
 export function MeetupsBoardView({ everything, city, slot }: { everything: BoardTable[]; city: CitySlug | null; slot: TimeSlot | null }) {
   const all = city ? everything.filter((t) => t.city === city) : everything;
-  const meetups = slot ? all.filter((t) => t.time_slot === slot) : all;
+  const query = useMeetupQuery();
+  const inSlot = slot ? all.filter((t) => t.time_slot === slot) : all;
+  const meetups = searchMeetups(inSlot, query);
   const href = (c: string | null, sl: string | null) => {
     const q = new URLSearchParams();
     if (c) q.set('city', c);
@@ -26,7 +32,7 @@ export function MeetupsBoardView({ everything, city, slot }: { everything: Board
   const cityLabel = city ? MARKETS.find((m) => m.slug === city)?.name : null;
 
   return (
-    <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
+    <section id={BOARD_ID} className="mx-auto scroll-mt-16 max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">
@@ -58,8 +64,11 @@ export function MeetupsBoardView({ everything, city, slot }: { everything: Board
         />
       </div>
 
+      <BoardSearchRow />
       <div key={`${city ?? 'all'}-${slot ?? 'any'}`} className="motion-fade pt-6">
-        {meetups.length === 0 ? (
+        {query.trim() && meetups.length === 0 ? (
+          <EmptySearchPanel query={query} />
+        ) : meetups.length === 0 ? (
           <EmptyBoardPanel cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
         ) : (
           <ul className={MEETUP_LIST}>

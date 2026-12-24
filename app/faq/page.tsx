@@ -45,7 +45,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
     a: (
       <>
         Pick one from the <Link href="/meetups" className="link">open meetups</Link> and ask for a seat. You need an intro card so the host knows who
-        is asking. If the host says yes, you get a meetup pass with the place, the time, and notes for the group.
+        is asking. If the host says yes, you get a meetup pass with the place, the time, notes, and a private group chat for confirmed guests.
       </>
     ),
   },
@@ -77,14 +77,14 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   {
     id: 'privacy',
     q: 'Who can see my details?',
-    a: 'Anyone can see an open meetup, including its place, its time, and the host\u2019s first name. Only signed in members can see intro cards. Your email is never shown, and phone numbers and handles are hidden in notes.',
+    a: 'Anyone can see an open meetup, including its place, its time, and the host\u2019s first name. Only signed-in members can see intro cards. Your email is never shown, and phone numbers and handles are hidden in notes. There are no open DMs. Chat only opens for people approved for the same meetup.',
   },
   {
     id: 'help',
     q: 'How do I report someone or delete my account?',
     a: (
       <>
-        Use Report on any card, note, or meetup pass, or email <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>. You can{' '}
+        Use Report on any card, note, chat, or meetup pass, or email <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>. You can{' '}
         <Link href="/delete-account" className="link">delete your account</Link> at any time. Our <Link href="/safety" className="link">Safety page</Link>{' '}
         has the full rules.
       </>

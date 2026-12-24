@@ -18,7 +18,7 @@ const LINKS = [
 ];
 
 /**
- * The one sticky header, clean and flat: the lowercase wordmark left, a white rounded-full city search (h-9),
+ * The one sticky header, clean and flat: the lowercase wordmark left, a white rounded-full meetup search (h-9),
  * bare text links (the active route in the accent with a 2px underline), and one quiet outline CTA (h-9), all on one exact
  * horizontal midline. Signed out, a bare Sign in link sits beside Join (in the menu on small screens).
  */
@@ -126,7 +126,7 @@ export function SiteHeader() {
           >
             <div className="mx-auto max-w-[1160px] space-y-3 px-5 py-4 sm:px-8">
               <div className="md:hidden">
-                <SearchBox onNavigate={() => setMenuOpen(false)} />
+                <SearchBox inMenu onSubmit={() => setMenuOpen(false)} />
               </div>
               <nav aria-label="Mobile" className="grid">
                 {[...LINKS, signedIn ? { href: '/me', label: 'My board' } : { href: '/join?mode=signin', label: 'Sign in' }].map((l) => (

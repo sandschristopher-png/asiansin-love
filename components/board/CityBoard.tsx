@@ -2,17 +2,22 @@
 
 import { useSearchParams } from 'next/navigation';
 import { MeetupCard } from '@/components/board/MeetupCard';
-import { EmptyBoardPanel } from '@/components/board/EmptyBoard';
+import { EmptyBoardPanel, EmptySearchPanel } from '@/components/board/EmptyBoard';
 import { UnderlineTabs } from '@/components/site/UnderlineTabs';
 import type { BoardTable } from '@/lib/board/types';
 import { MEETUP_LIST } from '@/lib/board/grid';
+import { searchMeetups } from '@/lib/board/search';
+import { useMeetupQuery } from '@/lib/client/meetupSearch';
+import { BoardSearchRow } from '@/components/board/BoardSearchRow';
+import { BOARD_ID } from '@/components/site/SearchBox';
 import { TIME_SLOTS, isTimeSlot, type CitySlug, type TimeSlot } from '@/lib/markets';
 
 type Props = { city: CitySlug; cityName: string; ideas?: string; meetups: BoardTable[] };
 
 /** A city's meetups with the time-of-day tabs. The whole board is already on the page, so a tab filters it at once. */
 export function CityBoardView({ city, cityName, ideas, meetups, slot }: Props & { slot: TimeSlot | null }) {
-  const shown = slot ? meetups.filter((t) => t.time_slot === slot) : meetups;
+  const query = useMeetupQuery();
+  const shown = searchMeetups(slot ? meetups.filter((t) => t.time_slot === slot) : meetups, query);
   const href = (s: string | null) => `/cities/${city}${s ? `?slot=${s}` : ''}`;
   return (
     <>
@@ -24,8 +29,11 @@ export function CityBoardView({ city, cityName, ideas, meetups, slot }: Props & 
         items={[{ key: 'any', label: 'Any time', href: href(null) }, ...TIME_SLOTS.map((t) => ({ key: t.key, label: t.label, href: href(t.key) }))]}
       />
 
-      <div className="pt-6">
-        {shown.length === 0 ? (
+      <BoardSearchRow />
+      <div id={BOARD_ID} className="scroll-mt-32 pt-6">
+        {query.trim() && shown.length === 0 ? (
+          <EmptySearchPanel query={query} />
+        ) : shown.length === 0 ? (
           <EmptyBoardPanel key={slot ?? 'any'} cityName={cityName} ideas={ideas} clearHref={meetups.length > 0 ? href(null) : null} />
         ) : (
           <ul key={slot ?? 'any'} className={MEETUP_LIST}>

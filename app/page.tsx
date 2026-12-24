@@ -15,6 +15,7 @@ import { previewFixturesOn } from '@/lib/board/previewFixtures';
 import { MEETUP_LIST, balancedCount } from '@/lib/board/grid';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 import { MARKETS } from '@/lib/markets';
+import type { BoardTable } from '@/lib/board/types';
 
 /** One saved copy for everyone, remade when the board changes and at most every 20 seconds while people visit. */
 export const revalidate = 20;
@@ -39,9 +40,10 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  // Each city's board is rendered here, so the city tabs switch at once. Trimmed to a short list.
-  const [boards, counts] = await Promise.all([Promise.all(HERO_CITIES.map((c) => getBoard(c.key, 6))), getAllCounts()]);
+  // Each city's board is rendered here, so the city tabs switch at once: a short list to show, and the full one for the search.
+  const [boards, counts] = await Promise.all([Promise.all(HERO_CITIES.map((c) => getBoard(c.key, 120))), getAllCounts()]);
   const emptyCities = HERO_CITIES.filter((_, i) => boards[i].length === 0).map((c) => c.key);
+  const meetups = Object.fromEntries(HERO_CITIES.map((c, i) => [c.key, boards[i]])) as Record<HeroCityKey, BoardTable[]>;
   const panels = Object.fromEntries(
     HERO_CITIES.map((c, i) => {
       const list = boards[i].slice(0, balancedCount(boards[i].length));
@@ -77,7 +79,7 @@ export default async function Home() {
           <Reveal className={WRAP}>
             <CityPills />
             <div className="mt-6 md:mt-8">
-              <HomeCityBoard panels={panels} emptyCities={emptyCities} />
+              <HomeCityBoard panels={panels} meetups={meetups} emptyCities={emptyCities} />
             </div>
           </Reveal>
         </section>

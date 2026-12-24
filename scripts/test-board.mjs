@@ -10,6 +10,7 @@ const markets = await loadLib('markets');
 const webp = await loadLib('board/webp');
 const place = await loadLib('board/place');
 const maps = await loadLib('board/maps');
+const search = await loadLib('board/search');
 
 let passed = 0;
 const failures = [];
@@ -20,6 +21,21 @@ function check(name, ok, detail = '') {
 const at = (iso) => new Date(iso);
 const H = 3600 * 1000;
 const D = 24 * H;
+
+// --- Meetup search ------------------------------------------------------------------------------------------------
+{
+  const rows = [
+    { id: 'a', title: 'Coffee and board games', place: 'Bonifacio High Street, BGC' },
+    { id: 'b', title: 'Friday movie', place: 'Ayala Malls Manila Bay' },
+    { id: 'c', title: 'Brunch at a small caf\u00e9', place: 'Makati', note: 'secret table by the door' },
+  ];
+  const ids = (q) => search.searchMeetups(rows, q).map((r) => r.id).join('');
+  check('search: an empty query keeps the whole list', ids('') === 'abc' && ids('   ') === 'abc');
+  check('search: title and place, any letter case', ids('MOVIE') === 'b' && ids('bgc') === 'a');
+  check('search: every word must match, across title and place', ids('bgc coffee') === 'a' && ids('coffee makati') === '');
+  check('search: accents do not matter', ids('cafe') === 'c');
+  check('search: private host notes are never searched', ids('secret') === '');
+}
 
 // --- Slot windows in local time --------------------------------------------------------------------------------
 {
