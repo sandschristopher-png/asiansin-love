@@ -41,7 +41,7 @@ export default async function CitiesPage() {
             </Reveal>
           ))}
         </div>
-        {/* Open on the page: a heading and two plain paragraphs beside an uncropped cafe photo. Mirrors lib/board/expiry.ts. */}
+        {/* Open on the page: a heading and two plain paragraphs beside the uncropped 4:3 yoga photo. Mirrors lib/board/expiry.ts. */}
         <div className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
           <Reveal className="max-w-[600px] space-y-3">
             <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
@@ -56,10 +56,10 @@ export default async function CitiesPage() {
           </Reveal>
           <Reveal variant="media" delay={0.08} className="photo-ring photo-soft soft-hero relative w-full max-w-[460px] overflow-hidden rounded-[12px] lg:justify-self-end">
             <Image
-              src="/images/camille/brick-cafe.webp"
-              alt="Camille, our editorial host, smiling at a wooden cafe table by the window with a cold coffee"
-              width={1200}
-              height={800}
+              src="/images/hero/yoga-class.webp"
+              alt="Camille, our editorial host, smiling on her yoga mat in a mirrored studio, with other people on their mats across the room"
+              width={2000}
+              height={1500}
               sizes="(min-width: 500px) 460px, 92vw"
               className="block h-auto w-full"
               quality={80}
