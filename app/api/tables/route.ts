@@ -26,6 +26,17 @@ interface Body {
  * Post a meetup card. The place is free text: checkPlace() rejects contact details and private venues, and the host must
  * confirm it is public. The database checks the Intro Card, home city, active-meetup limit and the 14-day window.
  */
+/** The form field each database refusal is about. */
+const FIELD_OF: Record<string, string> = {
+  TABLE_BAD_CITY: 'city',
+  TABLE_HOME_CITY_ONLY: 'city',
+  TABLE_BAD_PLACE: 'place',
+  TABLE_PLACE_NOT_CONFIRMED: 'confirmed',
+  TABLE_BAD_DATE: 'date',
+  TABLE_BAD_SLOT: 'date',
+  TABLE_SLOT_PASSED: 'date',
+};
+
 export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
@@ -36,20 +47,20 @@ export async function POST(req: Request) {
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
 
-  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.');
+  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.', 400, { field: 'city' });
   const place = checkPlace(b.place);
-  if (!place.ok) return fail(place.error);
-  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.');
-  if (!isRealDate(b.event_date)) return fail('Pick a day.');
-  if (!isTimeSlot(b.time_slot)) return fail('Pick morning, afternoon or evening.');
+  if (!place.ok) return fail(place.error, 400, { field: 'place' });
+  if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.', 400, { field: 'confirmed' });
+  if (!isRealDate(b.event_date)) return fail('Pick a day.', 400, { field: 'date' });
+  if (!isTimeSlot(b.time_slot)) return fail('Pick morning, afternoon or evening.', 400, { field: 'date' });
   if (!isGroupSize(b.group_size)) return fail('Pick a group size.');
   if (!isChip(b.intent_tag)) return fail('Pick what the meetup is for.');
 
   const title = prepublish(b.title, 'public', { maxLength: LIMITS.tableTitle });
-  if (!title.ok) return fail(`Title: ${title.reason}`);
-  if (title.text.length < 3) return fail('Give the meetup a short title.');
+  if (!title.ok) return fail(`Title: ${title.reason}`, 400, { field: 'title' });
+  if (title.text.length < 3) return fail('Give the meetup a short title.', 400, { field: 'title' });
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.tableNote, allowEmpty: true });
-  if (!note.ok) return fail(`Note: ${note.reason}`);
+  if (!note.ok) return fail(`Note: ${note.reason}`, 400, { field: 'note' });
 
   const { data, error } = await db.rpc('create_hangout_table', {
     p_host: user.id,
@@ -65,7 +76,7 @@ export async function POST(req: Request) {
   });
   if (error) {
     const e = dbError(error);
-    return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
+    return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code, field: FIELD_OF[e.code] });
   }
   const row = data as { id: string; code: string };
   revalidateTag('board', { expire: 0 });

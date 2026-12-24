@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (!bot.ok) return fail(bot.error);
 
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.sayHiNote, allowEmpty: true });
-  if (!note.ok) return fail(note.reason ?? "Please rephrase your note.");
+  if (!note.ok) return fail(note.reason ?? "Please rephrase your note.", 400, { field: 'note' });
 
   const { data: id, error } = await db.rpc('send_say_hi', { p_sender: user.id, p_recipient: b.recipient, p_opener: b.opener, p_note: note.text || null });
   if (error) {

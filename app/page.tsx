@@ -82,18 +82,18 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works (paper): Camille on the grass in a square 12px frame, three staggered steps beside her.
+      {/* 3. How it works (paper): Camille in the yoga studio, uncropped 4:3 (her watch is on her left wrist, as in every photo; her reflection is on the left edge), three steps beside her.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative aspect-square w-full max-w-[440px] lg:max-w-[400px] lg:justify-self-end ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-solo.webp"
-              alt="Camille sitting on the grass with a rolled exercise mat and water bottle after a casual park workout"
-              width={1200}
-              height={1600}
-              sizes="(min-width: 1024px) 400px, (min-width: 480px) 440px, calc(100vw - 40px)"
-              className="block h-full w-full object-cover object-[50%_90%]"
+              src="/images/hero/yoga-class.webp"
+              alt="Camille smiling on her yoga mat in a mirrored studio, with other people on their mats across the room"
+              width={2000}
+              height={1500}
+              sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
+              className="block h-auto w-full"
               quality={95}
               draggable={false}
               data-protect-photo
@@ -121,10 +121,10 @@ export default async function Home() {
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:order-last lg:justify-self-start ${FEATURE}`}>
             <Image
-              src="/images/camille/cinema.webp"
-              alt="Two friends smiling together in a movie theater before a screening"
-              width={1440}
-              height={1080}
+              src="/images/camille/movie-night.webp"
+              alt="Two friends smiling together in a movie theater before a screening, with popcorn and water"
+              width={1152}
+              height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
@@ -136,22 +136,22 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-end">
             <h2 className={H2}>Meet up for a movie</h2>
             <p className={BODY}>
-              A Friday screening or a weekend matinee. Pick a theater and showtime, open a couple of seats, and
+              Pick a Friday screening or a weekend matinee, open a couple of seats, and
               turn a solo movie night into a relaxed hangout.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* 5. New faces, easy company (paper): the uncropped park steps photo (4:3) to the left of the copy. */}
+      {/* 5. New faces, easy company (paper): the uncropped rooftop photo (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-steps.webp"
-              alt="Camille and two other people talking on stone steps in a leafy city park"
-              width={2000}
-              height={1500}
+              src="/images/hero/rooftop-four.webp"
+              alt="Camille and three friends taking a selfie at a rooftop cafe at night, city lights behind them"
+              width={1152}
+              height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
@@ -163,8 +163,8 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              New in town, just passing through, or local for years? Grab lunch, take a walk, or work side by side
-              at a cafe. Nobody has to know anybody. Groups stay small, up to six people.
+              You don&apos;t need to know anyone. Every meetup is in a public place, with six people at most, and the host says
+              yes to each guest.
             </p>
           </Reveal>
         </div>
@@ -176,7 +176,7 @@ export default async function Home() {
           <Reveal>
             <div className="mb-6 max-w-[640px] space-y-2">
               <h2 className={H2}>Pick a city board</h2>
-              <p className="text-[15px] leading-relaxed text-ink-soft">{"Four cities for now. Pick yours and see what's coming up."}</p>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{"See what's coming up near you."}</p>
             </div>
           </Reveal>
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
@@ -193,9 +193,9 @@ export default async function Home() {
       <section className="band-soft pt-12 pb-6 lg:pt-16 lg:pb-8">
         <Reveal className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="min-w-0">
-            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">See who is free</h2>
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">Find your next meetup</h2>
             <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-muted">
-              Metro Manila, Cebu City, Phnom Penh, and Bangkok. One board each, free to join.
+              Free to join.
             </p>
           </div>
           <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>

@@ -8,7 +8,7 @@ export function shareImage(citySlug?: string) {
   const m = citySlug ? getMarket(citySlug) : undefined;
   return m
     ? { url: `/og/${m.slug}.jpg`, width: 1200, height: 630, alt: m.imageAlt }
-    : { url: '/og/home.jpg', width: 1200, height: 630, alt: 'A smiling woman with an iced coffee at a cafe table' };
+    : { url: '/og/home-3.jpg', width: 1200, height: 630, alt: 'A smiling woman with an iced latte at a small cafe table, an empty chair across from her' };
 }
 
 /** One page's title, description, canonical URL and matching share tags, so a shared link never shows the homepage's. */

@@ -50,7 +50,7 @@ export function CityPills() {
               <m.span
                 aria-hidden
                 layoutId="home-city-underline"
-                transition={{ duration: 0.28, ease: EASE }}
+                transition={{ duration: 0.24, ease: EASE }}
                 className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
               />
             )}

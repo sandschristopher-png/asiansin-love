@@ -19,7 +19,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!b) return fail('Invalid request.');
 
   const screened = prepublish(b.body, 'pass_note', { maxLength: LIMITS.passNote });
-  if (!screened.ok) return fail(screened.reason ?? "Please rephrase your note.");
+  if (!screened.ok) return fail(screened.reason ?? "Please rephrase your note.", 400, { field: 'note' });
 
   const { data: noteId, error } = await db.rpc('post_pass_note', { p_pass: id, p_sender: user.id, p_body: screened.text });
   if (error) {

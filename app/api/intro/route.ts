@@ -35,22 +35,22 @@ export async function POST(req: Request) {
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error, 400);
 
-  if (b.is_adult_confirmed !== true) return fail('Confirm you are 18 or older.');
-  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.');
-  if (!isDistrictOf(b.city, b.district)) return fail('Pick a district in your city.');
+  if (b.is_adult_confirmed !== true) return fail('Confirm you are 18 or older.', 400, { field: 'adult' });
+  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.', 400, { field: 'city' });
+  if (!isDistrictOf(b.city, b.district)) return fail('Pick a district in your city.', 400, { field: 'district' });
   if (b.status !== 'living_here' && b.status !== 'visiting') return fail('Are you living here or visiting?');
   let visitingMonth: string | null = null;
   if (b.status === 'visiting' && typeof b.visiting_month === 'string' && b.visiting_month) {
-    if (!/^\d{4}-\d{2}$/.test(b.visiting_month)) return fail('Pick a month.');
+    if (!/^\d{4}-\d{2}$/.test(b.visiting_month)) return fail('Pick a month.', 400, { field: 'status' });
     visitingMonth = `${b.visiting_month}-01`;
   }
-  if (!validChipList(b.looking_for, LIMITS.lookingForMax)) return fail(`Pick 1 or 2: ${CHIPS.map((c) => c.label).join(', ')}.`);
-  if (!validLanguages(b.languages)) return fail('Pick up to 3 languages.');
+  if (!validChipList(b.looking_for, LIMITS.lookingForMax)) return fail(`Pick 1 or 2: ${CHIPS.map((c) => c.label).join(', ')}.`, 400, { field: 'looking' });
+  if (!validLanguages(b.languages)) return fail('Pick up to 3 languages.', 400, { field: 'languages' });
 
   const name = prepublish(b.display_name, 'public', { maxLength: LIMITS.displayName });
-  if (!name.ok) return fail(`Name: ${name.reason}`);
+  if (!name.ok) return fail(`Name: ${name.reason}`, 400, { field: 'name' });
   const intro = prepublish(b.intro, 'public', { maxLength: LIMITS.intro });
-  if (!intro.ok) return fail(`Intro: ${intro.reason}`);
+  if (!intro.ok) return fail(`Intro: ${intro.reason}`, 400, { field: 'intro' });
 
   let photo: string | null = null;
   if (b.photo_url != null && b.photo_url !== '') {

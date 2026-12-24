@@ -1,3 +1,5 @@
+import { LiveAlerts } from '@/components/feedback/LiveAlerts';
+import { TopBanner } from '@/components/feedback/TopBanner';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
@@ -32,7 +34,7 @@ const mono = JetBrains_Mono({
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for anyone living in, new to, or visiting Metro Manila, Cebu City, Phnom Penh, and Bangkok. Post a meetup, grab a seat, and say hi. 18+.';
+  'A free public hangout board for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok. Small groups of up to 6. 18+.';
 const SHARE_IMAGE = shareImage();
 
 export const metadata: Metadata = {
@@ -95,6 +97,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <RouteEnter>{children}</RouteEnter>
           </main>
           <SiteFooter />
+          <TopBanner />
+          {user && <LiveAlerts userId={user.id} />}
         </MotionProvider>
         <SmoothScroll />
         <ImageProtection />

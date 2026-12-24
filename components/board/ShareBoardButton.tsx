@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Sheet } from '@/components/feedback/Sheet';
 
 type ChannelKey = 'telegram' | 'facebook' | 'messenger' | 'whatsapp' | 'viber';
 
@@ -14,7 +15,7 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
 
 /** Official brand SVG glyphs in the site accent (ink on hover) with balanced editorial weight. */
 function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
-  const cls = 'h-4 w-4 flex-none text-accent transition-colors duration-150 group-hover:text-ink';
+  const cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink';
   if (kind === 'facebook') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -150,7 +151,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
 }
 
 const ITEM_BTN =
-  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint px-3 py-2 text-left text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint px-3 py-2 text-left text-[13px] font-semibold text-ink transition-colors hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
 /**
  * Board share menu for /, /cities, /cities/[slug], and /meetups: official branded icons for the top apps in the
@@ -168,6 +169,9 @@ export function ShareBoardButton({
   pathOverride?: string;
 }) {
   const [open, setOpen] = useState(false);
+  /** Phones get a bottom sheet, wider screens a menu under the button. Decided when it opens. */
+  const [asSheet, setAsSheet] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   const [alignRight, setAlignRight] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -254,6 +258,53 @@ export function ShareBoardButton({
 
   const channels = channelOrder(city);
 
+  const menu = (
+    <>
+      <p className="mb-2 text-xs font-semibold text-ink">
+        {cityName ? `Share ${cityName} board` : 'Share open meetups'}
+      </p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {channels.map((ch) => (
+          <button
+            key={ch}
+            type="button"
+            className={ITEM_BTN}
+            onClick={() => {
+              const { url, text } = getShareTarget();
+              void triggerChannel(ch, url, text, setNote);
+            }}
+          >
+            <ChannelIcon kind={ch} />
+            <span className="truncate">{CHANNEL_LABELS[ch]}</span>
+          </button>
+        ))}
+        <button type="button" className={ITEM_BTN} onClick={copyLink}>
+          <ChannelIcon kind={copied ? 'copied' : 'copy'} />
+          <span className="truncate">{copied ? 'Copied' : 'Copy link'}</span>
+        </button>
+      </div>
+      {(city || hasNativeShare) && (
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2">
+          {city && cityName && (
+            <button type="button" onClick={shareCardImage} disabled={busy} className="btn-quiet text-xs">
+              {busy ? 'Making card' : 'Save board image'}
+            </button>
+          )}
+          {hasNativeShare && (
+            <button type="button" onClick={nativeShare} className="btn-quiet text-xs">
+              More apps
+            </button>
+          )}
+        </div>
+      )}
+      {note && (
+        <p role="status" className="mt-2 text-xs text-accent-strong">
+          {note}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div
       ref={wrapRef}
@@ -269,6 +320,7 @@ export function ShareBoardButton({
           if (!open && wrapRef.current && typeof window !== 'undefined') {
             const rect = wrapRef.current.getBoundingClientRect();
             // Open inward from the right half of the page, so the menu stays inside the content column.
+            setAsSheet(window.innerWidth < 640);
             setAlignRight(rect.left + rect.width / 2 > window.innerWidth / 2 && rect.right >= 292);
           }
           setOpen((v) => !v);
@@ -279,54 +331,16 @@ export function ShareBoardButton({
       >
         {label}
       </button>
-      {open && (
+      <Sheet open={open && asSheet} onClose={close} label="Share">
+        {menu}
+      </Sheet>
+      {open && !asSheet && (
         <div
-          className={`motion-drop absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
-            alignRight ? 'right-0' : 'left-0'
+          className={`motion-scale absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
+            alignRight ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
-          <p className="mb-2 text-xs font-semibold text-ink">
-            {cityName ? `Share ${cityName} board` : 'Share open meetups'}
-          </p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {channels.map((ch) => (
-              <button
-                key={ch}
-                type="button"
-                className={ITEM_BTN}
-                onClick={() => {
-                  const { url, text } = getShareTarget();
-                  void triggerChannel(ch, url, text, setNote);
-                }}
-              >
-                <ChannelIcon kind={ch} />
-                <span className="truncate">{CHANNEL_LABELS[ch]}</span>
-              </button>
-            ))}
-            <button type="button" className={ITEM_BTN} onClick={copyLink}>
-              <ChannelIcon kind={copied ? 'copied' : 'copy'} />
-              <span className="truncate">{copied ? 'Copied' : 'Copy link'}</span>
-            </button>
-          </div>
-          {(city || hasNativeShare) && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2">
-              {city && cityName && (
-                <button type="button" onClick={shareCardImage} disabled={busy} className="btn-quiet text-xs">
-                  {busy ? 'Making card' : 'Save board image'}
-                </button>
-              )}
-              {hasNativeShare && (
-                <button type="button" onClick={nativeShare} className="btn-quiet text-xs">
-                  More apps
-                </button>
-              )}
-            </div>
-          )}
-          {note && (
-            <p role="status" className="mt-2 text-xs text-accent-strong">
-              {note}
-            </p>
-          )}
+          {menu}
         </div>
       )}
     </div>

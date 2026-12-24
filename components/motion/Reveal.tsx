@@ -27,7 +27,7 @@ export function Reveal({
       initial={isMedia ? { opacity: 0, y: 16, scale: 0.985 } : { opacity: 0, y: 16 }}
       whileInView={isMedia ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: isMedia ? 0.58 : 0.5, ease: EASE, delay }}
+      transition={{ duration: 0.24, ease: EASE, delay }}
     >
       {children}
     </m.div>

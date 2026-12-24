@@ -5,7 +5,7 @@ export async function postJson<T = Record<string, unknown>>(
   url: string,
   body?: unknown,
   method: 'POST' | 'DELETE' = 'POST',
-): Promise<{ ok: true; data: T } | { ok: false; error: string; code?: string; status: number }> {
+): Promise<{ ok: true; data: T } | { ok: false; error: string; code?: string; field?: string; status: number }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -15,12 +15,14 @@ export async function postJson<T = Record<string, unknown>>(
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctrl.signal,
     });
-    const data = (await res.json().catch(() => ({}))) as T & { error?: string; code?: string };
+    const data = (await res.json().catch(() => ({}))) as T & { error?: string; code?: string; field?: string };
     if (!res.ok) {
       return {
         ok: false,
         error: data.error || 'Something went wrong. Please try again.',
         code: data.code,
+        // The form field the message is about, so the form can point at it.
+        field: data.field,
         status: res.status,
       };
     }

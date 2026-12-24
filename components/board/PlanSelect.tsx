@@ -98,14 +98,14 @@ export function PlanSelect({
             show();
           }
         }}
-        className={`inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 text-[14px] font-semibold text-ink transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 text-[14px] font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open || filtered ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
         }`}
       >
         <span>{current?.label}</span>
         <span
           aria-hidden="true"
-          className={`inline-block h-[6px] w-[6px] border-b-[1.5px] border-r-[1.5px] border-accent transition-transform duration-150 ${
+          className={`inline-block h-[6px] w-[6px] border-b-[1.5px] border-r-[1.5px] border-accent transition-transform ${
             open ? 'translate-y-[1px] -rotate-135' : '-translate-y-[1px] rotate-45'
           }`}
         />
@@ -120,7 +120,7 @@ export function PlanSelect({
           aria-label={label}
           aria-activedescendant={optionId(focusIdx)}
           onKeyDown={onListKey}
-          className={`motion-drop absolute top-[calc(100%+4px)] z-30 min-w-[172px] rounded-[8px] border border-sage-line bg-white p-1 focus:outline-none focus-visible:outline-none ${
+          className={`motion-scale origin-top absolute top-[calc(100%+4px)] z-30 min-w-[172px] rounded-[8px] border border-sage-line bg-white p-1 focus:outline-none focus-visible:outline-none ${
             alignRight ? 'right-0' : 'left-0 sm:left-auto sm:right-0'
           }`}
         >
@@ -134,7 +134,7 @@ export function PlanSelect({
                 aria-selected={selected}
                 onMouseEnter={() => setFocusIdx(i)}
                 onClick={() => choose(i)}
-                className={`flex min-h-[40px] cursor-pointer select-none items-center justify-between gap-3 rounded-[6px] px-3 text-[14px] text-ink transition-colors duration-150 ${
+                className={`flex min-h-[40px] cursor-pointer select-none items-center justify-between gap-3 rounded-[6px] px-3 text-[14px] text-ink transition-colors ${
                   selected ? 'bg-accent-tint font-semibold' : 'font-medium'
                 } ${i === focusIdx ? (selected ? 'ring-1 ring-inset ring-sage-line' : 'bg-canvas') : ''}`}
               >

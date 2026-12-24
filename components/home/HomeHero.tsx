@@ -19,16 +19,16 @@ export function HomeHero() {
           <HeroActions />
         </div>
 
-        {/* Photo card: exact 16:9 up to lg, the shape of the 2000x1125 file. 4:3 from lg, trimming only the empty bench on the left;
+        {/* Photo card: exact 16:9 up to lg, the shape of the 2000x1125 file. 4:3 from lg, trimming both sides so she and the empty chair stay in;
             sizes there is the width of the whole scaled photo (4/3 of the card), so the crop stays sharp. */}
         <div className="photo-ring photo-feature relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]">
           <Image
-            src="/images/camille/hero.webp"
-            alt="Camille smiling at an indoor cafe table in a denim jacket"
+            src="/images/camille/hero-cafe-wood-leg.webp"
+            alt="Camille smiling at a small round cafe table with an iced latte and an empty chair across from her"
             fill
             priority
             sizes="(min-width: 1160px) 830px, (min-width: 1024px) calc(77.8vw - 72px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
-            className="object-cover object-right-top"
+            className="object-cover object-[76%_50%]"
             quality={95}
             draggable={false}
             data-protect-photo
@@ -43,7 +43,8 @@ export function HomeHero() {
 function HeroLine() {
   return (
     <p className="max-w-[46ch] text-pretty lg:max-w-[32ch] text-[15px] leading-relaxed text-muted sm:text-[16px] xl:text-[18px]">
-      Public hangouts for locals and travelers. Pick&nbsp;a&nbsp;cafe, park, or movie, and open a few seats.
+      Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, take a yoga class, or see a movie.
+      For making friends, not dating.
     </p>
   );
 }

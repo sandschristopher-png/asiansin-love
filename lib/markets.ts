@@ -108,6 +108,8 @@ export const MARKETS: readonly Market[] = [
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       source: 'https://commons.wikimedia.org/wiki/File:Skyline_of_Phnom_Penh.jpg',
     },
+    shareDescription:
+      'Free public meetups in Phnom Penh: coffee, walks, and lunch around BKK1, Tuol Tom Poung, and Riverside. Small groups of up to 6, open to everyone 18+.',
   },
   {
     slug: 'bangkok',

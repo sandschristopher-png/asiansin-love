@@ -47,7 +47,7 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
   return (
     <li className="border-b border-hairline/50 py-4 last:border-b-0 last:pb-0">
       {live ? (
-        <Link href={`/meetups/${t.id}`} className="group flex items-start justify-between gap-4 rounded-[8px]">
+        <Link href={`/meetups/${t.id}`} className="press group flex items-start justify-between gap-4 rounded-[8px]">
           {body}
           <span className="flex-none text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline">Manage</span>
         </Link>

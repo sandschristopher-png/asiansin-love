@@ -1,13 +1,18 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, ChevronDown } from 'lucide-react';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
+import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, LANGUAGES, LIMITS, MARKETS, type CitySlug } from '@/lib/markets';
 import type { IntroCardRow } from '@/lib/board/types';
+
+const FIELDS = ['name', 'city', 'district', 'status', 'looking', 'languages', 'intro', 'adult'] as const;
+type IntroField = (typeof FIELDS)[number];
+const isField = (f: string | undefined): f is IntroField => FIELDS.includes(f as IntroField);
 
 const MAX_SIDE = 1080;
 const MAX_BYTES = 1024 * 1024;
@@ -93,7 +98,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   const [tsKey, setTsKey] = useState(0);
   const [busy, setBusy] = useState<null | 'photo' | 'save'>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const { nudge, show, clear } = useFieldBubble<IntroField>();
 
   const market = MARKETS.find((m) => m.slug === city) ?? MARKETS[0];
   const toggle = (list: string[], v: string, max: number) => (list.includes(v) ? list.filter((x) => x !== v) : list.length >= max ? list : [...list, v]);
@@ -122,8 +127,12 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setSaved(false);
-    if (!adult) return setError('Confirm you are 18 or older.');
+    if (!name.trim()) return show('name', 'Add your first name or a nickname');
+    if (!district) return show('district', 'Pick a district first');
+    if (looking.length === 0) return show('looking', 'Pick one or two');
+    if (langs.length === 0) return show('languages', 'Pick at least one language');
+    if (!intro.trim()) return show('intro', 'Write a short intro first');
+    if (!adult) return show('adult', "Please confirm you're 18+ first");
     setBusy('save');
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
@@ -146,8 +155,9 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);
-    if (!r.ok) return setError(r.error);
-    setSaved(true);
+    if (!r.ok) return isField(r.field) ? show(r.field, r.error) : setError(r.error);
+    if (card) showBanner({ title: 'Intro card saved' });
+    else showBanner({ icon: 'card', title: 'Your card is live for 7 days', preview: 'Next: post a meetup', href: '/meetups/new' });
     router.refresh();
   };
 
@@ -196,114 +206,114 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         </div>
       </div>
 
-      <label className="block">
-        <span className="label">First name or nickname</span>
-        <input className="field" value={name} maxLength={LIMITS.displayName} onChange={(e) => setName(e.target.value)} required />
-      </label>
+      <FieldBubble field="name" nudge={nudge}>
+        <label className="block">
+          <span className="label">First name or nickname</span>
+          <input className="field" value={name} maxLength={LIMITS.displayName} onChange={(e) => { setName(e.target.value); clear('name'); }} required />
+        </label>
+      </FieldBubble>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="label">City</span>
-          <div className="relative">
-            <select
-              className="field field-select"
-              value={city}
-              onChange={(e) => {
-                setCity(e.target.value as CitySlug);
-                setDistrict('');
-              }}
-            >
-              {MARKETS.map((m) => (
-                <option key={m.slug} value={m.slug}>{m.name}</option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          </div>
-        </label>
-        <label className="block">
-          <span className="label">District</span>
-          <div className="relative">
-            <select
-              className="field field-select"
-              value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-              required
-            >
-              <option value="">Pick a district</option>
-              {market.districts.map((d) => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          </div>
-        </label>
+        <FieldBubble field="city" nudge={nudge}>
+          <label className="block">
+            <span className="label">City</span>
+            <div className="relative">
+              <select
+                className="field field-select"
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value as CitySlug);
+                  setDistrict('');
+                  clear();
+                }}
+              >
+                {MARKETS.map((m) => (
+                  <option key={m.slug} value={m.slug}>{m.name}</option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            </div>
+          </label>
+        </FieldBubble>
+        <FieldBubble field="district" nudge={nudge}>
+          <label className="block">
+            <span className="label">District</span>
+            <div className="relative">
+              <select
+                className="field field-select"
+                value={district}
+                onChange={(e) => { setDistrict(e.target.value); clear('district'); }}
+                required
+              >
+                <option value="">Pick a district</option>
+                {market.districts.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            </div>
+          </label>
+        </FieldBubble>
       </div>
 
-      <fieldset>
-        <legend className="label">Status</legend>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}>Living here</button>
-          <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}>Visiting</button>
-          {status === 'visiting' && (
-            <input type="month" className="field num w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
-          )}
-        </div>
-      </fieldset>
+      <FieldBubble field="status" nudge={nudge}>
+        <fieldset>
+          <legend className="label">Status</legend>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}>Living here</button>
+            <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}>Visiting</button>
+            {status === 'visiting' && (
+              <input type="month" className="field num w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
+            )}
+          </div>
+        </fieldset>
+      </FieldBubble>
 
-      <fieldset>
-        <legend className="label">Looking for (up to 2)</legend>
-        <div className="flex flex-wrap gap-2">
-          {CHIPS.map((c) => (
-            <button key={c.key} type="button" className="chip" aria-pressed={looking.includes(c.key)} onClick={() => setLooking((l) => toggle(l, c.key, LIMITS.lookingForMax))}>
-              {c.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <FieldBubble field="looking" nudge={nudge}>
+        <fieldset>
+          <legend className="label">Looking for (up to 2)</legend>
+          <div className="flex flex-wrap gap-2">
+            {CHIPS.map((c) => (
+              <button key={c.key} type="button" className="chip" aria-pressed={looking.includes(c.key)} onClick={() => { setLooking((l) => toggle(l, c.key, LIMITS.lookingForMax)); clear('looking'); }}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </FieldBubble>
 
-      <fieldset>
-        <legend className="label">Languages (up to 3)</legend>
-        <div className="flex flex-wrap gap-2">
-          {LANGUAGES.map((l) => (
-            <button key={l} type="button" className="chip" aria-pressed={langs.includes(l)} onClick={() => setLangs((x) => toggle(x, l, LIMITS.languagesMax))}>
-              {l}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <FieldBubble field="languages" nudge={nudge}>
+        <fieldset>
+          <legend className="label">Languages (up to 3)</legend>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGES.map((l) => (
+              <button key={l} type="button" className="chip" aria-pressed={langs.includes(l)} onClick={() => { setLangs((x) => toggle(x, l, LIMITS.languagesMax)); clear('languages'); }}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </FieldBubble>
 
-      <label className="block">
-        <span className="label">Short intro</span>
-        <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => setIntro(e.target.value)} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
-        <span className="hint">
-          <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers, and emails are removed or blocked.
-        </span>
-      </label>
+      <FieldBubble field="intro" nudge={nudge}>
+        <label className="block">
+          <span className="label">Short intro</span>
+          <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => { setIntro(e.target.value); clear('intro'); }} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
+          <span className="hint">
+            <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers, and emails are removed or blocked.
+          </span>
+        </label>
+      </FieldBubble>
 
-      <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 accent-accent" />
-        I am 18 or older and I will meet only at public venues.
-      </label>
+      <FieldBubble field="adult" nudge={nudge} pointer={9}>
+        <label className="flex items-start gap-2.5 text-sm text-ink">
+          <input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); clear('adult'); }} className="check mt-px" />
+          I am 18 or older and I will meet only at public venues.
+        </label>
+      </FieldBubble>
 
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-      {saved && (
-        <div className="post-confirm flex flex-wrap items-center justify-between gap-3 p-3.5" role="status">
-          <div className="flex items-center gap-3">
-            <span className="post-confirm-badge" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="post-confirm-copy text-sm font-medium text-ink">
-              {card ? 'Intro card saved.' : 'Posted. Your card is live for 7 days.'}
-            </span>
-          </div>
-          <Link href="/meetups/new" className="link-quiet text-sm">
-            Post a meetup
-          </Link>
-        </div>
-      )}
       <button
         type="submit"
         className="btn-primary"

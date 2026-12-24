@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { postJson } from '@/lib/client/api';
@@ -88,6 +89,7 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const { nudge, show, clear } = useFieldBubble<'note'>();
 
   const send = async () => {
     setBusy(true);
@@ -100,7 +102,8 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     const r = await postJson('/api/say-hi', { recipient: to, opener, note, turnstile: activeToken });
     setBusy(false);
     if (!r.ok) {
-      setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your intro card on My board first.' : r.error);
+      if (r.field === 'note') show('note', r.error);
+      else setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your intro card on My board first.' : r.error);
       setToken(null);
       setTsKey((k) => k + 1);
       return;
@@ -121,11 +124,13 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
           </label>
         ))}
       </fieldset>
-      <label className="block">
-        <span className="label">Add a short note (optional)</span>
-        <textarea className="field min-h-[64px]" maxLength={LIMITS.sayHiNote} value={note} onChange={(e) => setNote(e.target.value)} />
-        <span className="hint num">{note.length}/{LIMITS.sayHiNote}</span>
-      </label>
+      <FieldBubble field="note" nudge={nudge}>
+        <label className="block">
+          <span className="label">Add a short note (optional)</span>
+          <textarea className="field min-h-[64px]" maxLength={LIMITS.sayHiNote} value={note} onChange={(e) => { setNote(e.target.value); clear('note'); }} />
+          <span className="hint num">{note.length}/{LIMITS.sayHiNote}</span>
+        </label>
+      </FieldBubble>
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <div className="flex gap-2">

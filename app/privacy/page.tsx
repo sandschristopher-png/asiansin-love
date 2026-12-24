@@ -18,8 +18,8 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Account:</strong> your email address, or the name and email Google shares when you continue with Google. We
-            never show your Google name; you choose your own display name.
+            <strong>Account:</strong> your email address, or the name, profile photo and email Google or LINE shares when you
+            continue with either one (LINE may not share an email). We never show that name; you choose your own display name.
           </li>
           <li>
             <strong>Intro card:</strong> display name, city and district, living here or visiting (and an optional month), what you
@@ -83,6 +83,7 @@ const sections: LegalSection[] = [
           <li>Supabase: database, sign-in and private file storage.</li>
           <li>Vercel: hosting.</li>
           <li>Google: sign-in when you choose Continue with Google.</li>
+          <li>LINE: sign-in when you choose Continue with LINE.</li>
           <li>Cloudflare Turnstile: bot checks on sign-up and posting forms.</li>
           <li>Stripe: Local Pass payments.</li>
         </ul>

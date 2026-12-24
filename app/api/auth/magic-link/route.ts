@@ -3,6 +3,7 @@ import { sessionDb } from '@/lib/server/clients';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { safeReturnTo } from '@/lib/authRedirect';
 import { normalizeEmail } from '@/lib/authCode';
+import { joinMode } from '@/lib/joinMode';
 
 export const runtime = 'nodejs';
 
@@ -13,11 +14,13 @@ export const runtime = 'nodejs';
  * The code only appears if the Supabase "Magic Link" email template includes {{ .Token }}.
  */
 export async function POST(req: Request) {
-  const b = await readJson<{ email?: unknown; returnTo?: unknown; turnstile?: unknown; adult?: unknown }>(req);
+  const b = await readJson<{ email?: unknown; returnTo?: unknown; turnstile?: unknown; adult?: unknown; mode?: unknown }>(req);
   if (!b) return fail('Invalid request.');
-  if (b.adult !== true) return fail('Meet in Asia is for adults 18 and over.');
+  // Sign in mode has no 18+ box, so it never creates an account: a new address has to join first.
+  const signin = joinMode(b.mode) === 'signin';
+  if (!signin && b.adult !== true) return fail('Meet in Asia is for adults 18 and over.', 400, { field: 'adult' });
   const email = normalizeEmail(b.email);
-  if (!email) return fail('Enter a valid email address.');
+  if (!email) return fail('Enter a valid email address.', 400, { field: 'email' });
 
   const bot = await verifyTurnstile(b.turnstile, clientIp(req.headers));
   if (!bot.ok) return fail(bot.error);
@@ -28,9 +31,13 @@ export async function POST(req: Request) {
   // The host this request came to, so the verifier cookie and the link agree (meetin.asia, a preview, or localhost).
   const origin = new URL(req.url).origin;
   const next = safeReturnTo(typeof b.returnTo === 'string' ? b.returnTo : null);
-  const redirect = `${origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+  const callback = new URL('/auth/callback', origin);
+  if (next) callback.searchParams.set('next', next);
+  if (signin) callback.searchParams.set('mode', 'signin');
 
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } });
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callback.toString(), shouldCreateUser: !signin } });
+  // No account for this address: answer as usual, so the form does not reveal who is a member.
+  if (signin && error?.code === 'otp_disabled') return json({ ok: true });
   if (error) {
     console.warn('[magic-link] send failed:', error.status, error.message);
     if (error.status === 429) return fail('Too many sign-in emails. Wait a minute and try again.', 429);

@@ -1,13 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { isBookable } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
+
+const FIELDS = ['city', 'title', 'place', 'confirmed', 'date', 'note'] as const;
+type PostField = (typeof FIELDS)[number];
+const isField = (f: string | undefined): f is PostField => FIELDS.includes(f as PostField);
 
 function pickFirstOpenSlot(city: CitySlug, cityDates: string[]): { date: string; slot: TimeSlot } {
   const now = new Date();
@@ -21,7 +26,7 @@ function pickFirstOpenSlot(city: CitySlug, cityDates: string[]): { date: string;
 }
 
 /** Post a meetup card. Streamlined flow with smart slot defaults, plain category pills, and animated confirmation. */
-export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]; homeCity: CitySlug; dates: Record<string, string[]> }) {
+export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: CitySlug[]; homeCity: CitySlug; dates: Record<string, string[]>; intro: ReactNode }) {
   const router = useRouter();
   const initialPick = pickFirstOpenSlot(homeCity, dates[homeCity] ?? []);
   const [city, setCity] = useState<CitySlug>(homeCity);
@@ -39,6 +44,8 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
   const [posted, setPosted] = useState<{ id: string; code: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const { nudge, show, clear } = useFieldBubble<PostField>();
+
   const market = MARKETS.find((m) => m.slug === city);
   const now = new Date();
   const cityDates = (dates[city] ?? []).filter((d) => TIME_SLOTS.some((s) => isBookable(city, d, s.key, now)));
@@ -54,9 +61,9 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (title.trim().length < 3) return setError('Give your meetup a short title.');
-    if (place.trim().length < 3) return setError('Name a public place or neighborhood.');
-    if (!confirmed) return setError('Confirm the place is public: no private homes or hotel rooms.');
+    if (title.trim().length < 3) return show('title', 'Give your meetup a short title');
+    if (place.trim().length < 3) return show('place', 'Name a public place or neighborhood');
+    if (!confirmed) return show('confirmed', 'Please confirm the place is public first');
     setBusy(true);
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
@@ -77,7 +84,8 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
     });
     if (!r.ok) {
       setBusy(false);
-      setError(r.error);
+      if (isField(r.field)) show(r.field, r.error);
+      else setError(r.error);
       setToken(null);
       setTsKey((k) => k + 1);
       return;
@@ -109,100 +117,112 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      {cities.length > 1 && (
-        <fieldset>
-          <legend className="label">City</legend>
-          <div className="flex flex-wrap gap-2">
-            {cities.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="chip"
-                aria-pressed={city === c}
-                onClick={() => {
-                  const pick = pickFirstOpenSlot(c, dates[c] ?? []);
-                  setCity(c);
-                  setDate(pick.date);
-                  setSlot(pick.slot);
-                }}
-              >
-                {MARKETS.find((m) => m.slug === c)?.name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      <FieldBubble field="city" nudge={nudge} className="space-y-5">
+        {intro}
+        {cities.length > 1 && (
+          <fieldset>
+            <legend className="label">City</legend>
+            <div className="flex flex-wrap gap-2">
+              {cities.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className="chip"
+                  aria-pressed={city === c}
+                  onClick={() => {
+                    const pick = pickFirstOpenSlot(c, dates[c] ?? []);
+                    setCity(c);
+                    clear();
+                    setDate(pick.date);
+                    setSlot(pick.slot);
+                  }}
+                >
+                  {MARKETS.find((m) => m.slug === c)?.name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+      </FieldBubble>
 
-      <label className="block">
-        <span className="flex items-baseline justify-between">
-          <span className="label">Meetup title</span>
-          <span className="hint num">{title.length}/{LIMITS.tableTitle}</span>
-        </span>
-        <input
-          className="field"
-          value={title}
-          maxLength={LIMITS.tableTitle}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Evening movie, lunch, or weekend day trip"
-          required
-        />
-      </label>
-
-      <div className="space-y-2.5">
+      <FieldBubble field="title" nudge={nudge}>
         <label className="block">
-          <span className="label">Public place or neighborhood</span>
+          <span className="flex items-baseline justify-between">
+            <span className="label">Meetup title</span>
+            <span className="hint num">{title.length}/{LIMITS.tableTitle}</span>
+          </span>
           <input
             className="field"
-            value={place}
-            maxLength={PLACE_MAX}
-            onChange={(e) => setPlace(e.target.value)}
-            placeholder={market?.placeExample ?? PLACE_PLACEHOLDER}
-            autoComplete="off"
+            value={title}
+            maxLength={LIMITS.tableTitle}
+            onChange={(e) => { setTitle(e.target.value); clear('title'); }}
+            placeholder="Evening movie, lunch, or weekend day trip"
             required
           />
-          <span className="hint mt-1 block">A cafe, park, mall or restaurant with other people around.</span>
         </label>
-        <label
-          className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
-            confirmed ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
-          }`}
-        >
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4 flex-none accent-accent"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-            required
-          />
-          <span>{PUBLIC_PLACE_CONFIRMATION}</span>
-        </label>
+      </FieldBubble>
+
+      <div className="space-y-2.5">
+        <FieldBubble field="place" nudge={nudge}>
+          <label className="block">
+            <span className="label">Public place or neighborhood</span>
+            <input
+              className="field"
+              value={place}
+              maxLength={PLACE_MAX}
+              onChange={(e) => { setPlace(e.target.value); clear('place'); }}
+              placeholder={market?.placeExample ?? PLACE_PLACEHOLDER}
+              autoComplete="off"
+              required
+            />
+            <span className="hint mt-1 block">A cafe, park, mall or restaurant with other people around.</span>
+          </label>
+        </FieldBubble>
+        <FieldBubble field="confirmed" nudge={nudge} pointer={24}>
+          <label
+            className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
+              confirmed ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
+            }`}
+          >
+            <input
+              type="checkbox"
+              className="check mt-0.5"
+              checked={confirmed}
+              onChange={(e) => { setConfirmed(e.target.checked); clear('confirmed'); }}
+              required
+            />
+            <span>{PUBLIC_PLACE_CONFIRMATION}</span>
+          </label>
+        </FieldBubble>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
-        <label className="block">
-          <span className="label">Day</span>
-          <div className="relative">
-            <select
-              className="field field-select num"
-              value={date}
-              onChange={(e) => handleDateChange(e.target.value)}
-            >
-              {cityDates.map((d) => (
-                <option key={d} value={d}>
-                  {fmtDate(d)}
-                </option>
-              ))}
-            </select>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-            >
-              <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </label>
+        <FieldBubble field="date" nudge={nudge}>
+          <label className="block">
+            <span className="label">Day</span>
+            <div className="relative">
+              <select
+                className="field field-select num"
+                value={date}
+                onChange={(e) => handleDateChange(e.target.value)}
+              >
+                {cityDates.map((d) => (
+                  <option key={d} value={d}>
+                    {fmtDate(d)}
+                  </option>
+                ))}
+              </select>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              >
+                <path d="M4 6.25L8 10.25L12 6.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          </label>
+        </FieldBubble>
         <fieldset>
           <legend className="label">Time</legend>
           <div className="flex flex-wrap gap-2">
@@ -215,7 +235,7 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
                   className="chip disabled:cursor-not-allowed disabled:opacity-40"
                   aria-pressed={slot === s.key}
                   disabled={!available}
-                  onClick={() => setSlot(s.key)}
+                  onClick={() => { setSlot(s.key); clear('date'); }}
                 >
                   {s.label} <span className="num text-[11px] text-muted">{slotTimes(s.key)}</span>
                 </button>
@@ -249,21 +269,23 @@ export function PostMeetupForm({ cities, homeCity, dates }: { cities: CitySlug[]
         </fieldset>
       </div>
 
-      <label className="block">
-        <span className="flex items-baseline justify-between">
-          <span className="label">Quick note (optional)</span>
-          <span className="hint num">{note.length}/{LIMITS.tableNote}</span>
-        </span>
-        <textarea
-          className="field min-h-[68px]"
-          value={note}
-          maxLength={LIMITS.tableNote}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Meeting near the entrance 10 minutes early."
-        />
-        <span className="hint mt-1 block">No links, handles, phone numbers or emails.</span>
-        {market?.outdoorTip && <span className="hint mt-1 block">{market.outdoorTip}</span>}
-      </label>
+      <FieldBubble field="note" nudge={nudge}>
+        <label className="block">
+          <span className="flex items-baseline justify-between">
+            <span className="label">Quick note (optional)</span>
+            <span className="hint num">{note.length}/{LIMITS.tableNote}</span>
+          </span>
+          <textarea
+            className="field min-h-[68px]"
+            value={note}
+            maxLength={LIMITS.tableNote}
+            onChange={(e) => { setNote(e.target.value); clear('note'); }}
+            placeholder="Meeting near the entrance 10 minutes early."
+          />
+          <span className="hint mt-1 block">No links, handles, phone numbers or emails.</span>
+          {market?.outdoorTip && <span className="hint mt-1 block">{market.outdoorTip}</span>}
+        </label>
+      </FieldBubble>
 
       <Turnstile key={tsKey} onToken={setToken} />
       {error && (

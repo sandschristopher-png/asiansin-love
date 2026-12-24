@@ -53,6 +53,10 @@
   --shadow-glow: none;
   --shadow-glow-hover: none;
   --shadow-focus: none;
+
+  /* Every `transition-*` utility uses the site curve and the quick duration unless it says otherwise. */
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -75,9 +79,8 @@
   --radius-control: 8px;
   --radius-card: 8px;
   --ring: var(--color-accent);
+  /* Motion: one curve everywhere, 160ms for small state changes and 220ms for things that enter. */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Motion: short colour changes only. Nothing lifts, bounces or slides in. */
-  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --dur-quick: 160ms;
   --dur-enter: 220ms;
   color-scheme: light;
@@ -152,23 +155,23 @@
 /* --- Controls -------------------------------------------------------------------------------------------------------- */
 /* Primary: a solid mint capsule with ink text, one per view where possible. */
 .btn-primary {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-button-mint px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-button-mint-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-button-mint px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 antialiased hover:bg-button-mint-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
 /* Header CTA (Join / Post a meetup): the quiet white capsule on the exact h-9 header midline. */
 .btn-header {
-  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-5 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
 }
 
-/* Secondary (and Continue with Google on /join): the same white capsule at the height of .btn-primary. */
+/* Secondary (and Continue with Google or LINE on /join): the same white capsule at the height of .btn-primary. */
 .btn-secondary,
 .btn-tint {
-  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.97] disabled:active:scale-100;
+  @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sage-line bg-card px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 antialiased hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] disabled:active:scale-100;
 }
 
 /* Urgent only (the first emergency number on /safety, meetup pages and passes): charcoal with paper text, set apart from the everyday mint. */
 .btn-urgent {
-  @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-canvas transition-[color,background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] antialiased hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.97];
+  @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-[14px] font-semibold leading-none tracking-[-0.01em] text-canvas transition-[color,background-color,box-shadow,transform] duration-200 antialiased hover:bg-ink-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98];
 }
 
 /* A soft circle behind a small icon (section headings, the emergency note). */
@@ -195,7 +198,7 @@
   white-space: nowrap;
   text-underline-offset: 4px;
   -webkit-font-smoothing: antialiased;
-  transition: color 150ms var(--ease-snap), transform 120ms var(--ease-editorial);
+  transition: color var(--dur-quick) var(--ease-editorial), transform var(--dur-quick) var(--ease-editorial);
 }
 .btn-quiet:active:not(:disabled) { transform: scale(0.98); }
 .btn-quiet:hover { color: var(--ink); text-decoration: underline; }
@@ -215,8 +218,9 @@
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap);
+  transition: background-color var(--dur-quick) var(--ease-editorial), transform var(--dur-quick) var(--ease-editorial);
 }
+.btn-danger:active:not(:disabled) { transform: scale(0.98); }
 .btn-danger:hover { background: var(--color-danger-deep); }
 .btn-danger:disabled,
 .btn-secondary:disabled,
@@ -233,7 +237,7 @@
   background: var(--card);
   color: var(--ink);
   font-size: 1rem;
-  transition: border-color var(--dur-quick) var(--ease-snap);
+  transition: border-color var(--dur-quick) var(--ease-editorial);
 }
 .field:hover { border-color: var(--accent); }
 .field::placeholder { color: var(--muted); }
@@ -260,8 +264,9 @@ textarea.field { min-height: 6rem; border-radius: var(--radius-control); resize:
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-quick) var(--ease-snap), border-color var(--dur-quick) var(--ease-snap), color var(--dur-quick) var(--ease-snap);
+  transition: background-color var(--dur-quick) var(--ease-editorial), border-color var(--dur-quick) var(--ease-editorial), color var(--dur-quick) var(--ease-editorial), transform var(--dur-quick) var(--ease-editorial);
 }
+.chip:active:not(:disabled) { transform: scale(0.98); }
 .chip:hover { border-color: var(--accent); color: var(--ink); }
 .chip[aria-pressed="true"],
 .chip[aria-current="page"],
@@ -314,13 +319,13 @@ a.link {
   font-weight: 600;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  transition: color var(--dur-quick) var(--ease-snap);
+  transition: color var(--dur-quick) var(--ease-editorial);
 }
 a.link:hover { color: var(--ink); }
 a.link:hover,
 a.link:focus-visible { text-decoration: underline; }
 /* Standalone links (breadcrumbs, map links, "All meetups in ..."): no resting underline. */
-.link-quiet { color: var(--accent-strong); font-weight: 500; text-underline-offset: 4px; transition: color var(--dur-quick) var(--ease-snap); }
+.link-quiet { color: var(--accent-strong); font-weight: 500; text-underline-offset: 4px; transition: color var(--dur-quick) var(--ease-editorial); }
 .link-quiet:hover { color: var(--ink); text-decoration: underline; }
 
 :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
@@ -330,19 +335,124 @@ a.link:focus-visible { text-decoration: underline; }
    Menus and in-place state changes only. Nothing on the public pages fades or slides in as you scroll.
    prefers-reduced-motion turns all of it off at the bottom of this file. */
 @keyframes mia-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes mia-route { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes mia-route { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes mia-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes mia-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes mia-pop { 0% { opacity: 0; transform: scale(0.84); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes mia-pop { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: none; } }
+@keyframes mia-scale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes mia-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes mia-nudge { 0%, 100% { transform: none; } 30% { transform: translateX(3px); } 65% { transform: translateX(-2px); } }
 
 /* Route and view changes (RouteEnter re-mounts on pathname change): a soft editorial settle. */
 .route-enter { animation: mia-route 220ms var(--ease-editorial) backwards; }
 /* A state that just appeared: Meetup Pass phases, check-in results, confirm steps. */
-.motion-rise { animation: mia-rise var(--dur-enter) var(--ease-snap) backwards; }
+.motion-rise { animation: mia-rise var(--dur-enter) var(--ease-editorial) backwards; }
 /* Content swapped in place: the rotating check-in code, status lines. */
-.motion-fade { animation: mia-fade var(--dur-quick) ease-out backwards; }
+.motion-fade { animation: mia-fade var(--dur-quick) var(--ease-editorial) backwards; }
 /* Menus, disclosure panels and drawers that open below their trigger. */
-.motion-drop { animation: mia-drop var(--dur-quick) var(--ease-snap) backwards; }
+.motion-drop { animation: mia-drop var(--dur-quick) var(--ease-editorial) backwards; }
+/* A menu that grows from its button: a subtle scale and fade. Set the origin on the element. */
+.motion-scale { animation: mia-scale var(--dur-quick) var(--ease-editorial) backwards; }
+/* Rows and cards that are one big link: the same light press as the buttons. */
+.press { transition: transform var(--dur-quick) var(--ease-editorial); }
+.press:active { transform: scale(0.98); }
+
+/* Field bubble (components/feedback/FieldBubble.tsx): floats above a form field, out of the flow. */
+.field-bubble {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  z-index: 20;
+  /* It sits inside space-y stacks, which must not push it away from its field. */
+  margin: 0 !important;
+  width: max-content;
+  max-width: min(300px, 100%);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-sage-line);
+  border-radius: var(--radius-control);
+  background: var(--color-button-mint);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.field-bubble-pointer {
+  position: absolute;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--color-sage-line);
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+/* The field it points at: one small sideways nudge and an accent edge while the bubble is up. */
+.field-nudge > :not(.field-bubble) { animation: mia-nudge 240ms var(--ease-editorial); }
+[data-nudged] .field { border-color: var(--accent); outline: 2px solid var(--ring); outline-offset: 0; }
+[data-nudged] .check { border-color: var(--accent); outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Checkbox: the fill and the tick ease in together. */
+.check {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1.5px solid var(--color-control);
+  border-radius: 5px;
+  background: var(--card);
+  cursor: pointer;
+  transition: background-color var(--dur-quick) var(--ease-editorial), border-color var(--dur-quick) var(--ease-editorial);
+}
+.check::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0.3125rem;
+  height: 0.5625rem;
+  border: solid var(--card);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.5);
+  transition: opacity var(--dur-quick) var(--ease-editorial), transform var(--dur-quick) var(--ease-editorial);
+}
+.check:hover { border-color: var(--accent); }
+.check:checked { background: var(--accent); border-color: var(--accent); }
+.check:checked::after { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(1); }
+@media (forced-colors: active) {
+  .check { appearance: auto; }
+  .check::after { content: none; }
+}
+
+/* Sheet (components/feedback/Sheet.tsx): slides up from the bottom on phones, scales in at the centre from 640px. */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 88dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--card);
+  color: var(--ink);
+}
+.sheet[open] { animation: mia-sheet 240ms var(--ease-editorial); }
+.sheet[data-closing] { transform: translateY(100%); transition: transform 200ms var(--ease-editorial); }
+.sheet::backdrop { background: color-mix(in srgb, var(--color-ink) 38%, transparent); transition: opacity 200ms var(--ease-editorial); }
+.sheet[open]::backdrop { animation: mia-fade 240ms var(--ease-editorial); }
+.sheet[data-closing]::backdrop { opacity: 0; }
+html:has(.sheet[open]) { overflow: hidden; }
+@media (min-width: 640px) {
+  .sheet { inset: 0; width: min(440px, calc(100vw - 3rem)); height: fit-content; margin: auto; border-radius: var(--radius-card); }
+  .sheet[open] { animation: mia-scale 220ms var(--ease-editorial); }
+  .sheet[data-closing] { opacity: 0; transform: scale(0.97); transition: opacity 160ms var(--ease-editorial), transform 160ms var(--ease-editorial); }
+}
 
 /* Creator portrait on meetup rows and detail headers (a circle, falls back to a mint monogram circle). */
 .host-avatar {
@@ -384,10 +494,10 @@ a.link:focus-visible { text-decoration: underline; }
   background: var(--color-button-mint);
   color: var(--accent);
   flex: none;
-  animation: mia-pop 320ms var(--ease-editorial) 40ms backwards;
+  animation: mia-pop 240ms var(--ease-editorial) backwards;
 }
 .post-confirm-copy {
-  animation: mia-rise 260ms var(--ease-editorial) 80ms backwards;
+  animation: mia-rise 240ms var(--ease-editorial) backwards;
 }
 }
 

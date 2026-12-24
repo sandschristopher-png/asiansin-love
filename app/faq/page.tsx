@@ -20,6 +20,11 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   { id: 'cost', q: 'Is it free?', a: 'Yes. Browsing, posting a meetup, asking for a seat, and checking in are free. You can have one open meetup at a time.' },
   { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our four cities.' },
   {
+    id: 'dating',
+    q: 'Is this a dating site?',
+    a: "No. It's for making friends in small groups. Flirting with members who aren't interested, sexual comments, and asking for dates can get you removed.",
+  },
+  {
     id: 'cities',
     q: 'Why Metro Manila, Cebu City, Phnom Penh, and Bangkok?',
     a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose four cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
