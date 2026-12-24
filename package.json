@@ -12,6 +12,7 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:test": "node scripts/test-i18n-errors.mjs",
     "safety:test": "node scripts/test-safety-rules.mjs",
+    "emails:test": "node scripts/test-email-alerts.mjs",
     "vpn:test": "node scripts/test-vpn-check.mjs",
     "moments:test": "node scripts/test-moments-config.mjs",
     "calls:test": "node scripts/test-call-rules.mjs",

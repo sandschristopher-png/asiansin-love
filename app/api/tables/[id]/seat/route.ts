@@ -30,6 +30,8 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       link: '/me#requests',
       actorId: user.id,
       ref: String(requestId),
+      tableId: id,
+      who: name,
     });
   });
   return json({ id: requestId });

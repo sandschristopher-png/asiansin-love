@@ -1,8 +1,11 @@
 /**
- * Board notifications: one row in public.notifications (the existing notification system) plus a best-effort web push.
+ * Board notifications: one row in public.notifications (the existing notification system), a best-effort web push, and an
+ * email for the four kinds in lib/email/alerts.ts.
  * Never throws: a failed notification must not fail the member's action. Titles never quote member-written text.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isEmailType } from '@/lib/email/alerts';
+import { emailAlert } from '@/lib/email/send';
 import { sendPushToUser } from '@/lib/pushSender';
 
 export type BoardNotifType = 'seat_request' | 'seat_approved' | 'seat_declined' | 'say_hi' | 'say_hi_accepted' | 'pass_note' | 'fraud_ban' | 'no_show' | 'seat_left' | 'down_to_two' | 'waitlist_open' | 'meetup_moved' | 'meetup_cancelled';
@@ -10,10 +13,10 @@ export type BoardNotifType = 'seat_request' | 'seat_approved' | 'seat_declined' 
 export async function notifyBoard(
   db: SupabaseClient,
   userId: string,
-  n: { type: BoardNotifType; title: string; description: string; link: string; actorId?: string | null; ref?: string }
+  n: { type: BoardNotifType; title: string; description: string; link: string; actorId?: string | null; ref?: string; /** The meetup, for kinds that are also emailed. */ tableId?: string; /** First name shown in the email. */ who?: string }
 ): Promise<void> {
   try {
-    const { error } = await db.from('notifications').insert({
+    const { data: row, error } = await db.from('notifications').insert({
       user_id: userId,
       actor_id: n.actorId ?? null,
       type: n.type,
@@ -22,9 +25,14 @@ export async function notifyBoard(
       link_url: n.link,
       payload: { kind: n.type, ref: n.ref ?? null },
       is_read: false,
-    });
+    }).select('id').maybeSingle();
     if (error) console.warn('[board notify] insert failed:', error.message);
-    await sendPushToUser({ userId, type: 'message', body: n.title, url: n.link, tag: `${n.type}:${n.ref ?? ''}` }).catch(() => {});
+    // Asking, withdrawing and asking again reuses one request id, so the host gets one email a day for it, not one per try.
+    const key = `${n.type}/${n.type === 'seat_request' ? n.ref : row?.id ?? n.ref}/${userId}`;
+    await Promise.all([
+      sendPushToUser({ userId, type: 'message', body: n.title, url: n.link, tag: `${n.type}:${n.ref ?? ''}` }).catch(() => {}),
+      isEmailType(n.type) && n.tableId ? emailAlert(db, userId, { type: n.type, tableId: n.tableId, link: n.link, who: n.who ?? 'A member', key }) : null,
+    ]);
   } catch (err) {
     console.warn('[board notify] failed:', err);
   }

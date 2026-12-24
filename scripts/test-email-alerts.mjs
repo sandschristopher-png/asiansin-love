@@ -1,0 +1,72 @@
+// Meetup emails: wording, escaping, the off link, retries and limits. Sends nothing. Run: node scripts/test-email-alerts.mjs
+import fs from 'node:fs';
+import { loadLib } from './lib/load-ts.mjs';
+
+const { EMAIL_TYPES, DAILY_TOTAL, buildEmail, isEmailType, offToken, offTokenOk, sendEmail } = await loadLib('email/alerts');
+const read = (f) => fs.readFileSync(f, 'utf8');
+let passed = 0;
+const failures = [];
+const check = (name, ok, detail = '') => (ok ? passed++ : failures.push(`${name}${detail ? ` -> ${detail}` : ''}`));
+
+const U = '11111111-1111-4111-8111-111111111111';
+const offUrl = `https://meetin.asia/api/email/off?u=${U}&t=abc`;
+const meetup = { title: 'Morning coffee', place: 'Ayala Center', event_date: '2026-12-27', time_slot: 'morning' };
+const mk = (type, over = {}) => buildEmail(type, { who: 'Ben', link: '/me#requests', meetup, offUrl, ...over });
+
+check('exactly the four agreed kinds', EMAIL_TYPES.join() === 'seat_request,seat_approved,waitlist_open,meetup_cancelled' && !isEmailType('pass_note') && !isEmailType('say_hi'));
+for (const t of EMAIL_TYPES) {
+  const m = mk(t);
+  check(`${t}: says which meetup, when and where`, [m.html, m.text].every((x) => x.includes('Morning coffee') && x.includes('Ayala Center') && x.includes('8')) && m.subject.includes('Morning coffee'));
+  check(`${t}: has an off link in both versions`, m.html.includes('Turn off meetup emails') && m.text.includes(offUrl));
+  check(`${t}: no long dashes or arrows`, !/[\u2013\u2014\u2190-\u21ff]/.test(m.html + m.text + m.subject));
+  check(`${t}: no images or trackers`, !/<img|<script|http:/i.test(m.html));
+}
+const evil = mk('seat_request', { who: '<b>Eve</b>', meetup: { ...meetup, title: 'Hi\r\nBcc: x@y.z <script>', place: '"><img src=x>' } });
+check('member text is escaped', !/<script>|<img|<b>Eve/.test(evil.html));
+check('a subject is one line', !/[\r\n]/.test(evil.subject));
+check('links stay on the site', !mk('seat_approved', { link: '//evil.test' }).html.includes('evil.test') && !mk('seat_approved', { link: 'https://evil.test' }).html.includes('evil.test'));
+
+const tok = offToken(U, 'secret-one');
+check('off link works for its own member', offTokenOk(U, tok, 'secret-one'));
+check('off link fails for anyone else', !offTokenOk('22222222-2222-4222-8222-222222222222', tok, 'secret-one') && !offTokenOk(U, tok, 'secret-two') && !offTokenOk(U, null, 'secret-one') && !offTokenOk(U, 'x'.repeat(32), 'secret-one'));
+check('no secret, no link', offToken(U, '') === null && !offTokenOk(U, '', ''));
+
+const mail = { ...mk('seat_request'), offUrl };
+async function run(answers) {
+  const calls = [];
+  const r = await sendEmail('a@example.test', 'k1', mail, { apiKey: 'test', wait: async () => {}, fetchImpl: async (url, init) => {
+    calls.push({ url, ...init });
+    const a = answers[calls.length - 1];
+    if (a === 'down') throw new Error('timeout');
+    return { ok: a === 200, status: a };
+  } });
+  return { r, calls };
+}
+const warn = console.warn;
+const logs = [];
+console.warn = (...a) => logs.push(a.join(' '));
+let x = await run([200]);
+check('sends once when it works', x.r === 'sent' && x.calls.length === 1);
+check('mail apps get one-click unsubscribe', JSON.parse(x.calls[0].body).headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
+x = await run([503, 'down', 200]);
+check('retries with the same key', x.r === 'sent' && x.calls.length === 3 && x.calls.every((c) => c.headers['Idempotency-Key'] === 'k1'));
+x = await run([429, 429, 429]);
+check('gives up after three tries', x.r === 'failed' && x.calls.length === 3);
+x = await run([422]);
+check('does not retry a refused email', x.r === 'failed' && x.calls.length === 1);
+check('logs never hold an address', logs.length > 0 && !logs.join().includes('@'));
+console.warn = warn;
+check('no key, nothing sent', (await sendEmail('a@example.test', 'k', mail, { apiKey: '', fetchImpl: () => { throw new Error('sent'); } })) === 'off');
+
+check('sign-in codes keep part of the 100 a day', DAILY_TOTAL <= 70);
+const send = read('lib/email/send.ts');
+check('respects the switch, confirmed address and both limits', ['EMAIL_PREF', 'email_confirmed_at', 'DAILY_TOTAL', "'alert_email'"].every((s) => send.includes(s)));
+for (const [f, n] of [['app/api/tables/[id]/seat/route.ts', 1], ['app/api/seats/[id]/route.ts', 1], ['lib/board/seatChanges.ts', 2]]) check(`${f} passes the meetup`, (read(f).match(/\btableId(?:: (?:id|r\.table_id as string))?,? ?[}\n]/g) ?? []).length >= n);
+const off = read('app/api/email/off/route.ts');
+check('opening the off link changes nothing', !/update\(|serviceDb\(/.test(off.slice(off.indexOf('async function GET'), off.indexOf('async function POST'))));
+
+console.log(`email alerts: ${passed} passed, ${failures.length} failed`);
+if (failures.length) {
+  for (const f of failures) console.log('  FAIL', f);
+  process.exit(1);
+}

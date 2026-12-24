@@ -37,7 +37,7 @@ export async function notifySeatLeft(db: SupabaseClient, tableId: string, leaver
       ? notifyBoard(db, r.host_id, { type: 'down_to_two', title: `${t.code} is down to 2 people`, description: `${leaverName} gave up a seat. Keep it, move it, or cancel.${queue}`, link: t.passLink, ref: tableId })
       : notifyBoard(db, r.host_id, { type: 'seat_left', title: `${leaverName} gave up a seat at ${t.code}`, description: `${r.going === 1 ? 'Only you are going right now.' : `${r.going} people are still going.`}${queue}`, link: '/me#requests', ref: tableId }),
     ...r.promoted.map((id) =>
-      notifyBoard(db, id, { type: 'waitlist_open', title: `A seat opened at ${t.code}`, description: 'The host has your request now and will decide.', link: `/meetups/${tableId}`, ref: tableId })
+      notifyBoard(db, id, { type: 'waitlist_open', title: `A seat opened at ${t.code}`, description: 'The host has your request now and will decide.', link: `/meetups/${tableId}`, ref: tableId, tableId })
     ),
   ];
   if (two) {
@@ -60,7 +60,7 @@ export async function notifyCancelled(db: SupabaseClient, tableId: string): Prom
   const t = await tableInfo(db, tableId);
   await Promise.all(
     [...t.approved, ...t.waiting].map((id) =>
-      notifyBoard(db, id, { type: 'meetup_cancelled', title: `${t.code} was cancelled`, description: 'The host cancelled this meetup. Other meetups are open this week.', link: '/meetups', ref: tableId })
+      notifyBoard(db, id, { type: 'meetup_cancelled', title: `${t.code} was cancelled`, description: 'The host cancelled this meetup. Other meetups are open this week.', link: '/meetups', ref: tableId, tableId })
     )
   );
 }

@@ -48,7 +48,8 @@ const sections: LegalSection[] = [
       <ul>
         <li>To run the board: show meetup cards, intro cards to signed-in members, seat requests and meetup passes.</li>
         <li>To keep it safe: screen posts and notes for scams and contact details, act on reports, and stop banned accounts returning.</li>
-        <li>To send you notifications about your meetups, hellos and passes.</li>
+        <li>To send you notifications about your meetups, hellos and passes, and emails about seat requests, approvals, open seats and
+          cancellations. Every one of those emails has a link to turn them off.</li>
         <li>To bill Local Pass if you choose it.</li>
       </ul>
     ),
@@ -82,6 +83,7 @@ const sections: LegalSection[] = [
         <ul>
           <li>Supabase: database, sign-in and private file storage.</li>
           <li>Vercel: hosting.</li>
+          <li>Resend: sends sign-in codes and meetup emails.</li>
           <li>Google: sign-in when you choose Continue with Google.</li>
           <li>LINE: sign-in when you choose Continue with LINE.</li>
           <li>Cloudflare Turnstile: bot checks on sign-up and posting forms.</li>

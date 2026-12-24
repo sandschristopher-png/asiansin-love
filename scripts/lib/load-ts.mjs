@@ -19,7 +19,7 @@ function build(libName, seen) {
   seen.add(libName);
   const src = fs.readFileSync(path.join(ROOT, 'lib', `${libName}.ts`), 'utf8');
   const { outputText } = ts.transpileModule(src, {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, removeComments: true },
   });
   const deps = [];
   const rewritten = outputText.replace(IMPORT_RE, (_m, kw, q, spec) => {
