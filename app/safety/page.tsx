@@ -81,7 +81,7 @@ const RULES: Rule[] = [
     short: 'Adults only',
     points: [
       'Meet in Asia is for people 18 and over. Report anyone who may be younger.',
-      'This is a social board for coffee and small-group hangouts. Commercial, sexual, or adult offers and comments about bodies are removed and lead to a ban.',
+      'This is not a dating site. It is a social board for coffee and small-group hangouts. Commercial, sexual, or adult offers and comments about bodies are removed and lead to a ban.',
     ],
   },
 ];
@@ -96,7 +96,7 @@ export default function SafetyPage() {
         <div className="mx-auto max-w-[1160px] space-y-3 px-5 pt-12 pb-6 sm:px-8 md:pt-16 md:pb-8">
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
-            Small groups, public places, daytime slots, and nothing worth scamming for. These rules apply to every member in
+            Small groups, public places, and set times. These rules apply to every member in
             Metro Manila, Cebu City, Phnom Penh, and Bangkok.
           </p>
         </div>

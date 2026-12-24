@@ -43,7 +43,8 @@ export function HomeHero() {
 function HeroLine() {
   return (
     <p className="max-w-[46ch] text-pretty lg:max-w-[32ch] text-[15px] leading-relaxed text-muted sm:text-[16px] xl:text-[18px]">
-      Public hangouts for locals and travelers. Pick&nbsp;a&nbsp;cafe, yoga class, or movie, and open a few seats.
+      Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, take a yoga class, or see a movie.
+      For making friends, not dating.
     </p>
   );
 }

@@ -40,7 +40,7 @@ export default async function JoinPage({ searchParams }: Props) {
           <p className="text-[15px] leading-relaxed text-ink-soft">
             {mode === 'signin'
               ? 'Welcome back. Pick up your meetups, seats, and hellos where you left them.'
-              : 'Free, 18+. Post a meetup, ask for a seat, say hi to people around your district. Contact details stay private until you meet.'}
+              : 'Free, 18+. Post a meetup or ask for a seat at one. Contact details stay private until you meet.'}
           </p>
         </div>
         <JoinForm key={mode} mode={mode} returnTo={returnTo} initialError={errorText(error)} />

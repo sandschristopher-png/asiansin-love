@@ -163,8 +163,8 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              New in town, just passing through, or local for years? Nobody has to know anybody. Groups stay small, up
-              to six people.
+              You don&apos;t need to know anyone. Every meetup is in a public place, with six people at most, and the host says
+              yes to each guest.
             </p>
           </Reveal>
         </div>
