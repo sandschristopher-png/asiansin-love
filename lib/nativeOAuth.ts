@@ -1,10 +1,7 @@
 'use client';
 
 import { supabase } from '@/lib/supabase/client';
-import { NATIVE_AUTH_REDIRECT } from '@/lib/nativeAuth';
-
-/** Where the member was heading before sign-in; the bridge reads it when the app is reopened by the provider's return link. */
-export const NATIVE_AUTH_NEXT_KEY = 'ail_native_auth_next';
+import { NATIVE_AUTH_NEXT_KEY, NATIVE_AUTH_REDIRECT } from '@/lib/nativeAuth';
 
 /**
  * Starts Google or LINE sign-in in the Android app: Supabase builds the provider URL (and stores the PKCE verifier cookie

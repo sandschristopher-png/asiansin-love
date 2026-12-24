@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const SUPABASE_HOST = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
@@ -78,7 +80,15 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/:path*',
-        headers: [{ key: 'Permissions-Policy', value: 'payment=(self), geolocation=()' }],
+        headers: [
+          { key: 'Permissions-Policy', value: 'payment=(self), geolocation=()' },
+          // No framing (clickjacking), no plugins, no <base> or form hijacking. Script sources are not limited here.
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+        ],
       },
       // Static fonts, SVGs and brand images in /public: cached for a year. These URLs carry no
       // content hash, so a changed asset must ship under a new file name to reach returning
@@ -115,11 +125,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [360, 414, 480, 640, 750, 828, 1080, 1200, 1440, 1920, 2048],
     imageSizes: [32, 48, 64, 96, 128, 160, 240, 320],
     remotePatterns: [
-      { protocol: 'https', hostname: '**.supabase.co' },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
+      // This project only: a wildcard would let anyone run their own files through our image optimizer.
+      ...(SUPABASE_HOST ? [{ protocol: 'https' as const, hostname: SUPABASE_HOST }] : []),
     ],
   },
 };

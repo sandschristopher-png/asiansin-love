@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
+import { overLimit } from '@/lib/server/rateLimit';
 import { notifyAdmins } from '@/lib/adminNotify';
 
 const KINDS = ['intro_card', 'table', 'pass_note', 'member'] as const;
@@ -13,6 +14,8 @@ export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const limited = await overLimit(db, user.id, 'report');
+  if (limited) return limited;
   const b = await readJson<{ kind?: unknown; target?: unknown; reason?: unknown; details?: unknown; block?: unknown }>(req);
   if (!b) return fail('Invalid request.');
   if (!KINDS.includes(b.kind as (typeof KINDS)[number])) return fail('Invalid report.');

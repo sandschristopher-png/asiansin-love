@@ -1,6 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, requireMember } from '@/lib/server/api';
 import { checkLocation } from '@/lib/server/locationCheck';
+import { overLimit } from '@/lib/server/rateLimit';
 import { boardName, notifyBoard } from '@/lib/board/notify';
 
 /** Ask for a seat. The host approves or declines; nothing is shared until then. */
@@ -10,6 +11,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const limited = await overLimit(db, user.id, 'seat');
+  if (limited) return limited;
 
   const gate = await checkLocation(db, req.headers, user.id, { id });
   if (gate) return fail(gate.error, 403, { code: gate.code });
