@@ -34,6 +34,7 @@ const sections: LegalSection[] = [
         <ul>
           <li>Commercial solicitation of any kind: advertising, selling, recruiting or paid meetups.</li>
           <li>Sexual or adult content, sexual offers, and comments about anyone&apos;s body.</li>
+          <li>Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.</li>
           <li>
             Asking for, offering or sending money, mobile load, e-wallet transfers (GCash, Maya and similar), gift cards, crypto,
             loans or &quot;allowances&quot;.

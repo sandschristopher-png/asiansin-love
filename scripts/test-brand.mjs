@@ -246,6 +246,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('members page follows the city boards: one Post button, shared empty state, four pills', read('components/site/SiteHeader.tsx').includes("pathname.startsWith('/members/')") && read('app/members/[city]/page.tsx').includes('{members.length > 0 && <Link href="/meetups/new"') && read('app/members/[city]/page.tsx').includes('<EmptyPanel') && read('components/board/CityTabs.tsx').includes("'Manila'") && !read('app/members/[city]/MemberGrid.tsx').includes('live-dot'));
   check('the waitlist is free, never a paid perk', !/key: 'waitlist'/.test(read('lib/billing/entitlements.ts')) && read('lib/billing/entitlements.ts').includes('The waitlist on full meetups'));
   check('FAQ, safety and join: not a dating site, no browsing for people', read('app/faq/page.tsx').includes("q: 'Is this a dating site?'") && read('app/safety/page.tsx').includes('This is not a dating site.') && !read('app/safety/page.tsx').includes('daytime slots') && !/say hi to people/.test(read('app/join/page.tsx')));
+  check('terms: the no-dating rule the FAQ points to', read('app/terms/page.tsx').includes('Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.'));
   check('FAQ only describes what is live', !/push notif|group chat|hangout chat/i.test(read('app/faq/page.tsx')));
   check('FAQ covers giving up a seat, the waitlist and down to 2', /Give up my seat/.test(read('app/faq/page.tsx')) && /Up to 2 people can join its waitlist/.test(read('app/faq/page.tsx')) && /both of them see a notice/.test(read('app/faq/page.tsx')));
   const seatUi = read('components/board/SeatChanges.tsx');
@@ -295,7 +296,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   // Code comments may say "dating-era" when describing what was archived; rendered copy may not.
   const noComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   // The only allowed uses: the exact lines that say this is not a dating site. Anything else still fails.
-  const NOT_DATING = ['For making friends, not dating.', "id: 'dating',", "q: 'Is this a dating site?'", 'This is not a dating site.'];
+  const NOT_DATING = ['For making friends, not dating.', "id: 'dating',", "q: 'Is this a dating site?'", 'This is not a dating site.', 'Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.'];
   const withoutNotDating = (src) => NOT_DATING.reduce((s, line) => s.replace(line, ''), src);
   const dating = [...LIVE, ...walk('components/home').filter((f) => /\.tsx?$/.test(f))].filter((f) => /\b(dating|mail-order|bride|spouse|hookup|romance)\b/i.test(withoutNotDating(noComments(read(f)))));
   check(`no dating copy${list(dating)}`, dating.length === 0);
