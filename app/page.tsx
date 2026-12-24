@@ -143,15 +143,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. New faces, easy company (paper): the uncropped park steps photo (4:3) to the left of the copy. */}
+      {/* 5. New faces, easy company (paper): the uncropped rooftop photo (4:3) to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
           <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end ${FEATURE}`}>
             <Image
-              src="/images/hero/park-steps.webp"
-              alt="Camille and two other people talking on stone steps in a leafy city park"
-              width={2000}
-              height={1500}
+              src="/images/hero/rooftop-four.webp"
+              alt="Camille and three friends taking a selfie at a rooftop cafe at night, city lights behind them"
+              width={1152}
+              height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={95}
