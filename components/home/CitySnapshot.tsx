@@ -12,7 +12,7 @@ export function CitySnapshot({ market }: { market: Market }) {
   const rows = [
     { term: 'Usual neighborhoods', detail: market.hubs.join(', ').replace(/, ([^,]+)$/, ', and $1') },
     { term: 'Easy ideas', detail: market.ideas },
-    { term: 'Board updates', detail: `Meetups go up as far as ${weeks === 2 ? 'two weeks' : `${LIMITS.bookingDays} days`} ahead and clear off once they pass.` },
+    { term: 'Board updates', detail: `Meetups are posted up to ${weeks === 2 ? 'two weeks' : `${LIMITS.bookingDays} days`} ahead and clear automatically once they pass.` },
   ];
   return (
     <dl className="space-y-4 border-l-2 border-sage-line pl-6">
