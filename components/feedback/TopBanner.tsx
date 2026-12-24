@@ -12,8 +12,9 @@ const COMPACT_MS = 2800;
 const CARD_MS = 6000;
 
 /**
- * The one in-app banner, mounted in the root layout. It slides down from the top centre like a phone notification, over
- * the header and never over bottom buttons or the keyboard. One shows at a time; the rest wait their turn.
+ * The one in-app banner, mounted in the root layout. It slides out from under the header and stops just below it,
+ * so it never covers the logo, the nav or an open menu, nor bottom buttons or the keyboard. One shows at a time; the rest
+ * wait their turn. The offset is the header's height in SiteHeader (h-16 and its 1px line) plus the notch.
  */
 export function TopBanner() {
   const queue = useSyncExternalStore(subscribeBanner, bannerQueue, bannerServerQueue);
@@ -22,7 +23,7 @@ export function TopBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[calc(0.625rem+env(safe-area-inset-top,0px))]"
+      className="pointer-events-none fixed inset-x-0 top-[calc(4rem+1px+env(safe-area-inset-top,0px))] z-[35] flex justify-center px-3 pt-2.5"
     >
       <AnimatePresence mode="wait">{current && <BannerCard key={current.id} banner={current} more={queue.length > 1} />}</AnimatePresence>
     </div>
