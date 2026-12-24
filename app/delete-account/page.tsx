@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPT
 
 /**
  * Public account-deletion page (no sign-in needed to read it): the address Google Play's Data safety form asks for.
- * It describes what /api/account/delete and the delete_user_account() function actually do; keep them in step.
+ * It describes what /api/account/delete actually does; keep the two in step.
  */
 const sections: LegalSection[] = [
   {

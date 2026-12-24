@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { currentUser, serviceDb } from '@/lib/server/clients';
-import { loadPass, passCode } from '@/lib/pass/server';
+import { currentUser, serviceDb, sessionDb } from '@/lib/server/clients';
+import { chatClosed, loadPass, passCode } from '@/lib/pass/server';
 import { bookableDates } from '@/lib/board/expiry';
 import { fmtDate } from '@/lib/board/format';
 import { isDownToTwo } from '@/lib/board/expiry';
@@ -94,6 +94,7 @@ export default async function PassPage({ params, searchParams }: Props) {
         downToTwo={two}
         leaveTableId={canLeave}
         notes={notes}
+        chatClosed={chatClosed(pass, now)}
         dates={bookableDates(city, new Date())}
         presetCode={typeof code === 'string' ? code.slice(0, 8) : null}
         videoCheck={process.env.NEXT_PUBLIC_VIDEO_CHECK_ENABLED === 'true'}
@@ -103,20 +104,21 @@ export default async function PassPage({ params, searchParams }: Props) {
   );
 }
 
-/** The pass, its participants' first names and its visible notes, read with the service role for a participant only. */
+/** The pass, its participants' first names and its visible messages, for a participant only. */
 async function loadLive(id: string, userId: string): Promise<PreviewPass | null> {
-  const db = serviceDb();
-  if (!db) return null;
+  const [db, mine] = [serviceDb(), await sessionDb()];
+  if (!db || !mine) return null;
   const pass = await loadPass(db, id, userId);
   if (!pass) return null;
   const ids = pass.participants.map((p) => p.user_id);
   const [{ data: cards }, { data: noteRows }] = await Promise.all([
     db.from('intro_cards').select('user_id, display_name, city').in('user_id', ids),
-    db.from('pass_notes').select('id, sender_id, body, created_at').eq('pass_id', id).eq('status', 'visible').order('created_at').limit(200),
+    // With the member's own session: row security shows the thread to people on this pass only, and hides blocked pairs.
+    mine.from('pass_notes').select('id, sender_id, body, created_at').eq('pass_id', id).eq('status', 'visible').order('created_at', { ascending: false }).limit(200),
   ]);
   return {
     pass,
     cards: (cards ?? []) as PreviewPass['cards'],
-    notes: (noteRows ?? []) as PreviewPass['notes'],
+    notes: ((noteRows ?? []) as PreviewPass['notes']).reverse(),
   };
 }

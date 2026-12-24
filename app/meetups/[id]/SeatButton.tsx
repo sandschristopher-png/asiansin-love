@@ -10,11 +10,21 @@ import { postJson } from '@/lib/client/api';
 
 export type SeatState = 'anon' | 'host' | 'none' | 'pending' | 'approved' | 'declined' | 'full' | 'waitlisted';
 
-/** Ask for a seat, join the waitlist or withdraw with instant optimistic feedback. Signed-out visitors go to /join and return here. */
+const Check = () => (
+  <span className="post-confirm-badge mt-0.5" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+      <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  </span>
+);
+
+/** Request a seat, join the waitlist or withdraw with clear feedback: sending, then sent only once the server has it. Signed-out visitors go to /join and return here. */
 export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLeave }: { tableId: string; initial: SeatState; passId: string | null; full: boolean; waitlistOpen: number; canLeave: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<SeatState>(initial);
   const [busy, setBusy] = useState(false);
+  /** Which action is running, so its own button says so. */
+  const [doing, setDoing] = useState<'ask' | 'withdraw' | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const { nudge, show } = useFieldBubble<'card'>();
 
@@ -35,38 +45,39 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
 
   const ask = async () => {
     if (busy) return;
-    const prev = state;
     setBusy(true);
+    setDoing('ask');
     setMsg(null);
-    setState('pending');
     const r = await postJson(`/api/tables/${tableId}/seat`);
     setBusy(false);
+    setDoing(null);
     if (!r.ok) {
-      setState(prev);
       if (r.code === 'INTRO_CARD_REQUIRED') show('card', 'Post your intro card on My board first, then come back for a seat.');
       else setMsg(r.error);
-    } else showBanner({ title: 'Seat requested' });
+    } else {
+      setState('pending');
+      showBanner({ title: 'Seat requested' });
+    }
   };
 
   const withdraw = async () => {
     if (busy) return;
-    const prev = state;
     setBusy(true);
+    setDoing('withdraw');
     setMsg(null);
-    setState(full ? 'full' : 'none');
     const r = await postJson(`/api/tables/${tableId}/seat`, undefined, 'DELETE');
     setBusy(false);
-    if (!r.ok) {
-      setState(prev);
-      setMsg(r.error);
-    } else router.refresh();
+    setDoing(null);
+    if (!r.ok) return setMsg(r.error);
+    setState(full ? 'full' : 'none');
+    router.refresh();
   };
 
   return (
     <FieldBubble field="card" nudge={nudge} className="space-y-2">
       {state === 'anon' && (
         <Link href={`/join?returnTo=${encodeURIComponent(`/meetups/${tableId}`)}`} prefetch={true} className="btn-primary w-full justify-center">
-          {full ? 'Join for the waitlist' : 'Join to ask for a seat'}
+          {full ? 'Join for the waitlist' : 'Join to request a seat'}
         </Link>
       )}
       {state === 'host' && (
@@ -74,19 +85,20 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
           You are hosting: see requests
         </Link>
       )}
+      {state === 'host' && passId && (
+        <Link href={`/pass/${passId}#notes`} prefetch={true} className="btn-secondary w-full justify-center">
+          Open the group chat
+        </Link>
+      )}
       {state === 'none' && (
         <button type="button" className="btn-primary w-full justify-center" disabled={busy} onClick={ask}>
-          Ask for a seat
+          {doing === 'ask' ? <><span className="spinner" aria-hidden="true" /> Sending request</> : 'Request a seat'}
         </button>
       )}
       {state === 'pending' && (
         <>
           <div className="post-confirm flex items-start gap-3 p-3.5 text-sm text-ink" role="status">
-            <span className="post-confirm-badge mt-0.5" aria-hidden="true">
-              <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                <path d="M4.5 10.5L8.2 14.2L15.5 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
+            <Check />
             <p className="post-confirm-copy leading-relaxed">
               {full
                 ? 'This meetup is full right now. Your request stays with the host in case a seat opens.'
@@ -94,14 +106,14 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
             </p>
           </div>
           <button type="button" className="btn-secondary w-full justify-center" disabled={busy} onClick={withdraw}>
-            Withdraw request
+            {doing === 'withdraw' ? 'Withdrawing' : 'Withdraw request'}
           </button>
         </>
       )}
       {state === 'approved' && (
         <>
           <Link href={passId ? `/pass/${passId}` : '/me'} prefetch={true} className="btn-primary w-full justify-center">
-            Open your meetup pass
+            Open pass and group chat
           </Link>
           {canLeave && <LeaveSeat tableId={tableId} />}
         </>
@@ -111,7 +123,7 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
         (waitlistOpen > 0 ? (
           <>
             <button type="button" className="btn-primary w-full justify-center" disabled={busy} onClick={wait}>
-              {busy ? 'Joining' : 'Join the waitlist'}
+              {busy ? <><span className="spinner" aria-hidden="true" /> Joining the waitlist</> : 'Join the waitlist'}
             </button>
             <p className="text-sm leading-relaxed text-ink-soft">
               This meetup is full. {waitlistOpen === 1 ? '1 waitlist spot is' : `${waitlistOpen} waitlist spots are`} open. If a guest gives up a seat, the host sees your request.
@@ -122,11 +134,14 @@ export function SeatButton({ tableId, initial, passId, full, waitlistOpen, canLe
         ))}
       {state === 'waitlisted' && (
         <>
-          <p className="motion-fade text-sm leading-relaxed text-ink" role="status">
-            <span className="font-semibold">You are on the waitlist.</span> If a guest gives up a seat, the host sees your request and decides. We will put it in Updates on My board.
-          </p>
+          <div className="post-confirm flex items-start gap-3 p-3.5 text-sm text-ink" role="status">
+            <Check />
+            <p className="post-confirm-copy leading-relaxed">
+              <span className="font-semibold">You are on the waitlist.</span> If a guest gives up a seat, the host sees your request and decides. Watch the bell at the top.
+            </p>
+          </div>
           <button type="button" className="btn-secondary w-full justify-center" disabled={busy} onClick={withdraw}>
-            Leave the waitlist
+            {doing === 'withdraw' ? 'Leaving' : 'Leave the waitlist'}
           </button>
         </>
       )}

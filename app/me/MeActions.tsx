@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
-import { createClient } from '@/lib/supabase/client';
 
 function useAction() {
   const router = useRouter();
@@ -110,7 +109,7 @@ export function SignOutButton() {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await createClient().auth.signOut();
+        await postJson('/api/auth/sign-out');
         window.location.assign('/');
       }}
     >

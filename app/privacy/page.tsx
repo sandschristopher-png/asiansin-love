@@ -27,7 +27,7 @@ const sections: LegalSection[] = [
             which removes camera and location metadata.
           </li>
           <li>
-            <strong>Board activity:</strong> meetups you host and the public place you name, seat requests, hellos, meetup pass notes, check-ins, no-show marks and
+            <strong>Board activity:</strong> meetups you host and the public place you name, seat requests, hellos, group chat messages and notes, check-ins, no-show marks and
             reports. We never ask for or store your device location.
           </li>
           <li>
@@ -48,8 +48,8 @@ const sections: LegalSection[] = [
       <ul>
         <li>To run the board: show meetup cards, intro cards to signed-in members, seat requests and meetup passes.</li>
         <li>To keep it safe: screen posts and notes for scams and contact details, act on reports, and stop banned accounts returning.</li>
-        <li>To send you notifications about your meetups, hellos and passes, and emails about seat requests, approvals, open seats and
-          cancellations. Every one of those emails has a link to turn them off.</li>
+        <li>To send you notifications about your meetups, hellos and passes. If we email you about a meetup, the email has a link
+          to turn those emails off.</li>
         <li>To bill Local Pass if you choose it.</li>
       </ul>
     ),
@@ -69,7 +69,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <strong>People on the same meetup pass:</strong> the public place, the time window, your first name, your check-in status and
-          the notes you post (with contact details masked).
+          the messages you post (with contact details masked).
         </p>
       </>
     ),
@@ -83,13 +83,55 @@ const sections: LegalSection[] = [
         <ul>
           <li>Supabase: database, sign-in and private file storage.</li>
           <li>Vercel: hosting.</li>
-          <li>Resend: sends sign-in codes and meetup emails.</li>
+          <li>Resend: sends sign-in codes and any meetup emails.</li>
           <li>Google: sign-in when you choose Continue with Google.</li>
           <li>LINE: sign-in when you choose Continue with LINE.</li>
           <li>Cloudflare Turnstile: bot checks on sign-up and posting forms.</li>
           <li>Stripe: Local Pass payments.</li>
         </ul>
         <p>We may also disclose information when the law requires it or to protect people from serious harm or fraud.</p>
+      </>
+    ),
+  },
+  {
+    id: 'cookies',
+    title: 'Cookies and storage on your device',
+    body: (
+      <>
+        <p>
+          Only what the site needs to work. No advertising, analytics or tracking cookies, ours or anyone else&apos;s. If you are
+          signed out and only browse, we set no cookies.
+        </p>
+        <ul>
+          <li>
+            <strong>Sign-in</strong> (names starting with sb-): keeps you signed in. Page scripts cannot read it. Lasts up to 400 days
+            from your last visit, or until you sign out.
+          </li>
+          <li>
+            <strong>Sign-in check</strong> (ending in code-verifier): proves the person who finishes signing in is the one who
+            started. Removed when sign-in finishes, or after an hour.
+          </li>
+          <li>
+            <strong>Signed-in marker</strong> (mia_member): shows the right menu links. It holds no personal data and lasts as long as
+            the sign-in.
+          </li>
+          <li>
+            <strong>Offline copy:</strong> your browser keeps images, fonts and an offline page so the site opens faster. It never holds
+            your board, passes or chats. Replaced when we update it, or until you clear your browser data.
+          </li>
+          <li>
+            <strong>Device storage:</strong> the Android app keeps the page to return to while you sign in, then removes it. Browsers
+            with alerts turned on may keep a note that saving them failed, until it works.
+          </li>
+        </ul>
+        <p>
+          If a page crashes, its address and the technical error go to our own server log, without your name or anything you typed.
+        </p>
+        <p>
+          Your city comes from the page you open or your intro card, so it is not stored in a cookie. Google, LINE and Stripe set their
+          own cookies on their own pages if you choose to use them. If a Cloudflare bot check is shown, Cloudflare may set one to
+          tell people from bots.
+        </p>
       </>
     ),
   },

@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { CalendarCheck, IdCard, MessageSquare, UserPlus } from 'lucide-react';
+import { Bell, CalendarCheck, CalendarClock, CalendarX, IdCard, MessageCircle, MessageSquare, UserPlus } from 'lucide-react';
 import { EASE } from '@/components/motion/MotionProvider';
 import { bannerQueue, bannerServerQueue, dismissBanner, subscribeBanner, type Banner } from '@/lib/feedback/banner';
 
-const ICONS = { seat: UserPlus, approved: CalendarCheck, note: MessageSquare, card: IdCard } as const;
+const ICONS = { seat: UserPlus, approved: CalendarCheck, note: MessageSquare, card: IdCard, moved: CalendarClock, cancelled: CalendarX, hello: MessageCircle, update: Bell } as const;
 const COMPACT_MS = 2800;
 const CARD_MS = 6000;
 

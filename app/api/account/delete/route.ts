@@ -72,8 +72,10 @@ export async function POST() {
   }
 
 
-  // Call the secure deletion function
-  const { error } = await supabase.rpc('delete_user_account')
+  // The account itself, through the server only (every table row of theirs goes with it). Members cannot call this step
+  // directly, so the Local Pass and seat steps above always run first.
+  if (!admin) return NextResponse.json({ error: 'Could not delete the account. Please try again.' }, { status: 503 })
+  const { error } = await admin.auth.admin.deleteUser(user.id)
 
   if (error) {
     console.error('[account/delete] failed:', error.message)

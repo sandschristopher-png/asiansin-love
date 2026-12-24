@@ -75,7 +75,7 @@ export function MeetupsBoardView({ everything, city, slot }: { everything: Board
 
 export function MeetupsBoard({ everything }: { everything: BoardTable[] }) {
   const q = useSearchParams();
-  const city = q.get('city') ?? undefined;
-  const slot = q.get('slot') ?? undefined;
+  const city = q?.get('city') ?? undefined;
+  const slot = q?.get('slot') ?? undefined;
   return <MeetupsBoardView everything={everything} city={isCitySlug(city) ? city : null} slot={isTimeSlot(slot) ? slot : null} />;
 }

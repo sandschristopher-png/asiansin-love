@@ -31,5 +31,5 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const path = card?.data?.photo_url as string | null | undefined;
   const photo = path ? (await signPhotos([path])).get(path) ?? null : null;
   const body = (note?.data?.body as string | undefined)?.replace(/\s+/g, ' ').slice(0, PREVIEW_MAX);
-  return json({ title: body && name ? `New note from ${name}` : n.title, preview: body || n.description, photo });
+  return json({ title: body && name ? `${name}: new message` : n.title, preview: body || n.description, photo });
 }

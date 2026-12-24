@@ -1,5 +1,6 @@
 /**
- * The four meetup emails: a seat request, an approval, a seat that opened for someone waiting, and a cancellation. This
+ * The meetup emails, OFF unless MEETUP_EMAILS=on: a seat request, an approval, a seat that opened for someone waiting, a new
+ * time and a cancellation. Members hear about all of these in the app first, and sign-in codes share the sending limit. This
  * file builds and sends one email; lib/email/send.ts decides who gets it. No imports beyond the palette, dates and support
  * address, so it is unit tested in scripts/test-email-alerts.mjs. Notes, hellos and messages never go into an email.
  */
@@ -8,9 +9,12 @@ import { fmtDate, slotTimes } from '@/lib/board/format';
 import { PALETTE } from '@/lib/palette';
 import { SUPPORT_EMAIL } from '@/lib/support';
 
-export const EMAIL_TYPES = ['seat_request', 'seat_approved', 'waitlist_open', 'meetup_cancelled'] as const;
+export const EMAIL_TYPES = ['seat_request', 'seat_approved', 'waitlist_open', 'meetup_moved', 'meetup_cancelled'] as const;
 export type EmailType = (typeof EMAIL_TYPES)[number];
 export const isEmailType = (t: string): t is EmailType => (EMAIL_TYPES as readonly string[]).includes(t);
+
+/** A Resend key alone never starts meetup emails: this second switch does. */
+export const meetupEmailsOn = () => process.env.MEETUP_EMAILS === 'on' && Boolean(process.env.RESEND_API_KEY);
 
 /** profiles.notification_prefs key. Missing means on. */
 export const EMAIL_PREF = 'email_meetups';
@@ -32,6 +36,7 @@ const WORDS: Record<EmailType, { subject: (t: string) => string; heading: (who: 
   seat_request: { subject: (t) => `New seat request: ${t}`, heading: (who) => `${who} asked for a seat`, line: 'Read their intro card, then approve or decline from My board.', button: 'See the request' },
   seat_approved: { subject: (t) => `You have a seat: ${t}`, heading: () => 'You have a seat', line: 'The host said yes. Your meetup pass is ready.', button: 'Open your pass' },
   waitlist_open: { subject: (t) => `A seat opened: ${t}`, heading: () => 'A seat opened', line: 'You were on the waitlist. The host has your request now and will decide.', button: 'See the meetup' },
+  meetup_moved: { subject: (t) => `New time: ${t}`, heading: () => 'This meetup has a new time', line: 'The host moved it. If the new time does not work, you can give up your seat or withdraw your request.', button: 'See the meetup' },
   meetup_cancelled: { subject: (t) => `Cancelled: ${t}`, heading: () => 'This meetup was cancelled', line: 'The host cancelled it, so please do not go. Other meetups are open this week.', button: 'See other meetups' },
 };
 

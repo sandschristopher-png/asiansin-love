@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-/** The finished session cookie, whole or in chunks (".0"). A half-done sign-in only leaves "-auth-token-code-verifier". */
-const SESSION_COOKIE = /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/;
+/** The "signed in" marker (lib/supabase/cookies.ts), or a session cookie from before the marker existed. */
+const SESSION_COOKIE = /(?:^|;\s*)(?:mia_member|sb-[^=;]+-auth-token(?:\.\d+)?)=/;
 
 export const hasSession = () => SESSION_COOKIE.test(document.cookie);
 

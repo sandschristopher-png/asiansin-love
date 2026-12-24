@@ -7,7 +7,7 @@ export interface Banner {
   preview?: string;
   href?: string;
   photo?: string | null;
-  icon?: 'seat' | 'approved' | 'note' | 'card';
+  icon?: 'seat' | 'approved' | 'note' | 'card' | 'moved' | 'cancelled' | 'hello' | 'update';
 }
 
 const MAX_WAITING = 4;

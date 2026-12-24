@@ -3,18 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, m } from 'framer-motion';
 import { CheckCircle2, MapPin, ShieldCheck, Video } from 'lucide-react';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { QrCode } from '@/components/QrCode';
-import { EASE } from '@/components/motion/MotionProvider';
 import { VenueMapLinks } from '@/components/board/VenueMapLinks';
-import { DownToTwo, LeaveSeat, type DownToTwoProps } from '@/components/board/SeatChanges';
+import { DownToTwo, type DownToTwoProps } from '@/components/board/SeatChanges';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { EmergencyCard } from '@/components/safety/EmergencyHelp';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
-import { LIMITS, TIME_SLOTS, getMarket } from '@/lib/markets';
+import { GroupChat } from './GroupChat';
+import { TIME_SLOTS, getMarket } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { fmtDate } from '@/lib/board/format';
 
@@ -53,6 +52,8 @@ export interface PassViewProps {
   /** The meetup a guest may still give up a seat at. */
   leaveTableId: string | null;
   notes: PassNote[];
+  /** The chat stays readable, with nothing to type in. */
+  chatClosed: boolean;
   dates: string[];
   presetCode: string | null;
   videoCheck: boolean;
@@ -61,7 +62,6 @@ export interface PassViewProps {
 const SLOT_LABEL = Object.fromEntries(TIME_SLOTS.map((s) => [s.key, s.label]));
 
 export function PassView(p: PassViewProps) {
-  const router = useRouter();
   const others = p.people.filter((x) => x.user_id !== p.me);
   const meRow = p.people.find((x) => x.user_id === p.me);
   const iAmHost = meRow?.role === 'host';
@@ -101,7 +101,7 @@ export function PassView(p: PassViewProps) {
           <div className="border-t border-hairline/50 px-5 py-3 text-xs leading-relaxed text-ink-soft md:px-6">
             {p.phase === 'closed'
               ? 'This meetup is closed, so nobody is expected to be there.'
-              : 'Phone numbers, emails, handles and links are masked in notes. Keep meetup details here until you meet.'}
+              : 'Phone numbers, emails, handles and links are masked in the chat. Keep meetup details here until you meet.'}
           </div>
         </article>
 
@@ -131,14 +131,9 @@ export function PassView(p: PassViewProps) {
               </li>
             ))}
           </ul>
-          {p.leaveTableId && !p.downToTwo && (
-            <div className="border-t border-hairline/50 pt-3">
-              <LeaveSeat tableId={p.leaveTableId} onLeft={() => router.push('/me')} />
-            </div>
-          )}
         </section>
 
-        <Notes passId={p.passId} me={p.me} notes={p.notes} closed={p.phase === 'closed'} />
+        <GroupChat {...p} />
       </div>
 
       <aside className="space-y-6">
@@ -354,65 +349,6 @@ function PlanSetter({ passId, dates }: { passId: string; dates: string[] }) {
       >
         {busy ? 'Saving' : 'Set meetup'}
       </button>
-    </section>
-  );
-}
-
-function Notes({ passId, me, notes, closed }: { passId: string; me: string; notes: PassNote[]; closed: boolean }) {
-  const router = useRouter();
-  const [body, setBody] = useState('');
-  const [busy, setBusy] = useState(false);
-  const { nudge, show, clear } = useFieldBubble<'note'>();
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!body.trim()) return;
-    setBusy(true);
-    clear();
-    const r = await postJson<{ masked: boolean }>(`/api/pass/${passId}/notes`, { body });
-    setBusy(false);
-    if (!r.ok) return show('note', r.error);
-    setBody('');
-    if (r.data.masked) show('note', 'Contact details were masked');
-    router.refresh();
-  };
-  return (
-    <section id="notes" className="card scroll-mt-24 p-5">
-      <h2 className="text-lg font-semibold">Notes</h2>
-      <p className="mt-1 text-xs text-muted">For logistics only: running late, which table, what you are wearing.</p>
-      <ul className="mt-4 space-y-3">
-        {notes.length === 0 && <li className="text-sm text-ink-soft">No notes yet.</li>}
-        {/* Notes already here stay put; one that arrives or is sent fades in and glides up. */}
-        <AnimatePresence initial={false}>
-          {notes.map((n) => (
-            <m.li key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }} className={`rounded-[8px] border p-3 ${n.sender_id === me ? 'border-accent bg-accent-tint' : 'border-hairline bg-white'}`}>
-              <p className="flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="font-semibold text-ink">{n.sender_id === me ? 'You' : n.name}</span>
-                <span className="num">{n.time}</span>
-              </p>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
-              {n.sender_id !== me && (
-                <div className="mt-1">
-                  <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} buttonLabel={`Report ${n.name}'s note`} compact />
-                </div>
-              )}
-            </m.li>
-          ))}
-        </AnimatePresence>
-      </ul>
-      {!closed && (
-        <form onSubmit={send} className="mt-4 space-y-2">
-          <FieldBubble field="note" nudge={nudge}>
-            <label className="block">
-              <span className="sr-only">Write a note</span>
-              <textarea className="field min-h-[72px]" value={body} maxLength={LIMITS.passNote} onChange={(e) => { setBody(e.target.value); clear('note'); }} placeholder="I am at the window table, blue cap." />
-            </label>
-          </FieldBubble>
-          <div className="flex items-center justify-between gap-2">
-            <span className="hint num">{body.length}/{LIMITS.passNote}</span>
-            <button type="submit" className="btn-secondary" disabled={busy || !body.trim()}>{busy ? 'Sending' : 'Send note'}</button>
-          </div>
-        </form>
-      )}
     </section>
   );
 }

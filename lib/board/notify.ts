@@ -27,6 +27,10 @@ export async function notifyBoard(
       is_read: false,
     }).select('id').maybeSingle();
     if (error) console.warn('[board notify] insert failed:', error.message);
+    // A busy chat is one line in Updates, not twenty: the new notice replaces older unread ones for the same chat.
+    if (n.type === 'pass_note' && n.ref && row?.id) {
+      await db.from('notifications').delete().eq('user_id', userId).eq('type', 'pass_note').eq('is_read', false).eq('payload->>ref', n.ref).neq('id', row.id);
+    }
     // Asking, withdrawing and asking again reuses one request id, so the host gets one email a day for it, not one per try.
     const key = `${n.type}/${n.type === 'seat_request' ? n.ref : row?.id ?? n.ref}/${userId}`;
     await Promise.all([

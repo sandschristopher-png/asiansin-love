@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Sheet } from '@/components/feedback/Sheet';
+import { isCitySlug, type CitySlug } from '@/lib/markets';
 
-type ChannelKey = 'telegram' | 'facebook' | 'messenger' | 'whatsapp' | 'viber';
+type ChannelKey = 'telegram' | 'line' | 'messenger' | 'whatsapp' | 'viber';
 
 const CHANNEL_LABELS: Record<ChannelKey, string> = {
   telegram: 'Telegram',
-  facebook: 'Facebook',
+  line: 'LINE',
   messenger: 'Messenger',
   whatsapp: 'WhatsApp',
   viber: 'Viber',
@@ -16,10 +17,10 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
 /** Official brand SVG glyphs in the site accent (ink on hover) with balanced editorial weight. */
 function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
   const cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink';
-  if (kind === 'facebook') {
+  if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M14.2 13.5h2.45l.95-3.8H14.2V7.75c0-1.02.32-1.85 1.92-1.85h1.58V2.54c-.34-.05-1.38-.14-2.62-.14-2.77 0-4.58 1.66-4.58 4.74v2.56H7.6v3.8h2.9v8.1h3.7v-8.1z" />
+        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" />
       </svg>
     );
   }
@@ -66,13 +67,15 @@ function ChannelIcon({ kind }: { kind: ChannelKey | 'copy' | 'copied' }) {
   );
 }
 
-/** Cambodia leads with Telegram, Facebook, and WhatsApp; Philippines leads with Facebook, Messenger, WhatsApp, and Viber. */
-function channelOrder(city?: string | null): ChannelKey[] {
-  if (city === 'phnom-penh') {
-    return ['telegram', 'facebook', 'whatsapp', 'messenger', 'viber'];
-  }
-  return ['facebook', 'messenger', 'whatsapp', 'viber', 'telegram'];
-}
+/** The three messaging apps people use most in each city. Everything else is one tap away under More apps. */
+export const CITY_CHANNELS: Record<CitySlug, readonly ChannelKey[]> = {
+  manila: ['messenger', 'viber', 'whatsapp'],
+  'cebu-city': ['messenger', 'viber', 'whatsapp'],
+  'phnom-penh': ['messenger', 'telegram', 'whatsapp'],
+  bangkok: ['line', 'messenger', 'whatsapp'],
+};
+const DEFAULT_CHANNELS: readonly ChannelKey[] = ['messenger', 'whatsapp', 'telegram'];
+const channelsFor = (city?: string | null) => (city && isCitySlug(city) ? CITY_CHANNELS[city] : DEFAULT_CHANNELS);
 
 function useHasNativeShare(): boolean {
   return useSyncExternalStore(
@@ -117,8 +120,8 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
   const encodedText = encodeURIComponent(text);
   const combined = encodeURIComponent(`${text} ${url}`);
 
-  if (channel === 'facebook') {
-    openPopup(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`);
+  if (channel === 'line') {
+    openPopup(`https://social-plugins.line.me/lineit/share?url=${encodedUrl}&text=${encodedText}`);
     return;
   }
   if (channel === 'telegram') {
@@ -150,13 +153,77 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
   }
 }
 
-const ITEM_BTN =
-  'group inline-flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-[8px] bg-accent-tint px-3 py-2 text-left text-[13px] font-semibold text-ink transition-colors hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+const PILL =
+  'group inline-flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-accent-tint px-2 text-[12px] font-semibold text-ink transition-colors hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+const MAIN_BTN =
+  'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
-/**
- * Board share menu for /, /cities, /cities/[slug], and /meetups: official branded icons for the top apps in the
- * Philippines and Cambodia (Facebook, Messenger, Telegram, WhatsApp, Viber, Copy link, native OS share) plus the board PNG card.
- */
+/** Copy link and the phone's own share sheet first, then three messaging apps for the city. Shared by both share places. */
+function ShareActions({ city, target }: { city: string | null; target: () => { url: string; title: string; text: string } }) {
+  const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const hasNativeShare = useHasNativeShare();
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className={MAIN_BTN}
+          onClick={async () => {
+            const ok = await copyText(target().url);
+            if (ok) {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2200);
+            }
+            setNote(ok ? null : 'Could not copy link.');
+          }}
+        >
+          <ChannelIcon kind={copied ? 'copied' : 'copy'} />
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span>
+        </button>
+        {hasNativeShare && (
+          <button
+            type="button"
+            className={MAIN_BTN}
+            onClick={async () => {
+              const { url, title, text } = target();
+              try {
+                await navigator.share({ title, text, url });
+              } catch {
+                // Closed without sharing.
+              }
+            }}
+          >
+            More apps
+          </button>
+        )}
+      </div>
+      <div className="flex gap-1.5">
+        {channelsFor(city).map((ch) => (
+          <button
+            key={ch}
+            type="button"
+            className={PILL}
+            onClick={() => {
+              const { url, text } = target();
+              void triggerChannel(ch, url, text, setNote);
+            }}
+          >
+            <ChannelIcon kind={ch} />
+            {CHANNEL_LABELS[ch]}
+          </button>
+        ))}
+      </div>
+      {note && (
+        <p role="status" className="text-xs text-accent-strong">
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Board share menu for /, /cities, /cities/[slug] and /meetups. */
 export function ShareBoardButton({
   city,
   cityName,
@@ -173,10 +240,6 @@ export function ShareBoardButton({
   const [asSheet, setAsSheet] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const [alignRight, setAlignRight] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const hasNativeShare = useHasNativeShare();
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -207,101 +270,10 @@ export function ShareBoardButton({
     return { url, title, text };
   };
 
-  const shareCardImage = async () => {
-    if (!city || !cityName) return;
-    setBusy(true);
-    setNote(null);
-    try {
-      const res = await fetch(`/board/${city}/image`);
-      if (!res.ok) throw new Error('image');
-      const blob = await res.blob();
-      const file = new File([blob], `meetin-asia-${city}-board.png`, { type: 'image/png' });
-      const { url } = getShareTarget();
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (nav.share && nav.canShare?.({ files: [file] })) {
-        await nav.share({ files: [file], title: `${cityName} board`, text: `Open meetups in ${cityName}: ${url}` });
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        setNote('Board card downloaded.');
-      }
-    } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') setNote('Could not make the card. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const nativeShare = async () => {
-    const { url, title, text } = getShareTarget();
-    try {
-      await navigator.share({ title, text, url });
-    } catch {
-      // User cancelled native share sheet.
-    }
-  };
-
-  const copyLink = async () => {
-    const { url } = getShareTarget();
-    const ok = await copyText(url);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    }
-    setNote(ok ? 'Link copied.' : 'Could not copy link.');
-  };
-
-  const channels = channelOrder(city);
-
   const menu = (
     <>
-      <p className="mb-2 text-xs font-semibold text-ink">
-        {cityName ? `Share ${cityName} board` : 'Share open meetups'}
-      </p>
-      <div className="grid grid-cols-2 gap-1.5">
-        {channels.map((ch) => (
-          <button
-            key={ch}
-            type="button"
-            className={ITEM_BTN}
-            onClick={() => {
-              const { url, text } = getShareTarget();
-              void triggerChannel(ch, url, text, setNote);
-            }}
-          >
-            <ChannelIcon kind={ch} />
-            <span className="truncate">{CHANNEL_LABELS[ch]}</span>
-          </button>
-        ))}
-        <button type="button" className={ITEM_BTN} onClick={copyLink}>
-          <ChannelIcon kind={copied ? 'copied' : 'copy'} />
-          <span className="truncate">{copied ? 'Copied' : 'Copy link'}</span>
-        </button>
-      </div>
-      {(city || hasNativeShare) && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/50 pt-2">
-          {city && cityName && (
-            <button type="button" onClick={shareCardImage} disabled={busy} className="btn-quiet text-xs">
-              {busy ? 'Making card' : 'Save board image'}
-            </button>
-          )}
-          {hasNativeShare && (
-            <button type="button" onClick={nativeShare} className="btn-quiet text-xs">
-              More apps
-            </button>
-          )}
-        </div>
-      )}
-      {note && (
-        <p role="status" className="mt-2 text-xs text-accent-strong">
-          {note}
-        </p>
-      )}
+      <p className="mb-2.5 text-xs font-semibold text-ink">{cityName ? `Share ${cityName} board` : 'Share open meetups'}</p>
+      <ShareActions city={city} target={getShareTarget} />
     </>
   );
 
@@ -321,10 +293,9 @@ export function ShareBoardButton({
             const rect = wrapRef.current.getBoundingClientRect();
             // Open inward from the right half of the page, so the menu stays inside the content column.
             setAsSheet(window.innerWidth < 640);
-            setAlignRight(rect.left + rect.width / 2 > window.innerWidth / 2 && rect.right >= 292);
+            setAlignRight(rect.left + rect.width / 2 > window.innerWidth / 2 && rect.right >= 320);
           }
           setOpen((v) => !v);
-          setNote(null);
         }}
         aria-expanded={open}
         className="btn-secondary"
@@ -336,7 +307,7 @@ export function ShareBoardButton({
       </Sheet>
       {open && !asSheet && (
         <div
-          className={`motion-scale absolute z-30 mt-2 w-[min(284px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
+          className={`motion-scale absolute z-30 mt-2 w-[min(312px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
             alignRight ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
@@ -347,7 +318,7 @@ export function ShareBoardButton({
   );
 }
 
-/** Inline social share card with official branded icons for an individual meetup page (/meetups/[id]). */
+/** The same share choices, open on a meetup's own page. */
 export function ShareMeetupPanel({
   meetupId,
   title,
@@ -363,77 +334,14 @@ export function ShareMeetupPanel({
   cityLabel: string;
   when: string;
 }) {
-  const [note, setNote] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const hasNativeShare = useHasNativeShare();
-
-  const getTarget = () => {
+  const target = () => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://meetin.asia';
-    const url = `${origin}/meetups/${meetupId}`;
-    const text = `${title} at ${place} (${cityLabel}, ${when}):`;
-    return { url, text };
+    return { url: `${origin}/meetups/${meetupId}`, title, text: `${title} at ${place} (${cityLabel}, ${when}):` };
   };
-
-  const channels = channelOrder(city);
-
   return (
     <div className="card space-y-3 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-ink">Share this meetup</p>
-        {hasNativeShare && (
-          <button
-            type="button"
-            className="btn-quiet text-xs"
-            onClick={async () => {
-              const { url, text } = getTarget();
-              try {
-                await navigator.share({ title, text, url });
-              } catch {
-                // Cancelled
-              }
-            }}
-          >
-            More apps
-          </button>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-1.5">
-        {channels.map((ch) => (
-          <button
-            key={ch}
-            type="button"
-            className={ITEM_BTN}
-            onClick={() => {
-              const { url, text } = getTarget();
-              void triggerChannel(ch, url, text, setNote);
-            }}
-          >
-            <ChannelIcon kind={ch} />
-            <span className="truncate">{CHANNEL_LABELS[ch]}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          className={ITEM_BTN}
-          onClick={async () => {
-            const { url } = getTarget();
-            const ok = await copyText(url);
-            if (ok) {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2200);
-            }
-            setNote(ok ? 'Link copied.' : 'Could not copy link.');
-          }}
-        >
-          <ChannelIcon kind={copied ? 'copied' : 'copy'} />
-          <span className="truncate">{copied ? 'Copied' : 'Copy link'}</span>
-        </button>
-      </div>
-      {note && (
-        <p role="status" className="text-xs text-accent-strong">
-          {note}
-        </p>
-      )}
+      <p className="text-sm font-semibold text-ink">Share this meetup</p>
+      <ShareActions city={city} target={target} />
     </div>
   );
 }

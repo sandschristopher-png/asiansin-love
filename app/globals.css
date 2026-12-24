@@ -201,6 +201,19 @@
   transition: color var(--dur-quick) var(--ease-editorial), transform var(--dur-quick) var(--ease-editorial);
 }
 .btn-quiet:active:not(:disabled) { transform: scale(0.98); }
+/* A small turning ring inside a button while its request is on the way. */
+.spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
 .btn-quiet:hover { color: var(--ink); text-decoration: underline; }
 
 /* Destructive confirm step (admin Ban). Flat. */

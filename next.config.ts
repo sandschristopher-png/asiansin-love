@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
         destination: 'https://meetin.asia/:path*?utm_source=friendsin_asia&utm_medium=redirect',
         permanent: true,
       })),
+      // One address for the site. Previews on other vercel.app names are left alone, and so are
+      // /api and /auth, so a webhook or a sign-in that is under way on an old address still arrives.
+      ...['www.meetin.asia', 'asiansin-love.vercel.app'].map((host) => ({
+        source: '/:path((?!api/|auth/).*)',
+        has: [{ type: 'host' as const, value: host }],
+        destination: 'https://meetin.asia/:path',
+        statusCode: 301 as const,
+      })),
       // Sign-in pages -> /join (the callback route stays at /auth/callback).
       to('/login', '/join'),
       to('/signup', '/join'),

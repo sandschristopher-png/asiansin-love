@@ -2,16 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { reportError } from '@/lib/client/errors';
 
 export default function GlobalRouteError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error('[route-error]', error);
+    reportError(error, 'page');
   }, [error]);
 
   return (
@@ -25,7 +27,7 @@ export default function GlobalRouteError({
         City, Phnom Penh, and Bangkok.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="button" onClick={reset} className="btn-primary">
+        <button type="button" onClick={() => retry()} className="btn-primary">
           Try again
         </button>
         <Link href="/meetups" className="btn-secondary">

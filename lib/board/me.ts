@@ -4,6 +4,7 @@
  */
 import { serviceDb } from '@/lib/server/clients';
 import type { CitySlug, TimeSlot } from '@/lib/markets';
+import { NOTICE_LIMIT, NOTICE_TYPES, noticesSince, type Notice } from '@/lib/board/notices';
 import { isDownToTwo } from '@/lib/board/expiry';
 import type { DownToTwoProps } from '@/components/board/SeatChanges';
 
@@ -56,26 +57,16 @@ export interface MyPass {
   down_to_two?: DownToTwoProps | null;
 }
 
-export interface MyNotification {
-  id: string;
-  title: string;
-  description: string | null;
-  link_url: string | null;
-  is_read: boolean;
-  created_at: string;
-}
-
 export interface MyBoard {
   hosted: HostedTable[];
   requests: MyRequest[];
   intros: IncomingIntro[];
   passes: MyPass[];
-  notifications: MyNotification[];
+  notifications: Notice[];
   subscription: { status: string; plan: string | null; current_period_end: string | null; cancel_at_period_end: boolean } | null;
 }
 
 const EMPTY: MyBoard = { hosted: [], requests: [], intros: [], passes: [], notifications: [], subscription: null };
-const BOARD_TYPES = ['seat_request', 'seat_approved', 'seat_declined', 'say_hi', 'say_hi_accepted', 'pass_note', 'fraud_ban', 'no_show', 'seat_left', 'down_to_two', 'waitlist_open', 'meetup_moved', 'meetup_cancelled'];
 
 export async function getMyBoard(userId: string): Promise<MyBoard> {
   const db = serviceDb();
@@ -87,7 +78,7 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
     db.from('seat_requests').select('table_id, status').eq('requester_id', userId).order('created_at', { ascending: false }).limit(30),
     db.from('say_hi_intros').select('id, sender_id, opener, note, created_at').eq('recipient_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(30),
     db.from('pass_participants').select('pass_id').eq('user_id', userId).order('joined_at', { ascending: false }).limit(30),
-    db.from('notifications').select('id, title, description, link_url, is_read, created_at').eq('user_id', userId).in('type', BOARD_TYPES).order('created_at', { ascending: false }).limit(12),
+    db.from('notifications').select('id, title, description, link_url, is_read, created_at').eq('user_id', userId).in('type', [...NOTICE_TYPES]).gt('created_at', noticesSince()).order('is_read').order('created_at', { ascending: false }).limit(NOTICE_LIMIT),
     db.from('subscriptions').select('status, plan, current_period_end, cancel_at_period_end').eq('user_id', userId).maybeSingle(),
   ]);
 
@@ -171,7 +162,7 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
     requests,
     intros,
     passes: myPasses,
-    notifications: (notifRes.data ?? []) as MyNotification[],
+    notifications: (notifRes.data ?? []) as Notice[],
     subscription: (subRes.data as MyBoard['subscription']) ?? null,
   };
 }

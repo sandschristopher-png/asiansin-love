@@ -48,3 +48,9 @@ export async function loadPass(db: SupabaseClient, passId: string, userId: strin
 export function passCode(ctx: Pick<PassContext, 'id' | 'table'>): string {
   return ctx.table?.code ?? `IN-${ctx.id.replace(/-/g, '').slice(0, 2).toUpperCase()}`;
 }
+
+/** The group chat of an approved meetup closes with its time slot, or when the meetup is cancelled or hidden. It stays readable. */
+export function chatClosed(ctx: Pick<PassContext, 'kind' | 'ends_at' | 'table'>, now = Date.now()): boolean {
+  if (ctx.table && (ctx.table.status === 'cancelled' || ctx.table.status === 'hidden')) return true;
+  return ctx.kind === 'table' && Boolean(ctx.ends_at) && Date.parse(ctx.ends_at!) <= now;
+}

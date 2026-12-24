@@ -23,7 +23,7 @@ export const HOBBY_TAGS = [
   'Mobile Gaming & Esports',
   'Art & Design',
   'Business & Career',
-  // Popular across Southeast Asia and in traveler / expat circles
+  // Popular across Southeast Asia and among travelers and newcomers
   'Street Food & Markets',
   'Anime & Manga',
   'K-Drama & C-Drama',

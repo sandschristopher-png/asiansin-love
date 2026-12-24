@@ -277,7 +277,7 @@ export const CITY_SEO_DATA: Record<string, CitySEOData> = {
       'verified singles KL',
       'Asian singles',
     ],
-    secondaryKeywords: ['expat dating Malaysia', 'long-term relationships KL', 'Malaysian Chinese singles', 'serious dating KL'],
+    secondaryKeywords: ['international dating Malaysia', 'long-term relationships KL', 'Malaysian Chinese singles', 'serious dating KL'],
     heroBadge: 'Cosmopolitan Malaysia Dating',
     heroHeadline: 'Meet Cultured and Modern',
     heroHighlight: 'Singles in Kuala Lumpur',
@@ -311,7 +311,7 @@ export const CITY_SEO_DATA: Record<string, CitySEOData> = {
       },
       {
         question: 'Are members looking for international partners?',
-        answer: 'Yes, our community welcomes travelers, expats, and cross-border couples seeking genuine, long-term partnerships.',
+        answer: 'Yes, our community welcomes travelers, newcomers, and cross-border couples seeking genuine, long-term partnerships.',
       },
     ],
   },

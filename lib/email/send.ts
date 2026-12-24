@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { DAILY_PER_MEMBER, DAILY_TOTAL, EMAIL_PREF, EMAIL_TYPES, SITE, buildEmail, offToken, sendEmail, type EmailMeetup, type EmailType } from '@/lib/email/alerts';
+import { DAILY_PER_MEMBER, DAILY_TOTAL, EMAIL_PREF, EMAIL_TYPES, SITE, buildEmail, meetupEmailsOn, offToken, sendEmail, type EmailMeetup, type EmailType } from '@/lib/email/alerts';
 
 /**
  * Emails one member about one meetup, unless they turned meetup emails off, their address was never confirmed, or a daily
@@ -11,7 +11,7 @@ export async function emailAlert(
   a: { type: EmailType; tableId: string; link: string; who: string; key: string },
 ): Promise<void> {
   try {
-    if (!process.env.RESEND_API_KEY) return;
+    if (!meetupEmailsOn()) return;
     const token = offToken(userId);
     if (!token) return;
     const [{ data: meetup }, { data: profile, error: prefError }, { data: account }, { count, error: countError }] = await Promise.all([

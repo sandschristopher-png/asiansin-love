@@ -13,6 +13,7 @@
 import { cache } from 'react';
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
+import { cookieOptions } from '@/lib/supabase/cookies';
 import { cookies } from 'next/headers';
 
 const SUPABASE_TIMEOUT_MS = 8000;
@@ -75,7 +76,7 @@ export async function sessionDb(): Promise<SupabaseClient | null> {
       },
       setAll(toSet) {
         try {
-          toSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          toSet.forEach(({ name, value, options }) => cookieStore.set(name, value, cookieOptions(name, options)));
         } catch {
           // Called from a Server Component: the proxy refreshes the session cookie instead.
         }

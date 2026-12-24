@@ -28,15 +28,10 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 export const EDITORIAL_NOTE =
   'Photos feature our editorial host and friends, not member profiles.';
 
-/** City photo credits, one format for every city on one quiet line (the source pages are linked on /cities). */
-const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)
-  .map((m) => `${m.name} by ${m.imageCredit!.author} (${m.imageCredit!.license})`)
-  .join(' · ');
-
 /**
  * Open multi-column footer on the soft band, anchored by the wordmark, with no rule above it and one quiet rule
- * above the credits strip. It opens with the house rules and the one editorial
- * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with the photo credits line.
+ * above the bottom strip. It opens with the house rules and the one editorial
+ * disclaimer as plain sentences (no uppercase strip, no box, no hairline), and closes with one short photo credit; every author, licence and source is on /cities.
  */
 export function SiteFooter() {
   return (
@@ -58,10 +53,10 @@ export function SiteFooter() {
         {COLUMNS.map((c) => (
           <div key={c.title}>
             <h2 className="mb-3 text-[13px] font-semibold text-ink">{c.title}</h2>
-            <ul className="space-y-2">
+            <ul className="-my-1">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block py-1 text-sm text-ink underline-offset-4 hover:text-accent-strong hover:underline">
+                  <Link href={l.href} className="inline-block py-2 text-sm text-ink underline-offset-4 hover:text-accent-strong hover:underline">
                     {l.label}
                   </Link>
                 </li>
@@ -72,9 +67,10 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto max-w-[1160px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-muted sm:px-8">
         <div className="space-y-2 border-t border-hairline/50 pt-6">
-          <p>City photos via Wikimedia Commons: {PHOTO_CREDITS}. <Link href="/cities#photo-credits" className="link">Sources and edits</Link></p>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <span className="num">&copy; {new Date().getFullYear()} Meet in Asia</span>
+            <span>
+              <span className="num">&copy; {new Date().getFullYear()} Meet in Asia</span> · City photos: <Link href="/cities#photo-credits" className="link">Wikimedia Commons</Link>
+            </span>
             <span>
               No solicitation. Report anything off to the host or to our support email.{' '}
               <Link href="/delete-account" className="inline-block py-2 underline-offset-4 hover:text-ink hover:underline">Delete account</Link>

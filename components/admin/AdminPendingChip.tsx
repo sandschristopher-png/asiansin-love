@@ -1,10 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ChevronRight, ShieldAlert } from 'lucide-react';
-import { supabase } from '@/lib/supabase/client';
-import { adminRoleOf, isStaff } from '@/lib/adminRoles';
 
 /**
  * Count chip shared by the avatar (unread notifications) and the Admin Console rows (pending
@@ -44,41 +40,4 @@ export function useAdminPendingCount(enabled: boolean, refreshKey?: unknown): nu
     };
   }, [enabled, refreshKey]);
   return count;
-}
-
-/** Settings page row: Admin Console with the pending chip. Staff only; renders nothing for members. */
-export function AdminConsoleSettingsRow({ label, sub }: { label: string; sub: string }) {
-  const [staff, setStaff] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
-      const { data } = await supabase.from('profiles').select('admin_role, role, is_admin').eq('id', user.id).maybeSingle();
-      if (!cancelled) setStaff(isStaff(adminRoleOf(data)));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  const count = useAdminPendingCount(staff);
-  if (!staff) return null;
-  return (
-    <div className="rounded-[8px] bg-white border border-hairline p-2">
-      <Link href="/admin/notifications" className="flex items-center justify-between p-3 rounded-[8px] hover:bg-accent-tint transition cursor-pointer">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-[8px] bg-white text-muted flex items-center justify-center shrink-0">
-            <ShieldAlert className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-ink">{label}</p>
-            <p className="text-[11px] text-muted truncate">{sub}</p>
-          </div>
-        </div>
-        <span className="flex items-center gap-2 shrink-0">
-          <CountChip count={count} />
-          <ChevronRight className="w-4 h-4 text-muted" />
-        </span>
-      </Link>
-    </div>
-  );
 }

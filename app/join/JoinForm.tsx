@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
-import { supabase } from '@/lib/supabase/client';
 import { isNativeApp } from '@/lib/nativeApp';
 import { startNativeOAuth } from '@/lib/nativeOAuth';
 import { joinHref, type JoinMode } from '@/lib/joinMode';
@@ -44,13 +43,6 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
   const { nudge, show, clear } = useFieldBubble<JoinField>();
   const [code, setCode] = useState('');
 
-  const callback = () => {
-    const url = new URL('/auth/callback', window.location.origin);
-    if (returnTo) url.searchParams.set('next', returnTo);
-    if (signin) url.searchParams.set('mode', mode);
-    return url.toString();
-  };
-
   // The two modes share one path, and following a link between them can keep the tab title of the one loaded first.
   useEffect(() => {
     document.title = `${signin ? 'Sign in' : 'Join'} | Meet in Asia`;
@@ -87,13 +79,13 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     if (!signin && !adult) return show('adult', ADULT_FIRST);
     setBusy(provider);
     setError(null);
-    const { error: err } = isNativeApp()
-      ? await startNativeOAuth(provider, returnTo)
-      : await supabase.auth.signInWithOAuth({
-          // LINE is a custom OIDC provider in Supabase ("custom:line"), named the same way in lib/nativeOAuth.ts.
-          provider: provider === 'line' ? 'custom:line' : 'google',
-          options: { redirectTo: callback() },
-        });
+    const start = async () => {
+      const r = await postJson<{ url: string }>('/api/auth/oauth', { provider, returnTo, mode });
+      if (!r.ok) return { error: { message: r.error } };
+      window.location.assign(r.data.url);
+      return { error: null };
+    };
+    const { error: err } = isNativeApp() ? await startNativeOAuth(provider, returnTo) : await start();
     if (err) {
       const name = PROVIDER_NAME[provider];
       setError(/provider is not enabled/i.test(err.message) ? `${name} sign-in is not available right now. Use email instead.` : `Could not start ${name} sign-in.`);

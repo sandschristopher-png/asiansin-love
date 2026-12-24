@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { loadLib } from './lib/load-ts.mjs';
 
-const { EMAIL_TYPES, DAILY_TOTAL, buildEmail, isEmailType, offToken, offTokenOk, sendEmail } = await loadLib('email/alerts');
+const { EMAIL_TYPES, DAILY_TOTAL, buildEmail, isEmailType, meetupEmailsOn, offToken, offTokenOk, sendEmail } = await loadLib('email/alerts');
 const read = (f) => fs.readFileSync(f, 'utf8');
 let passed = 0;
 const failures = [];
@@ -13,7 +13,7 @@ const offUrl = `https://meetin.asia/api/email/off?u=${U}&t=abc`;
 const meetup = { title: 'Morning coffee', place: 'Ayala Center', event_date: '2026-12-27', time_slot: 'morning' };
 const mk = (type, over = {}) => buildEmail(type, { who: 'Ben', link: '/me#requests', meetup, offUrl, ...over });
 
-check('exactly the four agreed kinds', EMAIL_TYPES.join() === 'seat_request,seat_approved,waitlist_open,meetup_cancelled' && !isEmailType('pass_note') && !isEmailType('say_hi'));
+check('exactly the agreed kinds, never chat or hellos', EMAIL_TYPES.join() === 'seat_request,seat_approved,waitlist_open,meetup_moved,meetup_cancelled' && !isEmailType('pass_note') && !isEmailType('say_hi'));
 for (const t of EMAIL_TYPES) {
   const m = mk(t);
   check(`${t}: says which meetup, when and where`, [m.html, m.text].every((x) => x.includes('Morning coffee') && x.includes('Ayala Center') && x.includes('8')) && m.subject.includes('Morning coffee'));
@@ -58,10 +58,17 @@ check('logs never hold an address', logs.length > 0 && !logs.join().includes('@'
 console.warn = warn;
 check('no key, nothing sent', (await sendEmail('a@example.test', 'k', mail, { apiKey: '', fetchImpl: () => { throw new Error('sent'); } })) === 'off');
 
+process.env.RESEND_API_KEY = 're_test';
+process.env.MEETUP_EMAILS = '';
+check('a Resend key alone sends no meetup email', !meetupEmailsOn());
+process.env.MEETUP_EMAILS = 'on';
+check('both switches on: emails may go out', meetupEmailsOn());
+process.env.RESEND_API_KEY = '';
+check('no key: off', !meetupEmailsOn());
 check('sign-in codes keep part of the 100 a day', DAILY_TOTAL <= 70);
 const send = read('lib/email/send.ts');
-check('respects the switch, confirmed address and both limits', ['EMAIL_PREF', 'email_confirmed_at', 'DAILY_TOTAL', "'alert_email'"].every((s) => send.includes(s)));
-for (const [f, n] of [['app/api/tables/[id]/seat/route.ts', 1], ['app/api/seats/[id]/route.ts', 1], ['lib/board/seatChanges.ts', 2]]) check(`${f} passes the meetup`, (read(f).match(/\btableId(?:: (?:id|r\.table_id as string))?,? ?[}\n]/g) ?? []).length >= n);
+check('respects the switch, confirmed address and both limits', ['if (!meetupEmailsOn()) return;', 'EMAIL_PREF', 'email_confirmed_at', 'DAILY_TOTAL', "'alert_email'"].every((s) => send.includes(s)));
+for (const [f, n] of [['app/api/tables/[id]/seat/route.ts', 1], ['app/api/seats/[id]/route.ts', 1], ['lib/board/seatChanges.ts', 4]]) check(`${f} passes the meetup`, (read(f).match(/\btableId(?:: (?:id|r\.table_id as string))?,? ?[}\n]/g) ?? []).length >= n);
 const off = read('app/api/email/off/route.ts');
 check('opening the off link changes nothing', !/update\(|serviceDb\(/.test(off.slice(off.indexOf('async function GET'), off.indexOf('async function POST'))));
 

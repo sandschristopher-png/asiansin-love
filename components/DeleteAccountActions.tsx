@@ -1,22 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase/client';
+import { useSignedIn } from '@/lib/client/useSignedIn';
 
 /**
  * The delete flow on /delete-account. Signed out: sign in first and come back. Signed in: type DELETE and confirm; the
  * server cancels an active Local Pass, deletes the account and signs out. Works in a browser and in the Android app.
  */
 export function DeleteAccountActions() {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const signedIn = useSignedIn();
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user))).catch(() => setSignedIn(false));
-  }, []);
 
   if (signedIn === null) return null;
   if (!signedIn) {

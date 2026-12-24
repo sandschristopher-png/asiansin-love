@@ -41,7 +41,7 @@ export function BottomNav() {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   // "Fresh" dot on the Moments tab: a newer Moment in the member's hub than the last time they opened the feed.
   const [freshMoments, setFreshMoments] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const cleanPath = pathname?.replace(/\/+$/, '') || '';
   const isPublicProfile = cleanPath.startsWith('/profile/') && !['/profile/edit', '/profile/reputation'].includes(cleanPath);
   const isChat = pathname.startsWith("/chat");

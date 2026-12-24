@@ -9,6 +9,7 @@ import { EASE } from '@/components/motion/MotionProvider';
 import { Wordmark } from '@/components/site/Wordmark';
 import { useSignedIn } from '@/lib/client/useSignedIn';
 import { SearchBox } from '@/components/site/SearchBox';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const LINKS = [
   { href: '/cities', label: 'Cities' },
@@ -36,7 +37,7 @@ export function SiteHeader() {
       return next ? pathname : null;
     });
 
-  const cta = signedIn ? { href: '/meetups/new', label: 'Post a meetup' } : { href: '/join', label: 'Join' };
+  const cta = signedIn ? { href: '/meetups/new', label: 'Post', rest: ' a meetup' } : { href: '/join', label: 'Join', rest: '' };
   // Pages with their own solid Post a meetup button (or the form itself), so the header does not repeat it.
   const ownPost = pathname === '/' || pathname === '/me' || pathname === '/meetups' || pathname === '/meetups/new' || pathname.startsWith('/cities/') || pathname.startsWith('/members/');
   const showCta = !(signedIn && ownPost);
@@ -74,7 +75,7 @@ export function SiteHeader() {
           )}
         </nav>
 
-        <div className={`ml-auto flex items-center gap-2 lg:ml-6 ${showCta ? '' : 'lg:hidden'}`}>
+        <div className="relative ml-auto flex items-center gap-2 lg:ml-6">
           <div className={`contents ${pending}`}>
           {!signedIn && (
             <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
@@ -83,10 +84,12 @@ export function SiteHeader() {
           )}
           {showCta && (
             <Link href={cta.href} className="btn-header">
-              {cta.label}
+              {/* Beside the bell and menu, small phones show just Post. */}
+              <span className="whitespace-pre">{cta.label}<span className="max-sm:sr-only">{cta.rest}</span></span>
             </Link>
           )}
           </div>
+          {signedIn && <NotificationBell />}
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] lg:hidden"

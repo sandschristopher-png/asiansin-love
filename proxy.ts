@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnTo } from '@/lib/authRedirect';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
+import { MEMBER_COOKIE, MEMBER_COOKIE_OPTIONS, RETIRED_COOKIES, cookieOptions, isSessionCookie } from '@/lib/supabase/cookies';
 
 /**
  * Session refresh plus the sign-in gate for member-only pages. There is no onboarding wizard any more: a signed-in member
@@ -16,7 +17,23 @@ const isProtected = (pathname: string) => PROTECTED_PREFIXES.some((p) => pathnam
 const PREVIEWABLE_PREFIXES = ['/me', '/members', '/pass'];
 const isPreviewable = (pathname: string) => PREVIEWABLE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
+/**
+ * Keeps the "signed in" marker in step with the session. A member who signed in before sign-in cookies were HttpOnly has no
+ * marker yet: the same cookies are written once more as HttpOnly, so nobody has to sign in again.
+ */
 export async function proxy(request: NextRequest) {
+  const response = await gate(request);
+  const session = request.cookies.getAll().filter((c) => isSessionCookie(c.name) && c.value);
+  const marked = request.cookies.has(MEMBER_COOKIE);
+  if (session.length > 0 && !marked) {
+    for (const c of session) if (!response.cookies.has(c.name)) response.cookies.set(c.name, c.value, cookieOptions(c.name, { maxAge: MEMBER_COOKIE_OPTIONS.maxAge }));
+    response.cookies.set(MEMBER_COOKIE, '1', MEMBER_COOKIE_OPTIONS);
+  } else if (session.length === 0 && marked) response.cookies.delete(MEMBER_COOKIE);
+  for (const name of RETIRED_COOKIES) if (request.cookies.has(name)) response.cookies.delete(name);
+  return response;
+}
+
+async function gate(request: NextRequest) {
   // Showcase screenshots on a development server only (scripts/capture-showcase.ts). A production build ignores the cookie.
   if (process.env.NODE_ENV === 'development' && request.cookies.get('ail_showcase')?.value === '1') {
     return NextResponse.next();
@@ -62,7 +79,7 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request: { headers: request.headers } });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, cookieOptions(name, options)));
       },
     },
   });

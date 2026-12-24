@@ -51,8 +51,8 @@ export async function notifySeatLeft(db: SupabaseClient, tableId: string, leaver
 export async function notifyMoved(db: SupabaseClient, tableId: string, when: string): Promise<void> {
   const t = await tableInfo(db, tableId);
   await Promise.all([
-    ...t.approved.map((id) => notifyBoard(db, id, { type: 'meetup_moved', title: `${t.code} moved to ${when}`, description: 'If the new time does not work, you can give up your seat.', link: t.passLink, ref: tableId })),
-    ...t.waiting.map((id) => notifyBoard(db, id, { type: 'meetup_moved', title: `${t.code} moved to ${when}`, description: 'If the new time does not work, you can withdraw your request.', link: `/meetups/${tableId}`, ref: tableId })),
+    ...t.approved.map((id) => notifyBoard(db, id, { type: 'meetup_moved', title: `${t.code} moved to ${when}`, description: 'If the new time does not work, you can give up your seat.', link: t.passLink, ref: tableId, tableId })),
+    ...t.waiting.map((id) => notifyBoard(db, id, { type: 'meetup_moved', title: `${t.code} moved to ${when}`, description: 'If the new time does not work, you can withdraw your request.', link: `/meetups/${tableId}`, ref: tableId, tableId })),
   ]);
 }
 

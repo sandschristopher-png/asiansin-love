@@ -238,7 +238,7 @@ export const CITIES: City[] = [
       'Meet people in Ho Chi Minh City who want a real connection. Free profiles, public reputation scores, optional selfie verification and scam-screened messages.',
     heroTagline: 'District 1, District 2 and the café streets: a fast city that slows down for good company',
     intro:
-      'Ho Chi Minh City, often called Saigon, runs fast on motorbikes and late cafés. District 1 has the historic core and nightlife, District 2 around Thao Dien has a calmer expat-friendly feel, and District 3 is full of neighborhood coffee shops. Meet in Asia helps you find members by district and interests, with reputation scores you can read before you start a conversation.',
+      'Ho Chi Minh City, often called Saigon, runs fast on motorbikes and late cafés. District 1 has the historic core and nightlife, District 2 around Thao Dien has a calmer, international feel, and District 3 is full of neighborhood coffee shops. Meet in Asia helps you find members by district and interests, with reputation scores you can read before you start a conversation.',
     datingCultureTips: [
       'Coffee is the classic first date. A sidewalk café in District 3 or Thao Dien lets you talk without a long commitment.',
       'Traffic is heavy at rush hour. Pick a spot close to where you both are, and build in extra time.',

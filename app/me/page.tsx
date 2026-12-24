@@ -14,6 +14,7 @@ import { daysLeft, isIntroLive } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
 import { cityName, OPENERS, type TimeSlot } from '@/lib/markets';
 import { hasLocalPass, isNativeShellUserAgent, LOCAL_PASS_NAME } from '@/lib/billing/entitlements';
+import { MarkAllRead, NoticeList } from '@/components/notifications/NoticeList';
 import { IntroCardEditor } from './IntroCardEditor';
 import { CancelMeetup, DownToTwo, MoveMeetup } from '@/components/board/SeatChanges';
 import { IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
@@ -59,7 +60,7 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
       )}
       {(t.pass_id || live) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Meetup pass</Link>}
+          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Pass and group chat</Link>}
           {live && !downToTwo && <MoveMeetup tableId={t.id} city={t.city} date={t.event_date} slot={t.time_slot as TimeSlot} />}
           {live && !downToTwo && <CancelMeetup tableId={t.id} />}
         </div>
@@ -173,23 +174,13 @@ export default async function MePage() {
         </section>
 
           <section id="updates" className="card order-1 scroll-mt-24 p-5 md:p-6 lg:order-none">
-            <h2 className="flex items-center gap-3 text-lg font-semibold">
-              <span className="icon-circle" aria-hidden="true"><Bell className="h-4 w-4" /></span> Updates
-            </h2>
-            {board.notifications.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">Nothing new.</p>
-            ) : (
-              <ul className="mt-3 space-y-3">
-                {board.notifications.map((n) => (
-                  <li key={n.id} className="text-sm">
-                    <Link href={n.link_url || '/me'} className={n.is_read ? 'text-ink-soft hover:text-accent-strong' : 'font-semibold text-ink hover:text-accent-strong'}>
-                      {n.title}
-                    </Link>
-                    {n.description && <p className="text-xs text-muted">{n.description}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <h2 className="flex items-center gap-3 text-lg font-semibold">
+                <span className="icon-circle" aria-hidden="true"><Bell className="h-4 w-4" /></span> Updates
+              </h2>
+              <MarkAllRead initialUnread={board.notifications.filter((n) => !n.is_read).length} />
+            </div>
+            <NoticeList initial={board.notifications} />
           </section>
 
           <section className="order-2 flex flex-wrap items-center justify-between gap-x-4 px-5 text-sm md:px-6 lg:order-none">

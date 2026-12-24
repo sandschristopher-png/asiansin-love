@@ -40,6 +40,6 @@ export function CityBoardView({ city, cityName, ideas, meetups, slot }: Props & 
 }
 
 export function CityBoard(props: Props) {
-  const slot = useSearchParams().get('slot') ?? undefined;
+  const slot = useSearchParams()?.get('slot') ?? undefined;
   return <CityBoardView {...props} slot={isTimeSlot(slot) ? slot : null} />;
 }
