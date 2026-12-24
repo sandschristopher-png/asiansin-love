@@ -24,6 +24,10 @@ const api = read('app/api/notices/route.ts');
 check('every notice query is limited to the caller', (api.match(/\.from\('notifications'\)/g) || []).length === (api.match(/\.eq\('user_id', user\.id\)/g) || []).length);
 check('bell is for signed-in members', read('components/site/SiteHeader.tsx').includes('{signedIn && <NotificationBell />}'));
 
+const seats = read('app/api/seats/[id]/route.ts');
+check('answering a request clears it from the host bell, before the reply', seats.indexOf(".eq('type', 'seat_request').eq('payload->>ref', id)") > seats.indexOf("'decide_seat'") && seats.indexOf(".eq('type', 'seat_request')") < seats.indexOf('after(async') && (read('app/me/MeActions.tsx').match(/refreshNotices\(\)/g) || []).length === 2);
+check('opening a pass reads every notice that leads to it', api.includes('[`/pass/${b.pass}`, `/pass/${b.pass}#notes`]') && read('app/pass/[id]/GroupChat.tsx').includes('readPassNotices(passId)'));
+
 // Group chat
 const at = Date.parse('2026-12-27T04:00:00Z');
 const pass = (over = {}) => ({ kind: 'table', ends_at: '2026-12-27T04:00:00Z', table: { status: 'full' }, ...over });
@@ -40,6 +44,9 @@ const chat = read('app/pass/[id]/GroupChat.tsx');
 check('quick status, leave and report are there; plain text only', chat.includes("['On my way', '5 min late']") && chat.includes('<LeaveSeat') && chat.includes('<ReportButton kind="pass_note"') && !/dangerouslySetInnerHTML|<img|<a /.test(chat));
 const sql = read('supabase/migrations/20261224_10_chat_and_old_functions.sql');
 check('the database repeats the roster and archive rules', sql.includes('is_pass_participant(p_pass, p_sender)') && sql.includes("raise exception 'CHAT_ARCHIVED'"));
+
+const arrivals = read('app/api/pass/[id]/checkin/route.ts');
+check('arrivals are counted for people on the pass only, and asked for only while somebody is missing', arrivals.includes('p.user_id === auth.user.id') && !/json\(\{ [^}]*user_id/.test(arrivals) && read('app/pass/[id]/PassView.tsx').includes("p.phase === 'live' && !allIn"));
 
 // Share menu
 const share = read('components/board/ShareBoardButton.tsx');

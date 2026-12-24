@@ -8,7 +8,7 @@
  * be produced on a device, and a screenshot stops working within about two minutes.
  *
  * Secret handling: PASS_TOKEN_SECRET is required in production and there is NO hardcoded fallback: without it the
- * check-in fails closed. Outside production a random secret is generated per server process (so local dev works and
+ * check-in fails closed, and instrumentation.ts reports it in the log when the server starts. Outside production a random secret is generated per server process (so local dev works and
  * nothing guessable is ever used).
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
@@ -18,20 +18,27 @@ export const CODE_LENGTH = 6;
 /** No 0/O, 1/I/L: easy to read aloud and type. */
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
+export const SECRET_MIN = 32;
+
 let devSecret: string | null = null;
 
 export class PassSecretMissingError extends Error {
-  constructor() {
-    super('PASS_TOKEN_SECRET is not set');
+  constructor(problem: string) {
+    super(`PASS_TOKEN_SECRET ${problem}. Meetup check-in is off until it is set to at least ${SECRET_MIN} characters and the site is redeployed.`);
     this.name = 'PassSecretMissingError';
   }
 }
 
-/** The signing secret. Throws in production when unset or too short (fail closed). */
+/** The signing secret. Throws in production when unset, blank or too short (fail closed), and says so in the server log. The value is never logged. */
 export function passSecret(env: Record<string, string | undefined> = process.env): string {
   const s = env.PASS_TOKEN_SECRET;
-  if (s && s.length >= 32) return s;
-  if (env.NODE_ENV === 'production') throw new PassSecretMissingError();
+  const length = s?.trim().length ?? 0;
+  if (s && length >= SECRET_MIN) return s;
+  if (env.NODE_ENV === 'production') {
+    const err = new PassSecretMissingError(length === 0 ? 'is not set' : `is shorter than ${SECRET_MIN} characters`);
+    console.error('[check-in]', err.message);
+    throw err;
+  }
   if (!devSecret) devSecret = randomBytes(32).toString('hex');
   return devSecret;
 }

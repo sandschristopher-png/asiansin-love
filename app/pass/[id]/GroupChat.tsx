@@ -8,7 +8,7 @@ import { EASE } from '@/components/motion/MotionProvider';
 import { LeaveSeat } from '@/components/board/SeatChanges';
 import { ReportButton } from '@/components/safety/ReportButton';
 import { postJson } from '@/lib/client/api';
-import { readChatNotices } from '@/lib/client/notices';
+import { readPassNotices } from '@/lib/client/notices';
 import { LIMITS } from '@/lib/markets';
 import type { PassViewProps } from './PassView';
 
@@ -29,10 +29,10 @@ export function GroupChat({ passId, me, kind, notes, chatClosed, place, window: 
   const listRef = useRef<HTMLUListElement>(null);
   const last = notes.at(-1)?.id;
 
-  // The newest message is in view, and reading the chat clears its notice.
+  // The newest message is in view, and opening the pass clears the notices that lead here.
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-    const read = () => document.visibilityState === 'visible' && void readChatNotices(passId);
+    const read = () => document.visibilityState === 'visible' && void readPassNotices(passId);
     read();
     document.addEventListener('visibilitychange', read);
     return () => document.removeEventListener('visibilitychange', read);

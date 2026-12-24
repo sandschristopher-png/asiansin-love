@@ -17,15 +17,15 @@ export async function GET() {
   return json({ notices: list.data ?? [], unread: unread.count ?? 0 });
 }
 
-/** Mark as read: { ids }, { all: true }, or { chat: passId } when a group chat is on screen. */
+/** Mark as read: { ids }, { all: true }, or { pass: passId } when that meetup pass is on screen. */
 export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
-  const b = await readJson<{ ids?: unknown; all?: unknown; chat?: unknown }>(req);
+  const b = await readJson<{ ids?: unknown; all?: unknown; pass?: unknown }>(req);
   const ids = Array.isArray(b?.ids) ? b.ids.filter(isUuid).slice(0, 50) : [];
   let q = db.from('notifications').update({ is_read: true }).eq('user_id', user.id).eq('is_read', false).in('type', [...NOTICE_TYPES]);
-  if (isUuid(b?.chat)) q = q.eq('type', 'pass_note').eq('payload->>ref', b.chat);
+  if (isUuid(b?.pass)) q = q.in('link_url', [`/pass/${b.pass}`, `/pass/${b.pass}#notes`]);
   else if (ids.length) q = q.in('id', ids);
   else if (b?.all !== true) return fail('Invalid request.');
   const { error } = await q;

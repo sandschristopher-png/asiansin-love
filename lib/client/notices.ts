@@ -58,9 +58,9 @@ export async function readAllNotices(): Promise<void> {
   await refreshNotices();
 }
 
-/** The group chat for this pass is on screen, so its notices are read. */
-export async function readChatNotices(passId: string): Promise<void> {
-  const r = await postJson('/api/notices', { chat: passId });
+/** This pass and its group chat are on screen, so every notice that opens it is read. */
+export async function readPassNotices(passId: string): Promise<void> {
+  const r = await postJson('/api/notices', { pass: passId });
   if (r.ok) await refreshNotices();
 }
 

@@ -59,6 +59,9 @@ export interface PassViewProps {
   videoCheck: boolean;
 }
 
+/** While check-in is open, how soon one person's screen shows that another has checked in. */
+const ARRIVALS_MS = 3_000;
+
 const SLOT_LABEL = Object.fromEntries(TIME_SLOTS.map((s) => [s.key, s.label]));
 
 export function PassView(p: PassViewProps) {
@@ -66,6 +69,9 @@ export function PassView(p: PassViewProps) {
   const meRow = p.people.find((x) => x.user_id === p.me);
   const iAmHost = meRow?.role === 'host';
   const market = p.city ? getMarket(p.city) : undefined;
+  const arrived = p.people.filter((x) => x.checked_in).length;
+  const allIn = arrived === p.people.length;
+  useArrivals(p.passId, arrived, p.phase === 'live' && !allIn);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -137,7 +143,7 @@ export function PassView(p: PassViewProps) {
       </div>
 
       <aside className="space-y-6">
-        {p.phase !== 'closed' && <CheckIn passId={p.passId} phase={p.phase} presetCode={p.presetCode} checkedIn={Boolean(meRow?.checked_in)} />}
+        {p.phase !== 'closed' && <CheckIn passId={p.passId} phase={p.phase} presetCode={p.presetCode} checkedIn={Boolean(meRow?.checked_in)} checkedInText={checkedInText(p.people.length, allIn, p.phase === 'live')} />}
         {p.videoCheck && p.phase !== 'closed' && (
           <section className="surface space-y-2 p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
@@ -163,9 +169,31 @@ export function PassView(p: PassViewProps) {
   );
 }
 
-async function fetchMyCode(passId: string): Promise<{ code: string; expiresAt: number; origin: string } | null> {
+/** Checking in on one phone shows on everyone else's. Asks only while the pass is on screen and somebody is still missing. */
+function useArrivals(passId: string, arrived: number, waiting: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!waiting) return;
+    let stopped = false;
+    const look = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const r = await fetch(`/api/pass/${passId}/checkin`, { cache: 'no-store', signal: AbortSignal.timeout(ARRIVALS_MS) })
+        .then((res) => (res.ok ? (res.json() as Promise<{ arrived?: number }>) : null))
+        .catch(() => null);
+      if (!stopped && typeof r?.arrived === 'number' && r.arrived !== arrived) router.refresh();
+    };
+    const id = window.setInterval(look, ARRIVALS_MS);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+    };
+  }, [passId, arrived, waiting, router]);
+}
+
+async function fetchMyCode(passId: string): Promise<{ code: string; expiresAt: number; origin: string } | 'off' | null> {
   try {
     const res = await fetch(`/api/pass/${passId}/code`, { cache: 'no-store' });
+    if (res.status === 503) return 'off';
     if (!res.ok) return null;
     const d = (await res.json()) as { code: string; expires_in_ms: number };
     return { code: d.code, expiresAt: Date.now() + d.expires_in_ms, origin: window.location.origin };
@@ -174,9 +202,16 @@ async function fetchMyCode(passId: string): Promise<{ code: string; expiresAt: n
   }
 }
 
-function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; phase: PassViewProps['phase']; presetCode: string | null; checkedIn: boolean }) {
+function checkedInText(people: number, allIn: boolean, live: boolean): string {
+  if (allIn) return people === 2 ? "You're both checked in." : 'Everyone is checked in.';
+  return live ? 'You are checked in. Show your code if another guest arrives.' : 'You are checked in.';
+}
+
+function CheckIn({ passId, phase, presetCode, checkedIn, checkedInText }: { passId: string; phase: PassViewProps['phase']; presetCode: string | null; checkedIn: boolean; checkedInText: string }) {
   const router = useRouter();
   const [mine, setMine] = useState<{ code: string; expiresAt: number; origin: string } | null>(null);
+  /** The server cannot sign codes: say so instead of showing nothing. */
+  const [off, setOff] = useState(false);
   const [left, setLeft] = useState(0);
   const [entry, setEntry] = useState(presetCode ?? '');
   const [busy, setBusy] = useState(false);
@@ -187,7 +222,9 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
   useEffect(() => {
     let cancelled = false;
     fetchMyCode(passId).then((m) => {
-      if (!cancelled && m) setMine(m);
+      if (cancelled || !m) return;
+      if (m === 'off') setOff(true);
+      else setMine(m);
     });
     return () => {
       cancelled = true;
@@ -227,6 +264,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
       {phase === 'no_plan' && <p className="motion-fade text-sm text-ink-soft">Set a place and time first. Check-in opens in that window.</p>}
       {phase === 'before' && <p className="motion-fade text-sm text-ink-soft">Check-in opens when the time window starts. Your code is ready below.</p>}
       {phase === 'after' && <p className="motion-fade text-sm text-ink-soft">The window has ended. Check-in is closed.</p>}
+      {off && <p className="motion-fade text-sm text-danger" role="alert">Check-in codes are not working right now. Your seat and the chat are not affected.</p>}
       {mine && (
         <div className="motion-rise flex items-center gap-4">
           <QrCode value={`${mine.origin}/pass/${passId}?code=${mine.code}`} size={112} label="Your check-in QR code" />
@@ -251,7 +289,7 @@ function CheckIn({ passId, phase, presetCode, checkedIn }: { passId: string; pha
           <p className="hint">Enter or scan the other person&apos;s code while you are together. No location is asked for.</p>
         </form>
       )}
-      {checkedIn && <p className="motion-rise text-sm text-ink">You are checked in. Show your code so others can check in too.</p>}
+      {checkedIn && <p className="motion-rise text-sm text-ink">{checkedInText}</p>}
       {msg && (
         <p className={`motion-fade text-sm ${msg.ok ? 'text-accent-strong' : 'text-danger'}`} role={msg.ok ? 'status' : 'alert'}>
           {msg.text}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
+import { refreshNotices } from '@/lib/client/notices';
 
 function useAction() {
   const router = useRouter();
@@ -46,9 +47,9 @@ export function SeatDecision({ requestId, full }: { requestId: string; full: boo
         {full ? (
           <span className="text-[13px] font-medium text-muted">Waiting for a seat</span>
         ) : (
-          <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true }, 'POST', () => showBanner({ title: 'Seat approved' }))}>Approve</button>
+          <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true }, 'POST', () => { showBanner({ title: 'Seat approved' }); void refreshNotices(); })}>Approve</button>
         )}
-        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false })}>Decline</button>
+        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false }, 'POST', () => void refreshNotices())}>Decline</button>
       </div>
       <Err error={a.error} />
     </div>

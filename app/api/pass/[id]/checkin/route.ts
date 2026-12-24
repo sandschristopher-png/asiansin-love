@@ -3,6 +3,18 @@ import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/serv
 import { loadPass } from '@/lib/pass/server';
 import { PassSecretMissingError, passSecret, verifyCode } from '@/lib/pass/token';
 
+/** How many people on this pass have checked in, for its participants. The open pass asks this every few seconds, so it is one small read. */
+export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  if (!isUuid(id)) return fail('Not found.', 404);
+  const auth = await requireMember();
+  if (auth instanceof NextResponse) return auth;
+  const { data, error } = await auth.db.from('pass_participants').select('user_id, checked_in_at').eq('pass_id', id);
+  if (error) return fail('Could not load check-ins.', 500);
+  if (!data.some((p) => p.user_id === auth.user.id)) return fail('Pass not found.', 404);
+  return json({ arrived: data.filter((p) => p.checked_in_at).length });
+}
+
 /**
  * Confirm a meetup by entering or scanning the other participant's rotating code. No location is asked for or used.
  */

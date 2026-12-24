@@ -19,6 +19,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { code: e.code });
   }
 
+  // The host has answered, so the request no longer counts in their bell. Done before replying: the bell reloads next.
+  const { error: unread } = await db.from('notifications').update({ is_read: true }).eq('user_id', user.id).eq('type', 'seat_request').eq('payload->>ref', id).eq('is_read', false);
+  if (unread) console.warn('[seats] could not mark the request as read:', unread.message);
+
   after(async () => {
     const { data: r } = await db.from('seat_requests').select('requester_id, table_id').eq('id', id).maybeSingle();
     if (!r) return;

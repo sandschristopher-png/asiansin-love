@@ -1,6 +1,7 @@
 // Meetup Pass suite: rotating 60-second check-in codes (HMAC), secret handling, no location, and the Met IRL
 // anti-farming rule. Run: node scripts/test-pass.mjs
 import { loadLib } from './lib/load-ts.mjs';
+import fs from 'node:fs';
 
 const token = await loadLib('pass/token');
 const checkin = await loadLib('pass/checkin');
@@ -64,6 +65,22 @@ const b0 = token.bucketAt(t0);
     shortThrew = true;
   }
   check('production with a short secret throws', shortThrew);
+  const said = [];
+  const log = console.error;
+  console.error = (...a) => said.push(a.join(' '));
+  const refused = [undefined, '', ' '.repeat(40), 'only-20-characters-xx'].every((s) => {
+    try {
+      token.passSecret({ NODE_ENV: 'production', PASS_TOKEN_SECRET: s });
+      return false;
+    } catch (e) {
+      return e instanceof token.PassSecretMissingError;
+    }
+  });
+  console.error = log;
+  check('a missing, blank or short secret is refused and logged, never its value', refused && said.length === 4 && said[0].includes('is not set') && said[3].includes('shorter than 32') && !said.some((l) => l.includes('only-20')));
+  check('a bad secret is reported when the server starts', fs.readFileSync('instrumentation.ts', 'utf8').includes('passSecret()'));
+  const view = fs.readFileSync('app/pass/[id]/PassView.tsx', 'utf8');
+  check('checked-in wording depends on who is still missing', ["You're both checked in.", 'Everyone is checked in.', 'Show your code if another guest arrives.', "res.status === 503"].every((t) => view.includes(t)) && !view.includes('so others can check in too'));
   check('production with a real secret returns it', token.passSecret({ NODE_ENV: 'production', PASS_TOKEN_SECRET: SECRET }) === SECRET);
   const dev1 = token.passSecret({ NODE_ENV: 'development' });
   const dev2 = token.passSecret({ NODE_ENV: 'development' });
