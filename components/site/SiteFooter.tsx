@@ -26,7 +26,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 
 /** The editorial disclaimer. It appears here, in the footer, and nowhere else on the site. */
 export const EDITORIAL_NOTE =
-  'Example photos show our editorial host and guests, not real members.';
+  'Photos feature our editorial host and friends, not member profiles.';
 
 /** City photo credits, one format for every city on one quiet line (the source pages are linked on /cities). */
 const PHOTO_CREDITS = MARKETS.filter((m) => m.imageCredit)

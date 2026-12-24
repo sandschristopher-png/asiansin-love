@@ -32,9 +32,9 @@ const FEATURE = 'photo-ring photo-feature overflow-hidden';
 
 /** How it works: three steps stacked down the column with open space between them. No counters or rules. */
 const STEPS = [
-  { title: 'Post a meetup', body: 'Pick a public place, a day coming up, and how many seats are open.' },
-  { title: 'Ask for a seat', body: 'See something fun? Send a quick request. Once the host says yes, you have a seat. We never share contact details. Swap them once you meet, if you both want to.' },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout. Old meetups clear out on their own once they pass.' },
+  { title: 'Post a meetup', body: 'Pick a public spot, a date, and how many seats are open.' },
+  { title: 'Ask for a seat', body: "See something fun? Send a quick request. Once the host says yes, you're in. We never share contact details. Swap them once you meet, if you both want to." },
+  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout.' },
 ];
 
 export default async function Home() {
@@ -163,7 +163,7 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}>New faces, easy company</h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              You don&apos;t need to know anyone. Every meetup is in a public place, with six people at most, and the host says
+              You don&apos;t need to know anyone. Every meetup is in a public place, with up to six people, and the host says
               yes to each guest.
             </p>
           </Reveal>
