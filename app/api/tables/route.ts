@@ -6,6 +6,7 @@ import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
 import { isRealDate } from '@/lib/board/expiry';
+import { pausedNow, refuseText } from '@/lib/server/textPause';
 import { checkLocation } from '@/lib/server/locationCheck';
 import { checkPlace } from '@/lib/board/place';
 
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const paused = await pausedNow(db, user.id);
+  if (paused) return paused;
   const limited = await overLimit(db, user.id, 'post_meetup');
   if (limited) return limited;
   const b = await readJson<Body>(req);
@@ -53,7 +56,7 @@ export async function POST(req: Request) {
 
   if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.', 400, { field: 'city' });
   const place = checkPlace(b.place);
-  if (!place.ok) return fail(place.error, 400, { field: 'place' });
+  if (!place.ok) return refuseText(db, user.id, { surface: 'meetup_place', raw: b.place, error: place.error, field: 'place' });
   if (b.public_place_confirmed !== true) return fail('Confirm the place is public: no private homes or hotel rooms.', 400, { field: 'confirmed' });
   if (!isRealDate(b.event_date)) return fail('Pick a day.', 400, { field: 'date' });
   if (!isTimeSlot(b.time_slot)) return fail('Pick morning, afternoon or evening.', 400, { field: 'date' });
@@ -61,10 +64,10 @@ export async function POST(req: Request) {
   if (!isChip(b.intent_tag)) return fail('Pick what the meetup is for.');
 
   const title = prepublish(b.title, 'public', { maxLength: LIMITS.tableTitle });
-  if (!title.ok) return fail(`Title: ${title.reason}`, 400, { field: 'title' });
+  if (!title.ok) return refuseText(db, user.id, { surface: 'meetup_title', raw: b.title, error: `Title: ${title.reason}`, field: 'title' });
   if (title.text.length < 3) return fail('Give the meetup a short title.', 400, { field: 'title' });
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.tableNote, allowEmpty: true });
-  if (!note.ok) return fail(`Note: ${note.reason}`, 400, { field: 'note' });
+  if (!note.ok) return refuseText(db, user.id, { surface: 'meetup_note', raw: b.note, error: `Note: ${note.reason}`, field: 'note' });
 
   const gate = await checkLocation(db, req.headers, user.id, { city: b.city });
   if (gate) return fail(gate.error, 403, { code: gate.code });

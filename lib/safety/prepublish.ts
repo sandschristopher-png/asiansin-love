@@ -47,6 +47,8 @@ const REASONS: Record<PrepublishCategory, string> = {
 /** Launch-specific payment and scam phrases (Philippines and Cambodia), on top of the master dictionary. */
 const PAYMENT_RULES: RegExp[] = [
   /\bg(?:e|ee)?\s*-?\s*[ck]ash\b/i,
+  // Phone credit: 'send me 500 pesos load'. Not 'send me a load of photos'.
+  /\bsend\s+me\s+(?:[a-z0-9]+\s+){0,3}load\b(?!\s+of\b)/i,
   // A demand, not a disclaimer: 'no money no meet'.
   /\bno\s+(?:money|g\s*-?\s*cash|cash|pay(?:ment)?|load|maya|allowance|deposit)\s*[,=]?\s*(?:means?\s+|then\s+)?no\s+(?:meet(?:s|up|ups|ing)?|date|deal|fun|honey|hang\s?out|reply|talk)\b/i,
   /\b(?:pay\s*pal|venmo|cash\s*app|zelle|revolut|payoneer|skrill|neteller|line\s?pay|prompt\s*pay)\b/i,
@@ -171,6 +173,9 @@ function withoutEveryday(text: string): string {
 function withoutDisclaimers(text: string): string {
   return DEMAND.test(text) ? text : text.replace(DISCLAIMER, ' ');
 }
+
+/** The text the rules judge: cleaned, without everyday phrases and disclaimers. */
+export const judgedText = (raw: unknown) => withoutDisclaimers(withoutEveryday(normalizeText(raw)));
 
 /** Looking for a partner. "Not looking for a girlfriend, just friends" is exactly what the board is for, so it passes. */
 const DATING_RULES: RegExp[] = [

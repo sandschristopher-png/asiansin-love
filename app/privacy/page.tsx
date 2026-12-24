@@ -42,6 +42,7 @@ const sections: LegalSection[] = [
             <strong>Technical:</strong> IP address, device and browser type, and security logs used to stop abuse. When you post or join a
             meetup we check which country your connection is in, and whether it is a VPN or proxy. If your
             card says you live there, we note the city on your card and the date, so a trip abroad does not lock you out.
+            If a post or note clearly asks for money or sex, we block it and keep a short copy for our safety records.
           </li>
         </ul>
       </>

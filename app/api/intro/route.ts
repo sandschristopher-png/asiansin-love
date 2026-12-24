@@ -1,6 +1,7 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
+import { refuseText } from '@/lib/server/textPause';
 import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { checkBirthYear } from '@/lib/birthYear';
@@ -51,9 +52,9 @@ export async function POST(req: Request) {
   if (!validLanguages(b.languages)) return fail('Pick up to 3 languages.', 400, { field: 'languages' });
 
   const name = prepublish(b.display_name, 'public', { maxLength: LIMITS.displayName });
-  if (!name.ok) return fail(`Name: ${name.reason}`, 400, { field: 'name' });
+  if (!name.ok) return refuseText(db, user.id, { surface: 'card_name', raw: b.display_name, error: `Name: ${name.reason}`, field: 'name' });
   const intro = prepublish(b.intro, 'public', { maxLength: LIMITS.intro });
-  if (!intro.ok) return fail(`Intro: ${intro.reason}`, 400, { field: 'intro' });
+  if (!intro.ok) return refuseText(db, user.id, { surface: 'card_intro', raw: b.intro, error: `Intro: ${intro.reason}`, field: 'intro' });
 
   let photo: string | null = null;
   if (b.photo_url != null && b.photo_url !== '') {

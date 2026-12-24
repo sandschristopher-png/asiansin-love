@@ -62,6 +62,7 @@ const sections: LegalSection[] = [
         <p>
           Met IRL counts come only from mutual check-ins during a meetup&apos;s time window and count once per pair per week. A host
           may mark an approved guest who did not check in as a no-show; two no-shows in 30 days pause seat requests for 7 days.
+          Asking members for money or sex twice within 30 days pauses your account for 24 hours.
           Trying to fake check-ins or no-shows is a violation of these terms.
         </p>
       </>

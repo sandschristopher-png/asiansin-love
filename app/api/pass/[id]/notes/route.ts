@@ -1,6 +1,7 @@
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { MASK, prepublish } from '@/lib/safety/prepublish';
+import { pausedNow, refuseText } from '@/lib/server/textPause';
 import { LIMITS } from '@/lib/markets';
 import { loadPass, passCode } from '@/lib/pass/server';
 import { notifyBoard } from '@/lib/board/notify';
@@ -15,11 +16,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const paused = await pausedNow(db, user.id);
+  if (paused) return paused;
   const b = await readJson<{ body?: unknown }>(req);
   if (!b) return fail('Invalid request.');
 
   const screened = prepublish(b.body, 'pass_note', { maxLength: LIMITS.passNote });
-  if (!screened.ok) return fail(screened.reason ?? "Please rephrase your note.", 400, { field: 'note' });
+  if (!screened.ok) return refuseText(db, user.id, { surface: 'pass_note', raw: b.body, error: screened.reason ?? 'Please rephrase your note.', field: 'note', mode: 'pass_note' });
 
   const { data: noteId, error } = await db.rpc('post_pass_note', { p_pass: id, p_sender: user.id, p_body: screened.text });
   if (error) {

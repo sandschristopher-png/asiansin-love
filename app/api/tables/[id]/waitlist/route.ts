@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { dbError, fail, isUuid, json, requireMember } from '@/lib/server/api';
 import { checkLocation } from '@/lib/server/locationCheck';
+import { pausedNow } from '@/lib/server/textPause';
 import { overLimit } from '@/lib/server/rateLimit';
 
 /** Join the waitlist of a full meetup (up to 2 people). Leaving it is DELETE /api/tables/[id]/seat. */
@@ -10,6 +11,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
+  const paused = await pausedNow(db, user.id);
+  if (paused) return paused;
   const limited = await overLimit(db, user.id, 'seat');
   if (limited) return limited;
   const gate = await checkLocation(db, req.headers, user.id, { id });
