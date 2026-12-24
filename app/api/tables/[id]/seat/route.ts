@@ -1,15 +1,18 @@
 import { NextResponse, after } from 'next/server';
 import { dbError, fail, isUuid, json, requireMember } from '@/lib/server/api';
+import { checkLocation } from '@/lib/server/locationCheck';
 import { boardName, notifyBoard } from '@/lib/board/notify';
 
 /** Ask for a seat. The host approves or declines; nothing is shared until then. */
-export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!isUuid(id)) return fail('Not found.', 404);
   const auth = await requireMember();
   if (auth instanceof NextResponse) return auth;
   const { user, db } = auth;
 
+  const gate = await checkLocation(db, req.headers, user.id, { id });
+  if (gate) return fail(gate.error, 403, { code: gate.code });
   const { data: requestId, error } = await db.rpc('request_seat', { p_user: user.id, p_table: id });
   if (error) {
     const e = dbError(error);

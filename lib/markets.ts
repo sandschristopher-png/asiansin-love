@@ -1,7 +1,7 @@
 /**
  * Launch markets and the fixed option lists of the Weekly Board. The single source for cities, districts, time slots,
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
- * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired one_on_one (scripts/test-board.mjs checks the two agree).
+ * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, (scripts/test-board.mjs checks the two agree).
  *
  * Launch scope: Philippines (Metro Manila, Cebu City) Cambodia (Phnom Penh) and Thailand (Bangkok). English only.
  * No imports, so server code, client code and the plain-node tests can all load it.
@@ -168,14 +168,14 @@ export const TIME_SLOTS = [
 ] as const;
 export type TimeSlot = (typeof TIME_SLOTS)[number]['key'];
 
-/** Sizes a host can pick, host included. The first one is the default. */
+/** Sizes a host can pick, host included. seats_for_group() in the database gives the same seat counts. */
 export const GROUP_SIZES = [
-  { key: 'small_5_6', label: 'Up to 6', seats: 6 },
+  { key: 'one_on_one', label: 'Just 2', seats: 2 },
   { key: 'small_3_4', label: 'Up to 4', seats: 4 },
+  { key: 'small_5_6', label: 'Up to 6', seats: 6 },
 ] as const;
 export type GroupSize = (typeof GROUP_SIZES)[number]['key'];
-/** What a stored meetup can hold: 'one_on_one' is retired for new posts, but older rows keep it. */
-export type StoredGroupSize = GroupSize | 'one_on_one';
+export const DEFAULT_GROUP_SIZE: GroupSize = 'small_5_6';
 
 /**
  * The one chip set for Intro Cards ("looking for", max 2) and Open Tables ("intent tag", one).
@@ -214,7 +214,7 @@ export const LIMITS = {
 export const label = {
   chip: (k: string) => CHIPS.find((c) => c.key === k)?.label ?? k,
   slot: (k: string) => TIME_SLOTS.find((s) => s.key === k)?.label ?? k,
-  group: (k: string) => (k === 'one_on_one' ? '2 people' : GROUP_SIZES.find((g) => g.key === k)?.label ?? k),
+  group: (k: string) => GROUP_SIZES.find((g) => g.key === k)?.label ?? k,
   opener: (k: string) => OPENERS.find((o) => o.key === k)?.label ?? k,
 };
 

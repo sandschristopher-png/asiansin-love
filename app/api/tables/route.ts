@@ -5,6 +5,7 @@ import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
 import { isRealDate } from '@/lib/board/expiry';
+import { checkLocation } from '@/lib/server/locationCheck';
 import { checkPlace } from '@/lib/board/place';
 
 export const runtime = 'nodejs';
@@ -61,6 +62,9 @@ export async function POST(req: Request) {
   if (title.text.length < 3) return fail('Give the meetup a short title.', 400, { field: 'title' });
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.tableNote, allowEmpty: true });
   if (!note.ok) return fail(`Note: ${note.reason}`, 400, { field: 'note' });
+
+  const gate = await checkLocation(db, req.headers, user.id, { city: b.city });
+  if (gate) return fail(gate.error, 403, { code: gate.code });
 
   const { data, error } = await db.rpc('create_hangout_table', {
     p_host: user.id,

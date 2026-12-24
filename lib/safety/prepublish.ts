@@ -45,7 +45,17 @@ const REASONS: Record<PrepublishCategory, string> = {
 
 /** Launch-specific payment and scam phrases (Philippines and Cambodia), on top of the master dictionary. */
 const PAYMENT_RULES: RegExp[] = [
-  /\bg\s*-?\s*cash\b/i,
+  /\bg\s*-?\s*[ck]ash\b/i,
+  /\b(?:pay\s*pal|venmo|cash\s*app|zelle|revolut|payoneer|skrill|neteller|line\s?pay|prompt\s*pay)\b/i,
+  // Cash App style tags and crypto wallet addresses.
+  /(?:^|\s)\$[a-z][a-z0-9_]{2,19}\b/i,
+  /\b(?:0x[a-f0-9]{40}|bc1[a-z0-9]{25,60})\b/i,
+  /\bT[1-9A-HJ-NP-Za-km-z]{33}\b/,
+  /\b(?:usdc|trc\s?-?20|erc\s?-?20|ethereum|litecoin|meta\s*mask|trust\s+wallet|seed\s+phrase)\b/i,
+  /\b(?:my|your|ur)\s+(?:e-?|crypto\s+)?wallet\s*(?:address|id|number|no\.|:)/i,
+  /\bbank\s+(?:transfer|details)\b/i,
+  /\b(?:send|need|buy)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:(?:steam|itunes|amazon|google\s*play|apple)\s+)?gift\s*cards?\b/i,
+  /\b(?:help|sponsor)\s+(?:me\s+)?(?:with\s+|pay\s+|cover\s+)?my\s+(?:rent|bills?|tuition|school\s+fees)\b/i,
   /\bpay\s*maya\b/i,
   /\b(?:via|thru|through|sa|send|sent|to|my|your)\s+maya\b/i,
   /\bmaya\s*(?:wallet|acct|account|number|no\.?|app|transfer|send)\b/i,
@@ -87,6 +97,36 @@ const HARASSMENT_RULES: RegExp[] = [
 const ROOM_RULES: RegExp[] = [
   /\b(?:come|come\s+(?:over|up|back)|meet(?:\s+(?:me|up))?|join\s+me|visit\s+me)\s+(?:to|in|at|sa)\s+my\s+(?:hotel\s+|bed)?room\b(?!\s+(?:escape|service))/i,
 ];
+
+/** Offering or asking for paid company. */
+const SOLICIT_RULES: RegExp[] = [
+  /\b(?:dm|pm|msg|message|ask\s+me)\s+(?:me\s+)?(?:for|about)\s+(?:my\s+)?(?:rates?|prices?|services?)\b/i,
+  /\bmy\s+(?:rates?|services?)\s+(?:is|are|starts?)\b/i,
+  /\brates?\s+(?:apply|negotiable)\b/i,
+  /\bpaid\s+(?:companion(?:ship)?|dates?|company|meet\s?-?ups?)\b/i,
+  /\bcompanion(?:ship)?\s+for\s+(?:the\s+night|hire|rent)\b/i,
+  /\b(?:rent|hire)\s+(?:an?\s+|me\s+as\s+(?:an?\s+)?|your\s+)?(?:girlfriend|boyfriend|companion|gf|bf)\b/i,
+];
+
+/**
+ * "No GCash please", "Not looking for sponsors", "Never send money to anyone": a host saying what they do not want. These
+ * are cut out before the money and solicitation rules run, so only the rest of the text is judged. A clause counts only
+ * when it ends right there, so "No GCash, PayPal me" and "No GCash but Maya works" are still caught by what follows.
+ * "No money no meet" is a demand, not a disclaimer, so nothing is cut from it.
+ */
+const REFUSED =
+  '(?:g\\s*-?\\s*cash|pay\\s*pal|venmo|cash\\s*app|zelle|maya|pay\\s*maya|crypto|bitcoin|payments?|money|loans?|investments?|solicit(?:ing|ation|ations)|sponsors?|sponsorships?|allowances?|hook\\s*-?ups?|escorts?|sugar\\s+(?:daddy|daddies|baby|babies)|sex|paid\\s+(?:companions?|dates?))';
+const DISCLAIMER = new RegExp(
+  `\\b(?:no|not|never|don['\u2019]?t|do\\s+not)\\s+(?:(?:please|looking|here|for|into|any|ask|asking|send|sending|accept|accepting)\\s+){0,4}${REFUSED}` +
+    `(?:(?:\\s*,\\s*${REFUSED})*\\s*,?\\s*(?:or|and|/|&)\\s*(?:any\\s+)?${REFUSED})?` +
+    `(?=\\s*(?:$|[.,;!)\\n]|(?:please|pls|thanks|thank\\s+you|here|allowed|needed|required|involved|at\\s+all|(?:to|from|between)\\s+(?:anyone|members|strangers|each\\s+other))(?=\\s*(?:$|[.,;!)\\n]))))`,
+  'gi',
+);
+const DEMAND = /\bno\s+(?:meet(?:s|up|ups|ing)?|show|date|deal|fun|honey|hang\s?out|reply|talk)\b/i;
+
+function withoutDisclaimers(text: string): string {
+  return DEMAND.test(text) ? text : text.replace(DISCLAIMER, ' ');
+}
 
 /** Looking for a partner. "Not looking for a girlfriend, just friends" is exactly what the board is for, so it passes. */
 const DATING_RULES: RegExp[] = [
@@ -144,14 +184,15 @@ export function prepublish(raw: unknown, mode: PrepublishMode, opts: { maxLength
   if (opts.maxLength && text.length > opts.maxLength) return fail('too_long', text);
 
   // Money and scams first: blocked in every mode.
-  if (anyMatch(PAYMENT_RULES, text)) return fail('payment', text);
+  const judged = withoutDisclaimers(text);
+  if (anyMatch(PAYMENT_RULES, judged)) return fail('payment', text);
 
-  const verdict = evaluateMasterSafety(text);
+  const verdict = evaluateMasterSafety(judged);
   const cats = new Set(verdict.categories);
   if (cats.has(0) || cats.has(1) || cats.has(2)) return fail('adult', text);
-  if (anyMatch(ROOM_RULES, text)) return fail('adult', text);
+  if (anyMatch(SOLICIT_RULES, judged) || anyMatch(ROOM_RULES, judged)) return fail('adult', text);
   if (cats.has(3)) return fail('payment', text);
-  if (cats.has(4) || anyMatch(HARASSMENT_RULES, text)) return fail('harassment', text);
+  if (cats.has(4) || anyMatch(HARASSMENT_RULES, judged)) return fail('harassment', text);
   if (anyMatch(DATING_RULES, text)) return fail('dating', text);
   // Named apps are an off-platform push everywhere. The master dictionary's softer contact cues ("my number is") block on
   // the public board, while in pass notes the detail itself is masked below instead.
@@ -159,7 +200,7 @@ export function prepublish(raw: unknown, mode: PrepublishMode, opts: { maxLength
 
   if (mode === 'public') {
     if (hasContact(text)) return fail('contact', text);
-    const bio = validateBio(text);
+    const bio = validateBio(judged);
     // "wa" is everyday Cebuano ("wa pa ko": not yet), not WhatsApp shorthand, on a Cebu board.
     const cebuanoWa = bio.category === 'messenger' && bio.match?.toLowerCase() === 'wa';
     if (!bio.ok && !cebuanoWa) {

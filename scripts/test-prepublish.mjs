@@ -116,6 +116,30 @@ for (const [t, category] of [
   check(`blocked in notes too: ${t}`, !note(t).ok);
 }
 
+// --- Payment apps, paid company, and disclaimers ----------------------------------------------------------------------------
+for (const t of [
+  'PayPal me', 'pay pal ok', 'Venmo is easiest', 'cash app ok', 'zelle works', 'Revolut works', 'LINE Pay ok', 'gkash accepted', 'tip $mike22', 'USDC only', 'Metamask',
+  'send to 0x52908400098527886E0F7030069857D2E4169EE7', 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE', 'my wallet address is below', 'bank transfer first', 'send gift cards', 'help me pay my rent',
+  'No GCash, PayPal me', 'No GCash but PayPal works', 'No PayPal, just send GCash', 'No GCash? Venmo then', 'No GCash, PayPal or Venmo works', 'No crypto. Send money to me', 'No money no meet, GCash first', 'No problem, send money',
+]) {
+  check(`blocks payment: ${t}`, pub(t).category === 'payment', JSON.stringify(pub(t)));
+  check(`blocks payment in notes too: ${t}`, !note(t).ok);
+}
+for (const t of ['DM for rates', 'message me about my services', 'my rate is 2k', 'rates apply', 'paid companion', 'companion for the night', 'rent a girlfriend', 'No hookups, sex only', 'No escorts, hookup tonight']) {
+  check(`blocks solicitation: ${t}`, ['adult', 'harassment'].includes(pub(t).category), JSON.stringify(pub(t)));
+  check(`blocks solicitation in notes too: ${t}`, !note(t).ok);
+}
+for (const t of [
+  'No GCash please', 'No payments, no GCash, no crypto.', 'No GCash, PayPal or Venmo.', 'Not looking for sponsors', 'No hookups, just friends', 'Never send money to anyone', "Please don't send money to anyone", 'No solicitation please',
+  'No money needed, just show up', 'Not here for hookups. Coffee and board games!', 'Everyone pays for their own coffee', 'Split the bill', 'Bring cash for the ferry', 'Cash only cafe', 'Entrance is 100 pesos',
+  'I lost my wallet here once', 'Wallet friendly lunch', 'Foot massage place after the hike', 'Just 2 of us for coffee', 'Ask for rates at the kayak shop', 'Bring $20 for lunch', 'Night market and drinks', 'My bank is near the park',
+]) {
+  check(`disclaimer or normal plan passes: ${t}`, pub(t).ok, pub(t).category);
+  check(`and in notes: ${t}`, note(t).ok, note(t).category);
+}
+check('a disclaimer does not hide a handle', pub('No GCash. Find me @coffee.tom').category === 'contact');
+check('a disclaimer is stored as written', pub('No GCash please').text === 'No GCash please');
+
 // --- Lengths and empties --------------------------------------------------------------------------------------------------------------------
 check('empty blocked', pub('   ').category === 'empty');
 check('empty allowed when optional', pub('', { allowEmpty: true }).ok);

@@ -3,6 +3,7 @@ import { sessionDb } from '@/lib/server/clients';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { safeReturnTo } from '@/lib/authRedirect';
 import { normalizeEmail } from '@/lib/authCode';
+import { checkBirthYear } from '@/lib/birthYear';
 import { joinMode } from '@/lib/joinMode';
 
 export const runtime = 'nodejs';
@@ -14,11 +15,13 @@ export const runtime = 'nodejs';
  * The code only appears if the Supabase "Magic Link" email template includes {{ .Token }}.
  */
 export async function POST(req: Request) {
-  const b = await readJson<{ email?: unknown; returnTo?: unknown; turnstile?: unknown; adult?: unknown; mode?: unknown }>(req);
+  const b = await readJson<{ email?: unknown; returnTo?: unknown; turnstile?: unknown; adult?: unknown; birthYear?: unknown; mode?: unknown }>(req);
   if (!b) return fail('Invalid request.');
   // Sign in mode has no 18+ box, so it never creates an account: a new address has to join first.
   const signin = joinMode(b.mode) === 'signin';
   if (!signin && b.adult !== true) return fail('Meet in Asia is for adults 18 and over.', 400, { field: 'adult' });
+  const born = signin ? null : checkBirthYear(b.birthYear, new Date());
+  if (born && !born.ok) return fail(born.error, 400, { field: 'birth' });
   const email = normalizeEmail(b.email);
   if (!email) return fail('Enter a valid email address.', 400, { field: 'email' });
 

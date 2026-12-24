@@ -145,7 +145,10 @@ check('local date in Phnom Penh before its midnight', expiry.localDate('phnom-pe
   check('no duplicates', !markets.validChipList(['coffee_hangouts', 'coffee_hangouts'], 2));
   check('valid pair', markets.validChipList(['new_in_town', 'activities_walks'], 2));
   check('languages max 3', !markets.validLanguages(['English', 'Tagalog', 'Cebuano', 'Khmer']) && markets.validLanguages(['Khmer']));
-  check('hosts pick up to 6 (default) or up to 4, and 1 on 1 is retired but still labelled', markets.GROUP_SIZES.map((g) => `${g.key}:${g.seats}`).join(',') === 'small_5_6:6,small_3_4:4' && !markets.isGroupSize('one_on_one') && markets.label.group('one_on_one') === '2 people');
+  check('hosts pick just 2, up to 4 or up to 6 (default)', markets.GROUP_SIZES.map((g) => `${g.key}:${g.label}:${g.seats}`).join(',') === 'one_on_one:Just 2:2,small_3_4:Up to 4:4,small_5_6:Up to 6:6' && markets.DEFAULT_GROUP_SIZE === 'small_5_6');
+  check('unknown sizes are refused', !markets.isGroupSize('small_7_8') && !markets.isGroupSize(6));
+  const tables = fs.readFileSync('supabase/migrations/20261218_04_tables.sql', 'utf8');
+  for (const g of markets.GROUP_SIZES) check(`SQL gives ${g.key} ${g.seats} seats`, tables.includes(`when '${g.key}' then ${g.seats}`));
   check('launch cities only', markets.CITY_SLUGS.join(',') === 'manila,cebu-city,phnom-penh,bangkok');
   check('district belongs to city', markets.isDistrictOf('cebu-city', 'IT Park') && !markets.isDistrictOf('manila', 'IT Park'));
   check('no coworking wording in chips', !/cowork/i.test(keys + labels));

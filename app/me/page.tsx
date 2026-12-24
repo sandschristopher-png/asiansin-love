@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { Bell, CalendarDays, MessageCircle, Ticket } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
 import { getMyCard, getTrust, signPhotos } from '@/lib/board/data';
+import { hasBirthYear } from '@/lib/server/birthYear';
 import { getMyBoard, type HostedTable } from '@/lib/board/me';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
 import { PREVIEW_VIEWER, previewMyBoard, previewMyCard, previewTrust } from '@/lib/board/previewMember';
@@ -89,9 +90,9 @@ export default async function MePage() {
   const user = preview ? PREVIEW_VIEWER : await currentUser();
   if (!user) redirect('/join?returnTo=%2Fme');
   const now = new Date();
-  const [card, trust, board] = preview
-    ? [previewMyCard(now), previewTrust(), previewMyBoard(now)]
-    : await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id)]);
+  const [card, trust, board, hasYear] = preview
+    ? [previewMyCard(now), previewTrust(), previewMyBoard(now), true]
+    : await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id), hasBirthYear(user.id)]);
   const photos = await signPhotos([card?.photo_url ?? null]);
   const live = card ? isIntroLive(card, now) : false;
   const left = card ? daysLeft(card, now) : 0;
@@ -134,6 +135,12 @@ export default async function MePage() {
         </div>
       </header>
 
+      {card && !hasYear && (
+        <p className="surface mb-6 p-4 text-sm text-ink" role="status">
+          Add your birth year to <a href="#card" className="link">your intro card</a> to host or join meetups.
+        </p>
+      )}
+
       {cooldown && (
         <p className="surface mb-6 p-4 text-sm text-ink" role="status">
           Seat requests are paused until <span className="num">{cooldown.slice(0, 10)}</span> after two no-shows in 30 days. You can still host and
@@ -169,7 +176,7 @@ export default async function MePage() {
             </div>
             {card && card.moderation_status === 'active' && <StillAroundButton live={live} />}
           </div>
-          <IntroCardEditor card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
+          <IntroCardEditor askBirthYear={!hasYear} card={card} photoUrl={card?.photo_url ? photos.get(card.photo_url) ?? null : null} />
         </section>
 
           <section id="updates" className="card order-1 scroll-mt-24 p-5 md:p-6 lg:order-none">

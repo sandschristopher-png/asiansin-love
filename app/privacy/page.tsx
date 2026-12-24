@@ -31,11 +31,16 @@ const sections: LegalSection[] = [
             reports. We never ask for or store your device location.
           </li>
           <li>
+            <strong>Birth year:</strong> the year only, to confirm you are an adult and keep hosts and guests within 20 years of
+            each other. Other members never see it.
+          </li>
+          <li>
             <strong>Billing:</strong> if you buy Local Pass, Stripe processes the payment. We store your Stripe customer and
             subscription ids, plan and renewal date, never your card number.
           </li>
           <li>
-            <strong>Technical:</strong> IP address, device and browser type, and security logs used to stop abuse.
+            <strong>Technical:</strong> IP address, device and browser type, and security logs used to stop abuse. When you post or join a
+            meetup we check which country your connection is in, and whether it is a VPN or proxy.
           </li>
         </ul>
       </>
@@ -86,6 +91,7 @@ const sections: LegalSection[] = [
           <li>LINE: sign-in when you choose Continue with LINE.</li>
           <li>Cloudflare Turnstile: bot checks on sign-up and posting forms.</li>
           <li>Stripe: Local Pass payments.</li>
+          <li>ipapi.is: looks up the country and type of connection for an IP address.</li>
         </ul>
         <p>We may also disclose information when the law requires it or to protect people from serious harm or fraud.</p>
       </>

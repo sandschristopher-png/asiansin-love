@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
-import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
+import { CHIPS, DEFAULT_GROUP_SIZE, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { isBookable } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
@@ -35,7 +35,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(initialPick.date);
   const [slot, setSlot] = useState<TimeSlot>(initialPick.slot);
-  const [group, setGroup] = useState<string>(GROUP_SIZES[0].key);
+  const [group, setGroup] = useState<string>(DEFAULT_GROUP_SIZE);
   const [intent, setIntent] = useState<string>('coffee_hangouts');
   const [note, setNote] = useState('');
   const [token, setToken] = useState<string | null>(null);

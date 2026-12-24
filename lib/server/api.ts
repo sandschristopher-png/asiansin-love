@@ -4,6 +4,7 @@
  */
 import { NextResponse } from 'next/server';
 import { currentUser, serviceDb, type SessionUser } from '@/lib/server/clients';
+import { ADULTS_ONLY, BIRTH_YEAR_INVALID } from '@/lib/birthYear';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -21,6 +22,12 @@ const MESSAGES: Record<string, string> = {
   ONE_ACTIVE_TABLE: 'You already host the maximum number of open meetups.',
   TABLE_NOT_OPEN: 'This meetup is no longer taking requests.',
   TABLE_FULL: 'This meetup is full.',
+  BIRTH_YEAR_REQUIRED: 'Add your birth year to your intro card on My board first.',
+  BIRTH_YEAR_INVALID,
+  ADULTS_ONLY,
+  HOST_AGE_MISSING: 'This meetup cannot take requests yet. The host still has to finish their intro card.',
+  GUEST_AGE_MISSING: 'This guest still has to finish their intro card, so they cannot be approved yet.',
+  AGE_GAP_TOO_WIDE: 'Hosts and guests need to be within 20 years of each other.',
   OWN_TABLE: 'You are hosting this meetup.',
   SEAT_COOLDOWN: 'Seat requests are paused for 7 days after two no-shows.',
   SEAT_ALREADY_REQUESTED: 'You already asked for a seat at this meetup.',

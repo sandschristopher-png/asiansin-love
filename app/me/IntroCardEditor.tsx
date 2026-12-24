@@ -8,9 +8,10 @@ import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { showBanner } from '@/lib/feedback/banner';
 import { postJson } from '@/lib/client/api';
 import { CHIPS, LANGUAGES, LIMITS, MARKETS, type CitySlug } from '@/lib/markets';
+import { BIRTH_YEAR_KEY, checkBirthYear } from '@/lib/birthYear';
 import type { IntroCardRow } from '@/lib/board/types';
 
-const FIELDS = ['name', 'city', 'district', 'status', 'looking', 'languages', 'intro', 'adult'] as const;
+const FIELDS = ['name', 'city', 'district', 'status', 'looking', 'languages', 'intro', 'birth', 'adult'] as const;
 type IntroField = (typeof FIELDS)[number];
 const isField = (f: string | undefined): f is IntroField => FIELDS.includes(f as IntroField);
 
@@ -62,7 +63,7 @@ async function preparePhoto(file: File): Promise<Blob> {
   throw new Error('size');
 }
 
-export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null; photoUrl: string | null }) {
+export function IntroCardEditor({ card, photoUrl, askBirthYear }: { card: IntroCardRow | null; photoUrl: string | null; askBirthYear: boolean }) {
   const router = useRouter();
   const [name, setName] = useState(card?.display_name ?? '');
   const [city, setCity] = useState<CitySlug>(card?.city ?? 'cebu-city');
@@ -93,6 +94,18 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       }
     };
   }, []);
+  const [birthYear, setBirthYear] = useState('');
+  // Typed on /join a moment ago in this browser: fill it in.
+  useEffect(() => {
+    if (!askBirthYear) return;
+    try {
+      const saved = localStorage.getItem(BIRTH_YEAR_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved) setBirthYear(saved);
+    } catch {
+      // storage unavailable: the member types it here
+    }
+  }, [askBirthYear]);
   const [adult, setAdult] = useState(Boolean(card));
   const [token, setToken] = useState<string | null>(null);
   const [tsKey, setTsKey] = useState(0);
@@ -132,6 +145,10 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
     if (looking.length === 0) return show('looking', 'Pick one or two');
     if (langs.length === 0) return show('languages', 'Pick at least one language');
     if (!intro.trim()) return show('intro', 'Write a short intro first');
+    if (askBirthYear) {
+      const born = checkBirthYear(birthYear, new Date());
+      if (!born.ok) return show('birth', born.error);
+    }
     if (!adult) return show('adult', "Please confirm you're 18+ first");
     setBusy('save');
     const activeToken = await ensureBotToken(token);
@@ -150,12 +167,18 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       intro,
       photo_url: photo,
       is_adult_confirmed: adult,
+      ...(askBirthYear ? { birth_year: birthYear } : {}),
       turnstile: activeToken,
     });
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);
     if (!r.ok) return isField(r.field) ? show(r.field, r.error) : setError(r.error);
+    try {
+      localStorage.removeItem(BIRTH_YEAR_KEY);
+    } catch {
+      // storage unavailable: nothing was kept
+    }
     if (card) showBanner({ title: 'Intro card saved' });
     else showBanner({ icon: 'card', title: 'Your card is live for 7 days', preview: 'Next: post a meetup', href: '/meetups/new' });
     router.refresh();
@@ -304,6 +327,24 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
           </span>
         </label>
       </FieldBubble>
+
+      {askBirthYear && (
+        <FieldBubble field="birth" nudge={nudge}>
+          <label className="block">
+            <span className="label">Birth year</span>
+            <input
+              className="field num sm:max-w-[200px]"
+              value={birthYear}
+              onChange={(e) => { setBirthYear(e.target.value.replace(/\D/g, '')); clear('birth'); }}
+              inputMode="numeric"
+              autoComplete="bday-year"
+              maxLength={4}
+              required
+            />
+            <span className="hint mt-1 block">Private, and saved once. Hosts and guests are always within 20 years of each other.</span>
+          </label>
+        </FieldBubble>
+      )}
 
       <FieldBubble field="adult" nudge={nudge} pointer={9}>
         <label className="flex items-start gap-2.5 text-sm text-ink">

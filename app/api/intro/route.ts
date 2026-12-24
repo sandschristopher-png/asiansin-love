@@ -1,8 +1,9 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { fail, json, readJson, requireMember } from '@/lib/server/api';
+import { dbError, fail, json, readJson, requireMember } from '@/lib/server/api';
 import { prepublish } from '@/lib/safety/prepublish';
 import { clientIp, verifyTurnstile } from '@/lib/turnstile';
+import { checkBirthYear } from '@/lib/birthYear';
 import { CHIPS, LIMITS, isCitySlug, isDistrictOf, validChipList, validLanguages } from '@/lib/markets';
 
 export const runtime = 'nodejs';
@@ -18,6 +19,8 @@ interface Body {
   intro?: unknown;
   photo_url?: unknown;
   is_adult_confirmed?: unknown;
+  /** Asked once, when none is stored yet. */
+  birth_year?: unknown;
   turnstile?: unknown;
 }
 
@@ -71,6 +74,22 @@ export async function POST(req: Request) {
     photo_url: photo,
     is_adult_confirmed: true,
   };
+
+  const { data: checks, error: checksError } = await db.from('member_checks').select('birth_year').eq('user_id', user.id).maybeSingle();
+  if (checksError) {
+    console.error('[intro] birth year lookup failed:', checksError.message);
+    return fail('Could not save your card. Please try again.', 500);
+  }
+  if (!checks?.birth_year) {
+    const born = checkBirthYear(b.birth_year, new Date());
+    if (!born.ok) return fail(born.error, 400, { field: 'birth' });
+    const { error: bornError } = await db.rpc('set_birth_year', { p_user: user.id, p_year: born.year });
+    if (bornError) {
+      const e = dbError(bornError);
+      if (e.code === 'UNKNOWN') console.error('[intro] birth year save failed:', bornError.message);
+      return fail(e.message, e.code === 'UNKNOWN' ? 500 : 400, { field: 'birth' });
+    }
+  }
 
   const { data: existing } = await db.from('intro_cards').select('user_id, photo_url, moderation_status').eq('user_id', user.id).maybeSingle();
   if (existing?.moderation_status === 'hidden') return fail('Your card is under review. Contact support if you think this is a mistake.', 403);

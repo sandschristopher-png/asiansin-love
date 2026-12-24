@@ -8,6 +8,7 @@ import { postJson } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
 import { isNativeApp } from '@/lib/nativeApp';
 import { startNativeOAuth } from '@/lib/nativeOAuth';
+import { BIRTH_YEAR_KEY, checkBirthYear } from '@/lib/birthYear';
 import { joinHref, type JoinMode } from '@/lib/joinMode';
 
 const GoogleIcon = () => (
@@ -26,7 +27,7 @@ const LineIcon = () => (
 );
 
 type OAuthProvider = 'google' | 'line';
-type JoinField = 'adult' | 'email';
+type JoinField = 'birth' | 'adult' | 'email';
 const ADULT_FIRST = "Please confirm you're 18+ first";
 const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: 'LINE' };
 
@@ -35,6 +36,7 @@ const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: '
 export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; returnTo: string | null; initialError: string | null }) {
   const signin = mode === 'signin';
   const [adult, setAdult] = useState(false);
+  const [birthYear, setBirthYear] = useState('');
   const [email, setEmail] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [tsKey, setTsKey] = useState(0);
@@ -83,8 +85,28 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     };
   }, []);
 
+  /** Joining needs an adult birth year and the 18+ box. The year waits in this browser for the intro card. */
+  const adultReady = () => {
+    if (signin) return true;
+    const born = checkBirthYear(birthYear, new Date());
+    if (!born.ok) {
+      show('birth', born.error);
+      return false;
+    }
+    if (!adult) {
+      show('adult', ADULT_FIRST);
+      return false;
+    }
+    try {
+      localStorage.setItem(BIRTH_YEAR_KEY, String(born.year));
+    } catch {
+      // storage unavailable: the intro card asks again
+    }
+    return true;
+  };
+
   const oauth = async (provider: OAuthProvider) => {
-    if (!signin && !adult) return show('adult', ADULT_FIRST);
+    if (!adultReady()) return;
     setBusy(provider);
     setError(null);
     const { error: err } = isNativeApp()
@@ -103,7 +125,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signin && !adult) return show('adult', ADULT_FIRST);
+    if (!adultReady()) return;
     if (!email.trim()) return show('email', 'Enter your email first');
     setBusy('email');
     setError(null);
@@ -112,11 +134,11 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
       setBusy(null);
       return setError('Please complete the bot check.');
     }
-    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult, mode });
+    const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult, birthYear, mode });
     setBusy(null);
     setToken(null);
     setTsKey((k) => k + 1);
-    if (!r.ok) return r.field === 'adult' || r.field === 'email' ? show(r.field, r.error) : setError(r.error);
+    if (!r.ok) return r.field === 'birth' || r.field === 'adult' || r.field === 'email' ? show(r.field, r.error) : setError(r.error);
     setCode('');
     setSent(true);
   };
@@ -181,6 +203,26 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
 
   return (
     <div className="space-y-5">
+      {!signin && (
+        <FieldBubble field="birth" nudge={nudge}>
+          <label className="block">
+            <span className="label">Birth year</span>
+            <input
+              className="field num"
+              value={birthYear}
+              onChange={(e) => {
+                setBirthYear(e.target.value.replace(/\D/g, ''));
+                clear('birth');
+              }}
+              inputMode="numeric"
+              autoComplete="bday-year"
+              maxLength={4}
+              required
+            />
+            <span className="hint mt-1 block">Private. Other members never see it.</span>
+          </label>
+        </FieldBubble>
+      )}
       {!signin && (
         <FieldBubble field="adult" nudge={nudge} pointer={9}>
           <label className="flex items-start gap-2.5 text-sm text-ink">

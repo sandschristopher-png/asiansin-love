@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { currentUser, serviceDb } from '@/lib/server/clients';
 import { getMyCard } from '@/lib/board/data';
 import { bookableDates } from '@/lib/board/expiry';
+import { hasBirthYear } from '@/lib/server/birthYear';
 import { memberHasLocalPass } from '@/lib/server/localPass';
 import { CITY_SLUGS, cityName, type CitySlug } from '@/lib/markets';
 import { PostMeetupForm } from './PostMeetupForm';
@@ -30,7 +31,18 @@ export default async function NewMeetupPage() {
     );
   }
 
-  const localPass = await memberHasLocalPass(user.id);
+  const [localPass, hasYear] = await Promise.all([memberHasLocalPass(user.id), hasBirthYear(user.id)]);
+  if (!hasYear) {
+    return (
+      <Shell>
+        <div className="surface space-y-3 p-6">
+          <h2 className="text-lg font-semibold">Add your birth year first</h2>
+          <p className="text-sm leading-relaxed text-ink-soft">Hosts and guests are always within 20 years of each other. Your birth year stays private.</p>
+          <Link href="/me#card" className="btn-primary">Open my intro card</Link>
+        </div>
+      </Shell>
+    );
+  }
   const cities: CitySlug[] = localPass ? [...CITY_SLUGS] : [card.city];
   const db = serviceDb();
   const { count } = db

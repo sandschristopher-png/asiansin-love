@@ -32,6 +32,7 @@
     "board:test": "node scripts/test-board.mjs",
     "brand:test": "node scripts/test-brand.mjs",
     "pass:test": "node scripts/test-pass.mjs",
+    "guardrails:test": "node scripts/test-guardrails.mjs",
     "prepublish:test": "node scripts/test-prepublish.mjs",
     "localpass:test": "node scripts/test-billing.mjs"
   },

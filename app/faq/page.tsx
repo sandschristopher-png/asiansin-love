@@ -15,10 +15,10 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   {
     id: 'what',
     q: 'What is Meet in Asia?',
-    a: 'A board for small public meetups of up to 6 people, or up to 4 if the host prefers. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
+    a: 'A board for small public meetups of up to 6 people. The host picks the size: just 2, up to 4, or up to 6. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
   },
   { id: 'cost', q: 'Is it free?', a: 'Yes. Browsing, posting a meetup, asking for a seat, and checking in are free. You can have one open meetup at a time.' },
-  { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our four cities.' },
+  { id: 'who', q: 'Who can join?', a: 'Adults who are living in or visiting one of our four cities. We ask for your birth year only, so you can join from January of the year after you turn 18. Hosts and guests are always within 20 years of each other.' },
   {
     id: 'dating',
     q: 'Is this a dating site?',
