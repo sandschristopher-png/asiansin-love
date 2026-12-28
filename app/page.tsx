@@ -85,16 +85,16 @@ export default async function Home() {
         </section>
       </HomeCityProvider>
 
-      {/* 3. How it works (paper): Camille with two friends at a restaurant table, uncropped 4:3 (her watch is on her left wrist, as in every photo), three steps beside her.
+      {/* 3. How it works (paper): the uncropped rooftop group photo (4:3), three steps beside it.
           Desktop rows alternate photo sides (hero right, then left, right, left); on phones every row is photo first. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-mat ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-steps ${FEATURE}`}>
             <Image
-              src="/images/hero/table-friends.webp"
-              alt="Camille and two friends smiling at a restaurant table with pizza, steak and salad"
-              width={2000}
-              height={1500}
+              src="/images/hero/rooftop-four.webp"
+              alt="Camille and three friends taking a selfie at a rooftop cafe at night, city lights behind them"
+              width={1152}
+              height={864}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={80}
@@ -146,15 +146,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. New faces, easy company (paper): the uncropped rooftop photo (4:3) to the left of the copy. */}
+      {/* 5. New faces, easy company (paper): Camille with two friends at a restaurant table, uncropped 4:3 (her watch is on her left wrist, as in every photo), to the left of the copy. */}
       <section className={`band-ground ${BAND}`}>
         <div className={`${WRAP} ${SPLIT}`}>
-          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-steps ${FEATURE}`}>
+          <Reveal variant="media" className={`relative w-full max-w-[520px] lg:max-w-[480px] lg:justify-self-end soft-mat ${FEATURE}`}>
             <Image
-              src="/images/hero/rooftop-four.webp"
-              alt="Camille and three friends taking a selfie at a rooftop cafe at night, city lights behind them"
-              width={1152}
-              height={864}
+              src="/images/hero/table-friends.webp"
+              alt="Camille and two friends smiling at a restaurant table with pizza, steak and salad"
+              width={2000}
+              height={1500}
               sizes="(min-width: 1024px) 480px, (min-width: 640px) 520px, 100vw"
               className="block h-auto w-full"
               quality={80}
