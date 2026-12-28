@@ -14,17 +14,8 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   viber: 'Viber',
 };
 
-/** Each app's own color, dark enough that its white icon stays clear (3:1 or better). */
-const BRAND_COLORS: Record<ChannelKey, string> = {
-  messenger: '#0084FF',
-  viber: '#7360F2',
-  whatsapp: '#1DA851',
-  telegram: '#2299D2',
-  line: '#05A648',
-};
-
-/** Official brand SVG glyphs: in the site accent (ink on hover) by default, with balanced editorial weight. */
-function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied'; className?: string }) {
+/** Official brand SVG glyphs and share/copy icons: monochrome site accent (ink on hover) with balanced editorial weight. */
+function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
   if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -57,6 +48,15 @@ function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent tra
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2.35c-5.38 0-9.4 3.55-9.4 8.78 0 2.58 1.07 4.82 2.9 6.32v3.2c0 .48.55.75.93.45l2.7-2.12c.91.22 1.88.34 2.87.34 5.38 0 9.4-3.56 9.4-8.79 0-5.22-4.02-8.18-9.4-8.18zm0 15.27c-.93 0-1.84-.12-2.68-.36a1.1 1.1 0 00-.98.19l-1.56 1.22v-1.76c0-.37-.17-.71-.46-.94-1.5-1.18-2.32-2.89-2.32-4.84 0-4.27 3.27-7.08 7.7-7.08s7.7 2.41 7.7 6.48c0 4.28-3.27 7.09-7.4 7.09zm4.18-4.27c-.35-.29-1.3-.87-1.66-1.01-.36-.14-.62-.12-.85.19-.22.3-.57.73-.72.87-.15.14-.31.17-.57.05a6.9 6.9 0 01-2.05-1.27 7.6 7.6 0 01-1.41-1.75c-.14-.26-.02-.4.12-.54.12-.12.27-.3.4-.46.13-.15.18-.26.27-.44.09-.18.04-.33-.02-.47-.06-.13-.58-1.42-.8-1.94-.2-.5-.42-.43-.58-.44h-.5c-.18 0-.46.06-.7.33-.24.26-.91.9-.91 2.18s.93 2.52 1.07 2.7c.13.18 1.84 2.81 4.46 3.94 1.65.72 2.31.78 3.13.65.51-.08 1.54-.63 1.75-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.58-.41zm-3.68-7.48a.52.52 0 000 1.04c2.12 0 3.84 1.72 3.84 3.84a.52.52 0 101.04 0 4.89 4.89 0 00-4.88-4.88zm0 1.92a.52.52 0 000 1.04c1.06 0 1.92.86 1.92 1.92a.52.52 0 101.04 0 2.96 2.96 0 00-2.96-2.96z" />
+      </svg>
+    );
+  }
+  if (kind === 'share') {
+    return (
+      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3v12" />
+        <path d="M7.5 7.5L12 3l4.5 4.5" />
+        <path d="M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5" />
       </svg>
     );
   }
@@ -161,23 +161,18 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
   }
 }
 
-const PILL =
-  'group inline-flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-accent-tint px-2 text-[12px] font-semibold text-ink transition-colors hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+const CHANNEL_BTN =
+  'group inline-flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-sage-line/45 bg-accent-tint px-2 text-[12px] font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
 const MAIN_BTN =
-  'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
 
-/** A 48px brand-colored square with a white 24px icon. It darkens a little on hover (no lifts on this site). */
-const ICON_BTN =
-  'inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-[12px] text-white transition-[filter] duration-200 hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2';
-
-/** Copy link and the phone's own share sheet first, then three messaging apps for the city. Shared by both share
- * places; `iconsOnly` shows the apps as large brand icons (the card on a meetup's page). */
-function ShareActions({ city, target, iconsOnly = false }: { city: string | null; iconsOnly?: boolean; target: () => { url: string; title: string; text: string } }) {
+/** Copy link and the device share sheet first, then three uniform monochrome messaging buttons for the city. Shared across board menus and meetup cards. */
+function ShareActions({ city, target }: { city: string | null; target: () => { url: string; title: string; text: string } }) {
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const hasNativeShare = useHasNativeShare();
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="flex gap-2">
         <button
           type="button"
@@ -207,26 +202,26 @@ function ShareActions({ city, target, iconsOnly = false }: { city: string | null
               }
             }}
           >
-            More apps
+            <ChannelIcon kind="share" />
+            <span>More apps</span>
           </button>
         )}
       </div>
-      <div className={iconsOnly ? 'flex justify-evenly pt-2' : 'flex gap-1.5'}>
+      <div className="grid grid-cols-3 gap-1.5">
         {channelsFor(city).map((ch) => (
           <button
             key={ch}
             type="button"
-            className={iconsOnly ? ICON_BTN : PILL}
-            style={iconsOnly ? { backgroundColor: BRAND_COLORS[ch] } : undefined}
-            aria-label={iconsOnly ? `Share on ${CHANNEL_LABELS[ch]}` : undefined}
-            title={iconsOnly ? `Share on ${CHANNEL_LABELS[ch]}` : undefined}
+            className={CHANNEL_BTN}
+            aria-label={`Share on ${CHANNEL_LABELS[ch]}`}
+            title={`Share on ${CHANNEL_LABELS[ch]}`}
             onClick={() => {
               const { url, text } = target();
               void triggerChannel(ch, url, text, setNote);
             }}
           >
-            <ChannelIcon kind={ch} className={iconsOnly ? 'h-6 w-6 flex-none' : undefined} />
-            {!iconsOnly && CHANNEL_LABELS[ch]}
+            <ChannelIcon kind={ch} />
+            <span>{CHANNEL_LABELS[ch]}</span>
           </button>
         ))}
       </div>
@@ -323,7 +318,7 @@ export function ShareBoardButton({
       </Sheet>
       {open && !asSheet && (
         <div
-          className={`motion-scale absolute z-30 mt-2 w-[min(312px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3 ${
+          className={`motion-scale absolute z-30 mt-2 w-[min(328px,calc(100vw-2.5rem))] rounded-[8px] border border-sage-line bg-white p-3.5 ${
             alignRight ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
@@ -357,7 +352,7 @@ export function ShareMeetupPanel({
   return (
     <div className="card space-y-3 p-5">
       <p className="text-sm font-semibold text-ink">Share this meetup</p>
-      <ShareActions city={city} target={target} iconsOnly />
+      <ShareActions city={city} target={target} />
     </div>
   );
 }
