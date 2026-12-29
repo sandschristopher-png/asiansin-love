@@ -100,7 +100,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Only what the site needs to work. No advertising, analytics or tracking cookies, ours or anyone else&apos;s. If you are
-          signed out and only browse, we set no cookies.
+          signed out and only browse, we set no cookies unless you choose a language or close the language banner.
         </p>
         <ul>
           <li>
@@ -114,6 +114,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Signed-in marker</strong> (mia_member): shows the right menu links. It holds no personal data and lasts as long as
             the sign-in.
+          </li>
+          <li>
+            <strong>Language</strong> (mia_lang): remembers the language you pick, or that you closed the language banner. Lasts one
+            year. If you are signed in, we also save the choice to your account so it follows you to other devices.
           </li>
           <li>
             <strong>Offline copy:</strong> your browser keeps images, fonts and an offline page so the site opens faster. It never holds
