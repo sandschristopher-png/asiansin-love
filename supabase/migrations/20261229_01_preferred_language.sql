@@ -1,4 +1,4 @@
--- NOT APPLIED YET. FOR REVIEW. The language a member picked on the site, so it follows them to another device.
+-- Applied to the live database on 2026-12-29. The language a member picked on the site, so it follows them to another device.
 -- Adds one empty column. null = has not chosen, so the site may still offer Khmer or Thai once.
 -- Written by POST /api/language. The site works without it: the choice is then kept on that browser only.
 -- Replaces 20261112_preferred_language.sql, which never ran on the live database. Safe to run again.
