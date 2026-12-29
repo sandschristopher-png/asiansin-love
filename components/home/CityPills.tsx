@@ -1,9 +1,10 @@
 'use client';
 
 import { useT } from '@/lib/i18n/siteClient';
-import { useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { m } from 'framer-motion';
 import { useHomeCity } from '@/components/home/HomeCity';
+import { TAB_ROW_EDGE, centerTab } from '@/components/site/useSlidingBar';
 import { EASE } from '@/components/motion/MotionProvider';
 import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
 
@@ -18,6 +19,11 @@ export function CityPills() {
   const t = useT();
   const listRef = useRef<HTMLDivElement>(null);
 
+  // `t` changes with the language, and so do the widths.
+  useEffect(() => {
+    centerTab(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-tab="${city}"]`), true);
+  }, [city, t]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = HERO_CITIES.findIndex((c) => c.key === city);
     const n = HERO_CITIES.length;
@@ -29,7 +35,7 @@ export function CityPills() {
   };
 
   return (
-    <div ref={listRef} role="tablist" aria-label={t('Choose your city')} className="relative flex w-fit max-w-full gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-8">
+    <div ref={listRef} role="tablist" aria-label={t('Choose your city')} className={`relative flex w-fit max-w-full gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-8 ${TAB_ROW_EDGE}`}>
       {HERO_CITIES.map((c) => {
         const on = c.key === city;
         return (
