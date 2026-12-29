@@ -26,17 +26,15 @@ eq('slots', siteParts('Read our <terms>Terms</terms>.'), [{ text: 'Read our ' },
 
 // Dates, times and counts, with the real dictionaries.
 const real = Object.fromEntries(SITE_LOCALES.filter((l) => l !== 'en').map((l) => [l, { locale: l, dict: JSON.parse(fs.readFileSync(`messages/site/${l}.json`, 'utf8')) }]));
-eq('fil date', siteText(real.fil, 'Fri 18 Dec'), 'Biy 18 Dis');
 eq('th date', siteText(real.th, 'Fri 18 Dec'), 'ศ. 18 ธ.ค.');
 eq('km date', siteText(real.km, '18 Dec'), '18 ធ្នូ');
 eq('May short and full differ', [siteText(real.th, '3 May'), siteText(real.th, 'May 2027')], ['3 พ.ค.', 'พฤษภาคม 2027']);
 eq('th 24-hour range', siteText(real.th, '12 to 5 PM'), '12:00–17:00');
 eq('km morning', siteText(real.km, '8 AM to 12 PM'), '8:00–12:00');
-eq('fil keeps AM and PM', siteText(real.fil, '5 to 10 PM'), '5 PM - 10 PM');
 eq('midnight', siteText(real.th, '12:30 AM'), '0:30');
 eq('day and time', siteText(real.th, 'Sun 27 Dec, 12 to 5 PM'), 'อา. 27 ธ.ค., 12:00–17:00');
-eq('counts', siteText(real.fil, '3 going (up to 6)'), '3 pupunta (max 6)');
-eq('refused text names its field', siteText(real.fil, 'Title: Write a few words first.'), 'Pamagat: Sumulat muna ng ilang salita.');
+eq('counts', siteText(real.th, '3 going (up to 6)'), 'ไป 3 คน (ไม่เกิน 6)');
+eq('refused text names its field', siteText(real.th, 'Title: Write a few words first.'), 'ชื่อมีตอัป: เขียนสักสองสามคำก่อน');
 eq('unknown text stays English', siteText(real.km, 'Sunset walk with 3 friends'), 'Sunset walk with 3 friends');
 for (const [l, site] of Object.entries(real)) {
   eq(`${l}: the short Post starts Post a meetup, so small phones can cut it`, siteText(site, 'Post a meetup').startsWith(siteText(site, 'Post')), true);
@@ -51,7 +49,8 @@ const arrive = (cookie, languages) => {
   return `${h.lang}${'data-lang-pending' in attrs ? ' pending' : ''}`;
 };
 eq('Thai browser', arrive('', ['th-TH', 'en-US']), 'th pending');
-eq('Tagalog code', arrive('', ['tl-PH']), 'fil pending');
+eq('Filipino phones read English', [arrive('', ['fil-PH', 'en-PH']), arrive('', ['tl-PH'])], ['en', 'en']);
+eq('an earlier choice of Filipino', arrive('mia_lang=fil', ['en-PH']), 'en');
 eq('Khmer', arrive('', ['km']), 'km pending');
 eq('English first', arrive('', ['en-US', 'th']), 'en');
 eq('unsupported, then Thai', arrive('', ['ja', 'th']), 'th pending');

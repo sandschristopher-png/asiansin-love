@@ -11,7 +11,7 @@
 import { LOCALES } from './config';
 
 /** The languages a visitor can pick, in the order the picker lists them. The other scaffolded locales are not offered yet. */
-export const SITE_LOCALES = ['en', 'km', 'th', 'fil'] as const satisfies readonly (typeof LOCALES)[number][];
+export const SITE_LOCALES = ['en', 'km', 'th'] as const satisfies readonly (typeof LOCALES)[number][];
 export type SiteLocale = (typeof SITE_LOCALES)[number];
 export const isSiteLocale = (v: unknown): v is SiteLocale => (SITE_LOCALES as readonly unknown[]).includes(v);
 
@@ -35,8 +35,6 @@ function find(dict: SiteDict, key: string): string | null {
   return typeof hit === 'string' && hit.trim() !== '' && siteTokens(hit) === siteTokens(bare(key)) ? hit : null;
 }
 
-/** Khmer and Thai write clock times on the 24-hour clock; Filipino keeps AM and PM. */
-const CLOCK_24: ReadonlySet<SiteLocale> = new Set(['km', 'th']);
 const TIME = String.raw`(\d{1,2})(?::(\d{2}))?`;
 const RANGE = new RegExp(`^${TIME}(?: (AM|PM))? to ${TIME} (AM|PM)$`);
 const CLOCK = new RegExp(`^${TIME} (AM|PM)$`);
@@ -45,13 +43,13 @@ const MONTH = /^(January|February|March|April|May|June|July|August|September|Oct
 /** Labels the server puts before the reason a text was refused. */
 const LABELLED = /^(Name|Intro|Title|Note|Place): (.+)$/;
 
-function clock({ locale }: Site, h: string, min: string | undefined, half: string): string {
-  if (!CLOCK_24.has(locale)) return `${h}${min ? `:${min}` : ''} ${half}`;
+/** Khmer and Thai write clock times on the 24-hour clock. */
+function clock(h: string, min: string | undefined, half: string): string {
   return `${(Number(h) % 12) + (half === 'PM' ? 12 : 0)}:${min ?? '00'}`;
 }
 
 /** Text the shared helpers have already put together in English (lib/board/format.ts and others), or null. */
-function formatted(site: Site, dict: SiteDict, s: string): string | null {
+function formatted(dict: SiteDict, s: string): string | null {
   const day = DAY.exec(s);
   if (day) {
     const [, weekday, date, month] = day;
@@ -67,13 +65,13 @@ function formatted(site: Site, dict: SiteDict, s: string): string | null {
   if (range) {
     const line = find(dict, '{from} to {to}');
     // "12 to 5 PM": the first half shares the second one's AM or PM.
-    return line && fill(line, { from: clock(site, range[1], range[2], range[3] ?? range[6]), to: clock(site, range[4], range[5], range[6]) });
+    return line && fill(line, { from: clock(range[1], range[2], range[3] ?? range[6]), to: clock(range[4], range[5], range[6]) });
   }
   const at = CLOCK.exec(s);
-  if (at) return clock(site, at[1], at[2], at[3]);
+  if (at) return clock(at[1], at[2], at[3]);
   const both = /^([^,]+), (.+)$/.exec(s);
   if (both && DAY.test(both[1]) && RANGE.test(both[2])) {
-    const [d, r] = [formatted(site, dict, both[1]), formatted(site, dict, both[2])];
+    const [d, r] = [formatted(dict, both[1]), formatted(dict, both[2])];
     return d && r && `${d}, ${r}`;
   }
   const labelled = LABELLED.exec(s);
@@ -97,7 +95,7 @@ function formatted(site: Site, dict: SiteDict, s: string): string | null {
 export function siteText(site: Site, text: string, vars?: SiteVars): string {
   const english = bare(text);
   if (!site.dict) return fill(english, vars);
-  return fill(find(site.dict, text) ?? formatted(site, site.dict, english) ?? english, vars);
+  return fill(find(site.dict, text) ?? formatted(site.dict, english) ?? english, vars);
 }
 
 export type SitePart = { text: string; slot?: string };

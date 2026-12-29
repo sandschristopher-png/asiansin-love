@@ -8,7 +8,6 @@ import { ENGLISH, isSiteLocale, siteText, type Site, type SiteDict, type SiteLoc
 const LOAD: Record<Exclude<SiteLocale, 'en'>, () => Promise<{ default: SiteDict }>> = {
   km: () => import('@/messages/site/km.json'),
   th: () => import('@/messages/site/th.json'),
-  fil: () => import('@/messages/site/fil.json'),
 };
 
 let site: Site = ENGLISH;

@@ -660,7 +660,7 @@ img,
 /* Saved public pages carry the signed-out links and the unfiltered board (components/site/EarlyState.tsx). */
 html[data-member] .auth-pending, html[data-filtered] .filter-pending { visibility: hidden; }
 
-/* Khmer, Thai and Filipino: the saved page is in English, so its text waits for the dictionary (EarlyState, siteClient.ts).
+/* Khmer and Thai: the saved page is in English, so its text waits for the dictionary (EarlyState, siteClient.ts).
    If that never arrives, the English page shows by itself. */
 html[data-lang-pending] :is(body > header, #main, body > footer) {
   animation: lang-wait step-end both;
@@ -670,7 +670,7 @@ html[data-lang-pending] :is(body > header, #main, body > footer) {
 @keyframes lang-wait { from { visibility: hidden; } to { visibility: visible; } }
 
 /* Khmer and Thai stack marks above and below the letters: tight headings would make them collide or be cut off, and
-   tracking pulls the marks off their letters. English and Filipino keep every value above. */
+   tracking pulls the marks off their letters. English keeps every value above. */
 :is(:lang(km), :lang(th)):not(.code, input) { letter-spacing: normal; }
 :is(h1, h2):lang(km) { line-height: 1.5; }
 :is(h1, h2):lang(th) { line-height: 1.35; }
