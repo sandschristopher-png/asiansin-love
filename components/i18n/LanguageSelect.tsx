@@ -22,20 +22,23 @@ export function LanguageSelect() {
   );
 }
 
-const SHORT: Record<SiteLocale, string> = { en: 'EN', km: 'ខ្មែរ', th: 'ไทย' };
-
-/** The same choice in the header: a globe with the current language beside it, shortened on phones and left out under 390px. The phone's own list opens on tap. */
+/** The same choice in the header: up to lg a round button like the menu's, from lg a plain link like the ones beside it, with the current language. The ring is for the keyboard only:
+ *  browsers count a tapped list as :focus-visible, so a tap or click is marked until the focus leaves or a key is pressed. */
 export function LanguageGlobe({ className = '' }: { className?: string }) {
   const { locale } = useSite();
   const t = useT();
   return (
-    <span className={`relative h-9 min-w-9 flex-none items-center justify-center gap-1.5 rounded-full text-[14px] font-medium leading-none text-ink-soft transition-colors focus-within:ring-2 focus-within:ring-accent hover:text-ink ${className}`}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-[18px] w-[18px]">
+    <span
+      onPointerDown={(e) => e.currentTarget.setAttribute('data-tapped', '')}
+      onKeyDown={(e) => e.currentTarget.removeAttribute('data-tapped')}
+      onBlur={(e) => e.currentTarget.removeAttribute('data-tapped')}
+      className={`relative h-9 w-9 flex-none items-center justify-center rounded-full bg-ink/[0.05] text-[14px] font-medium leading-none text-ink transition-colors hover:bg-ink/[0.08] [&:not([data-tapped]):has(:focus-visible)]:ring-2 [&:not([data-tapped]):has(:focus-visible)]:ring-accent lg:w-auto lg:gap-1.5 lg:bg-transparent lg:text-ink-soft lg:hover:bg-transparent lg:hover:text-ink ${className}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" className="h-4 w-4">
         <circle cx="12" cy="12" r="9" />
         <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
       </svg>
-      <span aria-hidden="true" lang={locale} className="hidden whitespace-nowrap min-[390px]:inline sm:hidden">{SHORT[locale]}</span>
-      <span aria-hidden="true" lang={locale} className="hidden whitespace-nowrap sm:inline">{LOCALE_LABELS[locale]}</span>
+      <span aria-hidden="true" lang={locale} className="hidden whitespace-nowrap lg:inline">{LOCALE_LABELS[locale]}</span>
       <select className="absolute inset-0 h-full w-full cursor-pointer appearance-none text-[16px] opacity-0" aria-label={t('Language')} value={locale} onChange={(e) => chooseSiteLocale(e.target.value as SiteLocale)}>
         {SITE_LOCALES.map((l) => (
           <option key={l} value={l} lang={l}>{LOCALE_LABELS[l]}</option>
