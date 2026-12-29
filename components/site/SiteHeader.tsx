@@ -51,7 +51,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-hairline/50 bg-canvas pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-4 px-5 sm:px-8">
-        <div className="flex flex-none items-center lg:w-[220px]">
+        <div className="flex flex-none items-center xl:w-[220px]">
           <Wordmark />
         </div>
 
@@ -61,7 +61,7 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <nav aria-label={t('Main')} className={`ml-auto hidden items-center gap-6 lg:flex ${pending}`}>
+        <nav aria-label={t('Main')} className={`ml-auto hidden items-center gap-6 lg:flex lg:pl-2 ${pending}`}>
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -80,12 +80,12 @@ export function SiteHeader() {
           )}
         </nav>
 
-        <div className="relative ml-auto flex items-center gap-2 lg:ml-6">
+        <div className="relative ml-auto flex items-center gap-2 lg:ml-2 lg:gap-6">
           {/* Where the row is too narrow for it, the choice is in the menu. */}
-          <LanguageGlobe className={`hidden lg:mr-3 ${signedIn ? 'sm:inline-flex' : 'min-[360px]:inline-flex'}`} />
+          <LanguageGlobe className={`hidden ${signedIn ? 'sm:block' : 'min-[360px]:block'}`} />
           <div className={`contents ${pending}`}>
           {!signedIn && (
-            <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
+            <Link href="/join?mode=signin" className="hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
               <T>Sign in</T>
             </Link>
           )}
