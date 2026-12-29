@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useAnimationControls } from 'framer-motion';
@@ -38,12 +39,14 @@ function Pill({ chats }: { chats: readonly ActiveChat[] }) {
   const latest = useChatPreview();
   const preview = latest && chats.some((c) => c.id === latest.passId) ? latest : null;
   const pop = useAnimationControls();
+  const t = useT();
   const dragged = useRef(false);
 
   // It opens the chat it is showing: the new message, then whatever is unread, then the last one opened, then the soonest.
   const chat = chats.find((c) => c.id === preview?.passId) ?? chats.find((c) => chatUnread(notices, c.id) > 0) ?? chats.find((c) => c.id === lastChatId()) ?? chats[0];
   const unread = chats.reduce((n, c) => n + chatUnread(notices, c.id), 0);
   const shownId = preview?.id;
+  const name = `${t('Group chat')}: ${chat.title}`;
 
   useEffect(() => {
     if (!shownId) return;
@@ -57,7 +60,7 @@ function Pill({ chats }: { chats: readonly ActiveChat[] }) {
         <m.button
           type="button"
           aria-haspopup="dialog"
-          aria-label={`Group chat: ${chat.title}${unread > 0 ? `, ${unread} unread` : ''}`}
+          aria-label={unread > 0 ? t('{label}, {n} unread', { label: name, n: unread }) : name}
           className="flex h-12 max-w-[calc(100vw-2.5rem)] cursor-pointer select-none items-center gap-2.5 rounded-full border border-sage-line bg-card px-4 text-[14px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           animate={pop}
           drag="y"

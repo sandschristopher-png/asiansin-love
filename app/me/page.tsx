@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -41,9 +42,9 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
   const requests = past ? t.requests.filter((r) => r.status === 'approved') : t.requests;
   const body = (
     <span className="min-w-0 space-y-1">
-      <span className="meta block text-ink-soft">{[cityName(t.city), fmtDate(t.event_date), slotTimes(t.time_slot)].join(' · ')}</span>
+      <span className="meta block text-ink-soft"><T>{cityName(t.city)}</T> · <T>{fmtDate(t.event_date)}</T> · <T>{slotTimes(t.time_slot)}</T></span>
       <span className="block text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink">{t.title}</span>
-      <span className="block text-[14px] text-muted">{live ? `${t.place} · ${status}` : t.place}</span>
+      <span className="block text-[14px] text-muted">{t.place}{live && <> · <T>{status}</T></>}</span>
     </span>
   );
   return (
@@ -51,17 +52,17 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
       {live ? (
         <Link href={`/meetups/${t.id}`} className="press group flex items-start justify-between gap-4 rounded-[8px]">
           {body}
-          <span className="flex-none text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline">Manage</span>
+          <span className="flex-none text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline"><T>Manage</T></span>
         </Link>
       ) : (
         <div className="flex items-start justify-between gap-4">
           {body}
-          <span className="flex-none text-[14px] font-medium text-muted">{past && t.status !== 'cancelled' ? 'Past' : status}</span>
+          <span className="flex-none text-[14px] font-medium text-muted"><T>{past && t.status !== 'cancelled' ? 'Past' : status}</T></span>
         </div>
       )}
       {(t.pass_id || live) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> Pass</Link>}
+          {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> <T>Pass</T></Link>}
           {t.pass_id && <ChatButton passId={t.pass_id} />}
           {live && !downToTwo && <MoveMeetup tableId={t.id} city={t.city} date={t.event_date} slot={t.time_slot as TimeSlot} />}
           {live && !downToTwo && <CancelMeetup tableId={t.id} />}
@@ -73,12 +74,12 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
             <li key={r.id} className="flex flex-col gap-3 py-3 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink">
-                  {r.name} <span className="font-normal text-muted">| {r.district}</span>{' '}
-                  <span className="num text-xs font-normal">Met IRL: {r.met_irl}</span>
+                  {r.name} <span className="font-normal text-muted">| <T>{r.district}</T></span>{' '}
+                  <span className="num text-xs font-normal"><T>{`Met IRL: ${r.met_irl}`}</T></span>
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-sm text-ink-soft">{r.intro}</p>
               </div>
-              {r.status === 'pending' ? <SeatDecision requestId={r.id} full={t.status === 'full'} /> : <span className="flex-none text-[13px] font-medium text-accent-strong">Approved</span>}
+              {r.status === 'pending' ? <SeatDecision requestId={r.id} full={t.status === 'full'} /> : <span className="flex-none text-[13px] font-medium text-accent-strong"><T>Approved</T></span>}
             </li>
           ))}
         </ul>
@@ -119,12 +120,12 @@ export default async function MePage() {
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
       <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">{card ? `Hi, ${card.display_name.split(/\s+/)[0]}` : 'Welcome to Meet in Asia'}</h1>
+          <h1 className="text-[32px] font-semibold tracking-[-0.02em]">{card ? <T vars={{ name: card.display_name.split(/\s+/)[0] }}>{'Hi, {name}'}</T> : <T>Welcome to Meet in Asia</T>}</h1>
           {stats.length > 0 && (
             <dl className="num flex flex-wrap gap-x-5 gap-y-1 text-sm">
               {stats.map((s) => (
                 <div key={s.label} className="flex gap-1.5">
-                  <dt className="text-muted">{s.label}</dt>
+                  <dt className="text-muted"><T>{s.label}</T></dt>
                   <dd className="font-semibold">{s.value}</dd>
                 </div>
               ))}
@@ -132,15 +133,16 @@ export default async function MePage() {
           )}
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>
-          {card && <Link href={`/members/${card.city}`} className="btn-secondary">Who is around</Link>}
+          <Link href="/meetups/new" className="btn-primary"><T>Post a meetup</T></Link>
+          {card && <Link href={`/members/${card.city}`} className="btn-secondary"><T>Who is around</T></Link>}
         </div>
       </header>
 
       {cooldown && (
         <p className="surface mb-6 p-4 text-sm text-ink" role="status">
-          Seat requests are paused until <span className="num">{cooldown.slice(0, 10)}</span> after two no-shows in 30 days. You can still host and
-          say hi.
+          <T vars={{ date: cooldown.slice(0, 10) }} slots={{ num: { className: 'num' } }}>
+            {'Seat requests are paused until <num>{date}</num> after two no-shows in 30 days. You can still host and say hi.'}
+          </T>
         </p>
       )}
 
@@ -159,15 +161,19 @@ export default async function MePage() {
         <section id="card" className="card min-w-0 scroll-mt-24 p-5 md:p-6">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold">Intro card</h2>
+              <h2 className="text-lg font-semibold"><T>Intro card</T></h2>
               <p className="mt-1 text-sm text-ink-soft">
-                {!card
-                  ? 'Post a card so hosts know who is asking for a seat. Visible to signed-in members only.'
-                  : live
-                    ? `Live in ${cityName(card.city)} for ${left} more ${left === 1 ? 'day' : 'days'}.`
-                    : card.moderation_status === 'hidden'
-                      ? 'Hidden while our team reviews a report.'
-                      : 'Hidden after 7 days. Tap Still around to show it again for 7 days.'}
+                <T tr={card ? { city: cityName(card.city) } : undefined} vars={{ n: left }}>
+                  {!card
+                    ? 'Post a card so hosts know who is asking for a seat. Visible to signed-in members only.'
+                    : live
+                      ? left === 1
+                        ? 'Live in {city} for {n} more day.'
+                        : 'Live in {city} for {n} more days.'
+                      : card.moderation_status === 'hidden'
+                        ? 'Hidden while our team reviews a report.'
+                        : 'Hidden after 7 days. Tap Still around to show it again for 7 days.'}
+                </T>
               </p>
             </div>
             {card && card.moderation_status === 'active' && <StillAroundButton live={live} />}
@@ -178,7 +184,7 @@ export default async function MePage() {
           <section id="updates" className="card order-1 scroll-mt-24 p-5 md:p-6 lg:order-none">
             <div className="flex min-h-10 items-center justify-between gap-3">
               <h2 className="flex items-center gap-3 text-lg font-semibold">
-                <span className="icon-circle" aria-hidden="true"><Bell className="h-4 w-4" /></span> Updates
+                <span className="icon-circle" aria-hidden="true"><Bell className="h-4 w-4" /></span> <T>Updates</T>
               </h2>
               <MarkAllRead initialUnread={board.notifications.filter((n) => !n.is_read).length} />
             </div>
@@ -186,7 +192,7 @@ export default async function MePage() {
           </section>
 
           <section className="order-2 flex flex-wrap items-center justify-between gap-x-4 px-5 text-sm md:px-6 lg:order-none">
-            <p className="text-muted">Signed in as {user.email ?? 'member'}</p>
+            <p className="text-muted">{user.email ? <T vars={{ email: user.email }}>{'Signed in as {email}'}</T> : <T>Signed in as member</T>}</p>
             <SignOutButton />
           </section>
         </div>
@@ -194,11 +200,11 @@ export default async function MePage() {
         <div className="min-w-0 space-y-6">
           <section id="meetups" className="card scroll-mt-24 p-5 md:p-6">
             <h2 id="requests" className="flex scroll-mt-24 items-center gap-3 text-lg font-semibold">
-              <span className="icon-circle" aria-hidden="true"><CalendarDays className="h-4 w-4" /></span> Meetups you host
+              <span className="icon-circle" aria-hidden="true"><CalendarDays className="h-4 w-4" /></span> <T>Meetups you host</T>
             </h2>
             {upcoming.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">
-                {past.length > 0 ? 'Nothing coming up.' : 'No meetup cards yet.'} One open meetup at a time is free, forever.
+                <T>{past.length > 0 ? 'Nothing coming up.' : 'No meetup cards yet.'}</T> <T>One open meetup at a time is free, forever.</T>
               </p>
             ) : (
               <ul className="mt-1">
@@ -209,7 +215,7 @@ export default async function MePage() {
             )}
             {past.length > 0 && (
               <details className="mt-4 border-t border-hairline/50 pt-3">
-                <summary className="num w-fit cursor-pointer rounded-[6px] py-1.5 text-sm font-medium text-muted hover:text-ink">Past meetups ({past.length})</summary>
+                <summary className="num w-fit cursor-pointer rounded-[6px] py-1.5 text-sm font-medium text-muted hover:text-ink"><T>{`Past meetups (${past.length})`}</T></summary>
                 <ul>
                   {past.map((t) => (
                     <HostedRow key={t.id} t={t} past />
@@ -221,19 +227,19 @@ export default async function MePage() {
 
           <section id="intros" className="card scroll-mt-24 p-5 md:p-6">
             <h2 className="flex items-center gap-3 text-lg font-semibold">
-              <span className="icon-circle" aria-hidden="true"><MessageCircle className="h-4 w-4" /></span> Hellos for you
+              <span className="icon-circle" aria-hidden="true"><MessageCircle className="h-4 w-4" /></span> <T>Hellos for you</T>
             </h2>
             {board.intros.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">No hellos waiting. Declining is silent; the sender is never told.</p>
+              <p className="mt-2 text-sm text-ink-soft"><T>No hellos waiting. Declining is silent; the sender is never told.</T></p>
             ) : (
               <ul className="mt-1">
                 {board.intros.map((i) => (
                   <li key={i.id} className="border-b border-hairline/50 flex flex-col gap-3 py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink">
-                        {i.name} <span className="font-normal text-muted">| {i.district}</span>
+                        {i.name} <span className="font-normal text-muted">| <T>{i.district}</T></span>
                       </p>
-                      <p className="mt-1 text-sm text-ink">&ldquo;{OPENERS.find((o) => o.key === i.opener)?.label}&rdquo;</p>
+                      <p className="mt-1 text-sm text-ink">&ldquo;<T>{OPENERS.find((o) => o.key === i.opener)?.label ?? ''}</T>&rdquo;</p>
                       {i.note && <p className="mt-1 text-sm text-ink-soft">{i.note}</p>}
                     </div>
                     <IntroResponse introId={i.id} />
@@ -245,18 +251,18 @@ export default async function MePage() {
 
           <section id="passes" className="card scroll-mt-24 p-5 md:p-6">
             <h2 className="flex items-center gap-3 text-lg font-semibold">
-              <span className="icon-circle" aria-hidden="true"><Ticket className="h-4 w-4" /></span> Meetup passes
+              <span className="icon-circle" aria-hidden="true"><Ticket className="h-4 w-4" /></span> <T>Meetup passes</T>
             </h2>
             {board.passes.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">Approved seats and accepted hellos show up here.</p>
+              <p className="mt-2 text-sm text-ink-soft"><T>Approved seats and accepted hellos show up here.</T></p>
             ) : (
               <ul className="mt-3 divide-y divide-hairline/50">
                 {board.passes.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 pb-3 sm:flex-nowrap sm:pb-0">
                     <Link href={`/pass/${p.id}`} className="block min-w-0 flex-1 basis-full py-3 hover:text-accent-strong sm:basis-auto">
-                      <span className="block text-sm font-semibold">{p.title}</span>
+                      <span className="block text-sm font-semibold">{p.kind === 'intro' ? <T>{p.title}</T> : p.title}</span>
                       <span className="num block text-xs text-ink-soft">
-                        {p.code ? <span className="code">{p.code}</span> : 'Intro'} | {p.starts_at ? fmtWhen(p.starts_at) : 'Time not set'} | with {p.with_names.join(', ') || 'your host'}
+                        {p.code ? <span className="code">{p.code}</span> : <T>Intro</T>} | <T>{fmtWhen(p.starts_at)}</T> | {p.with_names.length > 0 ? <T vars={{ names: p.with_names.join(', ') }}>{'with {names}'}</T> : <T>with your host</T>}
                       </span>
                     </Link>
                     <ChatButton passId={p.id} label={p.kind === 'table' ? undefined : 'Notes'} />
@@ -266,14 +272,14 @@ export default async function MePage() {
             )}
             {board.requests.filter((r) => r.status === 'pending' || r.status === 'waitlisted').length > 0 && (
               <div className="mt-4 border-t border-hairline/50 pt-3">
-                <h3 className="text-sm font-semibold">Seats you asked for</h3>
+                <h3 className="text-sm font-semibold"><T>Seats you asked for</T></h3>
                 <ul className="mt-2 space-y-1.5">
                   {board.requests
                     .filter((r) => r.status === 'pending' || r.status === 'waitlisted')
                     .map((r) => (
                       <li key={r.table_id} className="text-sm">
                         <Link href={`/meetups/${r.table_id}`} className="link-quiet">{r.title}</Link>{' '}
-                        <span className="text-xs text-muted"><span className="code">{r.code}</span> | {r.status === 'waitlisted' ? 'on the waitlist' : 'waiting'}</span>
+                        <span className="text-xs text-muted"><span className="code">{r.code}</span> | <T>{r.status === 'waitlisted' ? 'on the waitlist' : 'waiting'}</T></span>
                       </li>
                     ))}
                 </ul>
@@ -287,9 +293,10 @@ export default async function MePage() {
             <section id="local-pass" className="surface scroll-mt-24 p-5">
               <h2 className="text-lg font-semibold">{LOCAL_PASS_NAME}</h2>
               <p className="mt-2 text-sm text-ink-soft">
-                Active{board.subscription?.plan ? `, ${board.subscription.plan}` : ''}.{' '}
-                {board.subscription?.current_period_end &&
-                  `${board.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} on ${board.subscription.current_period_end.slice(0, 10)}.`}
+                <T>{board.subscription?.plan === 'monthly' ? 'Active, monthly.' : board.subscription?.plan === 'annual' ? 'Active, annual.' : 'Active.'}</T>{' '}
+                {board.subscription?.current_period_end && (
+                  <T vars={{ date: board.subscription.current_period_end.slice(0, 10) }}>{board.subscription.cancel_at_period_end ? 'Ends on {date}.' : 'Renews on {date}.'}</T>
+                )}
               </p>
               {!native && (
                 <WebOnly>

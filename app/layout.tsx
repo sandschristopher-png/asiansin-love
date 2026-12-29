@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import { LiveAlerts } from '@/components/feedback/LiveAlerts';
 import { ChatHost } from '@/components/chat/ChatHost';
 import { TopBanner } from '@/components/feedback/TopBanner';
@@ -91,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EarlyState />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
-          Skip to content
+          <T>Skip to content</T>
         </a>
         <MotionProvider>
           <SiteHeader />

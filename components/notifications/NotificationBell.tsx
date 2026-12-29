@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -15,6 +17,7 @@ import { refreshNotices } from '@/lib/client/notices';
 export function NotificationBell() {
   const pathname = usePathname();
   const { unread } = useNotices();
+  const t = useT();
   // The list belongs to the page it was opened on, so it closes by itself on navigation.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -56,7 +59,7 @@ export function NotificationBell() {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={unread > 0 ? `Updates, ${unread} unread` : 'Updates'}
+        aria-label={unread > 0 ? t('{label}, {n} unread', { label: t('Updates'), n: unread }) : t('Updates')}
         aria-expanded={open}
         onClick={() => {
           setOpenOn(open ? null : pathname);
@@ -72,13 +75,13 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <section aria-label="Updates" className="motion-scale absolute right-0 top-[calc(100%+10px)] z-50 max-h-[min(440px,70vh)] w-[min(340px,calc(100vw-2.5rem))] origin-top-right overflow-y-auto overscroll-contain rounded-[8px] border border-sage-line bg-white p-4">
+        <section aria-label={t('Updates')} className="motion-scale absolute right-0 top-[calc(100%+10px)] z-50 max-h-[min(440px,70vh)] w-[min(340px,calc(100vw-2.5rem))] origin-top-right overflow-y-auto overscroll-contain rounded-[8px] border border-sage-line bg-white p-4">
           <div className="flex min-h-10 items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-ink">Updates</h2>
+            <h2 className="text-[15px] font-semibold text-ink"><T>Updates</T></h2>
             <MarkAllRead />
           </div>
           <NoticeList onOpen={() => setOpenOn(null)} />
-          <Link href="/me#updates" onClick={() => setOpenOn(null)} className="link-quiet mt-3 inline-block text-[13px]">Open My board</Link>
+          <Link href="/me#updates" onClick={() => setOpenOn(null)} className="link-quiet mt-3 inline-block text-[13px]"><T>Open My board</T></Link>
         </section>
       )}
     </div>

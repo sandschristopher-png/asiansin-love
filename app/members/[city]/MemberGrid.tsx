@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useState } from 'react';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
@@ -23,6 +25,7 @@ export function MemberGrid({ members, me }: { members: MemberCard[]; me: string 
 }
 
 function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBlocked: () => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const first = m.display_name.split(/\s+/)[0];
   return (
@@ -35,7 +38,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={m.photo}
-                alt={`${first}'s photo`}
+                alt={t("{name}'s photo", { name: first })}
                 className="h-full w-full object-cover"
                 loading="lazy"
                 draggable={false}
@@ -52,27 +55,28 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
         <div className="min-w-0 space-y-1">
           <h3 className="text-[17px] font-semibold text-ink">{m.display_name}</h3>
           <p className="text-sm text-ink-soft">
-            {m.district} | {m.status === 'visiting' ? `Visiting${m.visiting_month ? ` in ${fmtMonth(m.visiting_month)}` : ''}` : 'Living here'}
+            <T>{m.district}</T> |{' '}
+            {m.status === 'visiting' && m.visiting_month ? <T tr={{ month: fmtMonth(m.visiting_month) }}>{'Visiting in {month}'}</T> : <T>{m.status === 'visiting' ? 'Visiting' : 'Living here'}</T>}
           </p>
-          <p className="num text-xs text-muted">{m.met_irl >= 1 ? `Met IRL: ${m.met_irl}` : 'New member'}</p>
+          <p className="num text-xs text-muted"><T>{m.met_irl >= 1 ? `Met IRL: ${m.met_irl}` : 'New member'}</T></p>
         </div>
       </div>
       <div className="flex-1 space-y-3 px-4 pb-4">
         <p className="text-sm leading-relaxed text-ink">{m.intro}</p>
         <p className="text-[13px] font-medium leading-relaxed text-ink-soft">
-          <span className="text-accent-strong">{m.looking_for.map((c) => label.chip(c)).join(' · ')}</span>
+          <span className="text-accent-strong">{m.looking_for.map((c) => t(label.chip(c))).join(' · ')}</span>
           {' · '}
-          {m.languages.join(' · ')}
+          {m.languages.map((l) => t(l)).join(' · ')}
         </p>
       </div>
       <div className="space-y-3 border-t border-hairline/50 px-4 py-3">
         {self ? (
-          <p className="text-xs text-muted">This is your card.</p>
+          <p className="text-xs text-muted"><T>This is your card.</T></p>
         ) : open ? (
           <SayHi to={m.user_id} name={first} onClose={() => setOpen(false)} />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>Say hi</button>
+            <button type="button" className="btn-secondary" onClick={() => setOpen(true)}><T>Say hi</T></button>
             <ReportButton kind="intro_card" target={m.user_id} memberLabel={first} quiet onDone={({ blocked }) => blocked && onBlocked()} />
           </div>
         )}
@@ -82,6 +86,7 @@ function MemberTile({ m, self, onBlocked }: { m: MemberCard; self: boolean; onBl
 }
 
 function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () => void }) {
+  const t = useT();
   const [opener, setOpener] = useState<string>(OPENERS[0].key);
   const [note, setNote] = useState('');
   const [token, setToken] = useState<string | null>(null);
@@ -97,13 +102,13 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
       setBusy(false);
-      return setError('Please complete the bot check.');
+      return setError(t('Please complete the bot check.'));
     }
     const r = await postJson('/api/say-hi', { recipient: to, opener, note, turnstile: activeToken });
     setBusy(false);
     if (!r.ok) {
       if (r.field === 'note') show('note', r.error);
-      else setError(r.code === 'INTRO_CARD_REQUIRED' ? 'Post your intro card on My board first.' : r.error);
+      else setError(r.code === 'INTRO_CARD_REQUIRED' ? t('Post your intro card on My board first.') : r.error);
       setToken(null);
       setTsKey((k) => k + 1);
       return;
@@ -111,22 +116,22 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
     setSent(true);
   };
 
-  if (sent) return <p className="text-sm text-ink" role="status">Hello sent. If {name} accepts, you both get a meetup pass to pick a public place.</p>;
+  if (sent) return <p className="text-sm text-ink" role="status"><T vars={{ name }}>{'Hello sent. If {name} accepts, you both get a meetup pass to pick a public place.'}</T></p>;
 
   return (
     <div className="space-y-3">
       <fieldset className="space-y-1.5">
-        <legend className="label">Say hi to {name}</legend>
+        <legend className="label"><T vars={{ name }}>{'Say hi to {name}'}</T></legend>
         {OPENERS.map((o) => (
           <label key={o.key} className="flex items-center gap-2 text-sm text-ink">
             <input type="radio" name={`opener-${to}`} checked={opener === o.key} onChange={() => setOpener(o.key)} className="accent-accent" />
-            {o.label}
+            <T>{o.label}</T>
           </label>
         ))}
       </fieldset>
       <FieldBubble field="note" nudge={nudge}>
         <label className="block">
-          <span className="label">Add a short note (optional)</span>
+          <span className="label"><T>Add a short note (optional)</T></span>
           <textarea className="field min-h-[64px]" maxLength={LIMITS.sayHiNote} value={note} onChange={(e) => { setNote(e.target.value); clear('note'); }} />
           <span className="hint num">{note.length}/{LIMITS.sayHiNote}</span>
         </label>
@@ -134,10 +139,10 @@ function SayHi({ to, name, onClose }: { to: string; name: string; onClose: () =>
       <Turnstile key={tsKey} onToken={setToken} />
       {error && <p className="text-sm text-danger" role="alert">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" className="btn-primary" disabled={busy} onClick={send}>{busy ? 'Sending' : 'Send hello'}</button>
-        <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn-primary" disabled={busy} onClick={send}><T>{busy ? 'Sending' : 'Send hello'}</T></button>
+        <button type="button" className="btn-secondary" onClick={onClose}><T>Cancel</T></button>
       </div>
-      <p className="hint">3 hellos a day. Links, handles and contact details are blocked.</p>
+      <p className="hint"><T>3 hellos a day. Links, handles and contact details are blocked.</T></p>
     </div>
   );
 }

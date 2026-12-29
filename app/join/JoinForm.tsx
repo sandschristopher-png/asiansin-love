@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
@@ -33,6 +35,7 @@ const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', line: '
  * Sign in mode uses the same handlers without the 18+ box, and its email code only goes to an address that already has an account. */
 export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; returnTo: string | null; initialError: string | null }) {
   const signin = mode === 'signin';
+  const t = useT();
   const [adult, setAdult] = useState(false);
   const [email, setEmail] = useState('');
   const [token, setToken] = useState<string | null>(null);
@@ -76,7 +79,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
   }, []);
 
   const oauth = async (provider: OAuthProvider) => {
-    if (!signin && !adult) return show('adult', ADULT_FIRST);
+    if (!signin && !adult) return show('adult', t(ADULT_FIRST));
     setBusy(provider);
     setError(null);
     const start = async () => {
@@ -88,21 +91,21 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     const { error: err } = isNativeApp() ? await startNativeOAuth(provider, returnTo) : await start();
     if (err) {
       const name = PROVIDER_NAME[provider];
-      setError(/provider is not enabled/i.test(err.message) ? `${name} sign-in is not available right now. Use email instead.` : `Could not start ${name} sign-in.`);
+      setError(/provider is not enabled/i.test(err.message) ? t('{name} sign-in is not available right now. Use email instead.', { name }) : t('Could not start {name} sign-in.', { name }));
       setBusy(null);
     }
   };
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signin && !adult) return show('adult', ADULT_FIRST);
-    if (!email.trim()) return show('email', 'Enter your email first');
+    if (!signin && !adult) return show('adult', t(ADULT_FIRST));
+    if (!email.trim()) return show('email', t('Enter your email first'));
     setBusy('email');
     setError(null);
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
       setBusy(null);
-      return setError('Please complete the bot check.');
+      return setError(t('Please complete the bot check.'));
     }
     const r = await postJson('/api/auth/magic-link', { email, returnTo, turnstile: activeToken, adult, mode });
     setBusy(null);
@@ -131,16 +134,19 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
     return (
       <div className="motion-rise space-y-4">
         <div className="space-y-2" role="status">
-          <p className="text-[15px] font-semibold text-ink">Code sent</p>
-          <h2 className="text-lg font-semibold">Check your email</h2>
+          <p className="text-[15px] font-semibold text-ink"><T>Code sent</T></p>
+          <h2 className="text-lg font-semibold"><T>Check your email</T></h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            {signin ? 'If this email has an account, we sent a 6-digit code to ' : 'We sent a 6-digit code to '}
-            <span className="font-semibold text-ink">{email.trim()}</span>. It expires in one hour.
+            <T vars={{ email: email.trim() }} slots={{ b: { className: 'font-semibold text-ink' } }}>
+              {signin
+                ? 'If this email has an account, we sent a 6-digit code to <b>{email}</b>. It expires in one hour.'
+                : 'We sent a 6-digit code to <b>{email}</b>. It expires in one hour.'}
+            </T>
           </p>
         </div>
         <form onSubmit={verifyCode} className="space-y-3" noValidate>
           <label className="block">
-            <span className="label">Verification code</span>
+            <span className="label"><T>Verification code</T></span>
             <input
               className="field num text-[18px] tracking-[0.3em]"
               value={code}
@@ -153,10 +159,10 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
             />
           </label>
           <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null || digits.length < 6}>
-            {busy === 'email' ? 'Checking' : 'Verify and continue'}
+            <T>{busy === 'email' ? 'Checking' : 'Verify and continue'}</T>
           </button>
         </form>
-        {error && <p className="motion-fade text-sm text-danger" role="alert">{error}</p>}
+        {error && <p className="motion-fade text-sm text-danger" role="alert">{t(error)}</p>}
         <button
           type="button"
           className="btn-quiet"
@@ -165,7 +171,7 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
             setError(null);
           }}
         >
-          Use a different email or send a new code
+          <T>Use a different email or send a new code</T>
         </button>
       </div>
     );
@@ -186,7 +192,9 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
               className="check mt-px"
             />
             <span>
-              I am 18 or older and agree to the <a href="/terms" className="link">Terms</a> and <a href="/privacy" className="link">Privacy Policy</a>.
+              <T slots={{ terms: { href: '/terms', className: 'link' }, privacy: { href: '/privacy', className: 'link' } }}>
+                {'I am 18 or older and agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.'}
+              </T>
             </span>
           </label>
         </FieldBubble>
@@ -194,20 +202,20 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
       <div className="space-y-3">
         <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('google')}>
           <GoogleIcon />
-          {busy === 'google' ? 'Opening Google' : 'Continue with Google'}
+          <T>{busy === 'google' ? 'Opening Google' : 'Continue with Google'}</T>
         </button>
         <button type="button" className="btn-tint w-full justify-center" disabled={busy !== null} onClick={() => oauth('line')}>
           <LineIcon />
-          {busy === 'line' ? 'Opening LINE' : 'Continue with LINE'}
+          <T>{busy === 'line' ? 'Opening LINE' : 'Continue with LINE'}</T>
         </button>
       </div>
       <div className="flex items-center gap-3 text-xs text-muted" aria-hidden>
-        <span className="h-px flex-1 bg-sage-line/60" /> or <span className="h-px flex-1 bg-sage-line/60" />
+        <span className="h-px flex-1 bg-sage-line/60" /> <T>or</T> <span className="h-px flex-1 bg-sage-line/60" />
       </div>
       <form onSubmit={sendCode} className="space-y-3" noValidate>
         <FieldBubble field="email" nudge={nudge}>
           <label className="block">
-            <span className="label">Email</span>
+            <span className="label"><T>Email</T></span>
             <input
               type="email"
               className="field"
@@ -224,13 +232,13 @@ export function JoinForm({ mode, returnTo, initialError }: { mode: JoinMode; ret
         </FieldBubble>
         <Turnstile key={tsKey} onToken={setToken} />
         <button type="submit" className="btn-primary w-full justify-center" disabled={busy !== null}>
-          {busy === 'email' ? 'Sending' : 'Send verification code'}
+          <T>{busy === 'email' ? 'Sending' : 'Send verification code'}</T>
         </button>
       </form>
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert">{t(error)}</p>}
       <p className="text-sm text-ink-soft">
-        {signin ? 'New here? ' : 'Already have an account? '}
-        <Link href={joinHref(signin ? 'join' : 'signin', returnTo)} className="link">{signin ? 'Join the board' : 'Sign in'}</Link>
+        <T>{signin ? 'New here?' : 'Already have an account?'}</T>{' '}
+        <Link href={joinHref(signin ? 'join' : 'signin', returnTo)} className="link"><T>{signin ? 'Join the board' : 'Sign in'}</T></Link>
       </p>
     </div>
   );

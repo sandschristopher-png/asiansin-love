@@ -3,7 +3,8 @@
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
  * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired one_on_one (scripts/test-board.mjs checks the two agree).
  *
- * Launch scope: Philippines (Metro Manila, Cebu City) Cambodia (Phnom Penh) and Thailand (Bangkok). English only.
+ * Launch scope: Philippines (Metro Manila, Cebu City) Cambodia (Phnom Penh) and Thailand (Bangkok). The copy here is
+ * English; translations are looked up by it (lib/i18n/site.ts).
  * No imports, so server code, client code and the plain-node tests can all load it.
  */
 

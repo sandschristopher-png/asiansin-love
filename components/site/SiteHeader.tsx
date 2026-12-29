@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -24,6 +26,7 @@ const LINKS = [
  */
 export function SiteHeader() {
   const session = useSignedIn();
+  const t = useT();
   const signedIn = session === true;
   // Until the page wakes up, a member sees a blank here instead of Join (globals.css).
   const pending = session === null ? 'auth-pending' : '';
@@ -37,7 +40,9 @@ export function SiteHeader() {
       return next ? pathname : null;
     });
 
-  const cta = signedIn ? { href: '/meetups/new', label: 'Post', rest: ' a meetup' } : { href: '/join', label: 'Join', rest: '' };
+  // The short label starts the long one in every language, so the rest can be left out on small phones.
+  const [post, postLong] = [t('Post'), t('Post a meetup')];
+  const cta = signedIn ? { href: '/meetups/new', label: post, rest: postLong.startsWith(post) ? postLong.slice(post.length) : '' } : { href: '/join', label: t('Join'), rest: '' };
   // Pages with their own solid Post a meetup button (or the form itself), so the header does not repeat it.
   const ownPost = pathname === '/' || pathname === '/me' || pathname === '/meetups' || pathname === '/meetups/new' || pathname.startsWith('/cities/') || pathname.startsWith('/members/');
   const showCta = !(signedIn && ownPost);
@@ -56,7 +61,7 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <nav aria-label="Main" className={`ml-auto hidden items-center gap-6 lg:flex ${pending}`}>
+        <nav aria-label={t('Main')} className={`ml-auto hidden items-center gap-6 lg:flex ${pending}`}>
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -65,12 +70,12 @@ export function SiteHeader() {
               aria-current={active(l.href) ? 'page' : undefined}
               className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
             >
-              {l.label}
+              <T>{l.label}</T>
             </Link>
           ))}
           {signedIn && (
             <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
-              My board
+              <T>My board</T>
             </Link>
           )}
         </nav>
@@ -79,7 +84,7 @@ export function SiteHeader() {
           <div className={`contents ${pending}`}>
           {!signedIn && (
             <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
-              Sign in
+              <T>Sign in</T>
             </Link>
           )}
           {showCta && (
@@ -93,7 +98,7 @@ export function SiteHeader() {
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] lg:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={t(menuOpen ? 'Close menu' : 'Open menu')}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
@@ -128,7 +133,7 @@ export function SiteHeader() {
               <div className="md:hidden">
                 <SearchBox inMenu onSubmit={() => setMenuOpen(false)} />
               </div>
-              <nav aria-label="Mobile" className="grid">
+              <nav aria-label={t('Mobile')} className="grid">
                 {[...LINKS, signedIn ? { href: '/me', label: 'My board' } : { href: '/join?mode=signin', label: 'Sign in' }].map((l) => (
                   <Link
                     key={l.href}
@@ -137,7 +142,7 @@ export function SiteHeader() {
                     aria-current={active(l.href) ? 'page' : undefined}
                     className={`border-b border-hairline/50 py-3 text-[15px] font-medium transition-colors last:border-b-0 ${active(l.href) ? 'font-semibold text-accent-strong' : 'text-ink-soft hover:text-ink'}`}
                   >
-                    {l.label}
+                    <T>{l.label}</T>
                   </Link>
                 ))}
               </nav>

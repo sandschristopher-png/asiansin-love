@@ -1,3 +1,5 @@
+import { tNow } from '@/lib/i18n/siteClient';
+
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /** Browser helper for the board API routes: JSON in, `{ ok, data | error }` out. Never throws or hangs indefinitely. */
@@ -19,7 +21,8 @@ export async function postJson<T = Record<string, unknown>>(
     if (!res.ok) {
       return {
         ok: false,
-        error: data.error || 'Something went wrong. Please try again.',
+        // The server answers in English. Here it becomes the visitor's language, or stays as it is.
+        error: tNow(data.error || 'Something went wrong. Please try again.'),
         code: data.code,
         // The form field the message is about, so the form can point at it.
         field: data.field,
@@ -31,7 +34,7 @@ export async function postJson<T = Record<string, unknown>>(
     const timedOut = err instanceof Error && err.name === 'AbortError';
     return {
       ok: false,
-      error: timedOut ? 'Request timed out. Check your connection and try again.' : 'You seem to be offline. Please try again.',
+      error: tNow(timedOut ? 'Request timed out. Check your connection and try again.' : 'You seem to be offline. Please try again.'),
       status: 0,
     };
   } finally {

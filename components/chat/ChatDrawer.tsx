@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, m, useDragControls } from 'framer-motion';
 import { ArrowLeftRight, Volume2, VolumeX, X } from 'lucide-react';
@@ -55,6 +57,7 @@ function ChatPanel({ passId, phone }: { passId: string; phone: boolean }) {
   const { thread, error, reload } = useThread(passId);
   const group = thread?.kind !== 'intro';
   const muted = useChatMuted();
+  const t = useT();
   const Speaker = muted ? VolumeX : Volume2;
 
   // Focus moves in, and back to the button that opened the chat.
@@ -102,7 +105,7 @@ function ChatPanel({ passId, phone }: { passId: string; phone: boolean }) {
       ref={panelRef}
       role="dialog"
       aria-modal={phone || undefined}
-      aria-label={group ? 'Group chat' : 'Notes'}
+      aria-label={t(group ? 'Group chat' : 'Notes')}
       tabIndex={-1}
       className="chat-panel"
       onWheel={(e) => e.stopPropagation()}
@@ -120,15 +123,15 @@ function ChatPanel({ passId, phone }: { passId: string; phone: boolean }) {
       <header className="relative flex flex-none touch-none items-center gap-2 border-b border-hairline/50 pb-2 pl-5 pr-2 pt-5 sm:touch-auto sm:pt-2" onPointerDown={(e) => phone && drag.start(e)}>
         <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-sage-line sm:hidden" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{group ? 'Group chat' : 'Notes'}</h2>
-          {thread && <p className="truncate text-[13px] text-muted">{thread.title}</p>}
+          <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink"><T>{group ? 'Group chat' : 'Notes'}</T></h2>
+          {thread && <p className="truncate text-[13px] text-muted">{group ? thread.title : t(thread.title)}</p>}
         </div>
         <Switcher passId={passId} />
         <div className="flex flex-none" onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" aria-label="Mute message sound" title={muted ? 'Sound is off' : 'Sound is on'} aria-pressed={muted} onClick={() => setChatMuted(!muted)} className={HEADER_BUTTON}>
+          <button type="button" aria-label={t('Mute message sound')} title={t(muted ? 'Sound is off' : 'Sound is on')} aria-pressed={muted} onClick={() => setChatMuted(!muted)} className={HEADER_BUTTON}>
             <Speaker aria-hidden className="h-[18px] w-[18px]" />
           </button>
-          <button type="button" aria-label="Close chat" onClick={closeChat} className={HEADER_BUTTON}>
+          <button type="button" aria-label={t('Close chat')} onClick={closeChat} className={HEADER_BUTTON}>
             <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
@@ -139,11 +142,11 @@ function ChatPanel({ passId, phone }: { passId: string; phone: boolean }) {
         <div className="flex-1 p-5 text-sm text-ink-soft" role="status">
           {error ? (
             <>
-              <p>{error.text}</p>
-              {error.retry && <button type="button" className="btn-secondary mt-4" onClick={() => void reload()}>Try again</button>}
+              <p>{t(error.text)}</p>
+              {error.retry && <button type="button" className="btn-secondary mt-4" onClick={() => void reload()}><T>Try again</T></button>}
             </>
           ) : (
-            'Loading messages'
+            t('Loading messages')
           )}
         </div>
       )}
@@ -154,6 +157,7 @@ function ChatPanel({ passId, phone }: { passId: string; phone: boolean }) {
 /** Only with two or more active meetups: a small pill that lists them, with what is waiting in the others. */
 function Switcher({ passId }: { passId: string }) {
   const { chats, notices } = useNotices();
+  const t = useT();
   const [open, setOpen] = useState(false);
   if (chats.length < 2) return null;
   const elsewhere = chats.reduce((n, c) => (c.id === passId ? n : n + chatUnread(notices, c.id)), 0);
@@ -162,11 +166,11 @@ function Switcher({ passId }: { passId: string }) {
       <button
         type="button"
         aria-expanded={open}
-        aria-label={elsewhere > 0 ? `Switch chat, ${elsewhere} unread in other meetups` : 'Switch chat'}
+        aria-label={elsewhere > 0 ? t('Switch chat, {n} unread in other meetups', { n: elsewhere }) : t('Switch chat')}
         className="inline-flex h-8 items-center gap-1.5 rounded-full border border-sage-line bg-card px-3 text-[12px] font-semibold text-ink transition-colors hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         onClick={() => setOpen(!open)}
       >
-        <ArrowLeftRight aria-hidden className="h-3.5 w-3.5 text-accent" /> Switch
+        <ArrowLeftRight aria-hidden className="h-3.5 w-3.5 text-accent" /> <T>Switch</T>
         <ChatCount n={elsewhere} />
       </button>
       {open && (
@@ -251,6 +255,7 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
   /** On touch screens, the message whose report flag is showing. */
   const [picked, setPicked] = useState<string | null>(null);
   const { messages } = thread;
+  const t = useT();
   const last = messages.at(-1);
 
   const write = (text: string) => {
@@ -283,7 +288,7 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
       return;
     }
     if (typed) write('');
-    if (r.data.masked) show('note', 'Contact details were masked');
+    if (r.data.masked) show('note', t('Contact details were masked'));
     void reload();
   };
 
@@ -292,25 +297,25 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
       {group && (
         <p className="flex flex-none gap-1.5 bg-accent-tint px-5 py-2 text-[13px] text-ink-soft">
           <span className="truncate font-semibold text-ink">{thread.place}</span>
-          {thread.when && <span className="num flex-none">· {thread.when}</span>}
+          {thread.when && <span className="num flex-none">· {t(thread.when)}</span>}
         </p>
       )}
       <ul
         ref={listRef}
         tabIndex={0}
-        aria-label="Messages"
+        aria-label={t('Messages')}
         onScroll={(e) => {
           const el = e.currentTarget;
           pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
-        {messages.length === 0 && <li className="text-sm text-ink-soft">{group ? 'No messages yet. Only the host and approved guests can read this.' : 'No notes yet.'}</li>}
+        {messages.length === 0 && <li className="text-sm text-ink-soft"><T>{group ? 'No messages yet. Only the host and approved guests can read this.' : 'No notes yet.'}</T></li>}
         {/* Messages already here stay put; one that arrives or is sent fades in and glides up. */}
         <AnimatePresence initial={false}>
           {messages.map((n) => (
             <m.li key={n.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }} className={n.day || n.first ? 'mt-4 first:mt-0' : 'mt-1'}>
-              {n.day && <p className="num mb-3 text-center text-xs text-muted">{n.day}</p>}
+              {n.day && <p className="num mb-3 text-center text-xs text-muted">{t(n.day)}</p>}
               {n.first && !n.mine && <p className="mb-1 text-xs font-semibold text-ink">{n.name}</p>}
               <div className="chat-row" data-mine={n.mine || undefined} data-picked={picked === n.id || undefined}>
                 <p className={`max-w-[80%] whitespace-pre-wrap break-words rounded-[8px] px-3 py-2 text-sm text-ink ${n.mine ? 'bg-button-mint' : 'bg-canvas'}`} onClick={() => !n.mine && setPicked(picked === n.id ? null : n.id)}>
@@ -318,13 +323,13 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
                 </p>
                 {!n.mine && <ReportButton kind="pass_note" target={n.id} memberLabel={n.name} iconOnly onDone={() => void reload()} />}
               </div>
-              {n.time && <p className={`num mt-1 text-xs text-muted ${n.mine ? 'text-right' : ''}`}>{n.time}</p>}
+              {n.time && <p className={`num mt-1 text-xs text-muted ${n.mine ? 'text-right' : ''}`}>{t(n.time)}</p>}
             </m.li>
           ))}
         </AnimatePresence>
       </ul>
       {thread.closed ? (
-        <p className="flex-none border-t border-hairline/50 px-5 pt-3 text-sm text-muted chat-foot">{group ? 'This chat is archived. You can still read it and report a message.' : 'This thread is closed.'}</p>
+        <p className="flex-none border-t border-hairline/50 px-5 pt-3 text-sm text-muted chat-foot"><T>{group ? 'This chat is archived. You can still read it and report a message.' : 'This thread is closed.'}</T></p>
       ) : (
         <form
           onSubmit={(e) => {
@@ -336,9 +341,9 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
         >
           {group && (
             <div className="flex flex-wrap gap-2">
-              {QUICK.map((q) => (
+              {QUICK.map((k) => t(k)).map((q) => (
                 <button key={q} type="button" className="btn-secondary h-9 px-4 text-[13px]" disabled={sending !== null} onClick={() => void send(q, false)}>
-                  {sending === q ? 'Sending' : q}
+                  {sending === q ? t('Sending') : q}
                 </button>
               ))}
             </div>
@@ -346,7 +351,7 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
           <FieldBubble field="note" nudge={nudge}>
             <div className="flex items-end gap-2">
               <label className="block min-w-0 flex-1">
-                <span className="sr-only">{group ? 'Message the group' : 'Write a note'}</span>
+                <span className="sr-only"><T>{group ? 'Message the group' : 'Write a note'}</T></span>
                 <textarea
                   className="field block min-h-[44px] resize-none"
                   rows={1}
@@ -361,11 +366,11 @@ function Thread({ passId, thread, group, reload }: { passId: string; thread: Cha
                     e.preventDefault();
                     void send(body, true);
                   }}
-                  placeholder={group ? 'Message the group' : 'I am at the window table, blue cap.'}
+                  placeholder={t(group ? 'Message the group' : 'I am at the window table, blue cap.')}
                 />
               </label>
               <button type="submit" className="btn-primary mb-0.5 flex-none" disabled={sending !== null || !body.trim()}>
-                {sending !== null && sending === body ? 'Sending' : 'Send'}
+                <T>{sending !== null && sending === body ? 'Sending' : 'Send'}</T>
               </button>
             </div>
           </FieldBubble>

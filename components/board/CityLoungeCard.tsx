@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Market } from '@/lib/markets';
@@ -31,17 +32,17 @@ export function CityLoungeCard({ market, counts, priority = false, soft = false 
       ) : (
         // Neutral placeholder until a real city photo is in public/cities/ (see lib/markets.ts). Typographic, no illustration.
         <div className="flex aspect-[4/3] w-full items-end rounded-[8px] bg-ink/[0.045] p-5" data-city-placeholder>
-          <span className="text-[28px] font-semibold leading-none text-ink/30">{market.name}</span>
+          <span className="text-[28px] font-semibold leading-none text-ink/30"><T>{market.name}</T></span>
         </div>
       )}
       <div className="space-y-2">
-        <h3 className="text-[20px] font-semibold text-ink">{market.name}</h3>
-        <p className="text-[15px] leading-[1.6] text-ink-soft">{market.blurb}</p>
+        <h3 className="text-[20px] font-semibold text-ink"><T>{market.name}</T></h3>
+        <p className="text-[15px] leading-[1.6] text-ink-soft"><T>{market.blurb}</T></p>
         {counts.tables_open > 0 && (
-          <p className="num text-[13px] font-medium text-ink">{plural(counts.tables_open, 'meetup', 'meetups')} open this week</p>
+          <p className="num text-[13px] font-medium text-ink"><T>{`${plural(counts.tables_open, 'meetup', 'meetups')} open this week`}</T></p>
         )}
         <p className="text-[14px] font-medium text-accent-strong underline-offset-4 group-hover:underline">
-          Browse {market.name}
+          <T tr={{ city: market.name }}>{'Browse {city}'}</T>
         </p>
       </div>
     </Link>

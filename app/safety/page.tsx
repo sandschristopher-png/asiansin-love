@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo/pageMeta';
 import { Phone } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
+import { T } from '@/components/i18n/T';
 import { SUPPORT_EMAIL } from '@/lib/support';
 import { EMERGENCY } from '@/lib/safety/emergency';
 import { CallButtons, EmergencyDetails } from '@/components/safety/EmergencyHelp';
@@ -93,7 +94,7 @@ const COUNTRIES = ['Philippines', 'Cambodia', 'Thailand'] as const;
 export default function SafetyPage() {
   return (
     <>
-      <section className="band-soft">
+      <section className="band-soft" lang="en">
         <div className="mx-auto max-w-[1160px] space-y-3 px-5 pt-12 pb-6 sm:px-8 md:pt-16 md:pb-8">
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
@@ -102,7 +103,7 @@ export default function SafetyPage() {
           </p>
         </div>
       </section>
-      <div className="band-soft">
+      <div className="band-soft" lang="en">
         <nav className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-5 pb-4 sm:px-8" aria-label="Safety topics">
           <span className="hidden flex-none text-sm font-semibold text-ink lg:inline">Jump to</span>
           {RULES.map((r) => (
@@ -111,7 +112,7 @@ export default function SafetyPage() {
         </nav>
       </div>
       {/* Open rule rows on the surface, separated by spacing alone: title, then the points. No boxes, counters or rules. */}
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-8 md:py-12">
+      <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-8 md:py-12" lang="en">
         {RULES.map((r) => (
           <Reveal key={r.id}>
             <section id={r.id} className="grid scroll-mt-24 gap-x-10 gap-y-3 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10">
@@ -131,9 +132,9 @@ export default function SafetyPage() {
           <div className="flex items-start gap-4">
             <span className="icon-circle" aria-hidden="true"><Phone className="h-4 w-4" /></span>
             <div className="min-w-0 max-w-[60ch] space-y-1.5">
-              <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]">In danger right now?</h2>
+              <h2 className="text-[20px] font-semibold leading-snug md:text-[22px]"><T>In danger right now?</T></h2>
               <p className="text-[15px] leading-relaxed text-muted">
-                Call local emergency services first. Once you are safe, tell us at{' '}
+                <T>Call local emergency services first. Once you are safe, tell us at</T>{' '}
                 <a href={`mailto:${SUPPORT_EMAIL}`} className="link">{SUPPORT_EMAIL}</a>.
               </p>
             </div>
@@ -142,8 +143,8 @@ export default function SafetyPage() {
             {COUNTRIES.map((c) => (
               <div key={c} className="grid gap-x-10 gap-y-4 py-6 last:pb-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className="space-y-1.5">
-                  <h3 className="text-[16px] font-semibold text-ink">{c}</h3>
-                  {EMERGENCY[c].warning && <p className="max-w-[40ch] text-[14px] leading-relaxed text-muted">{EMERGENCY[c].warning}</p>}
+                  <h3 className="text-[16px] font-semibold text-ink"><T>{c}</T></h3>
+                  {EMERGENCY[c].warning && <p className="max-w-[40ch] text-[14px] leading-relaxed text-muted"><T>{EMERGENCY[c].warning}</T></p>}
                 </div>
                 <div className="space-y-3">
                   <CallButtons country={c} className="sm:flex sm:flex-wrap" />

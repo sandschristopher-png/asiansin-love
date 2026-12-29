@@ -10,8 +10,8 @@ export const SESSION_COOKIE = { path: '/', httpOnly: true, secure: process.env.N
 export const MEMBER_COOKIE = 'mia_member';
 export const MEMBER_COOKIE_OPTIONS = { ...SESSION_COOKIE, httpOnly: false, maxAge: 400 * 86_400 } as const;
 
-/** Language cookies of earlier versions. The site is English only now, so they are removed on the next visit. */
-export const RETIRED_COOKIES = ['mia_lang', 'NEXT_LOCALE'] as const;
+/** The language cookie of an earlier version, removed on the next visit. Its successor mia_lang holds the footer choice (lib/i18n). */
+export const RETIRED_COOKIES = ['NEXT_LOCALE'] as const;
 
 const SESSION = /^sb-.+-auth-token(\.\d+)?$/;
 export const isSessionCookie = (name: string) => SESSION.test(name);

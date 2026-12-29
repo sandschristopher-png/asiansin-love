@@ -1,5 +1,7 @@
 'use client';
 
+import { tNow } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { showBanner } from '@/lib/feedback/banner';
@@ -30,8 +32,8 @@ export function StillAroundButton({ live }: { live: boolean }) {
   const a = useAction();
   return (
     <div>
-      <button type="button" className="btn-secondary" data-live={live || undefined} disabled={a.busy} onClick={() => a.run('/api/intro/still-around', undefined, 'POST', () => showBanner({ title: 'Your card is up for 7 more days' }))}>
-        {a.busy ? 'Updating' : 'Still around'}
+      <button type="button" className="btn-secondary" data-live={live || undefined} disabled={a.busy} onClick={() => a.run('/api/intro/still-around', undefined, 'POST', () => showBanner({ title: tNow('Your card is up for 7 more days') }))}>
+        <T>{a.busy ? 'Updating' : 'Still around'}</T>
       </button>
       <Err error={a.error} />
     </div>
@@ -45,11 +47,11 @@ export function SeatDecision({ requestId, full }: { requestId: string; full: boo
     <div>
       <div className="flex items-center gap-3">
         {full ? (
-          <span className="text-[13px] font-medium text-muted">Waiting for a seat</span>
+          <span className="text-[13px] font-medium text-muted"><T>Waiting for a seat</T></span>
         ) : (
-          <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true }, 'POST', () => { showBanner({ title: 'Seat approved' }); void refreshNotices(); })}>Approve</button>
+          <button type="button" className="btn-primary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: true }, 'POST', () => { showBanner({ title: tNow('Seat approved') }); void refreshNotices(); })}><T>Approve</T></button>
         )}
-        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false }, 'POST', () => void refreshNotices())}>Decline</button>
+        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/seats/${requestId}`, { approve: false }, 'POST', () => void refreshNotices())}><T>Decline</T></button>
       </div>
       <Err error={a.error} />
     </div>
@@ -68,9 +70,9 @@ export function IntroResponse({ introId }: { introId: string }) {
           disabled={a.busy}
           onClick={() => a.run(`/api/say-hi/${introId}`, { accept: true }, 'POST', (d) => d.pass_id && router.push(`/pass/${d.pass_id}`))}
         >
-          Accept
+          <T>Accept</T>
         </button>
-        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/say-hi/${introId}`, { accept: false })}>Decline</button>
+        <button type="button" className="btn-secondary" disabled={a.busy} onClick={() => a.run(`/api/say-hi/${introId}`, { accept: false })}><T>Decline</T></button>
       </div>
       <Err error={a.error} />
     </div>
@@ -94,7 +96,7 @@ export function ManageLocalPass() {
           window.location.assign(r.data.url);
         }}
       >
-        {busy ? 'Opening' : 'Manage billing'}
+        <T>{busy ? 'Opening' : 'Manage billing'}</T>
       </button>
       <Err error={error} />
     </div>
@@ -114,7 +116,7 @@ export function SignOutButton() {
         window.location.assign('/');
       }}
     >
-      Sign out
+      <T>Sign out</T>
     </button>
   );
 }

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadLib } from './lib/load-ts.mjs';
+import { readSource } from './lib/read-source.mjs';
 
 const authCode = await loadLib('authCode');
 const markets = await loadLib('markets');
@@ -11,7 +12,7 @@ let passed = 0;
 const failures = [];
 const check = (name, ok) => (ok ? passed++ : failures.push(name));
 
-const read = (f) => fs.readFileSync(f, 'utf8');
+const read = readSource;
 const walk = (dir) =>
   fs.existsSync(dir)
     ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name).replace(/\\/g, '/')]))
@@ -145,7 +146,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('city tabs: real tabs, 48px targets, arrow keys, linked panels', pills.includes('role="tablist"') && pills.includes('role="tab"') && pills.includes('aria-selected={on}') && pills.includes('min-h-[48px]') && pills.includes("'ArrowRight'") && pills.includes('aria-controls={`city-panel-${c.key}`}') && homeCity.includes('id={`city-panel-${city}`}'));
   check('city tabs: bare text with a sliding 2px #355E54 layoutId underline, no pill track; board panel crossfades', pills.includes('layoutId="home-city-underline"') && pills.includes('h-[2px] bg-accent') && !/rounded-full/.test(pills) && homeCity.includes('<AnimatePresence mode="wait"') && homeCity.includes('initial={{ opacity: 0, y: 6 }}') && homeCity.includes('exit={{ opacity: 0, y: 0, transition: { duration: 0 } }}') && /\.city-bar \{[^}]*height: 2px; background: var\(--accent-strong\);/.test(css));
   check('sliding underline does not overshoot', !read('components/site/useSlidingBar.ts').includes('SPRING_EASE') && read('components/site/useSlidingBar.ts').includes("'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'"));
-  check('board heading follows the city', homeCity.includes('Open meetups in {label}'));
+  check('board heading follows the city', homeCity.includes('Open meetups in {city}') && fs.readFileSync('components/home/HomeCity.tsx', 'utf8').includes('tr={{ city: label }}'));
   check('sliding underline tabs remain for /meetups and city pages', tabs.includes('className="city-bar"') && tabs.includes('min-h-[44px]'));
   check('one ledger list class used on every board', ['app/page.tsx', 'components/board/MeetupsBoard.tsx', 'components/board/CityBoard.tsx'].every((f) => read(f).includes('className={MEETUP_LIST}')));
   const order = ['<HomeHero ', '<CityPills />', 'src="/images/hero/rooftop-four.webp"', 'src="/images/camille/movie-night.webp"', 'src="/images/hero/table-friends.webp"', '<CityLoungeCard', '>Find your next meetup</h2>'].map((t) => home.indexOf(t));
@@ -172,12 +173,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
 // --- Board: open ledger rows, plain metadata, the one footer disclaimer ----------------------------------------------------
 {
   const card = read('components/board/MeetupCard.tsx');
-  check('row: metadata, then the plan, the host and place, open seats and one action', /meta\.join\(' · '\)[\s\S]*\{meetup\.title\}[\s\S]*host_first_name[\s\S]*meetup\.place[\s\S]*seatsLine\(meetup\)[\s\S]*'Request a seat'/.test(card));
+  check('row: metadata, then the plan, the host and place, open seats and one action', /meta\.join\(' · '\)[\s\S]*\{meetup\.title\}[\s\S]*Hosted by <b>\{name\}<\/b>[\s\S]*meetup\.place[\s\S]*seatsLine\(meetup\)[\s\S]*'Request a seat'/.test(card));
   check('row: an <li> with one bottom hairline, no card box', card.includes('<li className="ledger-row">') && !/\bcard\b|card-lift|border-\[|rounded-full|object-cover/.test(card.replace(/\/\*[\s\S]*?\*\//g, '')) && read('app/globals.css').includes('.ledger-row { border-bottom: 1px solid var(--rule); }'));
   check('row: plain sentence-case metadata with tabular figures', card.includes('className="meta block') && read('app/globals.css').includes('.meta { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }'));
   check('row: no tags, perforation, Met IRL, Today dot or code', !/perforation|host_met_irl|live-dot|tag-accent|CITY_TAG|meetup\.code|\bmono\b/.test(card));
   const empty = read('components/board/EmptyBoard.tsx');
-  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('No meetups in ${cityName} yet.') && empty.includes("'No meetups yet.'") && empty.includes('The board is open. Pick a public place and a day, and start the first one.') && empty.includes('Put the first one on the board.') && empty.includes('Post the first meetup') && !empty.includes('+ Post'));
+  check('empty state: open, title, line, one CTA, no hairline', !/ledger-row|rounded-\[|empty-board/.test(empty) && empty.includes('No meetups in {city} yet.') && empty.includes("'No meetups yet.'") && empty.includes('The board is open. Pick a public place and a day, and start the first one.') && empty.includes('Put the first one on the board.') && empty.includes('Post the first meetup') && !empty.includes('+ Post'));
   const snap = read('components/home/CitySnapshot.tsx');
   check('empty homepage board: 2 columns, open snapshot with a 2px sage rule, real hubs and window, no orphan link', read('app/page.tsx').includes('<CitySnapshot market={market} />') && read('app/page.tsx').includes('<div className={SPLIT}>') && snap.includes('border-l-2 border-sage-line pl-6') && !/rounded-|bg-|shadow/.test(snap.replace(/\/\*[\s\S]*?\*\//g, '')) && snap.includes('market.hubs') && snap.includes('LIMITS.bookingDays') && read('components/home/HomeCity.tsx').includes('{!empty && ('));
   const city = read('components/board/CityLoungeCard.tsx');
@@ -257,7 +258,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('robots: My board is blocked without blocking /meetups', /'\/me\$', '\/me\/'/.test(read('app/robots.ts')) && !/'\/me',/.test(read('app/robots.ts')));
   check('homepage h2 headings carry no trailing period', [...home.matchAll(/<h2[^>]*>([^<{]+)<\/h2>/g)].every((m) => !m[1].trim().endsWith('.')) && !/See who is free this week\.|Meet up for a movie\.|small group\./.test(home));
   const card = read('components/board/CityLoungeCard.tsx');
-  check('city cards: count when live, a Browse {city} cue when empty (no repeated empty line)', card.includes('Browse {market.name}') && !card.includes('No meetups posted yet this week'));
+  check('city cards: count when live, a Browse {city} cue when empty (no repeated empty line)', card.includes('Browse {city}') && !card.includes('No meetups posted yet this week'));
   check('copy nits: weekend markets, no back-to-back Ask, footer support email', markets.MARKETS[0].blurb.startsWith('Weekend markets in Makati') && home.includes("\"See something fun? Send a quick request. Once the host says yes, you're in.") && read('components/site/SiteFooter.tsx').includes('Report anything off to the host or to our support email.'));
   check('booking window copy matches the code: 14 days to post, slot end to leave, no weekly reset', markets.LIMITS.bookingDays === 14 && ['app/page.tsx', 'app/meetups/page.tsx', 'app/cities/page.tsx'].every((f) => !/resets? (next|every) week/.test(read(f))) && read('app/cities/page.tsx').includes('next two weeks'));
   check('/cities follows one yoga class through three steps, beside the yoga photo', ['Post the class', 'Choose who joins', 'Meet on the mat', '/images/hero/yoga-class.webp'].every((t) => read('app/cities/page.tsx').includes(t)));
@@ -328,7 +329,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('join sends a verification code', join.includes("'Send verification code'") && !join.includes('Email me a sign-in link'));
   check('join offers Google and LINE behind the 18+ check', join.includes('Continue with Google') && join.includes('Continue with LINE') && read('app/api/auth/oauth/route.ts').includes("'custom:line'") && (join.match(/if \(!signin && !adult\) return/g) || []).length === 2 && join.indexOf('if (!signin && !adult)') > join.indexOf('const oauth') && join.indexOf('if (!signin && !adult)') < join.indexOf("'/api/auth/oauth'"));
   const sendRoute = read('app/api/auth/magic-link/route.ts');
-  check('sign in mode: one page, no 18+ box, and its email code never creates an account', join.includes('{!signin && (') && join.includes('Already have an account? ') && join.includes('New here? ') && sendRoute.includes('if (!signin && b.adult !== true)') && sendRoute.includes('shouldCreateUser: !signin'));
+  check('sign in mode: one page, no 18+ box, and its email code never creates an account', join.includes('{!signin && (') && join.includes('Already have an account?') && join.includes('New here?') && sendRoute.includes('if (!signin && b.adult !== true)') && sendRoute.includes('shouldCreateUser: !signin'));
   check('signed-out header has a plain Sign in link beside Join', read('components/site/SiteHeader.tsx').includes('href="/join?mode=signin"'));
   check('join has the code step', join.includes('/api/auth/verify-code') && join.includes('autoComplete="one-time-code"'));
   check('footer has no Local Pass link', !read('components/site/SiteFooter.tsx').includes('Local Pass'));
@@ -336,12 +337,12 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('My board shows no Local Pass pitch', !me.includes('See Local Pass') && !me.includes('Optional: up to 3 open tables') && !me.includes('Optional: up to 3 open meetups'));
   check('post-a-meetup limit has no Local Pass upsell', !read('app/meetups/new/page.tsx').includes('About Local Pass'));
   const rb = read('components/safety/ReportButton.tsx');
-  check('Report buttons always name someone', !rb.includes("buttonLabel = 'Report'") && rb.includes('`Report ${memberLabel}`'));
+  check('Report buttons always name someone', !rb.includes("buttonLabel = 'Report'") && rb.includes("t('Report {name}', { name: who })"));
   const search = read('components/site/SearchBox.tsx');
   check('header search finds meetups: placeholder, matching label and a clear button', search.includes('placeholder="Search meetups (coffee, movie, dinner, BGC...)"') && search.includes('aria-label="Search meetups"') && search.includes('aria-label="Clear search"') && !search.includes('Search a city'));
-  check('every board filters by the search and has the no-match message', ['components/home/HomeCity.tsx', 'components/board/MeetupsBoard.tsx', 'components/board/CityBoard.tsx'].every((f) => read(f).includes('searchMeetups(') && read(f).includes('<EmptySearchPanel query={query} />') && read(f).includes('<BoardSearchRow />')) && read('components/board/EmptyBoard.tsx').includes('No open meetups match "${query.trim()}" yet'));
+  check('every board filters by the search and has the no-match message', ['components/home/HomeCity.tsx', 'components/board/MeetupsBoard.tsx', 'components/board/CityBoard.tsx'].every((f) => read(f).includes('searchMeetups(') && read(f).includes('<EmptySearchPanel query={query} />') && read(f).includes('<BoardSearchRow />')) && read('components/board/EmptyBoard.tsx').includes('No open meetups match "{query}" yet'));
   const share = read('components/board/ShareBoardButton.tsx');
-  check('share menus and meetup share card use uniform monochrome channel buttons with spoken names and tooltips', share.includes('<ShareActions city={city} target={target} />') && !share.includes('BRAND_COLORS') && !share.includes('iconsOnly') && share.includes('grid grid-cols-3 gap-1.5') && share.includes('aria-label={`Share on ${CHANNEL_LABELS[ch]}`}') && share.includes('title={`Share on ${CHANNEL_LABELS[ch]}`}'));
+  check('share menus and meetup share card use uniform monochrome channel buttons with spoken names and tooltips', share.includes('<ShareActions city={city} target={target} />') && !share.includes('BRAND_COLORS') && !share.includes('iconsOnly') && share.includes('grid grid-cols-3 gap-1.5') && share.includes("aria-label={t('Share on {app}', { app: CHANNEL_LABELS[ch] })}") && share.includes("title={t('Share on {app}', { app: CHANNEL_LABELS[ch] })}"));
   check('FAQ and Safety say the same about chat', read('app/faq/page.tsx').includes('There are no open DMs. Chat only opens for people approved for the same meetup.') && read('app/safety/page.tsx').includes('There are no open DMs. Chat only opens for confirmed guests on the same meetup.') && read('app/safety/page.tsx').includes('masked in meetup pass notes and chat.') && read('app/api/pass/[id]/notes/route.ts').includes("prepublish(b.body, 'pass_note'"));
   const header = read('components/site/SiteHeader.tsx');
   check('header CTA is the quiet white capsule, once (not repeated in the drawer or beside a page\'s own Post button)', (header.match(/btn-header/g) || []).length === 1 && header.includes('<Link href={cta.href} className="btn-header">') && header.includes('const showCta = !(signedIn && ownPost);') && !header.includes('+ Post'));
@@ -371,7 +372,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('/tables and /map redirect to /meetups', cfg.includes("to('/tables', '/meetups')") && cfg.includes("to('/tables/:path*', '/meetups/:path*')") && cfg.includes("to('/map', '/meetups')"));
   const home = read('app/page.tsx');
   check('homepage has no Spot Map teaser', !/Spot Map|MapPreview|getSpots/.test(home));
-  check('homepage board heading names the active city', read('components/home/HomeCity.tsx').includes('Open meetups in {label}') && home.includes('<HomeCityBoard'));
+  check('homepage board heading names the active city', read('components/home/HomeCity.tsx').includes('Open meetups in {city}') && home.includes('<HomeCityBoard'));
   check('safety copy names public places, not the Spot Map', !/Spot Map|300 m/.test(read('app/safety/page.tsx')) && read('app/safety/page.tsx').includes('hotel rooms are never allowed'));
   check('privacy copy has no map tiles or location check', !/OpenFreeMap|300 m/.test(read('app/privacy/page.tsx')));
   check('geolocation is switched off', cfg.includes('geolocation=()'));

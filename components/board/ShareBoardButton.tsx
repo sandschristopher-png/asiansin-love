@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Sheet } from '@/components/feedback/Sheet';
 import { isCitySlug, type CitySlug } from '@/lib/markets';
@@ -171,6 +173,7 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const hasNativeShare = useHasNativeShare();
+  const t = useT();
   return (
     <div className="space-y-2.5">
       <div className="flex gap-2">
@@ -187,7 +190,7 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
           }}
         >
           <ChannelIcon kind={copied ? 'copied' : 'copy'} />
-          <span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span>
+          <span aria-live="polite"><T>{copied ? 'Copied' : 'Copy link'}</T></span>
         </button>
         {hasNativeShare && (
           <button
@@ -203,7 +206,7 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
             }}
           >
             <ChannelIcon kind="share" />
-            <span>More apps</span>
+            <span><T>More apps</T></span>
           </button>
         )}
       </div>
@@ -213,8 +216,8 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
             key={ch}
             type="button"
             className={CHANNEL_BTN}
-            aria-label={`Share on ${CHANNEL_LABELS[ch]}`}
-            title={`Share on ${CHANNEL_LABELS[ch]}`}
+            aria-label={t('Share on {app}', { app: CHANNEL_LABELS[ch] })}
+            title={t('Share on {app}', { app: CHANNEL_LABELS[ch] })}
             onClick={() => {
               const { url, text } = target();
               void triggerChannel(ch, url, text, setNote);
@@ -227,7 +230,7 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
       </div>
       {note && (
         <p role="status" className="text-xs text-accent-strong">
-          {note}
+          {t(note)}
         </p>
       )}
     </div>
@@ -246,6 +249,7 @@ export function ShareBoardButton({
   label?: string;
   pathOverride?: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   /** Phones get a bottom sheet, wider screens a menu under the button. Decided when it opens. */
   const [asSheet, setAsSheet] = useState(false);
@@ -283,7 +287,7 @@ export function ShareBoardButton({
 
   const menu = (
     <>
-      <p className="mb-2.5 text-xs font-semibold text-ink">{cityName ? `Share ${cityName} board` : 'Share open meetups'}</p>
+      <p className="mb-2.5 text-xs font-semibold text-ink">{cityName ? t('Share {city} board', { city: t(cityName) }) : t('Share open meetups')}</p>
       <ShareActions city={city} target={getShareTarget} />
     </>
   );
@@ -311,9 +315,9 @@ export function ShareBoardButton({
         aria-expanded={open}
         className="btn-secondary"
       >
-        {label}
+        {t(label)}
       </button>
-      <Sheet open={open && asSheet} onClose={close} label="Share">
+      <Sheet open={open && asSheet} onClose={close} label={t('Share')}>
         {menu}
       </Sheet>
       {open && !asSheet && (
@@ -351,7 +355,7 @@ export function ShareMeetupPanel({
   };
   return (
     <div className="card space-y-3 p-5">
-      <p className="text-sm font-semibold text-ink">Share this meetup</p>
+      <p className="text-sm font-semibold text-ink"><T>Share this meetup</T></p>
       <ShareActions city={city} target={target} />
     </div>
   );

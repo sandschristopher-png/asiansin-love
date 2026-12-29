@@ -1,11 +1,13 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { FieldBubble, useFieldBubble } from '@/components/feedback/FieldBubble';
 import { Turnstile, ensureBotToken } from '@/components/forms/Turnstile';
 import { postJson } from '@/lib/client/api';
-import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, type CitySlug, type TimeSlot } from '@/lib/markets';
+import { CHIPS, GROUP_SIZES, LIMITS, MARKETS, TIME_SLOTS, cityName, type CitySlug, type TimeSlot } from '@/lib/markets';
 import { PLACE_MAX, PLACE_PLACEHOLDER, PUBLIC_PLACE_CONFIRMATION } from '@/lib/board/place';
 import { isBookable } from '@/lib/board/expiry';
 import { fmtDate, slotTimes } from '@/lib/board/format';
@@ -28,6 +30,7 @@ function pickFirstOpenSlot(city: CitySlug, cityDates: string[]): { date: string;
 /** Post a meetup card. Streamlined flow with smart slot defaults, plain category pills, and animated confirmation. */
 export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: CitySlug[]; homeCity: CitySlug; dates: Record<string, string[]>; intro: ReactNode }) {
   const router = useRouter();
+  const t = useT();
   const initialPick = pickFirstOpenSlot(homeCity, dates[homeCity] ?? []);
   const [city, setCity] = useState<CitySlug>(homeCity);
   const [place, setPlace] = useState('');
@@ -61,14 +64,14 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (title.trim().length < 3) return show('title', 'Give your meetup a short title');
-    if (place.trim().length < 3) return show('place', 'Name a public place or neighborhood');
-    if (!confirmed) return show('confirmed', 'Please confirm the place is public first');
+    if (title.trim().length < 3) return show('title', t('Give your meetup a short title'));
+    if (place.trim().length < 3) return show('place', t('Name a public place or neighborhood'));
+    if (!confirmed) return show('confirmed', t('Please confirm the place is public first'));
     setBusy(true);
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
       setBusy(false);
-      return setError('Please complete the bot check.');
+      return setError(t('Please complete the bot check.'));
     }
     const r = await postJson<{ id: string; code: string }>('/api/tables', {
       city,
@@ -109,9 +112,9 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
         </span>
         <div className="post-confirm-copy space-y-0.5">
           <p className="text-[15px] font-semibold text-ink">
-            Meetup posted <span className="code ml-1.5 text-xs text-accent-strong">{posted.code}</span>
+            <T>Meetup posted</T> <span className="code ml-1.5 text-xs text-accent-strong">{posted.code}</span>
           </p>
-          <p className="text-sm text-ink-soft">Opening your live meetup card...</p>
+          <p className="text-sm text-ink-soft"><T>Opening your live meetup card...</T></p>
         </div>
       </div>
     );
@@ -123,7 +126,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
         {intro}
         {cities.length > 1 && (
           <fieldset>
-            <legend className="label">City</legend>
+            <legend className="label"><T>City</T></legend>
             <div className="flex flex-wrap gap-2">
               {cities.map((c) => (
                 <button
@@ -139,7 +142,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
                     setSlot(pick.slot);
                   }}
                 >
-                  {MARKETS.find((m) => m.slug === c)?.name}
+                  <T>{cityName(c)}</T>
                 </button>
               ))}
             </div>
@@ -150,7 +153,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
       <FieldBubble field="title" nudge={nudge}>
         <label className="block">
           <span className="flex items-baseline justify-between">
-            <span className="label">Meetup title</span>
+            <span className="label"><T>Meetup title</T></span>
             <span className="hint num">{title.length}/{LIMITS.tableTitle}</span>
           </span>
           <input
@@ -158,7 +161,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
             value={title}
             maxLength={LIMITS.tableTitle}
             onChange={(e) => { setTitle(e.target.value); clear('title'); }}
-            placeholder="Evening movie, lunch, or weekend day trip"
+            placeholder={t('Evening movie, lunch, or weekend day trip')}
             required
           />
         </label>
@@ -167,17 +170,17 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
       <div className="space-y-2.5">
         <FieldBubble field="place" nudge={nudge}>
           <label className="block">
-            <span className="label">Public place or neighborhood</span>
+            <span className="label"><T>Public place or neighborhood</T></span>
             <input
               className="field"
               value={place}
               maxLength={PLACE_MAX}
               onChange={(e) => { setPlace(e.target.value); clear('place'); }}
-              placeholder={market?.placeExample ?? PLACE_PLACEHOLDER}
+              placeholder={t(market?.placeExample ?? PLACE_PLACEHOLDER)}
               autoComplete="off"
               required
             />
-            <span className="hint mt-1 block">A cafe, park, mall or restaurant with other people around.</span>
+            <span className="hint mt-1 block"><T>A cafe, park, mall or restaurant with other people around.</T></span>
           </label>
         </FieldBubble>
         <FieldBubble field="confirmed" nudge={nudge} pointer={24}>
@@ -193,7 +196,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
               onChange={(e) => { setConfirmed(e.target.checked); clear('confirmed'); }}
               required
             />
-            <span>{PUBLIC_PLACE_CONFIRMATION}</span>
+            <span><T>{PUBLIC_PLACE_CONFIRMATION}</T></span>
           </label>
         </FieldBubble>
       </div>
@@ -201,7 +204,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
       <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
         <FieldBubble field="date" nudge={nudge}>
           <label className="block">
-            <span className="label">Day</span>
+            <span className="label"><T>Day</T></span>
             <div className="relative">
               <select
                 className="field field-select num"
@@ -210,7 +213,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
               >
                 {cityDates.map((d) => (
                   <option key={d} value={d}>
-                    {fmtDate(d)}
+                    {t(fmtDate(d))}
                   </option>
                 ))}
               </select>
@@ -226,7 +229,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
           </label>
         </FieldBubble>
         <fieldset>
-          <legend className="label">Time</legend>
+          <legend className="label"><T>Time</T></legend>
           <div className="flex flex-wrap gap-2">
             {TIME_SLOTS.map((s) => {
               const available = date ? isBookable(city, date, s.key, now) : true;
@@ -239,7 +242,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
                   disabled={!available}
                   onClick={() => { setSlot(s.key); clear('date'); }}
                 >
-                  {s.label} <span className="num text-[11px] text-muted">{slotTimes(s.key)}</span>
+                  <T>{s.label}</T> <span className="num text-[11px] text-muted"><T>{slotTimes(s.key)}</T></span>
                 </button>
               );
             })}
@@ -249,22 +252,22 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
 
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset>
-          <legend className="label">Group size</legend>
+          <legend className="label"><T>Group size</T></legend>
           <div className="flex flex-wrap gap-2">
             {GROUP_SIZES.map((g) => (
               <button key={g.key} type="button" className="chip" aria-pressed={group === g.key} onClick={() => setGroup(g.key)}>
-                {g.label}
+                <T>{g.label}</T>
               </button>
             ))}
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="label">Category</legend>
+          <legend className="label"><T>Category</T></legend>
           <div className="flex flex-wrap gap-2">
             {CHIPS.map((c) => (
               <button key={c.key} type="button" className="chip" aria-pressed={intent === c.key} onClick={() => setIntent(c.key)}>
-                {c.label}
+                <T>{c.label}</T>
               </button>
             ))}
           </div>
@@ -274,7 +277,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
       <FieldBubble field="note" nudge={nudge}>
         <label className="block">
           <span className="flex items-baseline justify-between">
-            <span className="label">Quick note (optional)</span>
+            <span className="label"><T>Quick note (optional)</T></span>
             <span className="hint num">{note.length}/{LIMITS.tableNote}</span>
           </span>
           <textarea
@@ -282,10 +285,10 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
             value={note}
             maxLength={LIMITS.tableNote}
             onChange={(e) => { setNote(e.target.value); clear('note'); }}
-            placeholder="Meeting near the entrance 10 minutes early."
+            placeholder={t('Meeting near the entrance 10 minutes early.')}
           />
-          <span className="hint mt-1 block">No links, handles, phone numbers or emails.</span>
-          {market?.outdoorTip && <span className="hint mt-1 block">{market.outdoorTip}</span>}
+          <span className="hint mt-1 block"><T>No links, handles, phone numbers or emails.</T></span>
+          {market?.outdoorTip && <span className="hint mt-1 block"><T>{market.outdoorTip}</T></span>}
         </label>
       </FieldBubble>
 
@@ -296,7 +299,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
         </p>
       )}
       <button type="submit" className="btn-primary" disabled={busy}>
-        {busy ? 'Posting...' : 'Post meetup'}
+        <T>{busy ? 'Posting...' : 'Post meetup'}</T>
       </button>
     </form>
   );

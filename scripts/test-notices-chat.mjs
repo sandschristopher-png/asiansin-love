@@ -1,10 +1,10 @@
 // The bell, Updates, live alerts, the group chat and the share menu. Run: node scripts/test-notices-chat.mjs
-import fs from 'node:fs';
 import { loadLib } from './lib/load-ts.mjs';
+import { readSource } from './lib/read-source.mjs';
 
 const { NOTICE_TYPES, NOTICE_DAYS, noticeAge, noticeHref } = await loadLib('board/notices');
 const { chatClosed } = await loadLib('pass/server');
-const read = (f) => fs.readFileSync(f, 'utf8');
+const read = readSource;
 let passed = 0;
 const failures = [];
 const check = (name, ok) => (ok ? passed++ : failures.push(name));

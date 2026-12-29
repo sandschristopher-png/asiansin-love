@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
 import { useRef, type KeyboardEvent } from 'react';
 import { m } from 'framer-motion';
 import { useHomeCity } from '@/components/home/HomeCity';
@@ -14,6 +15,7 @@ import { HERO_CITIES, type HeroCityKey } from '@/lib/cityHero';
  */
 export function CityPills() {
   const { city, setCity } = useHomeCity();
+  const t = useT();
   const listRef = useRef<HTMLDivElement>(null);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -27,7 +29,7 @@ export function CityPills() {
   };
 
   return (
-    <div ref={listRef} role="tablist" aria-label="Choose your city" className="relative flex w-fit max-w-full gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-8">
+    <div ref={listRef} role="tablist" aria-label={t('Choose your city')} className="relative flex w-fit max-w-full gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-8">
       {HERO_CITIES.map((c) => {
         const on = c.key === city;
         return (
@@ -45,7 +47,7 @@ export function CityPills() {
             onKeyDown={onKeyDown}
             className="ul-tab relative inline-flex min-h-[48px] flex-none items-center whitespace-nowrap rounded-[8px] text-[14px] font-semibold sm:text-[16px]"
           >
-            <span data-tab-label>{c.label}</span>
+            <span data-tab-label>{t(c.label)}</span>
             {on && (
               <m.span
                 aria-hidden

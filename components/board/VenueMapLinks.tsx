@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/i18n/T';
 import { useSyncExternalStore } from 'react';
 import { cityName } from '@/lib/markets';
 import { venueMapUrls } from '@/lib/board/maps';
@@ -39,15 +40,15 @@ export function VenueMapLinks({
     <div className="space-y-1">
       <p className="text-[15px] text-ink-soft">
         <span className="font-semibold text-ink">{place}</span>
-        {showCity && city ? <span> | {cityName(city)}</span> : null}
+        {showCity && city ? <span> | <T>{cityName(city)}</T></span> : null}
       </p>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
         <a href={primaryMap} target="_blank" rel="noopener noreferrer" className="link-quiet">
-          {isApple ? 'Apple Maps' : 'Open in Maps'}
+          <T>{isApple ? 'Apple Maps' : 'Open in Maps'}</T>
         </a>
         <span aria-hidden>·</span>
         <a href={primaryDirections} target="_blank" rel="noopener noreferrer" className="link-quiet">
-          Get directions
+          <T>Get directions</T>
         </a>
         {isApple && (
           <>
