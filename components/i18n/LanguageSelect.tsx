@@ -4,7 +4,7 @@ import { LOCALE_LABELS } from '@/lib/i18n/config';
 import { SITE_LOCALES, type SiteLocale } from '@/lib/i18n/site';
 import { chooseSiteLocale, useSite, useT } from '@/lib/i18n/siteClient';
 
-/** The language choice in the footer and the phone menu. Each language is listed in its own words, so it can be found from any other. */
+/** The language choice in the phone menu. Each language is listed in its own words, so it can be found from any other. */
 export function LanguageSelect() {
   const { locale } = useSite();
   const t = useT();

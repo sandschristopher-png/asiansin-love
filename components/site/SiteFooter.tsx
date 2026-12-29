@@ -1,5 +1,4 @@
 import { T } from '@/components/i18n/T';
-import { LanguageSelect } from '@/components/i18n/LanguageSelect';
 import Link from 'next/link';
 import { Wordmark } from '@/components/site/Wordmark';
 import { MARKETS } from '@/lib/markets';
@@ -42,7 +41,7 @@ export function SiteFooter() {
         <p className="text-[14px] font-medium text-ink"><T>18+, public places only, and no payments between members.</T></p>
         <p className="max-w-[720px] text-[13px] leading-relaxed text-muted"><T>{EDITORIAL_NOTE}</T></p>
       </div>
-      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-4 gap-y-10 px-5 pt-8 pb-10 sm:gap-x-6 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-4 gap-y-8 px-5 pt-8 pb-10 sm:gap-x-6 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
@@ -51,7 +50,6 @@ export function SiteFooter() {
           <p className="text-sm text-ink-soft">
             <T>Support:</T> <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </p>
-          <LanguageSelect />
         </div>
         {COLUMNS.map((c) => (
           <div key={c.title}>
