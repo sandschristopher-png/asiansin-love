@@ -37,11 +37,11 @@ export function UnderlineTabs({
       ref={listRef}
       role={asTabs ? 'tablist' : undefined}
       aria-label={ariaLabel}
-      className={`relative flex w-fit max-w-full gap-3.5 overflow-x-auto [scrollbar-width:none] sm:gap-6 ${className}`}
+      className={`relative flex w-fit max-w-full gap-2.5 overflow-x-auto [scrollbar-width:none] sm:gap-6 ${className}`}
     >
       {items.map((t) => {
         const on = t.key === shown;
-        const cls = 'ul-tab inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-[6px] text-[13px] font-semibold sm:text-[14px]';
+        const cls = 'ul-tab inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-[6px] text-[12.5px] font-semibold sm:text-[14px]';
         const label = <span data-tab-label>{t.label}</span>;
         return t.href ? (
           <Link key={t.key} href={t.href} scroll={false} onNavigate={(e) => {
