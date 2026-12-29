@@ -37,7 +37,7 @@ const FEATURE = 'photo-ring photo-feature photo-soft overflow-hidden';
 const STEPS = [
   { title: 'Post a meetup', body: 'Pick a public spot, a date, and how many seats are open.' },
   { title: 'Ask for a seat', body: "See something fun? Send a quick request. Once the host says yes, you're in. We never share contact details. Swap them once you meet, if you both want to." },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout.' },
+  { title: 'Show up', body: 'Say hi and enjoy the hangout.' },
 ];
 
 export default async function Home() {

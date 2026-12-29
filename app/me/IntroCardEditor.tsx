@@ -301,7 +301,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <FieldBubble field="intro" nudge={nudge}>
         <label className="block">
           <span className="label"><T>Short intro</T></span>
-          <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => { setIntro(e.target.value); clear('intro'); }} placeholder={t('Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks.')} />
+          <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => { setIntro(e.target.value); clear('intro'); }} placeholder={t('Remote designer, new to Lahug. Looking for quiet cafes and weekend walks.')} />
           <span className="hint">
             <span className="num">{intro.length}/{LIMITS.intro}</span> <T>Links, handles, phone numbers, and emails are removed or blocked.</T>
           </span>
