@@ -110,7 +110,7 @@ export const MARKETS: readonly Market[] = [
       source: 'https://commons.wikimedia.org/wiki/File:Skyline_of_Phnom_Penh.jpg',
     },
     shareDescription:
-      'Free public meetups in Phnom Penh: coffee, walks, and lunch around BKK1, Tuol Tom Poung, and Riverside. Small groups of up to 6, open to everyone 18+.',
+      'Free public meetups in Phnom Penh: coffee, walks, and lunch around BKK1, Tuol Tom Poung, and Riverside. Small groups, open to everyone 18+.',
   },
   {
     slug: 'bangkok',
@@ -133,7 +133,7 @@ export const MARKETS: readonly Market[] = [
       source: 'https://commons.wikimedia.org/wiki/File:Benjakitti_Forest_Park_(I).jpg',
     },
     shareDescription:
-      'Meet locals, newcomers, and travelers in Bangkok for coffee, lunch, walks, and coworking in public places. Small groups, up to 6 people.',
+      'Meet locals, newcomers, and travelers in Bangkok for coffee, lunch, walks, and coworking in public places. Small groups.',
     areas: [
       { district: 'Asok / Phrom Phong', stations: 'BTS Asok, MRT Sukhumvit, BTS Phrom Phong', landmarks: 'Benjakitti Park and Terminal 21' },
       { district: 'Ari', stations: 'BTS Ari', landmarks: 'the cafe streets off Phahonyothin Road' },

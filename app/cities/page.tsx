@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMeta({
 /** One example from start to finish, matching the photo beside it. */
 const WEEK_STEPS = [
   { title: 'Post the class', body: 'Say you want company at yoga. Pick a studio, a day in the next two weeks, and a time slot (morning, afternoon, or evening).' },
-  { title: 'Choose who joins', body: 'Members ask for a seat. Read each intro card, then say yes or no. Groups stay small, up to six people.' },
+  { title: 'Choose who joins', body: 'Members ask for a seat. Read each intro card, then say yes or no. You choose the group size.' },
   { title: 'Meet on the mat', body: 'Show up, say hi, and enjoy the class together. The meetup leaves the board when its time slot ends.' },
 ];
 

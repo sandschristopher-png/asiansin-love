@@ -167,8 +167,7 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}><T>New faces, easy company</T></h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              <T>You don&apos;t need to know anyone. Every meetup is in a public place, with up to six people, and the host says
-              yes to each guest.</T>
+              <T>You don&apos;t need to know anyone. Hosts choose the group size and who joins.</T>
             </p>
           </Reveal>
         </div>
