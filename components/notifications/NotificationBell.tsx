@@ -1,9 +1,8 @@
 'use client';
 
-import { useT } from '@/lib/i18n/siteClient';
+import { useSitePath, useT } from '@/lib/i18n/siteClient';
 import { T } from '@/components/i18n/T';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { MarkAllRead, NoticeList, useNotices } from '@/components/notifications/NoticeList';
@@ -15,7 +14,7 @@ import { refreshNotices } from '@/lib/client/notices';
  * (components/feedback/LiveAlerts.tsx). Its parent in SiteHeader is the relative box the list hangs from.
  */
 export function NotificationBell() {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const { unread } = useNotices();
   const t = useT();
   // The list belongs to the page it was opened on, so it closes by itself on navigation.

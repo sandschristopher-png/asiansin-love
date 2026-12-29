@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadLib } from './lib/load-ts.mjs';
 
-const { SITE_LOCALES, ENGLISH, siteText, siteParts } = await loadLib('i18n/site');
+const { SITE_LOCALES, ENGLISH, siteText, siteParts, splitLocale, localePath, offerFor } = await loadLib('i18n/site');
 
 let passed = 0;
 const failures = [];
@@ -40,25 +40,27 @@ for (const [l, site] of Object.entries(real)) {
   eq(`${l}: the short Post starts Post a meetup, so small phones can cut it`, siteText(site, 'Post a meetup').startsWith(siteText(site, 'Post')), true);
 }
 
-// The language picked before the first paint: the footer choice, then the browser's list, else English.
+// Addresses: /km and /th in front of the English path, never on staff pages or server routes.
+eq('split', ['/km', '/th/cities/bangkok', '/cities', '/thai', '/km/admin', '/km/api/seats', '/fil/cities'].map((p) => Object.values(splitLocale(p)).join(' ')), ['km /', 'th /cities/bangkok', ' /cities', ' /thai', ' /km/admin', ' /km/api/seats', ' /fil/cities']);
+eq('join', [localePath('/', 'km'), localePath('/km/me', 'th'), localePath('/th/cities', 'en'), localePath('/admin/reports', 'km')], ['/km', '/th/me', '/cities', '/admin/reports']);
+
+// The offer: the browser's own Khmer or Thai first, then the country. Never Filipino.
+eq('browser', [offerFor('th-TH,th;q=0.9,en;q=0.8', 'KH'), offerFor('en-US,km;q=0.7,th;q=0.5', null), offerFor('en,th;q=0', null)], ['th', 'km', null]);
+eq('country', [offerFor('en-US,en;q=0.9', 'KH'), offerFor(null, 'TH'), offerFor('fil-PH,en', 'PH'), offerFor('en', 'US')], ['km', 'th', null, null]);
+
+// The language set before the first paint: the address, then the saved choice, else English whatever the browser says.
 const script = /export const SCRIPT = `([\s\S]*?)`;\n/.exec(fs.readFileSync('components/site/EarlyState.tsx', 'utf8'))[1].replace(/\\\\/g, '\\');
-const arrive = (cookie, languages) => {
+const arrive = (cookie, pathname = '/') => {
   const attrs = {};
   const h = { lang: 'en', setAttribute: (k, v) => (attrs[k] = v) };
-  vm.runInNewContext(script, { document: { documentElement: h, cookie }, location: { search: '' }, navigator: { languages, language: languages?.[0] } });
+  vm.runInNewContext(script, { document: { documentElement: h, cookie }, location: { search: '', pathname }, navigator: { languages: ['th'], language: 'th' } });
   return `${h.lang}${'data-lang-pending' in attrs ? ' pending' : ''}`;
 };
-eq('Thai browser', arrive('', ['th-TH', 'en-US']), 'th pending');
-eq('Filipino phones read English', [arrive('', ['fil-PH', 'en-PH']), arrive('', ['tl-PH'])], ['en', 'en']);
-eq('an earlier choice of Filipino', arrive('mia_lang=fil', ['en-PH']), 'en');
-eq('Khmer', arrive('', ['km']), 'km pending');
-eq('English first', arrive('', ['en-US', 'th']), 'en');
-eq('unsupported, then Thai', arrive('', ['ja', 'th']), 'th pending');
-eq('unsupported only', arrive('', ['ja']), 'en');
-eq('choice wins over the browser', arrive('a=1; mia_lang=en', ['th']), 'en');
-eq('choice of Khmer', arrive('mia_lang=km', ['en-US']), 'km pending');
-eq('broken choice', arrive('mia_lang=zz', ['th']), 'th pending');
-eq('no language list', arrive('', undefined), 'en');
+eq('a Thai browser is not switched by itself', arrive(''), 'en');
+eq('saved Khmer', arrive('a=1; mia_lang=km'), 'km pending');
+eq('saved English', arrive('mia_lang=en'), 'en');
+eq('an earlier choice of Filipino, or a broken one', [arrive('mia_lang=fil'), arrive('mia_lang=thx')], ['en', 'en']);
+eq('address', [arrive('', '/th'), arrive('mia_lang=en', '/km/cities'), arrive('', '/thai')], ['th pending', 'km pending', 'en']);
 
 if (failures.length) {
   console.error(failures.join('\n'));

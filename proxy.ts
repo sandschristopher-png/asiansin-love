@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnTo } from '@/lib/authRedirect';
+import { splitLocale } from '@/lib/i18n/site';
 import { previewFixturesOn } from '@/lib/board/previewFlag';
 import { MEMBER_COOKIE, MEMBER_COOKIE_OPTIONS, RETIRED_COOKIES, cookieOptions, isSessionCookie } from '@/lib/supabase/cookies';
 
@@ -39,18 +40,26 @@ async function gate(request: NextRequest) {
     return NextResponse.next();
   }
 
-  let response = NextResponse.next({ request: { headers: request.headers } });
+  // /km/cities and /th/cities show the page at /cities; the address stays as it is and the browser translates it (lib/i18n).
+  const { locale, path: pathname } = splitLocale(request.nextUrl.pathname);
+  const page = () => {
+    if (!locale) return NextResponse.next({ request: { headers: request.headers } });
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    return NextResponse.rewrite(url, { request: { headers: request.headers } });
+  };
+  const join = locale ? `/${locale}/join` : '/join';
+  let response = page();
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-  const { pathname } = request.nextUrl;
 
   // No Supabase configured (local preview): nothing to refresh, and member pages handle a missing session themselves.
   if (!supabaseUrl || !supabaseAnonKey) {
     // Local preview with BOARD_PREVIEW_FIXTURES=1: show the sample member screens instead of the sign-in page.
     if (previewFixturesOn() && isPreviewable(pathname)) return response;
     if (isProtected(pathname)) {
-      const url = new URL('/join', request.url);
+      const url = new URL(join, request.url);
       const back = safeReturnTo(pathname + request.nextUrl.search);
       if (back) url.searchParams.set('returnTo', back);
       return NextResponse.redirect(url);
@@ -63,7 +72,7 @@ async function gate(request: NextRequest) {
   if (!hasAuthCookie) {
     if (pathname === '/admin' || pathname.startsWith('/admin/')) return response;
     if (isProtected(pathname)) {
-      const url = new URL('/join', request.url);
+      const url = new URL(join, request.url);
       const back = safeReturnTo(pathname + request.nextUrl.search);
       if (back) url.searchParams.set('returnTo', back);
       return NextResponse.redirect(url);
@@ -78,7 +87,7 @@ async function gate(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request: { headers: request.headers } });
+        response = page();
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, cookieOptions(name, options)));
       },
     },
@@ -92,7 +101,7 @@ async function gate(request: NextRequest) {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return response;
 
   if (!user && isProtected(pathname)) {
-    const url = new URL('/join', request.url);
+    const url = new URL(join, request.url);
     const back = safeReturnTo(pathname + request.nextUrl.search);
     if (back) url.searchParams.set('returnTo', back);
     const redirect = NextResponse.redirect(url);

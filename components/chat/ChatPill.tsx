@@ -1,8 +1,7 @@
 'use client';
 
-import { useT } from '@/lib/i18n/siteClient';
+import { useSitePath, useT } from '@/lib/i18n/siteClient';
 import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useAnimationControls } from 'framer-motion';
 import { ChevronUp, MessageSquare } from 'lucide-react';
 import { ChatCount } from '@/components/chat/ChatButton';
@@ -29,7 +28,7 @@ export function ChatPill({ chats, hidden }: { chats: readonly ActiveChat[]; hidd
   }, [next]);
   // A pass page has its own Group chat button, so there the pill only speaks up for another meetup with unread messages.
   const { notices } = useNotices();
-  const here = /^\/pass\/([^/]+)/.exec(usePathname() ?? '')?.[1];
+  const here = /^\/pass\/([^/]+)/.exec(useSitePath())?.[1];
   const shown = chats.some((c) => c.id === here) ? chats.filter((c) => c.id !== here && chatUnread(notices, c.id) > 0) : chats;
   return <AnimatePresence>{!hidden && shown.length > 0 && <Pill key="pill" chats={shown} />}</AnimatePresence>;
 }

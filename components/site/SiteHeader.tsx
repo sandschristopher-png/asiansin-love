@@ -1,11 +1,10 @@
 'use client';
 
-import { useT } from '@/lib/i18n/siteClient';
+import { useSitePath, useT } from '@/lib/i18n/siteClient';
 import { T } from '@/components/i18n/T';
 import { LanguageGlobe, LanguageSelect } from '@/components/i18n/LanguageSelect';
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { AnimatePresence, m } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { EASE } from '@/components/motion/MotionProvider';
@@ -31,7 +30,7 @@ export function SiteHeader() {
   const signedIn = session === true;
   // Until the page wakes up, a member sees a blank here instead of Join (globals.css).
   const pending = session === null ? 'auth-pending' : '';
-  const pathname = usePathname() || '/';
+  const pathname = useSitePath();
   // The menu belongs to the page it was opened on, so it closes by itself on navigation.
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const menuOpen = menuFor === pathname;

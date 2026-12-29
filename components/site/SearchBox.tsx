@@ -1,8 +1,8 @@
 'use client';
 
-import { useT } from '@/lib/i18n/siteClient';
+import { useSitePath, useT } from '@/lib/i18n/siteClient';
 import { useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { setMeetupQuery, useMeetupQuery } from '@/lib/client/meetupSearch';
 
@@ -25,7 +25,7 @@ function showBoard() {
 export function SearchBox({ inMenu = false, onSubmit }: { inMenu?: boolean; onSubmit?: () => void }) {
   const router = useRouter();
   const t = useT();
-  const pathname = usePathname() || '/';
+  const pathname = useSitePath();
   const q = useMeetupQuery();
   const input = useRef<HTMLInputElement>(null);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

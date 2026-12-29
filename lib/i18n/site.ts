@@ -15,6 +15,39 @@ export const SITE_LOCALES = ['en', 'km', 'th'] as const satisfies readonly (type
 export type SiteLocale = (typeof SITE_LOCALES)[number];
 export const isSiteLocale = (v: unknown): v is SiteLocale => (SITE_LOCALES as readonly unknown[]).includes(v);
 
+/** Khmer and Thai pages live at /km/... and /th/...; proxy.ts serves the same page there. English has no prefix. */
+type Translated = Exclude<SiteLocale, 'en'>;
+const PREFIX = /^\/(km|th)(?=\/|$)/;
+/** Staff pages and server routes have one address only. */
+const UNPREFIXED = /^\/(?:admin|api|auth)(?:\/|$)/;
+
+/** "/km/cities" -> km and "/cities". Everything else is returned as it is. */
+export function splitLocale(pathname: string): { locale: Translated | null; path: string } {
+  const locale = PREFIX.exec(pathname)?.[1] as Translated | undefined;
+  const path = locale ? pathname.slice(locale.length + 1) || '/' : pathname;
+  return locale && !UNPREFIXED.test(path) ? { locale, path } : { locale: null, path: pathname };
+}
+
+/** The address of the same page in `locale`. */
+export function localePath(pathname: string, locale: SiteLocale): string {
+  const { path } = splitLocale(pathname);
+  return locale === 'en' || UNPREFIXED.test(path) ? path : `/${locale}${path === '/' ? '' : path}`;
+}
+
+/**
+ * The language to offer a visitor who has not chosen one: Khmer or Thai when the browser asks for it (the higher ranked of
+ * the two), else by country. Most phones in Cambodia and Thailand list English, so English alone does not rule it out.
+ */
+export function offerFor(acceptLanguage: string | null, country: string | null): Translated | null {
+  const asked = (acceptLanguage ?? '')
+    .split(',')
+    .map((part) => ({ tag: part.trim().toLowerCase().split(/[-;]/)[0], q: Number(/;\s*q=([\d.]+)/.exec(part)?.[1] ?? 1) }))
+    .filter((l) => (l.tag === 'km' || l.tag === 'th') && l.q > 0)
+    .sort((a, b) => b.q - a.q)[0];
+  if (asked) return asked.tag as Translated;
+  return country === 'KH' ? 'km' : country === 'TH' ? 'th' : null;
+}
+
 export type SiteDict = Readonly<Record<string, string>>;
 export type SiteVars = Readonly<Record<string, string | number>>;
 export interface Site {

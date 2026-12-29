@@ -1,0 +1,25 @@
+/* Khmer and Thai only: English text matches nothing here except the short wait, and keeps every font and size it had. */
+
+/* Every Latin letter is found in Plus Jakarta Sans first; the Noto fonts fill in the two scripts it does not have. The
+   language list is left out, or every English page would download both. */
+html:is(:lang(km), :lang(th)),
+:is([lang='km'], [lang='th']):not(option) {
+  --font-sans: var(--font-plus-jakarta-sans), var(--font-khmer), var(--font-thai), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* The saved page is in English, so its text waits for the dictionary (EarlyState, siteClient.ts). If that never arrives,
+   the English page shows by itself. */
+html[data-lang-pending] :is(body > header, #main, body > footer) {
+  animation: lang-wait step-end both;
+  /* A wait, not a movement, so reduced motion does not shorten it. */
+  animation-duration: 1.5s !important;
+}
+@keyframes lang-wait { from { visibility: hidden; } to { visibility: visible; } }
+
+/* Both scripts stack marks above and below the letters: tight lines would make them collide or be cut off, and tracking
+   pulls the marks off their letters. */
+:is(:lang(km), :lang(th)):not(.code, .code *) { line-height: 1.6; }
+:is(:lang(km), :lang(th)):not(.code, input) { letter-spacing: normal; }
+/* Neither script puts spaces between words. */
+body:is(:lang(km), :lang(th)) { overflow-wrap: break-word; }

@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { useSitePath } from '@/lib/i18n/siteClient';
 
 /**
  * Wraps the page area in the root layout and re-mounts it whenever the pathname changes, so every route or view change
@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
  * through their own grids instead. The header and footer sit outside, so they never move.
  */
 export function RouteEnter({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() || '/';
+  const pathname = useSitePath();
   return (
     <div key={pathname} className="route-enter">
       {children}

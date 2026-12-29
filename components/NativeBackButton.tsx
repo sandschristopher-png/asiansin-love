@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useSitePath } from '@/lib/i18n/siteClient';
 import { useIsNativeApp } from '@/lib/useNativeApp';
 import { decideBack } from '@/lib/nativeBack';
 
@@ -16,7 +17,7 @@ import { decideBack } from '@/lib/nativeBack';
 export function NativeBackButton() {
   const native = useIsNativeApp();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const path = useRef(pathname);
   useEffect(() => {
     path.current = pathname;
