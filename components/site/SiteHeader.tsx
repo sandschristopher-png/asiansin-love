@@ -2,6 +2,7 @@
 
 import { useT } from '@/lib/i18n/siteClient';
 import { T } from '@/components/i18n/T';
+import { LanguageGlobe, LanguageSelect } from '@/components/i18n/LanguageSelect';
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -81,6 +82,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="relative ml-auto flex items-center gap-2 lg:ml-6">
+          {/* Where the row is too narrow for it, the choice is in the menu. */}
+          <LanguageGlobe className={`hidden lg:mr-3 ${signedIn ? 'sm:inline-flex' : 'min-[360px]:inline-flex'}`} />
           <div className={`contents ${pending}`}>
           {!signedIn && (
             <Link href="/join?mode=signin" className="mr-3 hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
@@ -146,6 +149,9 @@ export function SiteHeader() {
                   </Link>
                 ))}
               </nav>
+              <div className={signedIn ? 'sm:hidden' : 'min-[360px]:hidden'}>
+                <LanguageSelect />
+              </div>
             </div>
           </m.div>
         )}
