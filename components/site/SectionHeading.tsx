@@ -1,5 +1,5 @@
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 
 /** A plain upright section heading, an optional lead line and an optional action. No eyebrow, no accent word. */
 export function SectionHeading({
@@ -8,7 +8,7 @@ export function SectionHeading({
   action,
   as: Tag = 'h2',
 }: {
-  title: ReactNode;
+  title: string;
   lead?: string;
   /** `primary` makes it the page's one solid button; use it on at most one heading per page. */
   action?: { href: string; label: string; primary?: boolean };
@@ -17,12 +17,12 @@ export function SectionHeading({
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[640px] space-y-2">
-        <Tag className="display text-[24px] font-bold text-ink md:text-[30px]">{title}</Tag>
-        {lead && <p className="text-[15px] leading-relaxed text-ink-soft">{lead}</p>}
+        <Tag className="display text-[24px] font-bold text-ink md:text-[30px]"><T>{title}</T></Tag>
+        {lead && <p className="text-[15px] leading-relaxed text-ink-soft"><T>{lead}</T></p>}
       </div>
       {action && (
         <Link href={action.href} className={`${action.primary ? 'btn-primary' : 'btn-secondary'} self-start md:self-auto`}>
-          {action.label}
+          <T>{action.label}</T>
         </Link>
       )}
     </div>

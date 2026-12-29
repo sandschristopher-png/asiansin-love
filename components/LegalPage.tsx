@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { T } from '@/components/i18n/T';
 
 export interface LegalSection {
   /** Optional anchor, so other pages can link straight to the section (for example /terms#cancellation). */
@@ -16,7 +17,7 @@ const LEGAL_LINKS = [
   { href: '/delete-account', label: 'Delete account' },
 ];
 
-/** Terms, Privacy and other policy pages: a flat editorial column with a list of sections. Phones use the footer links; the side menu is for wide screens. */
+/** Terms, Privacy and other policy pages, in English only for now: a flat editorial column with a list of sections. Phones use the footer links; the side menu is for wide screens. */
 export function LegalPage({
   title,
   intro,
@@ -34,12 +35,12 @@ export function LegalPage({
         <nav className="sticky top-24 space-y-1 text-sm" aria-label="Policy pages">
           {LEGAL_LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="block rounded-[6px] px-2 py-1.5 text-ink-soft hover:bg-mist hover:text-ink">
-              {l.label}
+              <T>{l.label}</T>
             </Link>
           ))}
         </nav>
       </aside>
-      <article className="min-w-0 max-w-[720px]">
+      <article className="min-w-0 max-w-[720px]" lang="en">
         <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
         <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">{intro}</div>
         <p className="num mt-3 text-xs text-muted">Last updated {updated}</p>

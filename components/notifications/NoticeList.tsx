@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
@@ -12,8 +14,9 @@ export const useNotices = () => useSyncExternalStore(subscribeNotices, noticeSta
 /** The same rows in the header bell and in Updates on My board. Unread ones are bold with a dot; the cross dismisses one. */
 export function NoticeList({ initial = [], onOpen }: { initial?: readonly Notice[]; onOpen?: () => void }) {
   const live = useNotices();
+  const t = useT();
   const notices = live.loaded ? live.notices : initial;
-  if (notices.length === 0) return <p className="mt-2 text-sm text-ink-soft">Nothing new.</p>;
+  if (notices.length === 0) return <p className="mt-2 text-sm text-ink-soft"><T>Nothing new.</T></p>;
   return (
     <ul className="mt-2 divide-y divide-hairline/50">
       {notices.map((n) => (
@@ -35,15 +38,15 @@ export function NoticeList({ initial = [], onOpen }: { initial?: readonly Notice
             <span className="min-w-0">
               <span className={`block leading-snug group-hover:text-accent-strong ${n.is_read ? 'text-ink-soft' : 'font-semibold text-ink'}`}>
                 {n.title}
-                {!n.is_read && <span className="sr-only"> (unread)</span>}
+                {!n.is_read && <span className="sr-only"> <T>(unread)</T></span>}
               </span>
               <span className="mt-0.5 block text-xs leading-relaxed text-muted">
                 {n.description && `${n.description} `}
-                <span className="num whitespace-nowrap" suppressHydrationWarning>{noticeAge(n.created_at)}</span>
+                <span className="num whitespace-nowrap" suppressHydrationWarning>{t(noticeAge(n.created_at))}</span>
               </span>
             </span>
           </Link>
-          <button type="button" aria-label={`Dismiss: ${n.title}`} onClick={() => void dismissNotice(n.id)} className="-mr-2 -mt-1.5 inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <button type="button" aria-label={t('Dismiss: {title}', { title: n.title })} onClick={() => void dismissNotice(n.id)} className="-mr-2 -mt-1.5 inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <X aria-hidden className="h-3.5 w-3.5" />
           </button>
         </li>
@@ -58,7 +61,7 @@ export function MarkAllRead({ initialUnread = 0 }: { initialUnread?: number }) {
   if ((live.loaded ? live.unread : initialUnread) === 0) return null;
   return (
     <button type="button" className="btn-quiet text-[13px]" onClick={() => void readAllNotices()}>
-      Mark all read
+      <T>Mark all read</T>
     </button>
   );
 }

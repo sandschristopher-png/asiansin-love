@@ -1,4 +1,5 @@
 ﻿import Image from 'next/image';
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 
 /**
@@ -13,7 +14,7 @@ export function HomeHero() {
       <div className="mx-auto grid max-w-[1160px] gap-6 px-5 py-6 sm:gap-8 sm:px-8 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-8 xl:gap-14">
         <div className="order-last min-w-0 space-y-4 lg:order-none lg:col-span-5 lg:space-y-5">
           <h1 className="display text-[32px] font-bold leading-[1.08] text-ink sm:text-[40px] lg:text-[44px] xl:text-[52px]">
-            Post a meetup. Pull up a chair.
+            <T>Post a meetup. Pull up a chair.</T>
           </h1>
           <HeroLine />
           <HeroActions />
@@ -43,8 +44,7 @@ export function HomeHero() {
 function HeroLine() {
   return (
     <p className="max-w-[46ch] text-pretty lg:max-w-[32ch] text-[15px] leading-relaxed text-muted sm:text-[16px] xl:text-[18px]">
-      Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, join a table for dinner, or see a movie.
-      For making friends, not dating.
+      <T>Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, join a table for dinner, or see a movie.</T>
     </p>
   );
 }
@@ -53,7 +53,7 @@ function HeroActions() {
   return (
     <div className="flex flex-wrap items-center pt-1">
       <Link href="/meetups" className="btn-primary">
-        See open meetups
+        <T>See open meetups</T>
       </Link>
     </div>
   );

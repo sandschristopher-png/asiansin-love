@@ -1,15 +1,22 @@
+'use client';
+
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The shared frame: open on the section surface, a title, a line or two and one button. Boards and Who is around use it. */
-export function EmptyPanel({ title, lines, cta, quiet = false, tight = false }: { title: string; lines: string[]; cta: { href: string; label: string }; quiet?: boolean; tight?: boolean }) {
+export function EmptyPanel({ title, lines, cta, quiet = false, tight = false }: { title: ReactNode; lines: string[]; cta: { href: string; label: string }; quiet?: boolean; tight?: boolean }) {
   return (
     <div className={tight ? 'pt-2' : 'py-10 md:py-12'}>
       <h3 className="text-[20px] font-semibold text-ink [overflow-wrap:anywhere]">{title}</h3>
       {lines.map((l, i) => (
-        <p key={l} className={`${i === 0 ? 'mt-2' : 'mt-1'} text-[15px] font-normal leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}>{l}</p>
+        <p key={l} className={`${i === 0 ? 'mt-2' : 'mt-1'} text-[15px] font-normal leading-[1.6] text-muted ${tight ? '' : 'max-w-[46ch]'}`}><T>{l}</T></p>
       ))}
       <div className="mt-6">
-        <Link href={cta.href} className={quiet ? 'btn-secondary' : 'btn-primary'}>{cta.label}</Link>
+        <Link href={cta.href} className={quiet ? 'btn-secondary' : 'btn-primary'}><T>{cta.label}</T></Link>
       </div>
     </div>
   );
@@ -25,15 +32,16 @@ export function EmptyBoardPanel({ cityName, ideas, clearHref, tight = false }: {
     ? 'Put the first one on the board.'
     : 'The board is open. Pick a public place and a day, and start the first one.';
   const filtered = Boolean(clearHref);
+  const t = useT();
   return (
     <EmptyPanel
       tight={tight}
       quiet={filtered}
-      title={filtered ? 'No meetups match this filter.' : cityName ? `No meetups in ${cityName} yet.` : 'No meetups yet.'}
+      title={filtered ? t('No meetups match this filter.') : cityName ? t('No meetups in {city} yet.', { city: t(cityName) }) : t('No meetups yet.')}
       lines={
         filtered
           ? ['Try another time of day, or see everything on this board.']
-          : [line, ...(ideas ? [`Easy ideas here: ${ideas.charAt(0).toLowerCase() + ideas.slice(1)}.`] : [])]
+          : [line, ...(ideas ? [t('Easy ideas here: {ideas}.', { ideas: lowerFirst(t(ideas)) })] : [])]
       }
       cta={filtered ? { href: clearHref!, label: 'Show all meetups' } : { href: '/meetups/new', label: 'Post the first meetup' }}
     />
@@ -42,5 +50,6 @@ export function EmptyBoardPanel({ cityName, ideas, clearHref, tight = false }: {
 
 /** A search with no matches: the message and one Post button. */
 export function EmptySearchPanel({ query }: { query: string }) {
-  return <EmptyPanel title={`No open meetups match "${query.trim()}" yet`} lines={[]} cta={{ href: '/meetups/new', label: 'Post a meetup' }} />;
+  const t = useT();
+  return <EmptyPanel title={t('No open meetups match "{query}" yet', { query: query.trim() })} lines={[]} cta={{ href: '/meetups/new', label: 'Post a meetup' }} />;
 }

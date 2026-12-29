@@ -11,6 +11,7 @@
     "lint": "eslint",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:test": "node scripts/test-i18n-errors.mjs",
+    "i18n-site:test": "node scripts/test-i18n-site.mjs",
     "safety:test": "node scripts/test-safety-rules.mjs",
     "emails:test": "node scripts/test-email-alerts.mjs",
     "notices:test": "node scripts/test-notices-chat.mjs",

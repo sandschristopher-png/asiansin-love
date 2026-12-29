@@ -15,7 +15,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   {
     id: 'what',
     q: 'What is Meet in Asia?',
-    a: 'A board for small public meetups of up to 6 people, or up to 4 if the host prefers. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
+    a: 'A board for small public meetups. The host chooses the group size. Someone posts a plan, like coffee, lunch, or a walk, and others ask for a seat. Open to locals, newcomers, and travelers.',
   },
   { id: 'cost', q: 'Is it free?', a: 'Yes. Browsing, posting a meetup, asking for a seat, and checking in are free. You can have one open meetup at a time.' },
   { id: 'who', q: 'Who can join?', a: 'Anyone 18 or older who is living in or visiting one of our four cities.' },
@@ -95,13 +95,13 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
 export default function FaqPage() {
   return (
     <>
-      <section className="band-soft">
+      <section className="band-soft" lang="en">
         <div className="mx-auto max-w-[1160px] space-y-3 px-5 pt-12 pb-8 sm:px-8 md:pt-16 md:pb-10">
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">Questions and answers</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">The short version of how meetups work.</p>
         </div>
       </section>
-      <div className="mx-auto max-w-[1160px] px-5 py-6 sm:px-8 md:py-10">
+      <div className="mx-auto max-w-[1160px] px-5 py-6 sm:px-8 md:py-10" lang="en">
         {QUESTIONS.map((f) => (
           <section key={f.id} id={f.id} className="grid scroll-mt-24 gap-x-10 gap-y-2 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-7">
             <h2 className="text-[18px] font-semibold leading-snug md:text-[20px]">{f.q}</h2>

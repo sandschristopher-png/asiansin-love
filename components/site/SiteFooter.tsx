@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 import { Wordmark } from '@/components/site/Wordmark';
 import { MARKETS } from '@/lib/markets';
@@ -37,27 +38,27 @@ export function SiteFooter() {
   return (
     <footer className="band-soft">
       <div className="mx-auto max-w-[1160px] space-y-2 px-5 pt-10 sm:px-8">
-        <p className="text-[14px] font-medium text-ink">18+, public places only, and no payments between members.</p>
-        <p className="max-w-[720px] text-[13px] leading-relaxed text-muted">{EDITORIAL_NOTE}</p>
+        <p className="text-[14px] font-medium text-ink"><T>18+, public places only, and no payments between members.</T></p>
+        <p className="max-w-[720px] text-[13px] leading-relaxed text-muted"><T>{EDITORIAL_NOTE}</T></p>
       </div>
-      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-4 gap-y-10 px-5 pt-8 pb-10 sm:gap-x-6 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
+      <div className="mx-auto grid max-w-[1160px] grid-cols-3 gap-x-4 gap-y-8 px-5 pt-8 pb-10 sm:gap-x-6 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:pt-10 md:pb-12">
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            Small public meetups in four Asian cities.
+            <T>Small public meetups in four Asian cities.</T>
           </p>
           <p className="text-sm text-ink-soft">
-            Support: <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            <T>Support:</T> <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </p>
         </div>
         {COLUMNS.map((c) => (
           <div key={c.title}>
-            <h2 className="mb-3 text-[13px] font-semibold text-ink">{c.title}</h2>
+            <h2 className="mb-3 text-[13px] font-semibold text-ink"><T>{c.title}</T></h2>
             <ul className="-my-1">
               {c.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="inline-block py-2 text-sm text-ink underline-offset-4 hover:text-accent-strong hover:underline">
-                    {l.label}
+                    <T>{l.label}</T>
                   </Link>
                 </li>
               ))}
@@ -69,11 +70,11 @@ export function SiteFooter() {
         <div className="space-y-2 border-t border-hairline/50 pt-6">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <span>
-              <span className="num">&copy; {new Date().getFullYear()} Meet in Asia</span> · City photos: <Link href="/cities#photo-credits" className="link">Wikimedia Commons</Link>
+              <span className="num">&copy; {new Date().getFullYear()} Meet in Asia</span> · <T>City photos:</T> <Link href="/cities#photo-credits" className="link"><T>Wikimedia Commons</T></Link>
             </span>
             <span>
-              No solicitation. Report anything off to the host or to our support email.{' '}
-              <Link href="/delete-account" className="inline-block py-2 underline-offset-4 hover:text-ink hover:underline">Delete account</Link>
+              <T>No solicitation. Report anything off to the host or to our support email.</T>{' '}
+              <Link href="/delete-account" className="inline-block py-2 underline-offset-4 hover:text-ink hover:underline"><T>Delete account</T></Link>
             </span>
           </div>
         </div>

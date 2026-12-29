@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -8,7 +9,6 @@ import { ShareBoardButton } from '@/components/board/ShareBoardButton';
 import { PreviewNotice } from '@/components/site/SectionHeading';
 import { getBoard, getCounts } from '@/lib/board/data';
 import { previewFixturesOn } from '@/lib/board/previewFixtures';
-import { plural } from '@/lib/board/format';
 import { CITY_SLUGS, getMarket, type CitySlug } from '@/lib/markets';
 import { cityBoardJsonLd } from '@/lib/seo/boardSchema';
 import { pageMeta } from '@/lib/seo/pageMeta';
@@ -61,12 +61,12 @@ export default async function CityBoardPage({ params }: Props) {
       <section className="mx-auto max-w-[1160px] px-5 py-12 sm:px-8 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-[620px] space-y-2">
-            <h1 className="display text-[30px] font-bold text-ink md:text-[40px]">Open meetups in {market.name}</h1>
-            <p className="text-[14px] leading-relaxed text-muted">{market.blurb}</p>
+            <h1 className="display text-[30px] font-bold text-ink md:text-[40px]"><T tr={{ city: market.name }}>{'Open meetups in {city}'}</T></h1>
+            <p className="text-[14px] leading-relaxed text-muted"><T>{market.blurb}</T></p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {/* An empty board shows its own "Post the first meetup", so this one steps aside: one Post button per view. */}
-            {all.length > 0 && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+            {all.length > 0 && <Link href="/meetups/new" className="btn-primary"><T>Post a meetup</T></Link>}
             <ShareBoardButton city={city} cityName={market.name} />
           </div>
         </div>
@@ -82,29 +82,34 @@ export default async function CityBoardPage({ params }: Props) {
         <div className="mx-auto grid max-w-[1160px] gap-10 px-5 pt-12 pb-10 sm:px-8 md:grid-cols-2 md:pt-16">
           <div className="space-y-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">
-              {counts.people_around >= MIN_AROUND ? <><span className="num">{plural(counts.people_around, 'person', 'people')}</span> around {market.name}</> : `Who is around ${market.name}`}
+              {counts.people_around >= MIN_AROUND ? (
+                <T tr={{ city: market.name }} vars={{ n: counts.people_around }} slots={{ num: { className: 'num' } }}>{'<num>{n} people</num> around {city}'}</T>
+              ) : (
+                <T tr={{ city: market.name }}>{'Who is around {city}'}</T>
+              )}
             </h2>
             <p className="text-[14px] leading-relaxed text-muted">
-              Intro cards are short member profiles (name, district, languages, and a line about them). Only signed-in members
+              <T>Intro cards are short member profiles (name, district, languages, and a line about them). Only signed-in members
               can see them. Each card stays up for seven days, and its owner can tap Still around on My board to keep it up for
-              seven more.
+              seven more.</T>
             </p>
             <div className="pt-1">
               <AroundLink city={city} />
             </div>
           </div>
           <div className="space-y-3">
-            <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink">Where meetups happen</h2>
+            <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-ink"><T>Where meetups happen</T></h2>
             <p className="text-[14px] leading-relaxed text-muted">
-              Public cafes, parks, malls, and coworking spaces with other people around, in {market.hubs.join(', ')}, and nearby.
-              Private homes, condos, and hotel rooms are never allowed.
+              <T tr={{ hubs: market.hubs }}>
+                {'Public cafes, parks, malls, and coworking spaces with other people around, in {hubs}, and nearby. Private homes, condos, and hotel rooms are never allowed.'}
+              </T>
             </p>
             {market.areas && (
               <dl className="space-y-2 pt-1 text-[14px] leading-relaxed text-muted">
                 {market.areas.map((x) => (
                   <div key={x.district}>
-                    <dt className="font-semibold text-ink">{x.district}</dt>
-                    <dd>{x.stations}. Try {x.landmarks}.</dd>
+                    <dt className="font-semibold text-ink"><T>{x.district}</T></dt>
+                    <dd><T tr={{ stations: x.stations, landmarks: x.landmarks }}>{'{stations}. Try {landmarks}.'}</T></dd>
                   </div>
                 ))}
               </dl>

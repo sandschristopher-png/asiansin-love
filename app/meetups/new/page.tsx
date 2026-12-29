@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -20,11 +21,11 @@ export default async function NewMeetupPage() {
     return (
       <Shell>
         <div className="surface space-y-3 p-6">
-          <h2 className="text-lg font-semibold">Post your intro card first</h2>
+          <h2 className="text-lg font-semibold"><T>Post your intro card first</T></h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            Guests see the host&apos;s first name, district and a short intro before asking for a seat. It takes a minute.
+            <T>Guests see the host&apos;s first name, district and a short intro before asking for a seat. It takes a minute.</T>
           </p>
-          <Link href="/me#card" className="btn-primary">Write my intro card</Link>
+          <Link href="/me#card" className="btn-primary"><T>Write my intro card</T></Link>
         </div>
       </Shell>
     );
@@ -44,14 +45,14 @@ export default async function NewMeetupPage() {
     <Shell>
       {(count ?? 0) >= limit ? (
         <div className="surface space-y-3 p-6">
-          <h2 className="text-lg font-semibold">You already host {limit === 1 ? 'an open meetup' : `${limit} open meetups`}</h2>
+          <h2 className="text-lg font-semibold"><T>{limit === 1 ? 'You already host an open meetup' : 'You already host 3 open meetups'}</T></h2>
           <p className="text-sm leading-relaxed text-ink-soft">
-            {localPass
+            <T>{localPass
               ? 'Local Pass hosts can run up to 3 open meetups at once.'
-              : 'Members host one open meetup at a time. It leaves the board when its slot ends, or you can cancel it from My board.'}
+              : 'Members host one open meetup at a time. It leaves the board when its slot ends, or you can cancel it from My board.'}</T>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/me#meetups" className="btn-primary">My meetups</Link>
+            <Link href="/me#meetups" className="btn-primary"><T>My meetups</T></Link>
           </div>
         </div>
       ) : (
@@ -62,8 +63,13 @@ export default async function NewMeetupPage() {
             dates={dates}
             intro={
               <p className="text-sm text-ink-soft">
-                Posting in <span className="font-semibold text-ink">{cities.length > 1 ? 'any of the four cities' : cityName(card.city)}</span>. Your meetup
-                card shows your first name ({card.display_name.split(/\s+/)[0]}) and the public place.
+                <T
+                  tr={{ city: cities.length > 1 ? 'any of the four cities' : cityName(card.city) }}
+                  vars={{ name: card.display_name.split(/\s+/)[0] }}
+                  slots={{ b: { className: 'font-semibold text-ink' } }}
+                >
+                  {'Posting in <b>{city}</b>. Your meetup card shows your first name ({name}) and the public place.'}
+                </T>
               </p>
             }
           />
@@ -76,7 +82,7 @@ export default async function NewMeetupPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[720px] px-4 py-10 md:px-6 md:py-14">
-      <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.02em]">Post a meetup</h1>
+      <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.02em]"><T>Post a meetup</T></h1>
       {children}
     </div>
   );

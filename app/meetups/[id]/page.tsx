@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -92,7 +93,7 @@ export default async function MeetupPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 py-12 md:py-16">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href={`/cities/${t.city}`} className="link-quiet">{cName} board</Link>
+        <Link href={`/cities/${t.city}`} className="link-quiet"><T tr={{ city: cName }}>{'{city} board'}</T></Link>
         <span aria-hidden> / </span>
         <span className="code">{t.code}</span>
       </nav>
@@ -105,8 +106,8 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             </svg>
           </span>
           <div className="post-confirm-copy text-sm">
-            <p className="font-semibold text-ink">Your meetup is live on the {cName} board.</p>
-            <p className="text-ink-soft">Share it below or check My board when seat requests come in.</p>
+            <p className="font-semibold text-ink"><T tr={{ city: cName }}>{'Your meetup is live on the {city} board.'}</T></p>
+            <p className="text-ink-soft"><T>Share it below or check My board when seat requests come in.</T></p>
           </div>
         </div>
       )}
@@ -121,13 +122,13 @@ export default async function MeetupPage({ params, searchParams }: Props) {
         <article className="card overflow-hidden">
           <div className="space-y-4 p-5 md:p-7">
             <div className="meta flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-soft">
-              <span>{label.chip(t.intent_tag)}</span>
+              <span><T>{label.chip(t.intent_tag)}</T></span>
               <span aria-hidden>·</span>
-              <span>{label.group(t.group_size)}</span>
+              <span><T>{label.group(t.group_size)}</T></span>
               {today && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <span className="live-dot" aria-hidden />
-                  Today
+                  <T>Today</T>
                 </span>
               )}
             </div>
@@ -154,11 +155,11 @@ export default async function MeetupPage({ params, searchParams }: Props) {
               )}
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
                 <span>
-                  Hosted by <span className="font-semibold text-ink">{t.host_first_name}</span>
+                  <T vars={{ name: t.host_first_name }} slots={{ b: { className: 'font-semibold text-ink' } }}>{'Hosted by <b>{name}</b>'}</T>
                 </span>
                 <span className="num flex items-center gap-1.5 text-ink">
                   <span className="live-dot" aria-hidden />
-                  Met IRL: {t.host_met_irl}
+                  <T>{`Met IRL: ${t.host_met_irl}`}</T>
                 </span>
               </p>
             </div>
@@ -166,20 +167,20 @@ export default async function MeetupPage({ params, searchParams }: Props) {
           <div className="perforation" aria-hidden />
           <dl className="grid grid-cols-3 gap-3 px-5 py-4 md:px-7">
             <div>
-              <dt className="text-[13px] font-medium text-muted">Date</dt>
-              <dd className="num text-[15px] font-semibold">{fmtDate(t.event_date)}</dd>
+              <dt className="text-[13px] font-medium text-muted"><T>Date</T></dt>
+              <dd className="num text-[15px] font-semibold"><T>{fmtDate(t.event_date)}</T></dd>
             </div>
             <div>
-              <dt className="text-[13px] font-medium text-muted">{label.slot(t.time_slot)}</dt>
-              <dd className="num text-[15px] font-semibold">{slotTimes(t.time_slot)}</dd>
+              <dt className="text-[13px] font-medium text-muted"><T>{label.slot(t.time_slot)}</T></dt>
+              <dd className="num text-[15px] font-semibold"><T>{slotTimes(t.time_slot)}</T></dd>
             </div>
             <div className="text-right">
-              <dt className="text-[13px] font-medium text-muted">Code</dt>
+              <dt className="text-[13px] font-medium text-muted"><T>Code</T></dt>
               <dd className="code text-[15px] font-semibold text-accent-strong">{t.code}</dd>
             </div>
           </dl>
           <div className="border-t border-hairline/50 px-5 py-3 text-sm font-semibold md:px-7">
-            <span className="num">{seatsLine(t)}</span>
+            <span className="num"><T>{seatsLine(t)}</T></span>
           </div>
         </article>
 
@@ -187,8 +188,8 @@ export default async function MeetupPage({ params, searchParams }: Props) {
           <div className="card space-y-4 p-5">
             <SeatButton key={state} tableId={t.id} initial={state} passId={passId} full={full} waitlistOpen={spots} canLeave={!two && now.getTime() < Date.parse(t.starts_at)} />
             <p className="text-xs leading-relaxed text-muted">
-              Contact details stay hidden. Approved guests get a meetup pass with the place, the time window, and a 60-second
-              check-in code.
+              <T>Contact details stay hidden. Approved guests get a meetup pass with the place, the time window, and a 60-second
+              check-in code.</T>
             </p>
           </div>
           <ShareMeetupPanel
@@ -201,9 +202,9 @@ export default async function MeetupPage({ params, searchParams }: Props) {
           />
           <div className="surface space-y-2 p-5 text-sm leading-relaxed text-ink-soft">
             <p className="font-semibold text-ink">
-              Meet clean
+              <T>Meet clean</T>
             </p>
-            <p>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</p>
+            <p><T>Meet at the public place on this card, in the listed slot. Never send money, gifts or crypto to anyone you meet here.</T></p>
             <SafetyLink />
           </div>
           {country && <EmergencyCard city={cName} country={country} />}

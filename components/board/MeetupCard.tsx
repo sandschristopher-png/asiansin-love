@@ -1,3 +1,7 @@
+'use client';
+
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 import type { BoardTable } from '@/lib/board/types';
 import { fmtDate, seatsLine, seatsOpen, slotTimes } from '@/lib/board/format';
@@ -11,8 +15,9 @@ import { cityName } from '@/lib/markets';
  *   4. How many are going and one hairline button. The whole row is the link, so the button is a styled span.
  */
 export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; now?: Date; showCity?: boolean }) {
+  const t = useT();
   const open = seatsOpen(meetup);
-  const meta = [showCity ? cityName(meetup.city) : null, fmtDate(meetup.event_date), slotTimes(meetup.time_slot)].filter(Boolean);
+  const meta = [showCity ? cityName(meetup.city) : '', fmtDate(meetup.event_date), slotTimes(meetup.time_slot)].filter(Boolean).map((x) => t(x));
   const initial = (meetup.host_first_name.trim().slice(0, 1) || 'M').toUpperCase();
   return (
     <li className="ledger-row">
@@ -42,14 +47,14 @@ export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; no
             <span className="meta block text-ink-soft">{meta.join(' · ')}</span>
             <span className="block text-[19px] font-semibold leading-snug tracking-[-0.015em] text-ink md:text-[21px]">{meetup.title}</span>
             <span className="block text-[14px] text-muted">
-              Hosted by <span className="font-medium text-ink">{meetup.host_first_name}</span> · {meetup.place}
+              <T vars={{ name: meetup.host_first_name }} slots={{ b: { className: 'font-medium text-ink' } }}>{'Hosted by <b>{name}</b>'}</T> · {meetup.place}
             </span>
           </span>
         </span>
         <span className="flex items-center gap-6 pl-[60px] md:justify-end md:pl-0">
-          <span className="meta num text-ink-soft">{seatsLine(meetup)}</span>
+          <span className="meta num text-ink-soft">{t(seatsLine(meetup))}</span>
           <span className="btn-secondary group-hover:border-accent group-hover:bg-accent-tint">
-            {open === 0 ? 'View details' : 'Request a seat'}
+            <T>{open === 0 ? 'View details' : 'Request a seat'}</T>
           </span>
         </span>
       </Link>

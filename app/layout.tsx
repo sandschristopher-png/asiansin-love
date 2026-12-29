@@ -1,8 +1,10 @@
+import { LanguageOffer } from '@/components/i18n/LanguageOffer';
+import { T } from '@/components/i18n/T';
 import { LiveAlerts } from '@/components/feedback/LiveAlerts';
 import { ChatHost } from '@/components/chat/ChatHost';
 import { TopBanner } from '@/components/feedback/TopBanner';
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Noto_Sans_Khmer, Noto_Sans_Thai, Plus_Jakarta_Sans } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
 import { ImageProtection } from '@/components/ImageProtection';
 import { SmoothScroll } from '@/components/SmoothScroll';
@@ -17,6 +19,7 @@ import { siteJsonLd } from '@/lib/seo/boardSchema';
 import { shareImage } from '@/lib/seo/pageMeta';
 import { PALETTE } from '@/lib/palette';
 import './globals.css';
+import './i18n.css';
 
 // Plus Jakarta Sans for the wordmark, headings, UI, nav, body copy and metadata (dates, times and counts use tabular-nums).
 // Headings stay upright: no italic serif accent words. JetBrains Mono strictly for short codes such as CB-4K.
@@ -33,9 +36,13 @@ const mono = JetBrains_Mono({
   variable: '--font-mono-face',
 });
 
+// Fallbacks for the two scripts Plus Jakarta Sans does not have (app/i18n.css).
+const khmer = Noto_Sans_Khmer({ subsets: ['khmer'], variable: '--font-khmer', display: 'swap', preload: false, adjustFontFallback: false });
+const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai', display: 'swap', preload: false, adjustFontFallback: false });
+
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok. Small groups of up to 6. 18+.';
+  'A free public hangout board for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok. Small groups. 18+.';
 const SHARE_IMAGE = shareImage();
 
 export const metadata: Metadata = {
@@ -86,15 +93,16 @@ export const viewport: Viewport = {
 /** The same for every visitor, so public pages can be saved and served at once: never read the session here. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable} ${khmer.variable} ${thai.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <EarlyState />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-white focus:px-3 focus:py-2">
-          Skip to content
+          <T>Skip to content</T>
         </a>
         <MotionProvider>
           <SiteHeader />
+          <LanguageOffer />
           <main id="main" className="min-h-[60vh]">
             <RouteEnter>{children}</RouteEnter>
           </main>

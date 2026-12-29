@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,7 +37,7 @@ const FEATURE = 'photo-ring photo-feature photo-soft overflow-hidden';
 const STEPS = [
   { title: 'Post a meetup', body: 'Pick a public spot, a date, and how many seats are open.' },
   { title: 'Ask for a seat', body: "See something fun? Send a quick request. Once the host says yes, you're in. We never share contact details. Swap them once you meet, if you both want to." },
-  { title: 'Meet in public', body: 'Show up, say hi, and enjoy the hangout.' },
+  { title: 'Show up', body: 'Say hi and enjoy the hangout.' },
 ];
 
 export default async function Home() {
@@ -105,13 +106,13 @@ export default async function Home() {
           </Reveal>
           <div className="min-w-0 max-w-[480px] lg:justify-self-start">
             <Reveal delay={0.05}>
-              <h2 className={H2}>How it works</h2>
+              <h2 className={H2}><T>How it works</T></h2>
             </Reveal>
             <div className="mt-6 space-y-6">
               {STEPS.map((s, i) => (
                 <Reveal key={s.title} delay={0.08 + i * 0.06} className="space-y-1.5">
-                  <h3 className="text-[19px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink">{s.title}</h3>
-                  <p className="text-[15px] font-normal leading-[1.6] text-muted">{s.body}</p>
+                  <h3 className="text-[19px] font-semibold leading-[1.25] tracking-[-0.015em] text-ink"><T>{s.title}</T></h3>
+                  <p className="text-[15px] font-normal leading-[1.6] text-muted"><T>{s.body}</T></p>
                 </Reveal>
               ))}
             </div>
@@ -137,10 +138,10 @@ export default async function Home() {
             <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
           <Reveal delay={0.08} className="min-w-0 max-w-[44ch] space-y-4 lg:justify-self-end">
-            <h2 className={H2}>Meet up for a movie</h2>
+            <h2 className={H2}><T>Meet up for a movie</T></h2>
             <p className={BODY}>
-              Pick a Friday screening or a weekend matinee, open a couple of seats, and
-              turn a solo movie night into a relaxed hangout.
+              <T>Pick a Friday screening or a weekend matinee, open a couple of seats, and
+              turn a solo movie night into a relaxed hangout.</T>
             </p>
           </Reveal>
         </div>
@@ -164,10 +165,9 @@ export default async function Home() {
             <div aria-hidden="true" data-protect-photo className="absolute inset-0 z-10 select-none" />
           </Reveal>
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
-            <h2 className={H2}>New faces, easy company</h2>
+            <h2 className={H2}><T>New faces, easy company</T></h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              You don&apos;t need to know anyone. Every meetup is in a public place, with up to six people, and the host says
-              yes to each guest.
+              <T>You don&apos;t need to know anyone. Hosts choose the group size and who joins.</T>
             </p>
           </Reveal>
         </div>
@@ -178,8 +178,8 @@ export default async function Home() {
         <div className={WRAP}>
           <Reveal>
             <div className="mb-6 max-w-[640px] space-y-2">
-              <h2 className={H2}>Pick a city board</h2>
-              <p className="text-[15px] leading-relaxed text-ink-soft">{"See what's coming up near you."}</p>
+              <h2 className={H2}><T>Pick a city board</T></h2>
+              <p className="text-[15px] leading-relaxed text-ink-soft"><T>{"See what's coming up near you."}</T></p>
             </div>
           </Reveal>
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
@@ -196,12 +196,12 @@ export default async function Home() {
       <section className="band-soft pt-12 pb-6 lg:pt-16 lg:pb-8">
         <Reveal className={`${WRAP} flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="min-w-0">
-            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]">Find your next meetup</h2>
+            <h2 className="max-w-[680px] text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-ink md:text-[44px]"><T>Find your next meetup</T></h2>
             <p className="mt-3 max-w-[46ch] text-[16px] font-normal leading-[1.6] text-muted">
-              Free to join.
+              <T>Free to join.</T>
             </p>
           </div>
-          <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto">Browse open meetups</Link>
+          <Link href="/meetups" className="btn-primary shrink-0 self-start sm:self-auto"><T>Browse open meetups</T></Link>
         </Reveal>
       </section>
     </div>

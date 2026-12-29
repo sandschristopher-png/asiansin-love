@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -50,7 +51,7 @@ export default async function PassPage({ params, searchParams }: Props) {
     {preview && <PreviewNotice what="a sample meetup pass" />}
     <div className="mx-auto max-w-[1200px] px-4 py-8 md:px-6 md:py-12">
       <nav className="mb-5 text-sm text-muted" aria-label="Breadcrumb">
-        <Link href="/me#passes" className="link-quiet">My board</Link>
+        <Link href="/me#passes" className="link-quiet"><T>My board</T></Link>
         <span aria-hidden> / </span>
         <span className="code">{passCode(pass)}</span>
       </nav>

@@ -1,6 +1,6 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo/pageMeta';
-import Link from 'next/link';
 import { headers } from 'next/headers';
 import { Check } from 'lucide-react';
 import { currentUser } from '@/lib/server/clients';
@@ -25,63 +25,63 @@ export default async function PlusPage() {
       <header className="max-w-[680px] space-y-3">
         <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] md:text-[44px]">{LOCAL_PASS_NAME}</h1>
         <p className="text-[16px] leading-relaxed text-ink-soft">
-          The board is free, and the parts that keep it honest always will be. Local Pass is for regular hosts who want more
-          meetups and more cities.
+          <T>The board is free, and the parts that keep it honest always will be. Local Pass is for regular hosts who want more
+          meetups and more cities.</T>
         </p>
       </header>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <section className="card p-6">
-          <h2 className="text-lg font-semibold">Free, forever</h2>
+          <h2 className="text-lg font-semibold"><T>Free, forever</T></h2>
           <ul className="mt-4 space-y-2.5">
             {FREE_FOREVER.map((f) => (
               <li key={f} className="flex gap-2 text-sm text-ink">
                 <Check aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
-                {f}
+                <T>{f}</T>
               </li>
             ))}
           </ul>
         </section>
         <section className="card p-6">
-          <h2 className="text-lg font-semibold">Local Pass</h2>
+          <h2 className="text-lg font-semibold"><T>Local Pass</T></h2>
           <p className="num mt-2 text-[22px] font-semibold text-ink">
-            <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.monthly.label}</span> <span className="text-sm font-normal text-muted">or</span>{' '}
-            <span className="whitespace-nowrap">{LOCAL_PASS_PRICES.annual.label}</span>
+            <span className="whitespace-nowrap"><T>{LOCAL_PASS_PRICES.monthly.label}</T></span> <span className="text-sm font-normal text-muted"><T>or</T></span>{' '}
+            <span className="whitespace-nowrap"><T>{LOCAL_PASS_PRICES.annual.label}</T></span>
           </p>
-          <h3 className="mt-5 text-[14px] font-semibold text-ink">Included today</h3>
+          <h3 className="mt-5 text-[14px] font-semibold text-ink"><T>Included today</T></h3>
           <ul className="mt-2 space-y-2.5">
             {livePerks().map((p) => (
               <li key={p.key} className="flex gap-2 text-sm">
                 <Check aria-hidden className="mt-0.5 h-4 w-4 flex-none text-accent" />
                 <span>
-                  <span className="font-semibold text-ink">{p.label}</span>
-                  <span className="block text-ink-soft">{p.detail}</span>
+                  <span className="font-semibold text-ink"><T>{p.label}</T></span>
+                  <span className="block text-ink-soft"><T>{p.detail}</T></span>
                 </span>
               </li>
             ))}
           </ul>
-          <h3 className="mt-5 text-[14px] font-semibold text-ink">Planned, not included yet</h3>
+          <h3 className="mt-5 text-[14px] font-semibold text-ink"><T>Planned, not included yet</T></h3>
           <ul className="mt-2 space-y-1.5">
             {plannedPerks().map((p) => (
               <li key={p.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
-                <span>{p.label}</span>
-                <span className="tag">Coming soon</span>
+                <span><T>{p.label}</T></span>
+                <span className="tag"><T>Coming soon</T></span>
               </li>
             ))}
           </ul>
           <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-            The price pays for the perks under Included today. Planned perks are listed so you can see where Local Pass is
-            going; they are not part of what you buy until they ship, and we will say so on this page when they do.
+            <T>The price pays for the perks under Included today. Planned perks are listed so you can see where Local Pass is
+            going; they are not part of what you buy until they ship, and we will say so on this page when they do.</T>
           </p>
           <div className="mt-6">
             {native ? (
-              <p className="surface p-3 text-sm text-ink-soft">Local Pass is not sold in the app. Everything you need to meet people is free here.</p>
+              <p className="surface p-3 text-sm text-ink-soft"><T>Local Pass is not sold in the app. Everything you need to meet people is free here.</T></p>
             ) : (
-              <WebOnly fallback={<p className="surface p-3 text-sm text-ink-soft">Local Pass is not sold in the app. Everything you need to meet people is free here.</p>}>
+              <WebOnly fallback={<p className="surface p-3 text-sm text-ink-soft"><T>Local Pass is not sold in the app. Everything you need to meet people is free here.</T></p>}>
                 {checkout ? (
                   <CheckoutButtons signedIn={Boolean(user)} />
                 ) : (
-                  <p className="surface p-3 text-sm text-ink-soft">Local Pass opens soon. Every core feature is free in the meantime.</p>
+                  <p className="surface p-3 text-sm text-ink-soft"><T>Local Pass opens soon. Every core feature is free in the meantime.</T></p>
                 )}
               </WebOnly>
             )}
@@ -90,29 +90,31 @@ export default async function PlusPage() {
       </div>
 
       <section className="surface mt-5 p-6">
-        <h2 className="text-lg font-semibold">Never for sale</h2>
-        <p className="mt-2 text-sm text-ink-soft">Paying never changes how much people can trust you, or how much you can trust them.</p>
+        <h2 className="text-lg font-semibold"><T>Never for sale</T></h2>
+        <p className="mt-2 text-sm text-ink-soft"><T>Paying never changes how much people can trust you, or how much you can trust them.</T></p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {NEVER_SOLD.map((n) => (
-            <li key={n} className="tag">{n}</li>
+            <li key={n} className="tag"><T>{n}</T></li>
           ))}
         </ul>
       </section>
 
       <section className="mt-10 grid gap-6 text-sm leading-relaxed text-ink-soft md:grid-cols-3">
         <div>
-          <h3 className="font-semibold text-ink">Cancel any time</h3>
-          <p className="mt-1">Cancel from My board in two taps. Your pass runs to the end of the period you paid for and does not renew.</p>
+          <h3 className="font-semibold text-ink"><T>Cancel any time</T></h3>
+          <p className="mt-1"><T>Cancel from My board in two taps. Your pass runs to the end of the period you paid for and does not renew.</T></p>
         </div>
         <div>
-          <h3 className="font-semibold text-ink">Refunds</h3>
+          <h3 className="font-semibold text-ink"><T>Refunds</T></h3>
           <p className="mt-1">
-            Payments are non-refundable except where the law requires, but accidental or duplicate charges reported promptly are reviewed. Details in our <Link href="/terms#cancellation" className="link">Terms</Link>.
+            <T slots={{ terms: { href: '/terms#cancellation', className: 'link' } }}>
+              {'Payments are non-refundable except where the law requires, but accidental or duplicate charges reported promptly are reviewed. Details in our <terms>Terms</terms>.'}
+            </T>
           </p>
         </div>
         <div>
-          <h3 className="font-semibold text-ink">Secure payments</h3>
-          <p className="mt-1">Payments are handled by Stripe. We never see or store your card number.</p>
+          <h3 className="font-semibold text-ink"><T>Secure payments</T></h3>
+          <p className="mt-1"><T>Payments are handled by Stripe. We never see or store your card number.</T></p>
         </div>
       </section>
     </div>

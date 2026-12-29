@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { splitLocale } from '@/lib/i18n/site';
 import { hasSession } from '@/lib/client/useSignedIn';
 import { chatPassId, type NoticeType } from '@/lib/board/notices';
 import { chatArrived, openChatId, showChatPreview } from '@/lib/client/chat';
@@ -48,7 +49,7 @@ export function LiveAlerts() {
       if (onScreen()) return chatArrived();
       void refreshNotices();
       const href = row.link_url?.startsWith('/') ? row.link_url : '/me';
-      const here = window.location.pathname;
+      const here = splitLocale(window.location.pathname).path;
       // These pages show what just changed, so bring them up to date in place.
       if (!chat && (here === '/me' || here.startsWith('/pass/') || (here.startsWith('/meetups/') && here !== '/meetups/new'))) router.refresh();
 

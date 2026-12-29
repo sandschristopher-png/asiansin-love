@@ -1,3 +1,4 @@
+import { T } from '@/components/i18n/T';
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo/pageMeta';
 import Image from 'next/image';
@@ -18,11 +19,11 @@ export const metadata: Metadata = pageMeta({
   path: '/cities',
 });
 
-/** One example from start to finish, matching the photo beside it. */
+/** One plan from start to finish. */
 const WEEK_STEPS = [
-  { title: 'Post the class', body: 'Say you want company at yoga. Pick a studio, a day in the next two weeks, and a time slot (morning, afternoon, or evening).' },
-  { title: 'Choose who joins', body: 'Members ask for a seat. Read each intro card, then say yes or no. Groups stay small, up to six people.' },
-  { title: 'Meet on the mat', body: 'Show up, say hi, and enjoy the class together. The meetup leaves the board when its time slot ends.' },
+  { title: 'Post a plan', body: 'Coffee, a class, or a movie. Pick a place, a day in the next two weeks, and a time slot (morning, afternoon, or evening).' },
+  { title: 'Choose who joins', body: 'Members ask for a seat. Read each intro card, then say yes or no. You choose the group size.' },
+  { title: 'Meet up', body: 'Show up, say hi, and enjoy it together. The meetup leaves the board when its time slot ends.' },
 ];
 
 export default async function CitiesPage() {
@@ -35,7 +36,7 @@ export default async function CitiesPage() {
           <SectionHeading
             as="h1"
             title="Pick a city board"
-            lead="We are starting small on purpose: four cities, public places only, and meetups up to two weeks ahead. More cities open as these boards fill up."
+            lead="Four cities to start, with meetups up to two weeks ahead. More cities open as these boards fill up."
           />
           <div className="mb-8 md:mb-10">
             <ShareBoardButton city={null} cityName={null} pathOverride="/cities" label="Share cities" />
@@ -48,21 +49,21 @@ export default async function CitiesPage() {
             </div>
           ))}
         </div>
-        {/* Open on the page: a heading, one yoga class followed through three steps, and the intro card line, beside the uncropped 4:3 yoga photo. Mirrors lib/board/expiry.ts. */}
+        {/* Open on the page: a heading, one plan followed through three steps, and the intro card line, beside the uncropped 4:3 yoga photo. Mirrors lib/board/expiry.ts. */}
         <div className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16">
           <Reveal className="max-w-[600px] space-y-3">
-            <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">How a week works</h2>
+            <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink"><T>How a week works</T></h2>
             <ol className="space-y-4 pb-2 pt-1">
               {WEEK_STEPS.map((s) => (
                 <li key={s.title} className="space-y-1">
-                  <h3 className="text-[16px] font-semibold leading-snug text-ink">{s.title}</h3>
-                  <p className="text-[15px] leading-[1.6] text-ink-soft">{s.body}</p>
+                  <h3 className="text-[16px] font-semibold leading-snug text-ink"><T>{s.title}</T></h3>
+                  <p className="text-[15px] leading-[1.6] text-ink-soft"><T>{s.body}</T></p>
                 </li>
               ))}
             </ol>
             <p className="text-[15px] leading-[1.6] text-ink-soft">
-              Your intro card is the short profile other members see: your name, district, languages, and a line about you. It
-              stays up for seven days. Tap Still around on My board to keep it up for seven more.
+              <T>Your intro card is the short profile other members see: your name, district, languages, and a line about you. It
+              stays up for seven days. Tap Still around on My board to keep it up for seven more.</T>
             </p>
           </Reveal>
           <Reveal variant="media" delay={0.08} className="photo-ring photo-soft soft-hero relative w-full max-w-[460px] overflow-hidden rounded-[12px] lg:justify-self-end">
@@ -81,7 +82,7 @@ export default async function CitiesPage() {
           </Reveal>
         </div>
         {MARKETS.some((m) => m.imageCredit) && (
-          <p id="photo-credits" className="mt-6 scroll-mt-24 text-xs leading-relaxed text-muted">
+          <p id="photo-credits" lang="en" className="mt-6 scroll-mt-24 text-xs leading-relaxed text-muted">
             City photos from Wikimedia Commons:{' '}
             {MARKETS.filter((m) => m.imageCredit).map((m, i, all) => (
               <span key={m.slug}>

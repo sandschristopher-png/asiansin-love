@@ -1,10 +1,10 @@
 // The bell, Updates, live alerts, the group chat and the share menu. Run: node scripts/test-notices-chat.mjs
-import fs from 'node:fs';
 import { loadLib } from './lib/load-ts.mjs';
+import { readSource } from './lib/read-source.mjs';
 
 const { NOTICE_TYPES, NOTICE_DAYS, noticeAge, noticeHref } = await loadLib('board/notices');
 const { chatClosed } = await loadLib('pass/server');
-const read = (f) => fs.readFileSync(f, 'utf8');
+const read = readSource;
 let passed = 0;
 const failures = [];
 const check = (name, ok) => (ok ? passed++ : failures.push(name));
@@ -103,7 +103,7 @@ check('every server client sets cookies through that one place', ['lib/server/cl
 const LIVE_CLIENT = ['app/join/JoinForm.tsx', 'app/me/MeActions.tsx', 'components/DeleteAccountActions.tsx', 'components/PwaRegister.tsx', 'components/feedback/LiveAlerts.tsx', 'components/chat/ChatDrawer.tsx', 'components/chat/ChatPill.tsx', 'lib/client/chat.ts', 'lib/nativeOAuth.ts', 'lib/client/live.ts'];
 check('no live page reads the sign-in in the browser', LIVE_CLIENT.every((f) => !read(f).includes('@/lib/supabase/client')));
 const privacy = read('app/privacy/page.tsx');
-check('the privacy page names each cookie and how long it lasts', ['sb-', 'code-verifier', jar.MEMBER_COOKIE, '400 days', 'after an hour', 'No advertising, analytics or tracking cookies'].every((s) => privacy.includes(s)));
+check('the privacy page names each cookie and how long it lasts', ['sb-', 'code-verifier', jar.MEMBER_COOKIE, 'mia_lang', 'Lasts one', '400 days', 'after an hour', 'No advertising, analytics or tracking cookies'].every((s) => privacy.includes(s)));
 check('crash reports: our own server, no cookies, reporter loaded only when needed', read('lib/client/errors.ts').includes("credentials: 'omit'") && read('instrumentation-client.ts').includes("import('@/lib/client/errors')") && ['app/global-error.tsx', 'pages/500.tsx'].every((f) => read(f).includes('<CrashPage />')) && read('app/error.tsx').includes('retry()'));
 
 console.log(`notices and chat: ${passed} passed, ${failures.length} failed`);

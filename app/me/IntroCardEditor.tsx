@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, ChevronDown } from 'lucide-react';
@@ -64,6 +66,7 @@ async function preparePhoto(file: File): Promise<Blob> {
 
 export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null; photoUrl: string | null }) {
   const router = useRouter();
+  const t = useT();
   const [name, setName] = useState(card?.display_name ?? '');
   const [city, setCity] = useState<CitySlug>(card?.city ?? 'cebu-city');
   const [district, setDistrict] = useState(card?.district ?? '');
@@ -118,7 +121,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       updatePreviewBlob(URL.createObjectURL(blob));
     } catch (e) {
       const m = e instanceof Error ? e.message : '';
-      setError(m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.');
+      setError(t(m === 'size' ? 'That photo is too large.' : m && m !== 'upload' && m !== 'canvas' ? m : 'Could not use that photo.'));
     } finally {
       setBusy(null);
     }
@@ -127,17 +130,17 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) return show('name', 'Add your first name or a nickname');
-    if (!district) return show('district', 'Pick a district first');
-    if (looking.length === 0) return show('looking', 'Pick one or two');
-    if (langs.length === 0) return show('languages', 'Pick at least one language');
-    if (!intro.trim()) return show('intro', 'Write a short intro first');
-    if (!adult) return show('adult', "Please confirm you're 18+ first");
+    if (!name.trim()) return show('name', t('Add your first name or a nickname'));
+    if (!district) return show('district', t('Pick a district first'));
+    if (looking.length === 0) return show('looking', t('Pick one or two'));
+    if (langs.length === 0) return show('languages', t('Pick at least one language'));
+    if (!intro.trim()) return show('intro', t('Write a short intro first'));
+    if (!adult) return show('adult', t("Please confirm you're 18+ first"));
     setBusy('save');
     const activeToken = await ensureBotToken(token);
     if (!activeToken) {
       setBusy(null);
-      return setError('Please complete the bot check.');
+      return setError(t('Please complete the bot check.'));
     }
     const r = await postJson('/api/intro', {
       display_name: name,
@@ -156,8 +159,8 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
     setToken(null);
     setTsKey((k) => k + 1);
     if (!r.ok) return isField(r.field) ? show(r.field, r.error) : setError(r.error);
-    if (card) showBanner({ title: 'Intro card saved' });
-    else showBanner({ icon: 'card', title: 'Your card is live for 7 days', preview: 'Next: post a meetup', href: '/meetups/new' });
+    if (card) showBanner({ title: t('Intro card saved') });
+    else showBanner({ icon: 'card', title: t('Your card is live for 7 days'), preview: t('Next: post a meetup'), href: '/meetups/new' });
     router.refresh();
   };
 
@@ -170,7 +173,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={preview}
-                alt="Your intro card photo"
+                alt={t('Your intro card photo')}
                 className="h-full w-full object-cover"
                 draggable={false}
                 data-protect-photo
@@ -186,7 +189,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-4">
             <label className="btn-quiet -ml-1 cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
-              {busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}
+              <T>{busy === 'photo' ? 'Preparing' : preview ? 'Change photo' : 'Add a photo'}</T>
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} disabled={busy !== null} />
             </label>
             {preview && (
@@ -198,17 +201,17 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
                   updatePreviewBlob(null);
                 }}
               >
-                Remove photo
+                <T>Remove photo</T>
               </button>
             )}
           </div>
-          <p className="hint">One clear photo of you. Re-encoded in your browser; location and camera data are removed.</p>
+          <p className="hint"><T>One clear photo of you. Re-encoded in your browser; location and camera data are removed.</T></p>
         </div>
       </div>
 
       <FieldBubble field="name" nudge={nudge}>
         <label className="block">
-          <span className="label">First name or nickname</span>
+          <span className="label"><T>First name or nickname</T></span>
           <input className="field" value={name} maxLength={LIMITS.displayName} onChange={(e) => { setName(e.target.value); clear('name'); }} required />
         </label>
       </FieldBubble>
@@ -216,7 +219,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <div className="grid gap-4 sm:grid-cols-2">
         <FieldBubble field="city" nudge={nudge}>
           <label className="block">
-            <span className="label">City</span>
+            <span className="label"><T>City</T></span>
             <div className="relative">
               <select
                 className="field field-select"
@@ -228,7 +231,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
                 }}
               >
                 {MARKETS.map((m) => (
-                  <option key={m.slug} value={m.slug}>{m.name}</option>
+                  <option key={m.slug} value={m.slug}>{t(m.name)}</option>
                 ))}
               </select>
               <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -237,7 +240,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         </FieldBubble>
         <FieldBubble field="district" nudge={nudge}>
           <label className="block">
-            <span className="label">District</span>
+            <span className="label"><T>District</T></span>
             <div className="relative">
               <select
                 className="field field-select"
@@ -245,9 +248,9 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
                 onChange={(e) => { setDistrict(e.target.value); clear('district'); }}
                 required
               >
-                <option value="">Pick a district</option>
+                <option value=""><T>Pick a district</T></option>
                 {market.districts.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>{t(d)}</option>
                 ))}
               </select>
               <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -258,12 +261,12 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
 
       <FieldBubble field="status" nudge={nudge}>
         <fieldset>
-          <legend className="label">Status</legend>
+          <legend className="label"><T>Status</T></legend>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}>Living here</button>
-            <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}>Visiting</button>
+            <button type="button" className="chip" aria-pressed={status === 'living_here'} onClick={() => setStatus('living_here')}><T>Living here</T></button>
+            <button type="button" className="chip" aria-pressed={status === 'visiting'} onClick={() => setStatus('visiting')}><T>Visiting</T></button>
             {status === 'visiting' && (
-              <input type="month" className="field num w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Visiting month (optional)" />
+              <input type="month" className="field num w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label={t('Visiting month (optional)')} />
             )}
           </div>
         </fieldset>
@@ -271,11 +274,11 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
 
       <FieldBubble field="looking" nudge={nudge}>
         <fieldset>
-          <legend className="label">Looking for (up to 2)</legend>
+          <legend className="label"><T>Looking for (up to 2)</T></legend>
           <div className="flex flex-wrap gap-2">
             {CHIPS.map((c) => (
               <button key={c.key} type="button" className="chip" aria-pressed={looking.includes(c.key)} onClick={() => { setLooking((l) => toggle(l, c.key, LIMITS.lookingForMax)); clear('looking'); }}>
-                {c.label}
+                <T>{c.label}</T>
               </button>
             ))}
           </div>
@@ -284,11 +287,11 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
 
       <FieldBubble field="languages" nudge={nudge}>
         <fieldset>
-          <legend className="label">Languages (up to 3)</legend>
+          <legend className="label"><T>Languages (up to 3)</T></legend>
           <div className="flex flex-wrap gap-2">
             {LANGUAGES.map((l) => (
               <button key={l} type="button" className="chip" aria-pressed={langs.includes(l)} onClick={() => { setLangs((x) => toggle(x, l, LIMITS.languagesMax)); clear('languages'); }}>
-                {l}
+                <T>{l}</T>
               </button>
             ))}
           </div>
@@ -297,10 +300,10 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
 
       <FieldBubble field="intro" nudge={nudge}>
         <label className="block">
-          <span className="label">Short intro</span>
-          <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => { setIntro(e.target.value); clear('intro'); }} placeholder="Remote designer, new to Lahug. Looking for a quiet cafe crew and weekend walks." />
+          <span className="label"><T>Short intro</T></span>
+          <textarea className="field min-h-[84px]" value={intro} maxLength={LIMITS.intro} onChange={(e) => { setIntro(e.target.value); clear('intro'); }} placeholder={t('Remote designer, new to Lahug. Looking for quiet cafes and weekend walks.')} />
           <span className="hint">
-            <span className="num">{intro.length}/{LIMITS.intro}</span> Links, handles, phone numbers, and emails are removed or blocked.
+            <span className="num">{intro.length}/{LIMITS.intro}</span> <T>Links, handles, phone numbers, and emails are removed or blocked.</T>
           </span>
         </label>
       </FieldBubble>
@@ -308,7 +311,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
       <FieldBubble field="adult" nudge={nudge} pointer={9}>
         <label className="flex items-start gap-2.5 text-sm text-ink">
           <input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); clear('adult'); }} className="check mt-px" />
-          I am 18 or older and I will meet only at public venues.
+          <T>I am 18 or older and I will meet only at public venues.</T>
         </label>
       </FieldBubble>
 
@@ -319,7 +322,7 @@ export function IntroCardEditor({ card, photoUrl }: { card: IntroCardRow | null;
         className="btn-primary"
         disabled={busy !== null}
       >
-        {busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my intro card'}
+        <T>{busy === 'save' ? 'Saving' : card ? 'Save card' : 'Post my intro card'}</T>
       </button>
     </form>
   );

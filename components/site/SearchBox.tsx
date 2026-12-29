@@ -1,7 +1,8 @@
 'use client';
 
+import { useSitePath, useT } from '@/lib/i18n/siteClient';
 import { useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { setMeetupQuery, useMeetupQuery } from '@/lib/client/meetupSearch';
 
@@ -23,7 +24,8 @@ function showBoard() {
  */
 export function SearchBox({ inMenu = false, onSubmit }: { inMenu?: boolean; onSubmit?: () => void }) {
   const router = useRouter();
-  const pathname = usePathname() || '/';
+  const t = useT();
+  const pathname = useSitePath();
   const q = useMeetupQuery();
   const input = useRef<HTMLInputElement>(null);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -50,9 +52,9 @@ export function SearchBox({ inMenu = false, onSubmit }: { inMenu?: boolean; onSu
         enterKeyHint="search"
         autoComplete="off"
         maxLength={60}
-        aria-label="Search meetups"
+        aria-label={t('Search meetups')}
         className="h-full w-full min-w-0 text-ellipsis bg-transparent text-[16px] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none sm:text-[14px]"
-        placeholder="Search meetups (coffee, movie, dinner, BGC...)"
+        placeholder={t('Search meetups (coffee, movie, dinner, BGC...)')}
         value={q}
         onChange={(e) => {
           setMeetupQuery(e.target.value);
@@ -64,7 +66,7 @@ export function SearchBox({ inMenu = false, onSubmit }: { inMenu?: boolean; onSu
       {q && (
         <button
           type="button"
-          aria-label="Clear search"
+          aria-label={t('Clear search')}
           className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-ink"
           onClick={() => {
             setMeetupQuery('');

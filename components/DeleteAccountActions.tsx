@@ -1,5 +1,7 @@
 'use client';
 
+import { useSite } from '@/lib/i18n/siteClient';
+import { T } from '@/components/i18n/T';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSignedIn } from '@/lib/client/useSignedIn';
@@ -14,11 +16,13 @@ export function DeleteAccountActions() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The page around this is in English, so the translated controls say which language they are in.
+  const lang = useSite().locale;
   if (signedIn === null) return null;
   if (!signedIn) {
     return (
-      <Link href="/join?returnTo=%2Fdelete-account%23in-app" className="btn-primary mt-1 !text-ink !no-underline">
-        Sign in to delete my account
+      <Link href="/join?returnTo=%2Fdelete-account%23in-app" className="btn-primary mt-1 !text-ink !no-underline" lang={lang}>
+        <T>Sign in to delete my account</T>
       </Link>
     );
   }
@@ -38,15 +42,15 @@ export function DeleteAccountActions() {
   };
 
   return (
-    <div className="surface mt-2 space-y-3 p-4">
+    <div className="surface mt-2 space-y-3 p-4" lang={lang}>
       <label className="block">
-        <span className="label">Type DELETE to confirm</span>
+        <span className="label"><T>Type DELETE to confirm</T></span>
         <input className="field num" value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" />
       </label>
       <button type="button" className="btn-primary !text-ink !no-underline" disabled={busy || word.trim() !== 'DELETE'} onClick={remove}>
-        {busy ? 'Deleting' : 'Delete my account'}
+        <T>{busy ? 'Deleting' : 'Delete my account'}</T>
       </button>
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert"><T>{error}</T></p>}
     </div>
   );
 }

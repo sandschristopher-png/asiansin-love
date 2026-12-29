@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { useSlidingBar } from '@/components/site/useSlidingBar';
+import { TAB_ROW_EDGE, useSlidingBar } from '@/components/site/useSlidingBar';
 
 export type UnderlineTab = { key: string; label: string; href?: string };
 
 /**
  * One row of plain text tabs with the hero's sliding 2px mint underline. Link tabs (href) navigate and mark the current
- * one with aria-current, and light up on tap instead of waiting for the server; button tabs call onSelect. 44px tap targets; scrolls sideways on narrow screens, never wraps.
+ * one with aria-current, and light up on tap instead of waiting for the server; button tabs call onSelect. 44px tap targets; on narrow screens the row scrolls
+ * sideways to the screen edge, never wraps.
  */
 export function UnderlineTabs({
   items,
@@ -37,7 +38,7 @@ export function UnderlineTabs({
       ref={listRef}
       role={asTabs ? 'tablist' : undefined}
       aria-label={ariaLabel}
-      className={`relative flex w-fit max-w-full gap-2 overflow-x-auto [scrollbar-width:none] sm:gap-6 ${className}`}
+      className={`relative flex w-fit max-w-full gap-2 overflow-x-auto [scrollbar-width:none] sm:gap-6 ${TAB_ROW_EDGE} ${className}`}
     >
       {items.map((t) => {
         const on = t.key === shown;

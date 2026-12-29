@@ -1,5 +1,6 @@
 'use client';
 
+import { T } from '@/components/i18n/T';
 import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
@@ -45,10 +46,10 @@ export function HomeCityBoard({ panels, meetups, emptyCities = [] }: { panels: R
     <div id={BOARD_ID} className="scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="display text-[30px] font-bold text-ink md:text-[38px]" aria-live="polite">
-          Open meetups in {label}
+          <T tr={{ city: label }}>{'Open meetups in {city}'}</T>
         </h2>
         <div className="flex flex-wrap items-center gap-4">
-          {!empty && <Link href="/meetups/new" className="btn-primary">Post a meetup</Link>}
+          {!empty && <Link href="/meetups/new" className="btn-primary"><T>Post a meetup</T></Link>}
           <ShareBoardButton city={city} cityName={label} label="Share board" />
         </div>
       </div>
@@ -78,7 +79,7 @@ export function HomeCityBoard({ panels, meetups, emptyCities = [] }: { panels: R
           )}
           {!empty && (
             <div className="mt-6">
-              <Link href={`/cities/${city}`} className="link-quiet inline-flex min-h-[44px] items-center text-sm">All meetups in {label} this week</Link>
+              <Link href={`/cities/${city}`} className="link-quiet inline-flex min-h-[44px] items-center text-sm"><T tr={{ city: label }}>{'All meetups in {city} this week'}</T></Link>
             </div>
           )}
         </m.div>
