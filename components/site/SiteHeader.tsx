@@ -12,6 +12,7 @@ import { Wordmark } from '@/components/site/Wordmark';
 import { useSignedIn } from '@/lib/client/useSignedIn';
 import { SearchBox } from '@/components/site/SearchBox';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { AccountMenu } from '@/components/account/AccountMenu';
 
 const LINKS = [
   { href: '/cities', label: 'Cities' },
@@ -61,31 +62,31 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <nav aria-label={t('Main')} className={`ml-auto hidden items-center gap-6 lg:flex lg:pl-2 ${pending}`}>
+        <nav aria-label={t('Main')} className={`ml-auto hidden flex-none items-center gap-5 whitespace-nowrap lg:flex lg:pl-2 xl:gap-6 ${pending}`}>
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               prefetch={true}
               aria-current={active(l.href) ? 'page' : undefined}
-              className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
+              className={`inline-flex h-9 items-center whitespace-nowrap border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active(l.href) ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}
             >
               <T>{l.label}</T>
             </Link>
           ))}
           {signedIn && (
-            <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
+            <Link href="/me" prefetch={true} aria-current={active('/me') ? 'page' : undefined} className={`inline-flex h-9 items-center whitespace-nowrap border-y-2 border-t-transparent text-[14px] font-medium leading-none transition-colors ${active('/me') ? 'border-b-accent-strong text-accent-strong' : 'border-b-transparent text-ink-soft hover:text-ink'}`}>
               <T>My board</T>
             </Link>
           )}
         </nav>
 
-        <div className="relative ml-auto flex items-center gap-2 lg:ml-2 lg:gap-6">
+        <div className="relative ml-auto flex flex-none items-center gap-2 lg:ml-2 lg:gap-4 xl:gap-5">
           {/* Where the row is too narrow for it, the choice is in the menu. */}
           <LanguageGlobe className={`hidden ${signedIn ? 'sm:block' : 'min-[360px]:block'}`} />
           <div className={`contents ${pending}`}>
           {!signedIn && (
-            <Link href="/join?mode=signin" className="hidden h-9 items-center text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
+            <Link href="/join?mode=signin" className="hidden h-9 items-center whitespace-nowrap text-[14px] font-medium leading-none text-ink-soft transition-colors hover:text-ink lg:inline-flex">
               <T>Sign in</T>
             </Link>
           )}
@@ -96,7 +97,12 @@ export function SiteHeader() {
             </Link>
           )}
           </div>
-          {signedIn && <NotificationBell />}
+          {signedIn && (
+            <div className="flex items-center gap-2">
+              {signedIn && <NotificationBell />}
+              <AccountMenu />
+            </div>
+          )}
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink/[0.05] text-ink transition-[background-color,box-shadow,transform] duration-200 hover:bg-ink/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] lg:hidden"

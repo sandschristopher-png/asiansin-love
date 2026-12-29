@@ -99,7 +99,7 @@ export default function SafetyPage() {
           <h1 className="display max-w-[760px] text-[34px] font-bold md:text-[48px]">How the board stays safe</h1>
           <p className="max-w-[640px] text-[16px] leading-relaxed text-ink-soft">
             Small groups, public places, and set times. These rules apply to every member in
-            Metro Manila, Cebu City, Phnom Penh, and Bangkok.
+            Metro Manila, Cebu, Phnom Penh, and Bangkok.
           </p>
         </div>
       </section>

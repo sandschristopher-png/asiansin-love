@@ -70,7 +70,7 @@ export const MARKETS: readonly Market[] = [
   },
   {
     slug: 'cebu-city',
-    name: 'Cebu City',
+    name: 'Cebu',
     country: 'Philippines',
     timeZone: 'Asia/Manila',
     utcOffsetHours: 8,

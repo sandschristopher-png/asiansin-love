@@ -24,8 +24,8 @@ export default function GlobalRouteError({
         <T>Could not load this page</T>
       </h1>
       <p className="text-[15px] leading-[1.6] text-ink-soft">
-        <T>Your connection may have dropped for a moment. Try reloading, or head back to the open meetups across Metro Manila, Cebu
-        City, Phnom Penh, and Bangkok.</T>
+        <T>Your connection may have dropped for a moment. Try reloading, or head back to the open meetups across Metro Manila, Cebu,
+        Phnom Penh, and Bangkok.</T>
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="button" onClick={() => retry()} className="btn-primary">

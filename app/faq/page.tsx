@@ -26,7 +26,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   },
   {
     id: 'cities',
-    q: 'Why Metro Manila, Cebu City, Phnom Penh, and Bangkok?',
+    q: 'Why Metro Manila, Cebu, Phnom Penh, and Bangkok?',
     a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose four cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
   },
   {

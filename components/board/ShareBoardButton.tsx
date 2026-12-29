@@ -281,7 +281,7 @@ export function ShareBoardButton({
     const title = cityName ? `Open meetups in ${cityName} | Meet in Asia` : 'Open meetups | Meet in Asia';
     const text = cityName
       ? `Open public meetups in ${cityName} on Meet in Asia:`
-      : 'Open public meetups in Metro Manila, Cebu City, Phnom Penh, and Bangkok on Meet in Asia:';
+      : 'Open public meetups in Metro Manila, Cebu, Phnom Penh, and Bangkok on Meet in Asia:';
     return { url, title, text };
   };
 

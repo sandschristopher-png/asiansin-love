@@ -1,3 +1,4 @@
+import type { AccountBadge } from '@/lib/board/account';
 import type { Notice } from '@/lib/board/notices';
 import type { ActiveChat } from '@/lib/pass/chats';
 import { postJson } from '@/lib/client/api';
@@ -8,10 +9,12 @@ export interface NoticeState {
   unread: number;
   /** Chats of the member's confirmed meetups that are not over yet, soonest first. */
   chats: readonly ActiveChat[];
+  /** Signed-in member badge for the compact desktop account button. */
+  me: AccountBadge | null;
   loaded: boolean;
 }
 
-const EMPTY: NoticeState = { notices: [], unread: 0, chats: [], loaded: false };
+const EMPTY: NoticeState = { notices: [], unread: 0, chats: [], me: null, loaded: false };
 let state = EMPTY;
 let inFlight: Promise<void> | null = null;
 let again = false;
@@ -39,8 +42,8 @@ export function refreshNotices(): Promise<void> {
       again = false;
       const res = await fetch('/api/notices', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null);
       if (!res?.ok) continue;
-      const j = (await res.json().catch(() => null)) as { notices?: Notice[]; unread?: number; chats?: ActiveChat[] } | null;
-      if (j?.notices) set({ notices: j.notices, unread: j.unread ?? 0, chats: j.chats ?? [], loaded: true });
+      const j = (await res.json().catch(() => null)) as { notices?: Notice[]; unread?: number; chats?: ActiveChat[]; me?: AccountBadge | null } | null;
+      if (j?.notices) set({ notices: j.notices, unread: j.unread ?? 0, chats: j.chats ?? [], me: j.me ?? state.me, loaded: true });
     } while (again);
   })().finally(() => {
     inFlight = null;

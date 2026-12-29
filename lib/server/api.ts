@@ -11,7 +11,7 @@ export const fail = (error: string, status = 400, extra: Record<string, unknown>
 
 const MESSAGES: Record<string, string> = {
   INTRO_CARD_REQUIRED: 'Post your intro card first.',
-  TABLE_BAD_CITY: 'Pick Metro Manila, Cebu City, Phnom Penh, or Bangkok.',
+  TABLE_BAD_CITY: 'Pick Metro Manila, Cebu, Phnom Penh, or Bangkok.',
   TABLE_BAD_PLACE: 'Name a public place or neighborhood, like IT Park or BKK1.',
   TABLE_PLACE_NOT_CONFIRMED: 'Confirm the place is public: no private homes or hotel rooms.',
   TABLE_BAD_DATE: 'Pick a day within the next two weeks.',

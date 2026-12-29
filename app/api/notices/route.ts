@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fail, isUuid, json, readJson, requireMember } from '@/lib/server/api';
 import { activeChats } from '@/lib/pass/chats';
+import { accountBadge } from '@/lib/board/account';
 import { NOTICE_LIMIT, NOTICE_TYPES, noticesSince } from '@/lib/board/notices';
 
 /** The caller's own notices from the last two weeks, unread first, how many are unread, and the chats they can open. */
@@ -10,13 +11,14 @@ export async function GET() {
   const { user, db } = auth;
   const types = [...NOTICE_TYPES];
   const since = noticesSince();
-  const [list, unread, chats] = await Promise.all([
+  const [list, unread, chats, me] = await Promise.all([
     db.from('notifications').select('id, title, description, link_url, is_read, created_at, chat_unread:payload->unread').eq('user_id', user.id).in('type', types).gt('created_at', since).order('is_read').order('created_at', { ascending: false }).limit(NOTICE_LIMIT),
     db.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).in('type', types).gt('created_at', since).eq('is_read', false),
     activeChats(db, user.id),
+    accountBadge(db, user),
   ]);
   if (list.error || unread.error) return fail('Could not load your updates.', 500);
-  return json({ notices: list.data ?? [], unread: unread.count ?? 0, chats });
+  return json({ notices: list.data ?? [], unread: unread.count ?? 0, chats, me });
 }
 
 /** Mark as read: { ids }, { all: true }, { pass: passId } when that pass is on screen, or { chat: passId } when its chat is. */
