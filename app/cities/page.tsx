@@ -44,9 +44,9 @@ export default async function CitiesPage() {
         </div>
         <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
           {MARKETS.map((m, i) => (
-            <Reveal key={m.slug} variant="media" delay={i * 0.07}>
+            <div key={m.slug}>
               <CityLoungeCard market={m} counts={counts[m.slug]} priority={i === 0} />
-            </Reveal>
+            </div>
           ))}
         </div>
         {/* Open on the page: a heading, one plan followed through three steps, and the intro card line, beside the uncropped 4:3 yoga photo. Mirrors lib/board/expiry.ts. */}
