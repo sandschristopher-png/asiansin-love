@@ -59,16 +59,45 @@ for (const t of [
   'can you send money for the taxi',
   'Western Union works',
   'pay via KHQR or Bakong',
+  'send via PromptPay',
+  'TrueMoney works for me',
+  'pay with LINE Pay',
+  'Rabbit LINE Pay is easier',
+  'send to ShopeePay',
+  'use K PLUS to pay',
+  'transfer with SCB EASY',
+  'send to ABA Pay',
+  'WingPay or Wing Bank',
+  'send via ACLEDA',
+  'pay with Pi Pay',
+  'send me a mobile top-up',
+  'can you top up my phone',
+  'need a top up for my sim',
   'send pamasahe for grab',
   'transfer to my GoTyme',
 ]) {
   const r = pub(t);
   check(`blocks payment: ${t}`, !r.ok && r.category === 'payment', JSON.stringify(r));
+  check(`blocks payment in notes too: ${t}`, !note(t).ok && note(t).category === 'payment', JSON.stringify(note(t)));
 }
 check('"Maya" as a name is fine', pub('Maya and I will be there').ok);
 
 // --- Off-platform pushes ---------------------------------------------------------------------------------------------------------------
-for (const t of ['add me on telegram', 'WhatsApp me', 'message me on viber', 'hit me up on IG', 'text me on line app', 'add me on wechat']) {
+for (const t of [
+  'add me on telegram',
+  'WhatsApp me',
+  'message me on viber',
+  'hit me up on IG',
+  'text me on line app',
+  'add me on line',
+  'my line id is somchai99',
+  'line: somchai99',
+  'LINE: @nok_bkk',
+  'my line is nok_bkk',
+  'find me on LINE',
+  'line me later',
+  'add me on wechat',
+]) {
   const r = pub(t);
   check(`blocks off-platform: ${t}`, !r.ok && r.category === 'off_platform', JSON.stringify(r));
   check(`blocks off-platform in notes too: ${t}`, !note(t).ok);
@@ -101,14 +130,17 @@ for (const t of [
   'Just a short time in Bangkok', 'Long time in Manila, new to Cebu', 'Take a Grab to BGC', 'Angkas or MoveIt from Makati works', 'JoyRide drops you at the door',
   'BTS to Ari, then a short walk', 'Bolt is cheap at night here', 'PassApp or a tuk-tuk to Riverside', 'A wise friend told me about this cafe',
   'I work at a hospital in Cebu', 'Coffee with no sugar please', 'The museum has a new wing', 'Send photos of the new wing to my friend', 'The kayak place takes a deposit',
+  'grabbing chicken wings at the pub', 'waiting in line for coffee', 'standing in line at the bakery', 'long line outside the cafe',
+  'take the BTS Sukhumvit line to Ari', 'online board game night this weekend', 'top up your coffee at the counter', 'abacus or chess at the cafe', 'drawing and painting meetup',
   'We each pay the deposit to the kayak place first', 'My room faces the park, so I know the area', 'Come to my favorite cafe', 'Come to the escape room with us', 'There is room for two more',
   'Not looking for a girlfriend, just friends', 'Looking for a gift for my girlfriend', 'My girlfriend and I are looking for board game friends', 'Looking for running friends',
 ]) {
   const r = pub(t);
   check(`normal words pass: ${t}`, r.ok, r.category);
+  check(`normal words pass in notes: ${t}`, note(t).ok, note(t).category);
 }
 for (const [t, category] of [
-  ['Transfer to my ABA', 'payment'], ['Send it to my Wing', 'payment'], ['Pay the deposit to me first', 'payment'], ['Send me money through Wise', 'payment'],
+  ['Transfer to my ABA', 'payment'], ['Transfer via ABA', 'payment'], ['Send it to my Wing', 'payment'], ['Pay via Wing', 'payment'], ['my Wing account', 'payment'], ['Pay the deposit to me first', 'payment'], ['Send me money through Wise', 'payment'],
   ['Come to my room', 'adult'], ['come over to my hotel room', 'adult'], ['Short time in my hotel', 'adult'], ['short time 1500', 'adult'],
   ['Looking for a girlfriend', 'dating'], ['looking for a serious boyfriend', 'dating'],
 ]) {

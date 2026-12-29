@@ -43,7 +43,7 @@ const REASONS: Record<PrepublishCategory, string> = {
   too_long: 'That is longer than allowed.',
 };
 
-/** Launch-specific payment and scam phrases (Philippines and Cambodia), on top of the master dictionary. */
+/** Launch-specific payment and scam phrases (Philippines, Cambodia, and Thailand), on top of the master dictionary. */
 const PAYMENT_RULES: RegExp[] = [
   /\bg\s*-?\s*cash\b/i,
   /\bpay\s*maya\b/i,
@@ -52,12 +52,17 @@ const PAYMENT_RULES: RegExp[] = [
   /\b(?:crypto|bitcoin|btc|usdt|eth|binance|gcrypto)\b/i,
   /\ballowance\b/i,
   /\bwire\s*(?:me|transfer|money|the\s+money|funds?)\b/i,
-  /\b(?:western\s*union|remittance|remit\s+(?:me|money)|moneygram|palawan\s*express|cebuana\s*lhuillier|m\s*lhuillier|mlhuillier|aba\s*(?:bank|pay|qr|account|number)|wing\s*(?:money|bank|account)|pi\s*pay|khqr|bakong|acleda\s*(?:pay|toanchet|account|qr)|true\s*money|gotyme|grab\s*pay|shopee\s*pay|coins\.ph)\b/i,
+  /\b(?:western\s*union|remittance|remit\s+(?:me|money)|moneygram|palawan\s*express|cebuana\s*lhuillier|m\s*lhuillier|mlhuillier|prompt\s*pay|true\s*money|(?:rabbit\s+)?line\s*pay|shopee\s*pay|k[\s-]?plus|scb\s*easy|aba\s*(?:bank|pay|qr|acct|account|transfer|number|no\.?)|wing\s*(?:pay|money|bank|acct|account|qr|transfer|number|no\.?)|pi\s*pay|khqr|bakong|acleda|gotyme|grab\s*pay|coins\.ph)\b/i,
   /\b(?:send|pa\s*-?\s*load|loadan|e\s*-?\s*load)\s+(?:me\s+)?load\b|\bpaload\b|\bpa\s*load\b/i,
+  // Mobile/wallet top-ups in a money or load request context (avoids "top up your coffee").
+  /\b(?:send|buy|need|give|want|help(?:\s+me)?\s+with|ask(?:ing)?\s+for|pay(?:\s+for)?)\b[^.!?\n]{0,24}\btop[\s-]?ups?\b/i,
+  /\b(?:mobile|phone|sim|prepaid|load|credit|wallet|e-?wallet|balance|account)\s+top[\s-]?ups?\b/i,
+  /\btop[\s-]?up\s+(?:(?:my|ur|your|the|a)\s+)?(?:phone|mobile|sim|number|load|prepaid|wallet|e-?wallet|account|balance|credit)\b/i,
   /\b(?:send|need|bigay|padala)\s+(?:me\s+|ng\s+)?(?:pamasahe|pang\s*(?:taxi|grab|fare))\b/i,
-  /\b(?:send|lend|borrow|need|owe)\s+(?:me\s+)?(?:money|cash|php|peso|pesos|usd|dollars?|riel)\b/i,
-  // "Transfer to my ABA", "send it to my Wing": bank names that are also ordinary words need a money verb and an owner.
+  /\b(?:send|lend|borrow|need|owe)\s+(?:me\s+)?(?:money|cash|php|peso|pesos|usd|dollars?|riel|baht|thb)\b/i,
+  // "Transfer to my ABA", "send it to my Wing", "pay via Wing": ambiguous bank names need a money/transfer cue.
   /\b(?:send|sent|transfer|pay|deposit|padala)\b[^.!?\n]{0,24}\b(?:to|via|thru|through|into|on|sa)\s+(?:my|ur|your|his|her)\s+(?:aba|wing|acleda|wise|bdo|bpi|scb|bank|wallet|e-?wallet)\b/i,
+  /\b(?:transfer|pay|payment|deposit|padala)\b[^.!?\n]{0,20}\b(?:to|via|thru|through|into|on|sa)\s+(?:(?:my|ur|your|his|her)\s+)?(?:aba|wing|acleda|wise|bdo|bpi|scb)\b/i,
   // "Pay the deposit to me first". Paying a venue its deposit is fine.
   /\b(?:pay|send|transfer|give)\s+(?:(?:the|a|your|ur|my|full|half|small)\s+){0,2}(?:deposit|down\s*payment|fee|fare|payment|money|cash|funds?)\s+(?:to|through|via)\s+me\b/i,
   /\b(?:investment|invest\s+with\s+me|trading\s+platform|forex|guaranteed\s+profit|crypto\s+signal)\b/i,
@@ -68,6 +73,11 @@ const OFF_PLATFORM_RULES: RegExp[] = [
   /\b(?:whats\s*app|wh?atsapp|watsapp|telegram|telegrm|wechat|we\s*chat|viber|signal\s+app|kakao\s*talk|snap\s*chat|instagram|insta|facebook|fb\s*messenger|messenger|tiktok|line\s*(?:id|app))\b/i,
   /\b(?:tg|ig)\b/i,
   /\b(?:add|text|dm|message|chat|msg|hit)\s+me\s+(?:on|at|via)\b/i,
+  // LINE app/handle cues without flagging everyday English ("waiting in line", "long line", "BTS green line").
+  /(?<!\b(?:bottom|punch|subject|finish|front|main|train|bts|mrt|skytrain|purple|green|blue|red|gold|yellow|pink|bus)\s+)\bline\s*:/i,
+  /\b(?:add|find|message|msg|text|chat|dm|reach|contact|ping|hit(?:\s+me)?\s+up)\s+(?:me\s+|us\s+)?(?:on|via|at)\s+line\b/i,
+  /\b(?:my|her|his|our|your)\s+line\s+(?:is|handle|username|account|qr)\b/i,
+  /\bline\s+(?:me|us|handle|username|qr)\b|\bline\s+@[a-z0-9._-]{2,}/i,
 ];
 
 /** Body comments, sexual remarks, and SE Asia solicitation slang (English, Tagalog/Taglish, Cebuano/Bisaya, and Khmer). */

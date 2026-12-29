@@ -32,7 +32,7 @@ const RULES: Rule[] = [
     title: 'Never send money',
     short: 'Never send money',
     points: [
-      'Nobody you meet here should ask for money, load, GCash or Maya transfers, gift cards, crypto, an allowance, or help with a bill. Ever.',
+      'Nobody you meet here should ask for money, mobile load or top-ups, e-wallet or bank transfers (such as GCash, Maya, PromptPay, TrueMoney, ABA, or Wing), QR payments, gift cards, crypto, an allowance, or help with a bill. Ever.',
       'Posts, notes, and chat messages that mention payments, remittances, or investments are blocked before they are published.',
       'If someone asks, stop replying and report them. If you already sent money, contact your bank or e-wallet first, then us.',
     ],
@@ -44,7 +44,7 @@ const RULES: Rule[] = [
     points: [
       'Phone numbers, emails, links, and app handles are blocked on intro cards and meetup cards, and masked in meetup pass notes and chat.',
       'There are no open DMs. Chat only opens for confirmed guests on the same meetup.',
-      'Pushing someone to Telegram, WhatsApp, or another app before you meet is a common scam pattern and is not allowed.',
+      'Pushing someone to Telegram, WhatsApp, LINE, or another app before you meet is a common scam pattern and is not allowed.',
       'We never share contact details. Swap them once you meet, if you both want to.',
     ],
   },
