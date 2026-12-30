@@ -136,9 +136,9 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   check('old city stage and editorial frame are gone', !fs.existsSync('components/home/CityHeroStage.tsx') && !fs.existsSync('components/home/CitySwitcher.tsx') && !fs.existsSync('components/site/EditorialPhoto.tsx'));
   check('hero: the cream cafe photo in a 16:9 card (4:3 from lg, focused so she and the empty chair stay in)', heroUi.includes('src="/images/camille/hero-cafe-wood-leg.webp"') && heroUi.includes('photo-ring photo-feature photo-soft soft-hero relative aspect-[16/9] w-full overflow-hidden lg:col-span-7 lg:aspect-[4/3]') && heroUi.includes('object-cover object-[76%_50%]') && heroUi.includes('max-w-[1160px]') && fs.existsSync('public/images/camille/hero-cafe-wood-leg.webp'));
-  check('hero subhead welcomes everyone in town, with no dating line, dash or expat label', heroUi.includes('Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, join a table for dinner, or see a movie.') && !/dating/i.test(heroUi) && !/[\u2013\u2014]|\bexpat/i.test(heroUi));
+  check('hero subhead frames low-pressure public hangouts with a clear end point, no dashes or expat label', heroUi.includes('Grab coffee, dinner, or a movie with a clear end point. Everything stays low pressure. This is not a dating app or a full evening commitment with strangers.') && !/[\u2013\u2014]|\bexpat/i.test(heroUi));
   check('hero: a light split on the canvas, no scrim or gradient', heroUi.includes('<section className="bg-canvas">') && heroUi.includes('lg:grid-cols-12') && !/gradient|onDark/.test(heroUi));
-  check('hero: plain upright headline', heroUi.includes('Post a meetup. Pull up a chair.') && !/Accent|Eyebrow|font-accent|italic/.test(heroUi));
+  check('hero: plain upright headline', heroUi.includes('Small public hangouts. Easy to join.') && !/Accent|Eyebrow|font-accent|italic/.test(heroUi));
   check('hero: no THIS WEEK ticker and no Be the first line', !/HeroTicker|This week<|Be the first to post this week/.test(heroUi + home));
   check('hero: headline, line and one mint button beside the photo; the board below has the Post button', /<HeroLine \/>\s*<HeroActions \/>/.test(heroUi) && heroUi.includes('<Link href="/meetups" className="btn-primary">') && (heroUi.match(/<Link\b/g) || []).length === 1);
   check('homepage opens on Manila', hero.includes("DEFAULT_HERO_CITY: HeroCityKey = 'manila'") && homeCity.includes('useState<HeroCityKey>(DEFAULT_HERO_CITY)'));
@@ -300,7 +300,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   // Code comments may say "dating-era" when describing what was archived; rendered copy may not.
   const noComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   // The only allowed uses: the exact lines that say this is not a dating site. Anything else still fails.
-  const NOT_DATING = ["id: 'dating',", "q: 'Is this a dating site?'", 'This is not a dating site.', 'Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.'];
+  const NOT_DATING = ["id: 'dating',", "q: 'Is this a dating site?'", 'This is not a dating site.', 'This is not a dating app or a full evening commitment with strangers.', 'Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.'];
   const withoutNotDating = (src) => NOT_DATING.reduce((s, line) => s.replace(line, ''), src);
   const dating = [...LIVE, ...walk('components/home').filter((f) => /\.tsx?$/.test(f))].filter((f) => /\b(dating|mail-order|bride|spouse|hookup|romance)\b/i.test(withoutNotDating(noComments(read(f)))));
   check(`no dating copy${list(dating)}`, dating.length === 0);
@@ -387,7 +387,7 @@ const LIVE = ['app', 'components/site', 'components/board', 'components/safety',
   check('city ideas per market', markets.MARKETS.map((m) => m.ideas).join(' | ') === 'Movies, park walks, lunch, and coworking | Lunch, coworking, weekend movies, and casual walks | Market lunches, coworking, movies, and evening walks | Park walks, coffee, lunch, and coworking');
   check('footer Board column links to Open meetups', read('components/site/SiteFooter.tsx').includes("{ href: '/meetups', label: 'Open meetups' }") && !read('components/site/SiteFooter.tsx').includes("This week's board"));
   check('city board intro line', read('app/page.tsx').includes("See what's coming up near you."));
-  check('hero headline is the approved line', read('components/home/HomeHero.tsx').includes('Post a meetup. Pull up a chair.'));
+  check('hero headline is the approved line', read('components/home/HomeHero.tsx').includes('Small public hangouts. Easy to join.'));
   const src = ['app', 'components'].flatMap((d) => fs.readdirSync(d, { recursive: true }).filter((f) => /\.(tsx|ts)$/.test(f)).map((f) => `${d}/${f}`.replace(/\\/g, '/')));
   const banned = ['Meet people in person', 'Park benches', 'or trust', 'Part:', 'public coffee meetups', 'No meetups posted in your city yet', 'stay masked', 'in person', 'like-minded', 'share open plans', 'spots left', 'open spots', 'open plans'];
   const hits = src.flatMap((f) => banned.filter((b) => read(f).toLowerCase().includes(b.toLowerCase())).map((b) => `${f}: ${b}`));

@@ -14,7 +14,7 @@ export function HomeHero() {
       <div className="mx-auto grid max-w-[1160px] gap-6 px-5 py-6 sm:gap-8 sm:px-8 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-8 xl:gap-14">
         <div className="order-last min-w-0 space-y-4 lg:order-none lg:col-span-5 lg:space-y-5">
           <h1 className="display text-[32px] font-bold leading-[1.08] text-ink sm:text-[40px] lg:text-[44px] xl:text-[52px]">
-            <T>Post a meetup. Pull up a chair.</T>
+            <T>Small public hangouts. Easy to join.</T>
           </h1>
           <HeroLine />
           <HeroActions />
@@ -44,7 +44,7 @@ export function HomeHero() {
 function HeroLine() {
   return (
     <p className="max-w-[46ch] text-pretty lg:max-w-[32ch] text-[15px] leading-relaxed text-muted sm:text-[16px] xl:text-[18px]">
-      <T>Small public meetups, whether you grew up here, just moved, or are passing through. Grab a coffee, join a table for dinner, or see a movie.</T>
+      <T>Grab coffee, dinner, or a movie with a clear end point. Everything stays low pressure. This is not a dating app or a full evening commitment with strangers.</T>
     </p>
   );
 }
