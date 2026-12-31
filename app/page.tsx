@@ -172,7 +172,7 @@ export default async function Home() {
           <Reveal delay={0.08} className="min-w-0 max-w-[460px] lg:justify-self-start">
             <h2 className={H2}><T>New faces, easy company</T></h2>
             <p className={`mt-4 max-w-[46ch] ${BODY}`}>
-              <T>You don&apos;t need to know anyone. Hosts choose the group size and who joins.</T>
+              <T>You don&apos;t need to know anyone. Hosts choose the group size and who joins, with a ladies only option whenever you prefer.</T>
             </p>
           </Reveal>
         </div>

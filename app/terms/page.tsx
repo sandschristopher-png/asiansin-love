@@ -36,7 +36,7 @@ const sections: LegalSection[] = [
           <li>Sexual or adult content, sexual offers, and comments about anyone&apos;s body.</li>
           <li>Using the board for dating: asking members for dates, or flirting after someone has shown they aren&apos;t interested.</li>
           <li>
-            Asking for, offering or sending money, mobile load, e-wallet transfers (GCash, Maya and similar), gift cards, crypto,
+            Asking for, offering or sending money, mobile load, e-wallet or bank transfers (GCash, Maya, PromptPay, TrueMoney, ABA, Wing and similar), gift cards, crypto,
             loans or &quot;allowances&quot;.
           </li>
           <li>Pushing members to other apps or channels, scams, investment schemes and fake accounts.</li>
@@ -57,7 +57,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Hosts name a public place, a day in the next two weeks and a time slot. Meetup cards leave the board when their slot
-          ends. Hosts approve or decline seat requests; nobody is owed a seat.
+          ends. Hosts may mark a meetup ladies only and approve or decline seat requests; nobody is owed a seat.
         </p>
         <p>
           Met IRL counts come only from mutual check-ins during a meetup&apos;s time window and count once per pair per week. A host

@@ -23,6 +23,7 @@ const RULES: Rule[] = [
     short: 'Public places',
     points: [
       'Every meetup card names a public place: a cafe, park, mall, restaurant, or theater with other people around. Private homes, condos, and hotel rooms are never allowed, and posts that name them are blocked.',
+      'Hosts approve every seat before group chat opens, and can mark a meetup ladies only whenever they prefer.',
       'Slots are morning (8 AM to 12 PM), afternoon (12 PM to 5 PM), and early evening (5 PM to 10 PM), local time.',
       'Arrange your own ride (Grab, PassApp, or a metered taxi) and leave whenever you like. You owe nobody your time.',
     ],
@@ -83,7 +84,7 @@ const RULES: Rule[] = [
     short: 'Adults only',
     points: [
       'Meet in Asia is for people 18 and over. Report anyone who may be younger.',
-      'This is not a dating site. It is a social board for coffee and small-group hangouts. Commercial, sexual, or adult offers and comments about bodies are removed and lead to a ban.',
+      'This is not a dating site. It is a social board for small public hangouts. Commercial, sexual, or adult offers and comments about bodies are removed and lead to a ban.',
     ],
   },
 ];

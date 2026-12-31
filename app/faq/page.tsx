@@ -27,7 +27,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
   {
     id: 'cities',
     q: 'Why Metro Manila, Cebu, Phnom Penh, Bangkok, and Chiang Mai?',
-    a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose five cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. More cities open as these boards fill up.',
+    a: 'We are starting small on purpose. A board only works when enough people nearby use it, so we chose five cities over spreading thin. Each has neighborhoods full of cafes, parks, and malls where locals, newcomers, and travelers already cross paths. If a city board is quiet, leave your email on the board to get notified when a new meetup is posted. More cities open as these boards fill up.',
   },
   {
     id: 'post',
@@ -35,7 +35,7 @@ const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
     a: (
       <>
         Join, write a short intro card, then <Link href="/meetups/new" className="link">post a meetup</Link> with a public place, a day, and a time.
-        You approve or decline each person who asks for a seat.
+        You can mark a meetup ladies only if you prefer, and you approve or decline each person who asks for a seat.
       </>
     ),
   },

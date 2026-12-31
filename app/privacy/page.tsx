@@ -31,6 +31,10 @@ const sections: LegalSection[] = [
             reports. We never ask for or store your device location.
           </li>
           <li>
+            <strong>City alerts:</strong> if you ask to be notified when a meetup is posted in a city, we store your email and the
+            city you chose until you turn those alerts off.
+          </li>
+          <li>
             <strong>Billing:</strong> if you buy Local Pass, Stripe processes the payment. We store your Stripe customer and
             subscription ids, plan and renewal date, never your card number.
           </li>
@@ -48,7 +52,7 @@ const sections: LegalSection[] = [
       <ul>
         <li>To run the board: show meetup cards, intro cards to signed-in members, seat requests and meetup passes.</li>
         <li>To keep it safe: screen posts and notes for scams and contact details, act on reports, and stop banned accounts returning.</li>
-        <li>To send you notifications about your meetups, hellos and passes. If we email you about a meetup, the email has a link
+        <li>To send you notifications about your meetups, hellos, passes, and any city alerts you asked for. Every email has a link
           to turn those emails off.</li>
         <li>To bill Local Pass if you choose it.</li>
       </ul>
@@ -60,7 +64,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Anyone:</strong> meetup cards (title, public place, time slot, intent, the host&apos;s first name and Met IRL
+          <strong>Anyone:</strong> meetup cards (title, public place, time slot, intent, any ladies only note, the host&apos;s first name and Met IRL
           count) and the weekly board share card, which never includes photos or member names.
         </p>
         <p>
