@@ -18,7 +18,7 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
 };
 
 /** Official brand SVG glyphs and share/copy/SMS icons: monochrome site accent (ink on hover) with balanced editorial weight. */
-function ChannelIcon({ kind, className: cls = 'h-[18px] w-[18px] flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
+function ChannelIcon({ kind, className: cls = 'h-7 w-7 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
   if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -56,11 +56,12 @@ function ChannelIcon({ kind, className: cls = 'h-[18px] w-[18px] flex-none text-
   }
   if (kind === 'sms') {
     return (
-      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
-        <path d="M8.5 11.5h.01" />
-        <path d="M12 11.5h.01" />
-        <path d="M15.5 11.5h.01" />
+      <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12 2.5C6.48 2.5 2 6.42 2 11.25c0 2.56 1.26 4.86 3.27 6.46-.14 1.38-.78 2.6-1.45 3.4-.23.28-.03.7.33.67 1.8-.14 3.63-.77 4.96-1.56.92.25 1.89.38 2.89.38 5.52 0 10-3.92 10-8.75S17.52 2.5 12 2.5zM8 10a1.35 1.35 0 100 2.7A1.35 1.35 0 008 10zm4 0a1.35 1.35 0 100 2.7 1.35 1.35 0 000-2.7zm4 0a1.35 1.35 0 100 2.7 1.35 1.35 0 000-2.7z"
+        />
       </svg>
     );
   }
@@ -181,7 +182,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
 }
 
 const CHANNEL_BTN =
-  'group inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-[8px] border border-sage-line/45 bg-accent-tint text-ink transition-colors hover:border-accent/60 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
+  'group inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] text-ink transition-colors hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.96]';
 const MAIN_BTN =
   'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
 
