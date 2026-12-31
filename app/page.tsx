@@ -53,7 +53,7 @@ export default async function Home() {
         c.key,
         list.length === 0 ? (
           <div className={SPLIT}>
-            <EmptyBoardPanel cityName={c.label} tight />
+            <EmptyBoardPanel citySlug={c.key} cityName={c.label} tight />
             <CitySnapshot market={market} />
           </div>
         ) : (
@@ -116,6 +116,11 @@ export default async function Home() {
                 </Reveal>
               ))}
             </div>
+            <Reveal delay={0.28}>
+              <p className="mt-6 text-[14px] font-normal leading-[1.6] text-muted">
+                <T>Public places only. Hosts approve every seat. No open DMs, and a 60 second code to check in instead of GPS.</T>
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>

@@ -7,6 +7,7 @@ import { clientIp, verifyTurnstile } from '@/lib/turnstile';
 import { LIMITS, isChip, isCitySlug, isGroupSize, isTimeSlot } from '@/lib/markets';
 import { isRealDate } from '@/lib/board/expiry';
 import { checkPlace } from '@/lib/board/place';
+import { notifyCitySubscribers } from '@/lib/email/cityAlerts';
 
 export const runtime = 'nodejs';
 
@@ -20,6 +21,7 @@ interface Body {
   group_size?: unknown;
   intent_tag?: unknown;
   note?: unknown;
+  ladies_only?: unknown;
   turnstile?: unknown;
 }
 
@@ -65,6 +67,8 @@ export async function POST(req: Request) {
   const note = prepublish(b.note, 'public', { maxLength: LIMITS.tableNote, allowEmpty: true });
   if (!note.ok) return fail(`Note: ${note.reason}`, 400, { field: 'note' });
 
+  const ladiesOnly = b.ladies_only === true;
+
   const { data, error } = await db.rpc('create_hangout_table', {
     p_host: user.id,
     p_city: b.city,
@@ -76,6 +80,7 @@ export async function POST(req: Request) {
     p_group_size: b.group_size,
     p_intent_tag: b.intent_tag,
     p_note: note.text || null,
+    p_ladies_only: ladiesOnly,
   });
   if (error) {
     const e = dbError(error);
@@ -83,5 +88,17 @@ export async function POST(req: Request) {
   }
   const row = data as { id: string; code: string };
   revalidateTag('board', { expire: 0 });
+  void notifyCitySubscribers(db, {
+    city: b.city,
+    tableId: row.id,
+    hostEmail: user.email,
+    meetup: {
+      title: title.text,
+      place: place.place,
+      event_date: b.event_date,
+      time_slot: b.time_slot,
+      ladies_only: ladiesOnly,
+    },
+  });
   return json({ id: row.id, code: row.code });
 }

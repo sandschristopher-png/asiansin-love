@@ -72,7 +72,7 @@ export function MeetupsBoardView({ everything, city, slot }: { everything: Board
         {query.trim() && meetups.length === 0 ? (
           <EmptySearchPanel query={query} />
         ) : meetups.length === 0 ? (
-          <EmptyBoardPanel cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
+          <EmptyBoardPanel citySlug={city} cityName={cityLabel ?? null} clearHref={all.length > 0 ? href(city, null) : null} />
         ) : (
           <ul className={MEETUP_LIST}>
             {meetups.map((m) => (

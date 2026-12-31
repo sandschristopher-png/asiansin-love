@@ -72,6 +72,16 @@ for (const [f, n] of [['app/api/tables/[id]/seat/route.ts', 1], ['app/api/seats/
 const off = read('app/api/email/off/route.ts');
 check('opening the off link changes nothing', !/update\(|serviceDb\(/.test(off.slice(off.indexOf('async function GET'), off.indexOf('async function POST'))));
 
+// City alert emails: token binding, escaping, Ladies only note, and no long dashes.
+const { buildCityAlertEmail, cityAlertOffToken, cityAlertOffTokenOk } = await loadLib('email/cityAlerts');
+const cityTok = cityAlertOffToken('bangkok', 'guest@example.test', 'secret-one');
+check('city alert off token works for exact (city, email)', cityAlertOffTokenOk('bangkok', 'guest@example.test', cityTok, 'secret-one'));
+check('city alert off token fails for another city or email', !cityAlertOffTokenOk('manila', 'guest@example.test', cityTok, 'secret-one') && !cityAlertOffTokenOk('bangkok', 'other@example.test', cityTok, 'secret-one'));
+const cityMail = buildCityAlertEmail({ cityLabel: 'Bangkok', meetup: { ...meetup, ladies_only: true }, link: '/meetups/abc', offUrl });
+check('city alert email includes city, meetup details, Ladies only, and off link', [cityMail.html, cityMail.text].every((x) => x.includes('Bangkok') && x.includes('Morning coffee') && x.includes('Ladies only')) && cityMail.text.includes(offUrl) && !/[\u2013\u2014\u2190-\u21ff]/.test(cityMail.html + cityMail.text + cityMail.subject));
+const cityOff = read('app/api/city-alerts/off/route.ts');
+check('city alert GET off link changes nothing', !/update\(|serviceDb\(/.test(cityOff.slice(cityOff.indexOf('async function GET'), cityOff.indexOf('async function POST'))));
+
 console.log(`email alerts: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   for (const f of failures) console.log('  FAIL', f);

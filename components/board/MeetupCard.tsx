@@ -17,7 +17,14 @@ import { cityName } from '@/lib/markets';
 export function MeetupCard({ meetup, showCity = true }: { meetup: BoardTable; now?: Date; showCity?: boolean }) {
   const t = useT();
   const open = seatsOpen(meetup);
-  const meta = [showCity ? cityName(meetup.city) : '', fmtDate(meetup.event_date), slotTimes(meetup.time_slot)].filter(Boolean).map((x) => t(x));
+  const meta = [
+    showCity ? cityName(meetup.city) : '',
+    fmtDate(meetup.event_date),
+    slotTimes(meetup.time_slot),
+    meetup.ladies_only ? 'Ladies only' : '',
+  ]
+    .filter(Boolean)
+    .map((x) => t(x));
   const initial = (meetup.host_first_name.trim().slice(0, 1) || 'M').toUpperCase();
   return (
     <li className="ledger-row">

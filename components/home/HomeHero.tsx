@@ -44,7 +44,7 @@ export function HomeHero() {
 function HeroLine() {
   return (
     <p className="max-w-[46ch] text-pretty lg:max-w-[32ch] text-[15px] leading-relaxed text-muted sm:text-[16px] xl:text-[18px]">
-      <T>Grab coffee, dinner, or a movie with a clear end point. Everything stays low pressure. This is not a dating app or a full evening commitment with strangers.</T>
+      <T>Coffee, food, walks, or a movie with a clear end. Just an easy way to make friends.</T>
     </p>
   );
 }

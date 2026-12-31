@@ -125,6 +125,12 @@ export default async function MeetupPage({ params, searchParams }: Props) {
               <span><T>{label.chip(t.intent_tag)}</T></span>
               <span aria-hidden>·</span>
               <span><T>{label.group(t.group_size)}</T></span>
+              {t.ladies_only && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="font-semibold text-ink"><T>Ladies only</T></span>
+                </>
+              )}
               {today && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <span className="live-dot" aria-hidden />

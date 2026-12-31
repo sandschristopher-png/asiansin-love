@@ -36,7 +36,7 @@ export function CityBoardView({ city, cityName, ideas, meetups, slot }: Props & 
         {query.trim() && shown.length === 0 ? (
           <EmptySearchPanel query={query} />
         ) : shown.length === 0 ? (
-          <EmptyBoardPanel key={slot ?? 'any'} cityName={cityName} ideas={ideas} clearHref={meetups.length > 0 ? href(null) : null} />
+          <EmptyBoardPanel key={slot ?? 'any'} citySlug={city} cityName={cityName} ideas={ideas} clearHref={meetups.length > 0 ? href(null) : null} />
         ) : (
           <ul key={slot ?? 'any'} className={MEETUP_LIST}>
             {shown.map((m) => (
