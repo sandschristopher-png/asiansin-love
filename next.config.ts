@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   // its closest new page, so bookmarks, the Android shell and search results land somewhere useful instead of a 404.
   async redirects() {
     const to = (source: string, destination: string) => ({ source, destination, permanent: true });
-    const OTHER_CITIES = 'chiang-mai|hanoi|ho-chi-minh-city|kuala-lumpur|phuket|seoul|siem-reap|singapore|taipei|tokyo';
+    const OTHER_CITIES = 'hanoi|ho-chi-minh-city|kuala-lumpur|phuket|seoul|siem-reap|singapore|taipei|tokyo';
     return [
       // friendsin.asia only forwards to the main site. Listed first so every path on it lands here.
       ...['friendsin.asia', 'www.friendsin.asia'].map((host) => ({
@@ -75,6 +75,7 @@ const nextConfig: NextConfig = {
       to('/cities/metro-manila', '/cities/manila'),
       to('/phnom-penh', '/cities/phnom-penh'),
       to('/bangkok', '/cities/bangkok'),
+      to('/chiang-mai', '/cities/chiang-mai'),
       to(`/:city(${OTHER_CITIES})`, '/cities'),
       to('/cities/cebu', '/cities/cebu-city'),
       to(`/cities/:city(${OTHER_CITIES})`, '/cities'),

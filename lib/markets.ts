@@ -3,12 +3,12 @@
  * group sizes and chips: every page, picker and API reads these, and the database constraints in
  * supabase/migrations/20261218_0[2-4]_*.sql list the same keys, plus the retired one_on_one (scripts/test-board.mjs checks the two agree).
  *
- * Launch scope: Philippines (Metro Manila, Cebu City) Cambodia (Phnom Penh) and Thailand (Bangkok). The copy here is
+ * Launch scope: Philippines (Metro Manila, Cebu City), Cambodia (Phnom Penh) and Thailand (Bangkok, Chiang Mai). The copy here is
  * English; translations are looked up by it (lib/i18n/site.ts).
  * No imports, so server code, client code and the plain-node tests can all load it.
  */
 
-export const CITY_SLUGS = ['manila', 'cebu-city', 'phnom-penh', 'bangkok'] as const;
+export const CITY_SLUGS = ['manila', 'cebu-city', 'phnom-penh', 'bangkok', 'chiang-mai'] as const;
 export type CitySlug = (typeof CITY_SLUGS)[number];
 
 export interface Market {
@@ -45,7 +45,7 @@ export interface Market {
   outdoorTip?: string;
 }
 
-/** In display order everywhere: Metro Manila, Cebu City, Phnom Penh, Bangkok. */
+/** In display order everywhere: Metro Manila, Cebu City, Phnom Penh, Bangkok, Chiang Mai. */
 export const MARKETS: readonly Market[] = [
   {
     slug: 'manila',
@@ -142,6 +142,37 @@ export const MARKETS: readonly Market[] = [
     placeExample: 'Benjakitti Park, or a cafe near BTS Ari',
     outdoorTip:
       'Planning a walk at Benjakitti or Lumphini? Add a nearby backup cafe or station exit to your note, for heavy rain or high PM2.5 days (especially January to April).',
+  },
+  {
+    slug: 'chiang-mai',
+    name: 'Chiang Mai',
+    country: 'Thailand',
+    timeZone: 'Asia/Bangkok',
+    utcOffsetHours: 7,
+    districts: ['Nimman', 'Old City', 'Santitham', 'Other'],
+    hubs: ['Nimman', 'Old City', 'Santitham'],
+    ideas: 'Cafe mornings, coworking, night markets, and mountain walks',
+    center: [18.7883, 98.9853],
+    blurb: 'Coffee mornings in Nimman, temple walks in the Old City, and dinners in Santitham.',
+    image: '/cities/chiang-mai.webp',
+    imageSize: [1200, 900],
+    imageAlt: 'Golden chedi and traditional Lanna roof of Wat Phra That Doi Suthep under a blue sky in Chiang Mai',
+    imageCredit: {
+      author: 'Philip Nalangan',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Doi_Suthep_Temple_Chiang_Mai_Thailand.jpg',
+    },
+    shareDescription:
+      'Meet locals, newcomers, and travelers in Chiang Mai for coffee, lunch, walks, and coworking in public places. Small groups.',
+    areas: [
+      { district: 'Nimman', stations: 'Nimmanhaemin Road and Maya intersection', landmarks: 'One Nimman and the cafe lanes off Soi 1 to Soi 17' },
+      { district: 'Old City', stations: 'Tha Phae Gate and Chang Phueak Gate', landmarks: 'Tha Phae Gate square and Buak Hard Public Park' },
+      { district: 'Santitham', stations: 'Huay Kaew Road and Santitham Circle', landmarks: 'the quiet local cafes and noodle spots around Santitham' },
+    ],
+    placeExample: 'One Nimman, or a cafe near Tha Phae Gate',
+    outdoorTip:
+      'Planning an outdoor walk? Add a nearby cafe backup to your note during burning season (February to April) or heavy rain.',
   },
 ];
 

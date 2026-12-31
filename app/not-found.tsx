@@ -12,7 +12,7 @@ export default function NotFound() {
         <T>This page is not on the board</T>
       </h1>
       <p className="text-[15px] leading-[1.6] text-ink-soft">
-        <T>That meetup may have already passed, or the link was mistyped. See open meetups across Metro Manila, Cebu, Phnom Penh, and Bangkok.</T>
+        <T>That meetup may have already passed, or the link was mistyped. See open meetups across Metro Manila, Cebu, Phnom Penh, Bangkok, and Chiang Mai.</T>
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link href="/meetups" className="btn-primary"><T>See open meetups</T></Link>

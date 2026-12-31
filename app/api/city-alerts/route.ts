@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
   const b = await readJson<Body>(req);
   if (!b) return fail('Invalid request.');
-  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu, Phnom Penh, or Bangkok.');
+  if (!isCitySlug(b.city)) return fail('Pick Metro Manila, Cebu, Phnom Penh, Bangkok, or Chiang Mai.');
 
   const user = await currentUser();
   const email = normalizeEmail(b.email ?? user?.email ?? null);

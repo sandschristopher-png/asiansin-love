@@ -23,6 +23,7 @@ export function siteJsonLd(): string {
           { '@type': 'City', name: 'Cebu City', addressCountry: 'PH' },
           { '@type': 'City', name: 'Phnom Penh', addressCountry: 'KH' },
           { '@type': 'City', name: 'Bangkok', addressCountry: 'TH' },
+          { '@type': 'City', name: 'Chiang Mai', addressCountry: 'TH' },
         ],
       },
       {

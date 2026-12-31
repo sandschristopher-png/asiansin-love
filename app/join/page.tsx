@@ -10,7 +10,7 @@ import { JoinForm } from './JoinForm';
 export const dynamic = 'force-dynamic';
 const JOIN_META = pageMeta({
   title: 'Join',
-  description: 'Join free to post a meetup or ask for a seat in Metro Manila, Cebu City, Phnom Penh, or Bangkok. Public places only, 18+.',
+  description: 'Join free to post a meetup or ask for a seat in Metro Manila, Cebu City, Phnom Penh, Bangkok, or Chiang Mai. Public places only, 18+.',
   path: '/join',
 });
 

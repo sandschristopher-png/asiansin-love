@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Meet in Asia',
     short_name: 'Meet in Asia',
-    description: 'Free public meetups and small-group hangouts in Metro Manila, Cebu City, Phnom Penh, and Bangkok.',
+    description: 'Free public meetups and small-group hangouts in Metro Manila, Cebu City, Phnom Penh, Bangkok, and Chiang Mai.',
     start_url: '/',
     scope: '/',
     display: 'standalone',
@@ -30,7 +30,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Open meetups',
         short_name: 'Meetups',
-        description: 'Open meetups in Metro Manila, Cebu City, Phnom Penh, and Bangkok',
+        description: 'Open meetups in Metro Manila, Cebu City, Phnom Penh, Bangkok, and Chiang Mai',
         url: '/meetups',
         icons: [{ src: '/icon-192-maskable.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }],
       },

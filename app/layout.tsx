@@ -42,7 +42,7 @@ const thai = Noto_Sans_Thai({ subsets: ['thai'], variable: '--font-thai', displa
 
 const SITE_TITLE = 'Meet in Asia | Local meetups and small-group hangouts';
 const SITE_DESCRIPTION =
-  'A free public hangout board for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok. Small groups. 18+.';
+  'A free public hangout board for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, Bangkok, and Chiang Mai. Small groups. 18+.';
 const SHARE_IMAGE = shareImage();
 
 export const metadata: Metadata = {
@@ -63,6 +63,8 @@ export const metadata: Metadata = {
     'Tuol Tom Poung meetups',
     'Bangkok meetups',
     'Bangkok small group hangouts',
+    'Chiang Mai meetups',
+    'Nimman Chiang Mai hangouts',
     'new in town',
     'activities and walks',
     'small group hangouts',

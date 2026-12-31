@@ -18,7 +18,7 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
 };
 
 /** Official brand SVG glyphs and share/copy/SMS icons: monochrome site accent (ink on hover) with balanced editorial weight. */
-function ChannelIcon({ kind, className: cls = 'h-7 w-7 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
+function ChannelIcon({ kind, className: cls = 'h-9 w-9 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
   if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -95,6 +95,7 @@ export const CITY_CHANNELS: Record<CitySlug, readonly ChannelKey[]> = {
   'cebu-city': ['messenger', 'viber', 'whatsapp', 'sms'],
   'phnom-penh': ['telegram', 'messenger', 'whatsapp', 'sms'],
   bangkok: ['line', 'messenger', 'whatsapp', 'sms'],
+  'chiang-mai': ['line', 'messenger', 'whatsapp', 'sms'],
 };
 const DEFAULT_CHANNELS: readonly ChannelKey[] = ['messenger', 'whatsapp', 'telegram', 'sms'];
 const channelsFor = (city?: string | null) => (city && isCitySlug(city) ? CITY_CHANNELS[city] : DEFAULT_CHANNELS);
@@ -298,7 +299,7 @@ export function ShareBoardButton({
     const title = cityName ? `Open meetups in ${cityName} | Meet in Asia` : 'Open meetups | Meet in Asia';
     const text = cityName
       ? `Open public meetups in ${cityName} on Meet in Asia:`
-      : 'Open public meetups in Metro Manila, Cebu, Phnom Penh, and Bangkok on Meet in Asia:';
+      : 'Open public meetups in Metro Manila, Cebu, Phnom Penh, Bangkok, and Chiang Mai on Meet in Asia:';
     return { url, title, text };
   };
 

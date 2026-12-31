@@ -64,7 +64,7 @@ export default async function NewMeetupPage() {
             intro={
               <p className="text-sm text-ink-soft">
                 <T
-                  tr={{ city: cities.length > 1 ? 'any of the four cities' : cityName(card.city) }}
+                  tr={{ city: cities.length > 1 ? 'any of the five cities' : cityName(card.city) }}
                   vars={{ name: card.display_name.split(/\s+/)[0] }}
                   slots={{ b: { className: 'font-semibold text-ink' } }}
                 >

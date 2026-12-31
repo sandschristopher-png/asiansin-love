@@ -187,7 +187,7 @@ export default async function Home() {
               <p className="text-[15px] leading-relaxed text-ink-soft"><T>{"See what's coming up near you."}</T></p>
             </div>
           </Reveal>
-          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-5">
             {MARKETS.map((m, i) => (
               <Reveal key={m.slug} variant="media" delay={i * 0.07}>
                 <CityLoungeCard market={m} counts={counts[m.slug]} soft />

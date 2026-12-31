@@ -45,7 +45,7 @@ export function SiteFooter() {
         <div className="col-span-3 space-y-3 md:col-span-1">
           <Wordmark size="footer" />
           <p className="max-w-[300px] text-sm leading-relaxed text-ink-soft">
-            <T>Small public meetups in four Asian cities.</T>
+            <T>Small public meetups in five Asian cities.</T>
           </p>
           <p className="text-sm text-ink-soft">
             <T>Support:</T> <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

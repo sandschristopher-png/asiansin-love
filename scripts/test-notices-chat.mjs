@@ -83,6 +83,7 @@ const APPS = [
   "'cebu-city': ['messenger', 'viber', 'whatsapp', 'sms']",
   "'phnom-penh': ['telegram', 'messenger', 'whatsapp', 'sms']",
   "bangkok: ['line', 'messenger', 'whatsapp', 'sms']",
+  "'chiang-mai': ['line', 'messenger', 'whatsapp', 'sms']",
   "= ['messenger', 'whatsapp', 'telegram', 'sms'];",
 ];
 for (const a of APPS) check(`share apps: ${a}`, share.includes(a));

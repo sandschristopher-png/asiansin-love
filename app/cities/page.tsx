@@ -15,7 +15,7 @@ export const revalidate = 20;
 
 export const metadata: Metadata = pageMeta({
   title: 'City boards',
-  description: 'Pick a city and see what is on. Free public meetups for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, and Bangkok.',
+  description: 'Pick a city and see what is on. Free public meetups for locals, newcomers, and travelers in Metro Manila, Cebu City, Phnom Penh, Bangkok, and Chiang Mai.',
   path: '/cities',
 });
 
@@ -36,13 +36,13 @@ export default async function CitiesPage() {
           <SectionHeading
             as="h1"
             title="Pick a city board"
-            lead="Four cities to start, with meetups up to two weeks ahead. More cities open as these boards fill up."
+            lead="Five cities to start, with meetups up to two weeks ahead. More cities open as these boards fill up."
           />
           <div className="mb-8 md:mb-10">
             <ShareBoardButton city={null} cityName={null} pathOverride="/cities" label="Share cities" />
           </div>
         </div>
-        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-5">
           {MARKETS.map((m, i) => (
             <div key={m.slug}>
               <CityLoungeCard market={m} counts={counts[m.slug]} priority={i === 0} />

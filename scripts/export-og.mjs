@@ -15,7 +15,7 @@ const W = 1200;
 const H = 630;
 const STRIP = 132;
 /** Top edge of the crop in each 1200 x 900 photo, chosen so the skyline stays whole. */
-const TOP = { manila: 110, 'cebu-city': 290, 'phnom-penh': 180, bangkok: 150 };
+const TOP = { manila: 110, 'cebu-city': 290, 'phnom-penh': 180, bangkok: 150, 'chiang-mai': 140 };
 const font = (f) => {
   const b = fs.readFileSync(`assets/fonts/${f}`);
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));

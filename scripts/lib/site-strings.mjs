@@ -26,7 +26,7 @@ const BUILT = [
   'Time not set', "Share this week's board", 'Philippines', 'Cambodia', 'Thailand',
   'Just now', '{n} min ago', '{n} h ago', 'Yesterday', '{n} days ago',
   '{n} meetup with open seats.', '{n} meetups with open seats.', '{n} meetup open this week', '{n} meetups open this week',
-  'Name', 'Intro', 'Title', 'Note', 'Place', 'Keep the place under {n} characters.', 'Coffee intro', 'this member', 'this host', 'any of the four cities', '2 people',
+  'Name', 'Intro', 'Title', 'Note', 'Place', 'Keep the place under {n} characters.', 'Coffee intro', 'this member', 'this host', 'any of the five cities', '2 people',
 ];
 /** Written by the server, shown by a form: every full sentence in these files. */
 const SERVER = ['lib/server/api.ts', 'lib/server/rateLimit.ts', 'lib/turnstile.ts', 'lib/safety/prepublish.ts', 'lib/board/place.ts'];
