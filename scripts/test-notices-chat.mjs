@@ -79,11 +79,11 @@ check('arrivals are counted for people on the pass only, and asked for only whil
 // Share menu
 const share = read('components/board/ShareBoardButton.tsx');
 const APPS = [
-  "manila: ['messenger', 'viber', 'whatsapp']",
-  "'cebu-city': ['messenger', 'viber', 'whatsapp']",
-  "'phnom-penh': ['messenger', 'telegram', 'whatsapp']",
-  "bangkok: ['line', 'messenger', 'whatsapp']",
-  "= ['messenger', 'whatsapp', 'telegram'];",
+  "manila: ['messenger', 'viber', 'whatsapp', 'sms']",
+  "'cebu-city': ['messenger', 'viber', 'whatsapp', 'sms']",
+  "'phnom-penh': ['telegram', 'messenger', 'whatsapp', 'sms']",
+  "bangkok: ['line', 'messenger', 'whatsapp', 'sms']",
+  "= ['messenger', 'whatsapp', 'telegram', 'sms'];",
 ];
 for (const a of APPS) check(`share apps: ${a}`, share.includes(a));
 

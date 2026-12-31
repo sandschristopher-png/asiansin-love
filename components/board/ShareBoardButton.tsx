@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Sheet } from '@/components/feedback/Sheet';
 import { isCitySlug, type CitySlug } from '@/lib/markets';
 
-type ChannelKey = 'telegram' | 'line' | 'messenger' | 'whatsapp' | 'viber';
+type ChannelKey = 'telegram' | 'line' | 'messenger' | 'whatsapp' | 'viber' | 'sms';
 
 const CHANNEL_LABELS: Record<ChannelKey, string> = {
   telegram: 'Telegram',
@@ -14,10 +14,11 @@ const CHANNEL_LABELS: Record<ChannelKey, string> = {
   messenger: 'Messenger',
   whatsapp: 'WhatsApp',
   viber: 'Viber',
+  sms: 'SMS',
 };
 
-/** Official brand SVG glyphs and share/copy icons: monochrome site accent (ink on hover) with balanced editorial weight. */
-function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
+/** Official brand SVG glyphs and share/copy/SMS icons: monochrome site accent (ink on hover) with balanced editorial weight. */
+function ChannelIcon({ kind, className: cls = 'h-[18px] w-[18px] flex-none text-accent transition-colors group-hover:text-ink' }: { kind: ChannelKey | 'copy' | 'copied' | 'share'; className?: string }) {
   if (kind === 'line') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -53,6 +54,16 @@ function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent tra
       </svg>
     );
   }
+  if (kind === 'sms') {
+    return (
+      <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
+        <path d="M8.5 11.5h.01" />
+        <path d="M12 11.5h.01" />
+        <path d="M15.5 11.5h.01" />
+      </svg>
+    );
+  }
   if (kind === 'share') {
     return (
       <svg className={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -77,14 +88,14 @@ function ChannelIcon({ kind, className: cls = 'h-4 w-4 flex-none text-accent tra
   );
 }
 
-/** The three messaging apps people use most in each city. Everything else is one tap away under More apps. */
+/** Each city's popular messaging apps plus SMS. Everything else is one tap away under More apps. */
 export const CITY_CHANNELS: Record<CitySlug, readonly ChannelKey[]> = {
-  manila: ['messenger', 'viber', 'whatsapp'],
-  'cebu-city': ['messenger', 'viber', 'whatsapp'],
-  'phnom-penh': ['messenger', 'telegram', 'whatsapp'],
-  bangkok: ['line', 'messenger', 'whatsapp'],
+  manila: ['messenger', 'viber', 'whatsapp', 'sms'],
+  'cebu-city': ['messenger', 'viber', 'whatsapp', 'sms'],
+  'phnom-penh': ['telegram', 'messenger', 'whatsapp', 'sms'],
+  bangkok: ['line', 'messenger', 'whatsapp', 'sms'],
 };
-const DEFAULT_CHANNELS: readonly ChannelKey[] = ['messenger', 'whatsapp', 'telegram'];
+const DEFAULT_CHANNELS: readonly ChannelKey[] = ['messenger', 'whatsapp', 'telegram', 'sms'];
 const channelsFor = (city?: string | null) => (city && isCitySlug(city) ? CITY_CHANNELS[city] : DEFAULT_CHANNELS);
 
 function useHasNativeShare(): boolean {
@@ -95,9 +106,9 @@ function useHasNativeShare(): boolean {
   );
 }
 
-function isMobileDevice(): boolean {
+function isAppleMobile(): boolean {
   if (typeof navigator === 'undefined') return false;
-  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
 async function copyText(value: string): Promise<boolean> {
@@ -143,7 +154,7 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
     return;
   }
   if (channel === 'messenger') {
-    if (isMobileDevice()) {
+    if (typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       window.location.href = `fb-messenger://share/?link=${encodedUrl}`;
       return;
     }
@@ -153,22 +164,28 @@ async function triggerChannel(channel: ChannelKey, url: string, text: string, on
     return;
   }
   if (channel === 'viber') {
-    if (!isMobileDevice()) {
+    const mobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!mobile) {
       await copyText(url);
     }
     window.location.href = `viber://forward?text=${combined}`;
-    if (!isMobileDevice()) {
+    if (!mobile) {
       onNote('Opening Viber (link also copied).');
     }
+    return;
+  }
+  if (channel === 'sms') {
+    const sep = isAppleMobile() ? '&' : '?';
+    window.location.href = `sms:${sep}body=${combined}`;
   }
 }
 
 const CHANNEL_BTN =
-  'group inline-flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] border border-sage-line/45 bg-accent-tint px-2 text-[12px] font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
+  'group inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-[8px] border border-sage-line/45 bg-accent-tint text-ink transition-colors hover:border-accent/60 hover:bg-button-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
 const MAIN_BTN =
   'group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[8px] border border-sage-line bg-white px-3 text-[13px] font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]';
 
-/** Copy link and the device share sheet first, then three uniform monochrome messaging buttons for the city. Shared across board menus and meetup cards. */
+/** Copy link and the device share sheet first, then uniform icon-only monochrome buttons for the city's popular apps plus SMS. */
 function ShareActions({ city, target }: { city: string | null; target: () => { url: string; title: string; text: string } }) {
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -189,7 +206,7 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
             setNote(ok ? null : 'Could not copy link.');
           }}
         >
-          <ChannelIcon kind={copied ? 'copied' : 'copy'} />
+          <ChannelIcon kind={copied ? 'copied' : 'copy'} className="h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink" />
           <span aria-live="polite"><T>{copied ? 'Copied' : 'Copy link'}</T></span>
         </button>
         {hasNativeShare && (
@@ -205,12 +222,12 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
               }
             }}
           >
-            <ChannelIcon kind="share" />
+            <ChannelIcon kind="share" className="h-4 w-4 flex-none text-accent transition-colors group-hover:text-ink" />
             <span><T>More apps</T></span>
           </button>
         )}
       </div>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-4 gap-2">
         {channelsFor(city).map((ch) => (
           <button
             key={ch}
@@ -224,7 +241,6 @@ function ShareActions({ city, target }: { city: string | null; target: () => { u
             }}
           >
             <ChannelIcon kind={ch} />
-            <span>{CHANNEL_LABELS[ch]}</span>
           </button>
         ))}
       </div>
