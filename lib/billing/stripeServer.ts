@@ -15,7 +15,10 @@ export function stripeClient(): Stripe | null {
 }
 
 export function stripePrices(): { monthly?: string; annual?: string } {
-  return { monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY || undefined, annual: process.env.NEXT_PUBLIC_STRIPE_PRICE_ANNUAL || undefined };
+  return {
+    monthly: process.env.NEXT_PUBLIC_STRIPE_PRICE_MONTHLY || process.env.STRIPE_PRICE_MONTHLY || undefined,
+    annual: process.env.NEXT_PUBLIC_STRIPE_PRICE_ANNUAL || process.env.STRIPE_PRICE_ANNUAL || undefined,
+  };
 }
 
 /** Web checkout allowed for this request: Stripe switched on and not the Android app shell. */

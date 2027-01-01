@@ -26,14 +26,20 @@ export async function POST(req: Request) {
   if (hasLocalPass(sub, new Date())) return fail('You already have Local Pass. Manage it from My board.', 409, { code: 'ALREADY_ACTIVE' });
 
   const origin = new URL(req.url).origin;
+  const existingCustomer = sub?.stripe_customer_id ? (sub.stripe_customer_id as string) : undefined;
   try {
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
+      automatic_tax: { enabled: true },
       client_reference_id: user.id,
       metadata: { user_id: user.id },
       subscription_data: { metadata: { user_id: user.id } },
-      ...(sub?.stripe_customer_id ? { customer: sub.stripe_customer_id as string } : user.email ? { customer_email: user.email } : {}),
+      ...(existingCustomer
+        ? { customer: existingCustomer, customer_update: { address: 'auto' } }
+        : user.email
+          ? { customer_email: user.email }
+          : {}),
       allow_promotion_codes: false,
       success_url: `${origin}/me?localpass=welcome#local-pass`,
       cancel_url: `${origin}/plus`,
