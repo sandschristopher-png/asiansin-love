@@ -79,6 +79,29 @@ export function IntroResponse({ introId }: { introId: string }) {
   );
 }
 
+export function RepeatMeetupButton({ tableId }: { tableId: string }) {
+  const router = useRouter();
+  const a = useAction();
+  return (
+    <div>
+      <button
+        type="button"
+        className="btn-secondary"
+        disabled={a.busy}
+        onClick={() =>
+          a.run(`/api/tables/${tableId}/repeat`, undefined, 'POST', (d) => {
+            showBanner({ title: tNow('Meetup repeated for next week') });
+            if (typeof d.id === 'string') router.push(`/meetups/${d.id}?posted=1`);
+          })
+        }
+      >
+        <T>{a.busy ? 'Repeating' : 'Repeat next week'}</T>
+      </button>
+      <Err error={a.error} />
+    </div>
+  );
+}
+
 export function ManageLocalPass() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

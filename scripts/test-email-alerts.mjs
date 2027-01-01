@@ -72,13 +72,20 @@ for (const [f, n] of [['app/api/tables/[id]/seat/route.ts', 1], ['app/api/seats/
 const off = read('app/api/email/off/route.ts');
 check('opening the off link changes nothing', !/update\(|serviceDb\(/.test(off.slice(off.indexOf('async function GET'), off.indexOf('async function POST'))));
 
-// City alert emails: token binding, escaping, Ladies only note, and no long dashes.
-const { buildCityAlertEmail, cityAlertOffToken, cityAlertOffTokenOk } = await loadLib('email/cityAlerts');
+// City and district alert emails: token binding, district matching, escaping, Ladies only note, and no long dashes.
+const { buildCityAlertEmail, cityAlertOffToken, cityAlertOffTokenOk, districtMatchesMeetup } = await loadLib('email/cityAlerts');
 const cityTok = cityAlertOffToken('bangkok', 'guest@example.test', 'secret-one');
 check('city alert off token works for exact (city, email)', cityAlertOffTokenOk('bangkok', 'guest@example.test', cityTok, 'secret-one'));
 check('city alert off token fails for another city or email', !cityAlertOffTokenOk('manila', 'guest@example.test', cityTok, 'secret-one') && !cityAlertOffTokenOk('bangkok', 'other@example.test', cityTok, 'secret-one'));
+const distTok = cityAlertOffToken('bangkok', 'guest@example.test', 'secret-one', 'Ari');
+check('district alert off token is scoped to district', cityAlertOffTokenOk('bangkok', 'guest@example.test', distTok, 'secret-one', 'Ari') && !cityAlertOffTokenOk('bangkok', 'guest@example.test', distTok, 'secret-one', null) && !cityAlertOffTokenOk('bangkok', 'guest@example.test', distTok, 'secret-one', 'Silom / Sathorn'));
+check('district matcher matches place text, slash parts, and aliases', districtMatchesMeetup('bangkok', 'Asok / Phrom Phong', 'Cafe near BTS Phrom Phong') && districtMatchesMeetup('phnom-penh', 'Toul Tom Poung', 'Noodles near Tuol Tom Poung market') && districtMatchesMeetup('manila', 'BGC', 'Bonifacio High Street'));
+check('district matcher avoids substring false positives', !districtMatchesMeetup('bangkok', 'Ari', 'Safari World Cafe', 'Silom / Sathorn'));
+check('district matcher falls back to host district unless place names another district', districtMatchesMeetup('bangkok', 'Ari', 'Quiet neighborhood roastery', 'Ari') && !districtMatchesMeetup('bangkok', 'Ari', 'Lumphini Park near Silom', 'Ari'));
 const cityMail = buildCityAlertEmail({ cityLabel: 'Bangkok', meetup: { ...meetup, ladies_only: true }, link: '/meetups/abc', offUrl });
 check('city alert email includes city, meetup details, Ladies only, and off link', [cityMail.html, cityMail.text].every((x) => x.includes('Bangkok') && x.includes('Morning coffee') && x.includes('Ladies only')) && cityMail.text.includes(offUrl) && !/[\u2013\u2014\u2190-\u21ff]/.test(cityMail.html + cityMail.text + cityMail.subject));
+const distMail = buildCityAlertEmail({ cityLabel: 'Bangkok', districtLabel: 'Ari', meetup, link: '/meetups/abc', offUrl });
+check('district alert email includes district and district off label', [distMail.html, distMail.text].every((x) => x.includes('Ari, Bangkok') && x.includes('Turn off district alerts')));
 const cityOff = read('app/api/city-alerts/off/route.ts');
 check('city alert GET off link changes nothing', !/update\(|serviceDb\(/.test(cityOff.slice(cityOff.indexOf('async function GET'), cityOff.indexOf('async function POST'))));
 

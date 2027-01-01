@@ -19,7 +19,8 @@ import { MarkAllRead, NoticeList } from '@/components/notifications/NoticeList';
 import { ChatButton } from '@/components/chat/ChatButton';
 import { IntroCardEditor } from './IntroCardEditor';
 import { CancelMeetup, DownToTwo, MoveMeetup } from '@/components/board/SeatChanges';
-import { IntroResponse, ManageLocalPass, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
+import { DistrictAlertsControl } from '@/components/me/DistrictAlertsControl';
+import { IntroResponse, ManageLocalPass, RepeatMeetupButton, SeatDecision, SignOutButton, StillAroundButton } from './MeActions';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My board', robots: { index: false, follow: false } };
@@ -35,7 +36,17 @@ const HOSTED_STATUS: Record<string, string> = { open: 'Open', full: 'Full', canc
  * One meetup you host, as a ruled row in the same order as /meetups: city, day and time, then the title, then the place.
  * Open and full meetups link to their page. Past, cancelled and hidden ones have no public page, so they are plain text.
  */
-function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; past?: boolean; downToTwo?: boolean }) {
+function HostedRow({
+  t,
+  past = false,
+  downToTwo = false,
+  canRepeat = false,
+}: {
+  t: HostedTable;
+  past?: boolean;
+  downToTwo?: boolean;
+  canRepeat?: boolean;
+}) {
   const live = !past && (t.status === 'open' || t.status === 'full');
   const status = HOSTED_STATUS[t.status] ?? t.status;
   // A past meetup keeps its approved guests; a request nobody answered can no longer be decided.
@@ -44,7 +55,11 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
     <span className="min-w-0 space-y-1">
       <span className="meta block text-ink-soft"><T>{cityName(t.city)}</T> · <T>{fmtDate(t.event_date)}</T> · <T>{slotTimes(t.time_slot)}</T></span>
       <span className="block text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink">{t.title}</span>
-      <span className="block text-[14px] text-muted">{t.place}{live && <> · <T>{status}</T></>}</span>
+      <span className="block text-[14px] text-muted">
+        {t.place}
+        {t.is_private && <> · <T>Private invite</T></>}
+        {live && <> · <T>{status}</T></>}
+      </span>
     </span>
   );
   return (
@@ -60,10 +75,11 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
           <span className="flex-none text-[14px] font-medium text-muted"><T>{past && t.status !== 'cancelled' ? 'Past' : status}</T></span>
         </div>
       )}
-      {(t.pass_id || live) && (
+      {(t.pass_id || live || canRepeat) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {t.pass_id && <Link href={`/pass/${t.pass_id}`} className="btn-secondary"><Ticket aria-hidden className="h-4 w-4" /> <T>Pass</T></Link>}
           {t.pass_id && <ChatButton passId={t.pass_id} />}
+          {canRepeat && <RepeatMeetupButton tableId={t.id} />}
           {live && !downToTwo && <MoveMeetup tableId={t.id} city={t.city} date={t.event_date} slot={t.time_slot as TimeSlot} />}
           {live && !downToTwo && <CancelMeetup tableId={t.id} />}
         </div>
@@ -88,20 +104,22 @@ function HostedRow({ t, past = false, downToTwo = false }: { t: HostedTable; pas
   );
 }
 
-export default async function MePage() {
+export default async function MePage({ searchParams }: { searchParams: Promise<{ localpass?: string }> }) {
+  const { localpass } = await searchParams;
   const preview = previewFixturesOn();
   const user = preview ? PREVIEW_VIEWER : await currentUser();
   if (!user) redirect('/join?returnTo=%2Fme');
   const now = new Date();
   const [card, trust, board] = preview
     ? [previewMyCard(now), previewTrust(), previewMyBoard(now)]
-    : await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id)]);
+    : await Promise.all([getMyCard(user.id), getTrust(user.id), getMyBoard(user.id, user.email)]);
   const photos = await signPhotos([card?.photo_url ?? null]);
   const live = card ? isIntroLive(card, now) : false;
   const left = card ? daysLeft(card, now) : 0;
   const cooldown = trust.cooldown_until && Date.parse(trust.cooldown_until) > now.getTime() ? trust.cooldown_until : null;
   const native = isNativeShellUserAgent((await headers()).get('user-agent'));
   const pass = hasLocalPass(board.subscription, now);
+  const pastDue = !pass && board.subscription?.status === 'past_due';
   // Nothing is deleted: meetups whose time slot has ended move to a collapsed list, newest first.
   const isPast = (t: HostedTable) => Date.parse(t.ends_at) <= now.getTime();
   const upcoming = board.hosted.filter((t) => !isPast(t));
@@ -137,6 +155,16 @@ export default async function MePage() {
           {card && <Link href={`/members/${card.city}`} className="btn-secondary"><T>Who is around</T></Link>}
         </div>
       </header>
+
+      {localpass === 'welcome' && (
+        <p className="surface mb-6 p-4 text-sm text-ink" role="status">
+          <T>
+            {pass
+              ? 'Your Local Pass is active.'
+              : 'Payment received. Your Local Pass is activating now. Refresh in a moment if it has not appeared yet.'}
+          </T>
+        </p>
+      )}
 
       {cooldown && (
         <p className="surface mb-6 p-4 text-sm text-ink" role="status">
@@ -209,7 +237,7 @@ export default async function MePage() {
             ) : (
               <ul className="mt-1">
                 {upcoming.map((t) => (
-                  <HostedRow key={t.id} t={t} downToTwo={twos.some((x) => x.tableId === t.id)} />
+                  <HostedRow key={t.id} t={t} downToTwo={twos.some((x) => x.tableId === t.id)} canRepeat={pass && t.status !== 'hidden'} />
                 ))}
               </ul>
             )}
@@ -218,7 +246,7 @@ export default async function MePage() {
                 <summary className="num w-fit cursor-pointer rounded-[6px] py-1.5 text-sm font-medium text-muted hover:text-ink"><T>{`Past meetups (${past.length})`}</T></summary>
                 <ul>
                   {past.map((t) => (
-                    <HostedRow key={t.id} t={t} past />
+                    <HostedRow key={t.id} t={t} past canRepeat={pass && t.status !== 'hidden'} />
                   ))}
                 </ul>
               </details>
@@ -287,17 +315,23 @@ export default async function MePage() {
             )}
           </section>
 
-          {/* Paid plans are switched off. The card only appears for a member who still has an active Local Pass, so
-              they can manage or cancel it; nobody else sees any Local Pass copy. */}
-          {pass && (
+          {/* Local Pass card appears for active and past_due members so they can manage billing or district alerts;
+              nobody else sees any Local Pass pitch on My board. */}
+          {(pass || pastDue) && (
             <section id="local-pass" className="surface scroll-mt-24 p-5">
               <h2 className="text-lg font-semibold">{LOCAL_PASS_NAME}</h2>
-              <p className="mt-2 text-sm text-ink-soft">
-                <T>{board.subscription?.plan === 'monthly' ? 'Active, monthly.' : board.subscription?.plan === 'annual' ? 'Active, annual.' : 'Active.'}</T>{' '}
-                {board.subscription?.current_period_end && (
-                  <T vars={{ date: board.subscription.current_period_end.slice(0, 10) }}>{board.subscription.cancel_at_period_end ? 'Ends on {date}.' : 'Renews on {date}.'}</T>
-                )}
-              </p>
+              {pastDue ? (
+                <p className="mt-2 text-sm text-ink-soft">
+                  <T>Your Local Pass payment is past due. Update your payment method to keep it active.</T>
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-ink-soft">
+                  <T>{board.subscription?.plan === 'monthly' ? 'Active, monthly.' : board.subscription?.plan === 'annual' ? 'Active, annual.' : 'Active.'}</T>{' '}
+                  {board.subscription?.current_period_end && (
+                    <T vars={{ date: board.subscription.current_period_end.slice(0, 10) }}>{board.subscription.cancel_at_period_end ? 'Ends on {date}.' : 'Renews on {date}.'}</T>
+                  )}
+                </p>
+              )}
               {!native && (
                 <WebOnly>
                   <div className="mt-3">
@@ -305,6 +339,7 @@ export default async function MePage() {
                   </div>
                 </WebOnly>
               )}
+              {pass && <DistrictAlertsControl initialAlerts={board.districtAlerts} defaultCity={card?.city ?? 'manila'} />}
             </section>
           )}
         </div>

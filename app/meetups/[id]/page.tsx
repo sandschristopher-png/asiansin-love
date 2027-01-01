@@ -106,8 +106,17 @@ export default async function MeetupPage({ params, searchParams }: Props) {
             </svg>
           </span>
           <div className="post-confirm-copy text-sm">
-            <p className="font-semibold text-ink"><T tr={{ city: cName }}>{'Your meetup is live on the {city} board.'}</T></p>
-            <p className="text-ink-soft"><T>Share it below or check My board when seat requests come in.</T></p>
+            {t.is_private ? (
+              <>
+                <p className="font-semibold text-ink"><T>Your private meetup is ready.</T></p>
+                <p className="text-ink-soft"><T>It is hidden from the public board. Share the link below with the people you want to invite.</T></p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold text-ink"><T tr={{ city: cName }}>{'Your meetup is live on the {city} board.'}</T></p>
+                <p className="text-ink-soft"><T>Share it below or check My board when seat requests come in.</T></p>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -129,6 +138,12 @@ export default async function MeetupPage({ params, searchParams }: Props) {
                 <>
                   <span aria-hidden>·</span>
                   <span className="font-semibold text-ink"><T>Ladies only</T></span>
+                </>
+              )}
+              {t.is_private && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="font-semibold text-ink"><T>Private invite</T></span>
                 </>
               )}
               {today && (

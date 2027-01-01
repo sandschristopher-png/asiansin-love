@@ -100,14 +100,18 @@ check('mobile Chrome is not the shell', !ent.isNativeShellUserAgent('Mozilla/5.0
   check('handled events', ev.HANDLED_EVENTS.has('customer.subscription.deleted') && !ev.HANDLED_EVENTS.has('invoice.created'));
 }
 
-// --- Planned perks are never sold as delivered ---------------------------------------------------------------------------------------
+// --- Every listed Local Pass perk is live and enforced --------------------------------------------------------------------------------
 {
+  const free = ent.entitlementsFor(false);
   const paid = ent.entitlementsFor(true);
   const planned = ent.plannedPerks();
-  check('planned perks exist and are flagged', planned.length > 0 && planned.every((p) => p.live === false));
-  check('paid pass never grants a planned perk', planned.every((p) => paid.perks[p.key] === false));
+  check('no planned-only stubs remain on Local Pass', planned.length === 0);
+  check('free account receives no Local Pass perks', ent.livePerks().every((p) => free.perks[p.key] === false));
   check('paid pass grants every live perk', ent.livePerks().every((p) => paid.perks[p.key] === true));
-  check('live perks are exactly extra tables and multi-city', ent.livePerks().map((p) => p.key).sort().join() === 'extra_tables,multi_city');
+  check(
+    'live perks match the five built perks',
+    ent.livePerks().map((p) => p.key).sort().join() === 'district_alerts,extra_tables,multi_city,private_invites,recurring_tables',
+  );
 }
 
 // --- Android shell runtime detection (defense in depth next to the UA check) -------------------------------------------------------

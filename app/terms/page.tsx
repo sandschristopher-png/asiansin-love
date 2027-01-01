@@ -89,7 +89,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           Browsing, your intro card, one active meetup, Say hi, check-ins and Met IRL are free. Local Pass is an optional
-          subscription that adds more active meetups and posting in all five cities. It costs the same for everyone:
+          subscription that adds up to 3 active meetups, posting in all five cities, weekly repeat, instant district alerts,
+          and private meetup invite links. It costs the same for everyone:
         </p>
         <ul>
           <li>Monthly: $4 USD per month.</li>

@@ -20,6 +20,7 @@ export interface HostedTable {
   /** The public place the host typed. */
   place: string;
   ends_at: string;
+  is_private?: boolean;
   pass_id: string | null;
   requests: { id: string; requester_id: string; name: string; district: string; intro: string; met_irl: number; status: string }[];
 }
@@ -64,22 +65,27 @@ export interface MyBoard {
   passes: MyPass[];
   notifications: Notice[];
   subscription: { status: string; plan: string | null; current_period_end: string | null; cancel_at_period_end: boolean } | null;
+  districtAlerts: { city: CitySlug; district: string }[];
 }
 
-const EMPTY: MyBoard = { hosted: [], requests: [], intros: [], passes: [], notifications: [], subscription: null };
+const EMPTY: MyBoard = { hosted: [], requests: [], intros: [], passes: [], notifications: [], subscription: null, districtAlerts: [] };
 
-export async function getMyBoard(userId: string): Promise<MyBoard> {
+export async function getMyBoard(userId: string, userEmail?: string | null): Promise<MyBoard> {
   const db = serviceDb();
   if (!db) return EMPTY;
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const cleanEmail = userEmail?.trim().toLowerCase() ?? null;
 
-  const [hostedRes, reqRes, introRes, partRes, notifRes, subRes] = await Promise.all([
-    db.from('hangout_tables').select('id, code, title, city, event_date, time_slot, status, seats_total, place, ends_at').eq('host_id', userId).gt('ends_at', since).order('starts_at').limit(20),
+  const [hostedRes, reqRes, introRes, partRes, notifRes, subRes, alertsRes] = await Promise.all([
+    db.from('hangout_tables').select('id, code, title, city, event_date, time_slot, status, seats_total, place, ends_at, is_private').eq('host_id', userId).gt('ends_at', since).order('starts_at').limit(20),
     db.from('seat_requests').select('table_id, status').eq('requester_id', userId).order('created_at', { ascending: false }).limit(30),
     db.from('say_hi_intros').select('id, sender_id, opener, note, created_at').eq('recipient_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(30),
     db.from('pass_participants').select('pass_id').eq('user_id', userId).order('joined_at', { ascending: false }).limit(30),
     db.from('notifications').select('id, title, description, link_url, is_read, created_at').eq('user_id', userId).in('type', [...NOTICE_TYPES]).gt('created_at', noticesSince()).order('is_read').order('created_at', { ascending: false }).limit(NOTICE_LIMIT),
     db.from('subscriptions').select('status, plan, current_period_end, cancel_at_period_end').eq('user_id', userId).maybeSingle(),
+    cleanEmail
+      ? db.from('city_alerts').select('city, district').eq('email', cleanEmail).eq('active', true).not('district', 'is', null).order('created_at', { ascending: true })
+      : Promise.resolve({ data: [] }),
   ]);
 
   const hostedRows = (hostedRes.data ?? []) as Omit<HostedTable, 'requests' | 'pass_id'>[];
@@ -164,5 +170,8 @@ export async function getMyBoard(userId: string): Promise<MyBoard> {
     passes: myPasses,
     notifications: (notifRes.data ?? []) as Notice[],
     subscription: (subRes.data as MyBoard['subscription']) ?? null,
+    districtAlerts: ((alertsRes.data ?? []) as { city: CitySlug; district: string | null }[]).filter(
+      (a): a is { city: CitySlug; district: string } => typeof a.district === 'string' && a.district.length > 0,
+    ),
   };
 }

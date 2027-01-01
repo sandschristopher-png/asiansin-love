@@ -1,6 +1,6 @@
 import { normalizeEmail } from '@/lib/authCode';
 import { cityAlertOffTokenOk } from '@/lib/email/cityAlerts';
-import { cityName, isCitySlug, type CitySlug } from '@/lib/markets';
+import { cityName, isCitySlug, isDistrictOf, type CitySlug } from '@/lib/markets';
 import { PALETTE } from '@/lib/palette';
 import { serviceDb } from '@/lib/server/clients';
 import { SUPPORT_EMAIL } from '@/lib/support';
@@ -21,13 +21,17 @@ function page(title: string, text: string, form = '', status = 200) {
 const button = (label: string, on: boolean) =>
   `<form method="post">${on ? '<input type="hidden" name="on" value="1">' : ''}<button style="background:${PALETTE.mint};color:${PALETTE.ink};border:0;border-radius:999px;padding:14px 24px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer">${label}</button></form>`;
 
-function target(req: Request): { city: CitySlug; email: string } | null {
+function target(req: Request): { city: CitySlug; email: string; district: string | null } | null {
   const q = new URL(req.url).searchParams;
   const city = q.get('c');
   const email = normalizeEmail(q.get('e'));
+  const rawDistrict = q.get('d');
+  const district = rawDistrict ? rawDistrict.trim() : null;
   const token = q.get('t');
-  if (!isCitySlug(city) || !email || !cityAlertOffTokenOk(city, email, token)) return null;
-  return { city, email };
+  if (!isCitySlug(city) || !email) return null;
+  if (district && !isDistrictOf(city, district)) return null;
+  if (!cityAlertOffTokenOk(city, email, token, undefined, district)) return null;
+  return { city, email, district };
 }
 
 const badLink = () => page('This link does not work', `Open the link from your latest email, or write to ${SUPPORT_EMAIL} and we will turn alerts off for you.`, '', 400);
@@ -35,21 +39,23 @@ const badLink = () => page('This link does not work', `Open the link from your l
 export async function GET(req: Request) {
   const t = target(req);
   if (!t) return badLink();
-  const name = cityName(t.city);
-  return page(`Turn off ${name} alerts?`, `We will stop emailing you when new meetups are posted in ${name}.`, button('Turn off alerts', false));
+  const label = t.district ? `${t.district}, ${cityName(t.city)}` : cityName(t.city);
+  return page(`Turn off ${label} alerts?`, `We will stop emailing you when new meetups are posted in ${label}.`, button('Turn off alerts', false));
 }
 
 export async function POST(req: Request) {
   const t = target(req);
   if (!t) return badLink();
-  const name = cityName(t.city);
+  const label = t.district ? `${t.district}, ${cityName(t.city)}` : cityName(t.city);
   const on = (await req.formData().catch(() => null))?.get('on') === '1';
   const db = serviceDb();
   const failed = () => page('Something went wrong', `Please try again, or write to ${SUPPORT_EMAIL}.`, button(on ? 'Turn alerts on' : 'Turn off alerts', on), 500);
   if (!db) return failed();
-  const { error } = await db.from('city_alerts').update({ active: on }).eq('city', t.city).eq('email', t.email);
+  let q = db.from('city_alerts').update({ active: on }).eq('city', t.city).eq('email', t.email);
+  q = t.district ? q.eq('district', t.district) : q.is('district', null);
+  const { error } = await q;
   if (error) return failed();
   return on
-    ? page(`${name} alerts are on`, `We will email you when a new meetup is posted in ${name}.`, button('Turn off alerts', false))
-    : page(`${name} alerts are off`, `You will not receive new meetup emails for ${name}.`, button('Turn alerts back on', true));
+    ? page(`${label} alerts are on`, `We will email you when a new meetup is posted in ${label}.`, button('Turn off alerts', false))
+    : page(`${label} alerts are off`, `You will not receive new meetup emails for ${label}.`, button('Turn alerts back on', true));
 }

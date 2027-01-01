@@ -22,6 +22,7 @@ interface Body {
   intent_tag?: unknown;
   note?: unknown;
   ladies_only?: unknown;
+  is_private?: unknown;
   turnstile?: unknown;
 }
 
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
   if (!note.ok) return fail(`Note: ${note.reason}`, 400, { field: 'note' });
 
   const ladiesOnly = b.ladies_only === true;
+  const isPrivate = b.is_private === true;
 
   const { data, error } = await db.rpc('create_hangout_table', {
     p_host: user.id,
@@ -81,6 +83,7 @@ export async function POST(req: Request) {
     p_intent_tag: b.intent_tag,
     p_note: note.text || null,
     p_ladies_only: ladiesOnly,
+    p_is_private: isPrivate,
   });
   if (error) {
     const e = dbError(error);
@@ -88,17 +91,22 @@ export async function POST(req: Request) {
   }
   const row = data as { id: string; code: string };
   revalidateTag('board', { expire: 0 });
-  void notifyCitySubscribers(db, {
-    city: b.city,
-    tableId: row.id,
-    hostEmail: user.email,
-    meetup: {
-      title: title.text,
-      place: place.place,
-      event_date: b.event_date,
-      time_slot: b.time_slot,
-      ladies_only: ladiesOnly,
-    },
-  });
+  if (!isPrivate) {
+    const { data: card } = await db.from('intro_cards').select('district').eq('user_id', user.id).maybeSingle();
+    void notifyCitySubscribers(db, {
+      city: b.city,
+      tableId: row.id,
+      hostEmail: user.email,
+      hostDistrict: (card?.district as string | null) ?? null,
+      isPrivate: false,
+      meetup: {
+        title: title.text,
+        place: place.place,
+        event_date: b.event_date,
+        time_slot: b.time_slot,
+        ladies_only: ladiesOnly,
+      },
+    });
+  }
   return json({ id: row.id, code: row.code });
 }

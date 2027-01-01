@@ -138,6 +138,7 @@ export function previewMyBoard(now: Date): MyBoard {
       { id: uid(702), title: 'Leo accepted your hello', description: 'Pick a public place and a time on your meetup pass.', link_url: `/pass/${PREVIEW_INTRO_PASS}`, is_read: true, created_at: iso(t - DAY) },
     ],
     subscription: null,
+    districtAlerts: [],
   };
 }
 

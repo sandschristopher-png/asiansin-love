@@ -21,6 +21,8 @@ export interface BoardTable {
   host_met_irl: number;
   /** Optional host flag: shown on the meetup card and page before anyone asks for a seat. */
   ladies_only?: boolean;
+  /** Local Pass option: unlisted from public city boards, shared by direct invite link only. */
+  is_private?: boolean;
   /**
    * The host's portrait, if one is ever exposed. public_board() does not return host photos today (privacy by design),
    * so cards fall back to a soft initial avatar. Never an editorial photo.

@@ -61,6 +61,7 @@ export default async function NewMeetupPage() {
             cities={cities}
             homeCity={card.city}
             dates={dates}
+            localPass={localPass}
             intro={
               <p className="text-sm text-ink-soft">
                 <T

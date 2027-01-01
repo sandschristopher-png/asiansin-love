@@ -28,7 +28,19 @@ function pickFirstOpenSlot(city: CitySlug, cityDates: string[]): { date: string;
 }
 
 /** Post a meetup card. Streamlined flow with smart slot defaults, plain category pills, and animated confirmation. */
-export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: CitySlug[]; homeCity: CitySlug; dates: Record<string, string[]>; intro: ReactNode }) {
+export function PostMeetupForm({
+  cities,
+  homeCity,
+  dates,
+  localPass = false,
+  intro,
+}: {
+  cities: CitySlug[];
+  homeCity: CitySlug;
+  dates: Record<string, string[]>;
+  localPass?: boolean;
+  intro: ReactNode;
+}) {
   const router = useRouter();
   const t = useT();
   const initialPick = pickFirstOpenSlot(homeCity, dates[homeCity] ?? []);
@@ -41,6 +53,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
   const [group, setGroup] = useState<string>(GROUP_SIZES[0].key);
   const [intent, setIntent] = useState<string>('coffee_hangouts');
   const [ladiesOnly, setLadiesOnly] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [note, setNote] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const [tsKey, setTsKey] = useState(0);
@@ -84,6 +97,7 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
       group_size: group,
       intent_tag: intent,
       ladies_only: ladiesOnly,
+      is_private: localPass && isPrivate,
       note,
       turnstile: activeToken,
     });
@@ -292,6 +306,25 @@ export function PostMeetupForm({ cities, homeCity, dates, intro }: { cities: Cit
           <span className="hint mt-0.5 block"><T>Optional. Shown on the meetup card so guests know before asking for a seat.</T></span>
         </span>
       </label>
+
+      {localPass && (
+        <label
+          className={`flex cursor-pointer items-start gap-3 rounded-[8px] border p-3.5 text-sm leading-relaxed text-ink transition-colors ${
+            isPrivate ? 'border-accent bg-accent-tint' : 'border-control bg-white hover:border-accent'
+          }`}
+        >
+          <input
+            type="checkbox"
+            className="check mt-0.5"
+            checked={isPrivate}
+            onChange={(e) => setIsPrivate(e.target.checked)}
+          />
+          <span>
+            <span className="font-medium text-ink"><T>Private invite link</T></span>
+            <span className="hint mt-0.5 block"><T>Optional. Hidden from public city boards. Only people with the link can ask for a seat.</T></span>
+          </span>
+        </label>
+      )}
 
       <FieldBubble field="note" nudge={nudge}>
         <label className="block">

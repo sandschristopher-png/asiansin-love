@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   TABLE_SLOT_PASSED: 'That time slot has already ended.',
   TABLE_BAD_SLOT: 'Pick morning, afternoon or evening.',
   TABLE_HOME_CITY_ONLY: 'Meetups go in your intro card city. Local Pass lets you post in all five cities.',
+  LOCAL_PASS_REQUIRED: 'That option requires Local Pass.',
   ONE_ACTIVE_TABLE: 'You already host the maximum number of open meetups.',
   TABLE_NOT_OPEN: 'This meetup is no longer taking requests.',
   TABLE_FULL: 'This meetup is full.',

@@ -29,8 +29,7 @@ export type Perk =
   | 'multi_city'
   | 'recurring_tables'
   | 'district_alerts'
-  | 'private_invites'
-  | 'share_styles';
+  | 'private_invites';
 
 export interface PerkInfo {
   key: Perk;
@@ -47,10 +46,9 @@ export interface PerkInfo {
 export const LOCAL_PASS_PERKS: readonly PerkInfo[] = [
   { key: 'extra_tables', label: 'Up to 3 active meetups', detail: 'Host more than one meetup at a time.', live: true },
   { key: 'multi_city', label: 'Post in all five cities', detail: 'Post meetups in Metro Manila, Cebu, Phnom Penh, Bangkok, and Chiang Mai, wherever you are headed.', live: true },
-  { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a meetup card to the same slot next week in one tap.', live: false },
-  { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a meetup is posted in your district.', live: false },
-  { key: 'private_invites', label: 'Private meetup invite links', detail: 'Share a meetup card with people you already know.', live: false },
-  { key: 'share_styles', label: 'Extra share-card styles', detail: 'More layouts for your weekly board card.', live: false },
+  { key: 'recurring_tables', label: 'Weekly repeat', detail: 'Duplicate a meetup card to the same slot next week in one tap.', live: true },
+  { key: 'district_alerts', label: 'Instant district alerts', detail: 'A heads-up when a meetup is posted in your district.', live: true },
+  { key: 'private_invites', label: 'Private meetup invite links', detail: 'Share a meetup card with people you already know.', live: true },
 ];
 
 /** Perks a member gets for the price today. */

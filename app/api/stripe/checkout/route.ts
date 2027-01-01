@@ -23,7 +23,9 @@ export async function POST(req: Request) {
   if (!price) return fail('Pick monthly or annual.');
 
   const { data: sub } = await db.from('subscriptions').select('stripe_customer_id, status, current_period_end').eq('user_id', user.id).maybeSingle();
-  if (hasLocalPass(sub, new Date())) return fail('You already have Local Pass. Manage it from My board.', 409, { code: 'ALREADY_ACTIVE' });
+  if (hasLocalPass(sub, new Date()) || sub?.status === 'past_due') {
+    return fail('You already have Local Pass. Manage it from My board.', 409, { code: 'ALREADY_ACTIVE' });
+  }
 
   const origin = new URL(req.url).origin;
   const existingCustomer = sub?.stripe_customer_id ? (sub.stripe_customer_id as string) : undefined;
